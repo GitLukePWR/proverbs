@@ -13,7 +13,8 @@ It is a static React app: no backend, no accounts, no analytics, no environment 
 - **Journal**: every reflection, newest first, with search, month/proverb filters, editing and deletion (with confirmation).
 - **Explore**: four sections behind a sticky segmented control, each one tap away. **Studies** has search by reference (`3:5`, `prov 16`) or keyword, plus topic filters. **Chapters** is a grid of all 31 chapters, each readable in full. **Scenarios** lists all Wisdom in Action scenarios. **Saved** holds bookmarks. The section, search and filter live in the URL, so Back returns you to exactly where you were.
 - **Share**: Web Share API with clipboard fallback. Shares the Scripture text, plus the explanation if you choose. It never includes journal text.
-- **Export**: download your journal as JSON (complete) or Markdown (readable).
+- **Backup & restore**: download one backup file (journal, saved proverbs, Wisdom in Action progress and settings) and restore it in any browser. Restoring shows a preview, merges by ID (the most recently edited copy wins) and never deletes anything. Older journal-only JSON exports can also be restored. The journal can also be exported as Markdown to read or print.
+- **Storage protection**: after the first reflection, Wize asks the browser to keep its data (`navigator.storage.persist()`). Settings shows the result and can ask again.
 - **Dark mode**: Automatic (follows the device's light/dark setting, the default), Light or Dark, chosen in Settings. A saved choice is applied before first paint, so there's no flash.
 - **Offline**: all content is bundled, and a small service worker caches the app after the first visit.
 - Accessible: semantic HTML, keyboard navigation, visible focus, labelled icon buttons, reduced-motion support, mobile-first layout.
@@ -63,6 +64,7 @@ Key decisions:
 - **Storage** goes through a tiny `KeyValueStore` interface (`storage/kv.ts`). Each document is stored as `{ version, data }`, migrated forward on read and sanitised field by field. Unreadable data is copied to a `*.unreadable-<timestamp>` key and the app carries on with defaults instead of crashing. Only `app/services.ts` knows that localStorage is in use.
 - **Wisdom in Action** content lives in `content/scenarios.ts`, linked to studies by ID; Scripture is always resolved from the study library. `domain/scenarios.ts` picks the day's scenario: one linked to the day's proverb if available, otherwise one from the wider library (labelled as such), never the same scenario two days running. Options are shown in a fixed order per scenario that varies across the library, so the most considered response isn't always in the same place. Progress is a separate versioned document (`wize.scenarios`), so no migration of existing data was needed. "Reflect in your journal" starts the existing journal's *Reflect* answer with the follow-up question, only if that answer is empty.
 - **Theming**: every colour is a design token in `src/index.css`. Dark mode redefines those tokens under `prefers-color-scheme: dark` (Automatic) or `[data-theme]` (explicit choice), so components need no dark-specific classes. `platform/theme.ts` applies the preference and updates the browser's theme colour.
+- **Backups** (`storage/backup.ts`) are a versioned `wize-backup` JSON document. Parsing reuses each store's sanitiser, merging is a pure function, and applying a restore is all-or-nothing: if any write fails, earlier writes are rolled back. The same file is the planned path for moving data into a native app.
 - **Journal entries** store `proverbId`, the reference, and a snapshot of the Scripture text and prompts, so old entries stay meaningful if content changes.
 
 ## Usability
@@ -71,11 +73,11 @@ See [`docs/UX-AUDIT.md`](docs/UX-AUDIT.md) for the latest usability audit: findi
 
 ## Data persistence & limitations
 
-- Journal entries, bookmarks and preferences live in **this browser's localStorage on this device only**. They are **not encrypted, not backed up and not synced**. Clearing site data, using private browsing, or switching browser or device means losing them. Use **Settings → Export** regularly.
+- Journal entries, bookmarks and preferences live in **this browser's localStorage on this device only**. They are **not encrypted, not automatically backed up and not synced**. Clearing site data or using private browsing means losing them. Use **Settings → Download backup** regularly, and **Restore from backup** to move to another browser or device.
 - Browsers cap localStorage at roughly 5 MB per site. That is years of text entries, but if a write fails the save indicator says so instead of failing silently.
 - **Reminders are not implemented.** A static site can't reliably send scheduled notifications while closed, so they're deferred to the native app. The Settings page says this plainly.
 - The library covers **45 guided studies**, not every proverb. All 31 chapters can be read in full, but only curated verses have explanations and prompts. The UI never presents the studies as the complete book.
-- Wisdom in Action has 20 scenarios for 20 of the 45 studies. On other days a scenario from the wider library is shown and clearly labelled with its own proverb. Scenario progress, like the journal, is stored only on this device and isn't included in journal exports.
+- Wisdom in Action has 20 scenarios for 20 of the 45 studies. On other days a scenario from the wider library is shown and clearly labelled with its own proverb. Scenario progress, like the journal, is stored only on this device and is included in backups.
 - Only one translation (WEB) ships today. The preference and registry are ready for more.
 
 ## Scripture licensing
@@ -97,7 +99,7 @@ The relative base and hash routing already work inside a WKWebView. Then swap th
 | --- | --- | --- |
 | Storage | `createWebStorageStore` in `app/services.ts` | Capacitor Preferences / SQLite behind the same `KeyValueStore`, or a sync service (iCloud/accounts) |
 | Sharing | `platform/share.ts` (Web Share/clipboard) | `@capacitor/share` |
-| Export | `platform/download.ts` | `@capacitor/filesystem` + share sheet |
+| Backup & export | `platform/download.ts`, `File.text()` | `@capacitor/filesystem` + share sheet |
 | Reminders | not offered | `@capacitor/local-notifications` |
 | Privacy lock | n/a | Face ID via a biometric plugin before showing the journal |
 | Widget | n/a | WidgetKit extension reusing `domain/daily.ts` logic and the content JSON |

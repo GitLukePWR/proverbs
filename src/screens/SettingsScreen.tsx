@@ -1,15 +1,13 @@
-import { BellOff, BookOpen, Download, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
+import { BellOff, BookOpen, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { services, storageRecoveredFromError } from '../app/services';
 import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
-import { toDateKey } from '../domain/dates';
-import { entriesToJson, entriesToMarkdown, isEntryEmpty } from '../domain/journal';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
-import { downloadFile } from '../platform/download';
-import { useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { DataSettings } from '../components/DataSettings';
+import { usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
@@ -25,12 +23,9 @@ function Section({ title, icon, children }: { title: string; icon: ReactNode; ch
 
 export function SettingsScreen() {
   const prefs = usePreferences();
-  const entries = useJournalEntries();
   const toast = useToast();
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const explored = Object.keys(useScenarioProgress()).length;
-  const written = entries.filter((e) => !isEntryEmpty(e));
   const translations = listTranslations();
 
   const updatePrefs = (patch: Parameters<typeof services.preferences.update>[0]) => {
@@ -38,23 +33,6 @@ export function SettingsScreen() {
       services.preferences.update(patch);
     } catch {
       toast('Could not save preference');
-    }
-  };
-
-  const exportAs = (format: 'json' | 'md') => {
-    const stamp = toDateKey(new Date());
-    if (format === 'json') downloadFile(`wize-journal-${stamp}.json`, entriesToJson(written), 'application/json');
-    else downloadFile(`wize-journal-${stamp}.md`, entriesToMarkdown(written), 'text/markdown');
-    toast(`Exported ${written.length} ${written.length === 1 ? 'entry' : 'entries'}`);
-  };
-
-  const deleteAll = () => {
-    try {
-      services.journal.clear();
-      setConfirmDelete(false);
-      toast('All journal entries deleted');
-    } catch {
-      toast('Could not delete — browser storage is unavailable');
     }
   };
 
@@ -132,47 +110,8 @@ export function SettingsScreen() {
           </label>
         </Section>
 
-        <Section title="Your journal" icon={<HardDrive size={18} aria-hidden />}>
-          <p>
-            You have <strong className="font-semibold text-ink">{written.length}</strong> {written.length === 1 ? 'entry' : 'entries'}. They’re stored only in this
-            browser on this device. They are not encrypted, not backed up and not synced. Clearing your browser data, or uninstalling the browser, will erase them.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" onClick={() => exportAs('json')} disabled={written.length === 0}>
-              <Download size={16} aria-hidden /> Export JSON
-            </button>
-            <button type="button" className="btn-quiet" onClick={() => exportAs('md')} disabled={written.length === 0}>
-              <Download size={16} aria-hidden /> Export Markdown
-            </button>
-          </div>
-          <p className="text-xs">Export regularly if your reflections matter to you. JSON is complete and machine-readable; Markdown is easy to read or print.</p>
-
-          <div className="border-t border-line pt-4">
-            {confirmDelete ? (
-              <div role="alertdialog" aria-labelledby="delete-all" className="space-y-3">
-                <p id="delete-all" className="text-ink">
-                  Permanently delete all {written.length} journal entries from this device? Consider exporting first. This can’t be undone.
-                </p>
-                <div className="flex gap-2">
-                  <button type="button" className="btn-quiet" onClick={() => setConfirmDelete(false)} autoFocus>
-                    Cancel
-                  </button>
-                  <button type="button" className="btn-danger" onClick={deleteAll}>
-                    Delete everything
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
-                onClick={() => setConfirmDelete(true)}
-                disabled={entries.length === 0}
-              >
-                <Trash2 size={15} aria-hidden /> Delete all journal entries
-              </button>
-            )}
-          </div>
+        <Section title="Your data" icon={<HardDrive size={18} aria-hidden />}>
+          <DataSettings />
         </Section>
 
         <Section title="Wisdom in Action" icon={<Signpost size={18} aria-hidden />}>

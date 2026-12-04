@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToJson, entriesToMarkdown, entryPreview, filterEntries, isEntryEmpty, sortEntries } from './journal';
+import { createEntry, entriesToMarkdown, entryPreview, filterEntries, isEntryEmpty, sortEntries } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -34,10 +34,8 @@ describe('journal entries', () => {
     expect(filterEntries([a, b], { month: '2026-10' })).toHaveLength(2);
   });
 
-  it('exports JSON and Markdown', () => {
+  it('exports Markdown', () => {
     const e = createEntry({ proverb, dailyDate: '2026-11-01', writtenOn: '2026-11-01', now, answers: { understand: 'Softness has power.' } });
-    const json = JSON.parse(entriesToJson([e]));
-    expect(json.entries[0].answers.understand).toBe('Softness has power.');
     const md = entriesToMarkdown([e]);
     expect(md).toContain('## Proverbs 15:1');
     expect(md).toContain('Softness has power.');

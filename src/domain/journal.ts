@@ -104,11 +104,3 @@ export function entriesToMarkdown(entries: readonly JournalEntry[]): string {
   }
   return lines.join('\n');
 }
-
-export function entriesToJson(entries: readonly JournalEntry[]): string {
-  return JSON.stringify(
-    { app: 'wize', kind: 'journal-export', version: 1, exportedAt: new Date().toISOString(), entries: sortEntries(entries) },
-    null,
-    2,
-  );
-}

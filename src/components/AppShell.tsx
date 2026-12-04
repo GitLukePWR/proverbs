@@ -7,6 +7,23 @@ import { currentStreak } from '../domain/streak';
 import { isEntryEmpty } from '../domain/journal';
 import { Wordmark } from './Wordmark';
 import { applyTheme } from '../platform/theme';
+import { getPersistenceState, requestPersistence } from '../platform/persistence';
+
+let persistenceRequested = false;
+
+/**
+ * Once the user has written something worth keeping, ask the browser not to
+ * clear Wize's data under storage pressure. Asked at most once per page load.
+ */
+function useRequestPersistence(hasWritten: boolean) {
+  useEffect(() => {
+    if (!hasWritten || persistenceRequested) return;
+    persistenceRequested = true;
+    void getPersistenceState().then((state) => {
+      if (state === 'not-persisted') void requestPersistence();
+    });
+  }, [hasWritten]);
+}
 
 const NAV = [
   { to: '/', label: 'Today', icon: BookOpen, end: true },
@@ -18,7 +35,7 @@ function useStreak() {
   const entries = useJournalEntries();
   const today = useToday();
   const days = entries.filter((e) => !isEntryEmpty(e)).map((e) => e.writtenOn);
-  return currentStreak(days, today);
+  return { streak: currentStreak(days, today), hasWritten: days.length > 0 };
 }
 
 function isTodayPath(pathname: string) {
@@ -28,9 +45,10 @@ function isTodayPath(pathname: string) {
 export function AppShell() {
   const { pathname } = useLocation();
   const prefs = usePreferences();
-  const streak = useStreak();
+  const { streak, hasWritten } = useStreak();
 
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
+  useRequestPersistence(hasWritten);
 
   return (
     <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">

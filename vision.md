@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, roadmap and next action, and **must be updated** whenever work is completed or priorities change. Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-04 (assessed against commit `03bc1a4`).
+> Last reviewed: 2026-12-04 (assessed against commit `03bc1a4`; R1 completed since).
 
 ---
 
@@ -154,9 +154,9 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 
 | # | Weakness | Evidence | Impact |
 | --- | --- | --- | --- |
-| W1 | **Export exists but there is no import/restore.** | `entriesToJson` in `domain/journal.ts`; no import path anywhere in `src/`. | All data lives in one browser's localStorage. A backup cannot be restored, and users cannot move to a new device or browser. This is the largest data-loss risk. |
-| W2 | **Storage persistence is never requested.** | No `navigator.storage.persist()` call. | Browsers (notably Safari) may evict site data under pressure or after inactivity. |
-| W3 | **Export omits bookmarks, preferences and scenario progress.** | Export writes journal entries only (README confirms scenario progress is excluded). | A "backup" is incomplete. |
+| W1 | ~~Export exists but there is no import/restore.~~ **Resolved by R1.** | `storage/backup.ts`, Settings → Your data. | — |
+| W2 | ~~Storage persistence is never requested.~~ **Resolved by R1.** Browsers may still decline the request. | `platform/persistence.ts`. | Backups remain the real safeguard. |
+| W3 | ~~Export omits bookmarks, preferences and scenario progress.~~ **Resolved by R1.** | `wize-backup` v1 holds everything. | — |
 | W4 | **No onboarding or first-run explanation.** | No first-visit logic in `src/`. | New users land on a dense page with no framing of purpose, privacy or the daily ritual. |
 | W5 | **iOS home-screen icon is SVG only.** | `index.html` `apple-touch-icon` and manifest use `favicon.svg`; iOS ignores SVG touch icons. | "Add to Home Screen" on iPhone shows a screenshot instead of an icon; weakens the app-like mobile web experience. |
 | W6 | **Single 577 kB JS bundle** (187 kB gzip). | `npm run build` warns about chunk size; the WEB Proverbs JSON and all screens ship in one chunk. | Slower first load on mobile networks. |
@@ -224,7 +224,7 @@ Priority key: **P0** critical (data loss, security, broken core journey) · **P1
 
 ### Horizon 1 — Foundation (now)
 
-#### R1. Backup and restore your data — P0 · todo
+#### R1. Backup and restore your data — P0 · done (commit "Add backup and restore")
 - **Problem:** export cannot be imported (W1); exports omit bookmarks, preferences and scenario progress (W3); persistence is not requested (W2).
 - **Rationale:** privacy-first, device-only storage is only trustworthy if users can back up and restore. Prerequisite for device changes and, later, migration into a native app.
 - **Expected outcome:** a user exports one complete backup file and restores it in another browser with nothing lost.
@@ -239,7 +239,9 @@ Priority key: **P0** critical (data loss, security, broken core journey) · **P1
   - Works at 375px and on desktop, in both themes, keyboard accessible.
 - **Dependencies:** none.
 - **Risks:** merge bugs could corrupt entries → keep the merge pure in `domain/`, test heavily, and never write before confirmation. Large files → cap size (e.g. 5 MB) with a clear message.
-- **Implementation notes:** parsing and merging in `domain/` (pure, iOS-reusable); file reading in `platform/`; writes through existing stores. Keep the existing journal-only export working.
+- **Implementation notes:** parsing and merging in `storage/backup.ts` (pure, reuses each store's sanitiser, iOS-reusable); persistence in `platform/persistence.ts`; UI in `components/DataSettings.tsx`. The journal-only JSON export was replaced by the full backup; old journal exports still restore.
+- **Delivered:** 14 unit tests; Chromium journey at 375px and 1366px (write → download → clear → restore → re-restore shows "already on this device" → invalid file rejected), no console errors, no horizontal overflow, checked in light and dark.
+- **Follow-ups (not started):** a gentle "last backup" date and reminder in Settings; real-device check on iOS Safari (file picker, persistence); two entries can share a day if a backup from another device has an entry for a day already written here (both are kept; Today shows the newest).
 
 #### R2. iOS home-screen icons and install polish — P1 · todo
 - **Problem:** SVG-only icons (W5).
@@ -318,14 +320,14 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 ## 12. Current priorities, blockers and next action
 
-**Next recommended task: R1 — Backup and restore your data.**
+**Recently completed:** R1 — Backup and restore (Settings → Your data).
 
-Why first:
-- It is the only P0: the one place where users can lose everything today, and the one promise ("export regularly") the app cannot yet complete.
-- It underpins privacy-as-a-feature, onboarding (R4), device changes and the future iOS migration.
-- It is self-contained: pure domain logic plus one Settings section, testable with the existing Vitest setup, no new dependencies.
+**Next recommended task: R3 — Branch CI, then R2 — iOS home-screen icons.** Both are small and can share one session.
 
-Then: R2 and R3 (small, high leverage), then R4.
+Why:
+- R3 makes every later autonomous branch verified automatically, which lowers the risk of all future work.
+- R2 fixes the most visible mobile-web install flaw on iPhone, the platform the product is aiming at.
+- Then R4 (first-run welcome), which can now point new users to backups honestly.
 
 **Open blockers and decisions for the owner:**
 - Audience and faith framing (§1, §7.4).

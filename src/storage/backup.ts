@@ -1,0 +1,249 @@
+import { isEntryEmpty, sortEntries } from '../domain/journal';
+import type { Bookmark, JournalEntry, Preferences, ScenarioProgress } from '../domain/types';
+import type { BookmarkStore } from './bookmarkStore';
+import { isObject } from './document';
+import { journalSpec, type JournalStore } from './journalStore';
+import { bookmarksSpec } from './bookmarkStore';
+import { preferencesSpec, type PreferencesStore } from './preferencesStore';
+import { scenarioProgressSpec, type ScenarioProgressStore } from './scenarioProgressStore';
+
+/**
+ * Backup and restore.
+ *
+ * A backup is one JSON file holding everything Wize stores: journal entries,
+ * bookmarks, preferences and Wisdom in Action progress. Restoring merges a
+ * backup into what is already on the device. It never deletes anything.
+ *
+ * Everything here is pure (no browser APIs), so the same format can carry a
+ * user's data from the web app into a future native app.
+ */
+
+export const BACKUP_KIND = 'wize-backup';
+export const BACKUP_VERSION = 1;
+/** Older journal-only exports (Settings → Export JSON before backups existed). */
+const LEGACY_JOURNAL_KIND = 'journal-export';
+/** Refuse files larger than this before reading them. */
+export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+
+export interface BackupContents {
+  journal: JournalEntry[];
+  bookmarks: Bookmark[];
+  /** Null when the file holds no preferences (e.g. a journal-only export). */
+  preferences: Preferences | null;
+  scenarioProgress: ScenarioProgress[];
+}
+
+export interface ParsedBackup extends BackupContents {
+  kind: typeof BACKUP_KIND | typeof LEGACY_JOURNAL_KIND;
+  exportedAt: string | null;
+  /** Journal entries in the file that were unreadable and skipped. */
+  skippedEntries: number;
+}
+
+export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
+
+/** Serialise everything worth keeping. Empty journal drafts are left out. */
+export function createBackup(contents: BackupContents, now = new Date()): string {
+  return JSON.stringify(
+    {
+      app: 'wize',
+      kind: BACKUP_KIND,
+      version: BACKUP_VERSION,
+      exportedAt: now.toISOString(),
+      journal: sortEntries(contents.journal.filter((e) => !isEntryEmpty(e))),
+      bookmarks: contents.bookmarks,
+      preferences: contents.preferences,
+      scenarioProgress: contents.scenarioProgress,
+    },
+    null,
+    2,
+  );
+}
+
+const NOT_A_BACKUP = 'This file isn’t a Wize backup. Choose a .json file downloaded from Wize Settings.';
+
+/** Read a backup file's text. Every record is validated with the same rules the stores use. */
+export function parseBackup(text: string): ParseResult {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { ok: false, error: NOT_A_BACKUP };
+  }
+  if (!isObject(raw) || raw.app !== 'wize') return { ok: false, error: NOT_A_BACKUP };
+
+  const version = typeof raw.version === 'number' ? raw.version : NaN;
+  const exportedAt = typeof raw.exportedAt === 'string' && !Number.isNaN(Date.parse(raw.exportedAt)) ? raw.exportedAt : null;
+
+  if (raw.kind === LEGACY_JOURNAL_KIND) {
+    if (version !== 1) return { ok: false, error: tooNew() };
+    const entries = Array.isArray(raw.entries) ? raw.entries : null;
+    if (!entries) return { ok: false, error: NOT_A_BACKUP };
+    const journal = Object.values(journalSpec.sanitize(entries));
+    return {
+      ok: true,
+      backup: { kind: LEGACY_JOURNAL_KIND, exportedAt, journal, bookmarks: [], preferences: null, scenarioProgress: [], skippedEntries: entries.length - journal.length },
+    };
+  }
+
+  if (raw.kind === BACKUP_KIND) {
+    if (!(version >= 1)) return { ok: false, error: NOT_A_BACKUP };
+    if (version > BACKUP_VERSION) return { ok: false, error: tooNew() };
+    const entries = Array.isArray(raw.journal) ? raw.journal : [];
+    const journal = Object.values(journalSpec.sanitize(entries));
+    return {
+      ok: true,
+      backup: {
+        kind: BACKUP_KIND,
+        exportedAt,
+        journal,
+        bookmarks: bookmarksSpec.sanitize(raw.bookmarks),
+        preferences: isObject(raw.preferences) ? preferencesSpec.sanitize(raw.preferences) : null,
+        scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
+        skippedEntries: entries.length - journal.length,
+      },
+    };
+  }
+
+  return { ok: false, error: NOT_A_BACKUP };
+}
+
+function tooNew() {
+  return 'This backup was made by a newer version of Wize. Reload the app to update it, then try again.';
+}
+
+export interface CurrentData {
+  journal: Record<string, JournalEntry>;
+  bookmarks: Bookmark[];
+  preferences: Preferences;
+  scenarioProgress: Record<string, ScenarioProgress>;
+}
+
+export interface RestorePlan {
+  journal: Record<string, JournalEntry>;
+  bookmarks: Bookmark[];
+  scenarioProgress: Record<string, ScenarioProgress>;
+  /** Null when the backup has no preferences, or they match this device's. */
+  preferences: Preferences | null;
+  summary: {
+    entriesAdded: number;
+    entriesUpdated: number;
+    /** Entries in the backup that are already on this device (same or newer copy). */
+    entriesUnchanged: number;
+    bookmarksAdded: number;
+    scenariosAdded: number;
+    scenariosUpdated: number;
+    /** The backup's settings differ from this device's and will replace them. */
+    preferencesChanged: boolean;
+    skippedEntries: number;
+  };
+}
+
+const newer = (a: string, b: string) => Date.parse(a) > Date.parse(b);
+
+/**
+ * Merge a backup into the current data without deleting anything.
+ * Records are matched by ID; when both sides have one, the most recently
+ * updated copy wins. Bookmarks are a union.
+ */
+export function planRestore(current: CurrentData, backup: ParsedBackup): RestorePlan {
+  const journal = { ...current.journal };
+  let entriesAdded = 0;
+  let entriesUpdated = 0;
+  let entriesUnchanged = 0;
+  for (const entry of backup.journal) {
+    const existing = journal[entry.id];
+    if (!existing) {
+      journal[entry.id] = entry;
+      entriesAdded++;
+    } else if (newer(entry.updatedAt, existing.updatedAt)) {
+      journal[entry.id] = entry;
+      entriesUpdated++;
+    } else {
+      entriesUnchanged++;
+    }
+  }
+
+  const have = new Set(current.bookmarks.map((b) => b.proverbId));
+  const addedBookmarks = backup.bookmarks.filter((b) => !have.has(b.proverbId));
+  const bookmarks = [...current.bookmarks, ...addedBookmarks].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+
+  const scenarioProgress = { ...current.scenarioProgress };
+  let scenariosAdded = 0;
+  let scenariosUpdated = 0;
+  for (const progress of backup.scenarioProgress) {
+    const existing = scenarioProgress[progress.scenarioId];
+    if (!existing) {
+      scenarioProgress[progress.scenarioId] = progress;
+      scenariosAdded++;
+    } else if (newer(progress.updatedAt, existing.updatedAt)) {
+      scenarioProgress[progress.scenarioId] = progress;
+      scenariosUpdated++;
+    }
+  }
+
+  const incoming = backup.preferences;
+  const preferencesChanged =
+    incoming !== null && (Object.keys(incoming) as (keyof Preferences)[]).some((key) => incoming[key] !== current.preferences[key]);
+
+  return {
+    journal,
+    bookmarks,
+    scenarioProgress,
+    preferences: preferencesChanged ? incoming : null,
+    summary: {
+      entriesAdded,
+      entriesUpdated,
+      entriesUnchanged,
+      bookmarksAdded: addedBookmarks.length,
+      scenariosAdded,
+      scenariosUpdated,
+      preferencesChanged,
+      skippedEntries: backup.skippedEntries,
+    },
+  };
+}
+
+/** True when restoring would change nothing on this device. */
+export function isEmptyPlan({ summary: s }: RestorePlan): boolean {
+  return s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated === 0 && !s.preferencesChanged;
+}
+
+export interface RestoreStores {
+  journal: JournalStore;
+  bookmarks: BookmarkStore;
+  preferences: PreferencesStore;
+  scenarioProgress: ScenarioProgressStore;
+}
+
+/**
+ * Write a plan to the stores. If any write fails (e.g. storage is full),
+ * the writes already made are rolled back, so a restore is all or nothing.
+ * Throws after rolling back.
+ */
+export function applyRestore(stores: RestoreStores, plan: RestorePlan): void {
+  const steps: { repo: { getSnapshot(): unknown; commit(v: never): void }; next: unknown }[] = [
+    { repo: stores.journal.repository, next: plan.journal },
+    { repo: stores.scenarioProgress.repository, next: plan.scenarioProgress },
+    { repo: stores.bookmarks.repository, next: plan.bookmarks },
+  ];
+  if (plan.preferences) steps.push({ repo: stores.preferences.repository, next: plan.preferences });
+
+  const done: { repo: (typeof steps)[number]['repo']; previous: unknown }[] = [];
+  try {
+    for (const { repo, next } of steps) {
+      const previous = repo.getSnapshot();
+      repo.commit(next as never);
+      done.push({ repo, previous });
+    }
+  } catch (error) {
+    for (const { repo, previous } of done.reverse()) {
+      try {
+        repo.commit(previous as never);
+      } catch {
+        // The previous value was already stored once, so this should fit; nothing more can be done.
+      }
+    }
+    throw error;
+  }
+}
