@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, roadmap and next action, and **must be updated** whenever work is completed or priorities change. Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-04 (assessed against commit `03bc1a4`; R1 completed since).
+> Last reviewed: 2026-12-04 (assessed against commit `03bc1a4`; R1–R3 completed since).
 
 ---
 
@@ -158,10 +158,10 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 | W2 | ~~Storage persistence is never requested.~~ **Resolved by R1.** Browsers may still decline the request. | `platform/persistence.ts`. | Backups remain the real safeguard. |
 | W3 | ~~Export omits bookmarks, preferences and scenario progress.~~ **Resolved by R1.** | `wize-backup` v1 holds everything. | — |
 | W4 | **No onboarding or first-run explanation.** | No first-visit logic in `src/`. | New users land on a dense page with no framing of purpose, privacy or the daily ritual. |
-| W5 | **iOS home-screen icon is SVG only.** | `index.html` `apple-touch-icon` and manifest use `favicon.svg`; iOS ignores SVG touch icons. | "Add to Home Screen" on iPhone shows a screenshot instead of an icon; weakens the app-like mobile web experience. |
+| W5 | ~~iOS home-screen icon is SVG only.~~ **Resolved by R2.** | `index.html` `apple-touch-icon` and manifest use `favicon.svg`; iOS ignores SVG touch icons. | "Add to Home Screen" on iPhone shows a screenshot instead of an icon; weakens the app-like mobile web experience. |
 | W6 | **Single 577 kB JS bundle** (187 kB gzip). | `npm run build` warns about chunk size; the WEB Proverbs JSON and all screens ship in one chunk. | Slower first load on mobile networks. |
 | W7 | **Service worker cache name is fixed (`wize-v1`).** | `public/sw.js`. | Stale-while-revalidate means users see the previous version for one load after a deploy. Acceptable now; revisit if releases need to land immediately. |
-| W8 | **No lint step; CI runs only on `main`.** | `package.json` scripts; `deploy.yml` triggers on `main` only. | Feature branches are not checked automatically; style drift is possible. |
+| W8 | ~~CI runs only on `main`.~~ **Resolved by R3.** No lint step yet. | `package.json` scripts; `deploy.yml` triggers on `main` only. | Feature branches are not checked automatically; style drift is possible. |
 | W9 | **No committed end-to-end or accessibility tests.** | Only `*.test.ts` unit tests; the UX audit's journey tests are not in the repo. | UI regressions are caught only by manual review. |
 | W10 | **Content coverage is narrow.** | 45 studies, so the daily cycle repeats every 45 days; 25 studies have no scenario. | Long-term users will meet repeats within two months. |
 
@@ -243,17 +243,19 @@ Priority key: **P0** critical (data loss, security, broken core journey) · **P1
 - **Delivered:** 14 unit tests; Chromium journey at 375px and 1366px (write → download → clear → restore → re-restore shows "already on this device" → invalid file rejected), no console errors, no horizontal overflow, checked in light and dark.
 - **Follow-ups (not started):** a gentle "last backup" date and reminder in Settings; real-device check on iOS Safari (file picker, persistence); two entries can share a day if a backup from another device has an entry for a day already written here (both are kept; Today shows the newest).
 
-#### R2. iOS home-screen icons and install polish — P1 · todo
+#### R2. iOS home-screen icons and install polish — P1 · done (commit "Add branch CI and PNG app icons")
 - **Problem:** SVG-only icons (W5).
 - **Outcome:** installing from Safari shows a proper Wize icon and themed splash colours.
 - **Acceptance:** 180×180 PNG `apple-touch-icon`; 192/512 PNG manifest icons (including `maskable`); `apple-mobile-web-app-title`; Lighthouse "installable" passes; no change to app behaviour.
 - **Risks:** low. Generate PNGs from `favicon.svg` with a committed script or commit the PNGs directly.
+- **Delivered:** PNGs rendered from the favicon design in the brand font (Newsreader italic) and committed to `public/`. Chromium reports no installability or manifest errors and every icon loads. Not yet checked on a real iPhone.
 
-#### R3. Branch CI and a lint step — P1 · todo
+#### R3. Branch CI and a lint step — P1 · done (commit "Add branch CI and PNG app icons"), lint deferred
 - **Problem:** feature branches are not checked (W8).
 - **Outcome:** every push and pull request runs typecheck, tests and build.
 - **Acceptance:** a `ci.yml` workflow on `push` (all branches) and `pull_request`; deploy stays `main`-only. Add ESLint only if it is cheap to configure and passes cleanly.
 - **Risks:** low. Do not weaken the deploy workflow.
+- **Delivered:** `.github/workflows/ci.yml` runs typecheck, tests and build on every non-`main` push and on pull requests. ESLint was not added: it needs config and rule decisions, and TypeScript strict mode already catches most issues. Revisit if style drift appears.
 
 #### R4. First-run welcome — P1 · todo
 - **Problem:** no onboarding (W4).
@@ -320,14 +322,16 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 ## 12. Current priorities, blockers and next action
 
-**Recently completed:** R1 — Backup and restore (Settings → Your data).
+**Recently completed:** R1 (backup and restore), R2 (PNG app icons), R3 (branch CI).
 
-**Next recommended task: R3 — Branch CI, then R2 — iOS home-screen icons.** Both are small and can share one session.
+**Next recommended task: R4 — First-run welcome.**
 
 Why:
-- R3 makes every later autonomous branch verified automatically, which lowers the risk of all future work.
-- R2 fixes the most visible mobile-web install flaw on iPhone, the platform the product is aiming at.
-- Then R4 (first-run welcome), which can now point new users to backups honestly.
+- New users land on a dense page with no framing (W4). First impressions decide whether a daily habit starts.
+- R1 is done, so the welcome can honestly explain where data lives and how to back it up.
+- It is self-contained: one preference flag, one component, no new dependencies.
+
+Then: R5 (close the Act loop) or R8 (bundle split).
 
 **Open blockers and decisions for the owner:**
 - Audience and faith framing (§1, §7.4).

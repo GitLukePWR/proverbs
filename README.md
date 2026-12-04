@@ -33,7 +33,7 @@ npm run preview    # serve the production build
 
 ## Deploying to GitHub Pages
 
-The workflow in `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`.
+The workflow in `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. `.github/workflows/ci.yml` runs typecheck, tests and build on every other branch and on pull requests.
 
 One-time setup: in the repository go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Then push to `main` (or run the workflow manually). The site will be at `https://<user>.github.io/<repo>/`.
 
