@@ -13,8 +13,10 @@ import {
   type SessionProgress,
   type SessionStep,
 } from '../domain/session';
-import type { DailyTime, DateKey, JournalEntry, Proverb } from '../domain/types';
+import type { JourneyNudge } from '../domain/journeys';
+import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
 import { IntentionCheckIn } from './IntentionCheckIn';
+import { JourneyNudgeCard } from './JourneyNudgeCard';
 import { ProverbCard } from './ProverbCard';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
 import { MeaningSection, PracticeSection } from './StudySections';
@@ -47,6 +49,9 @@ interface Props {
   intention?: { intention: Intention; dayName: string; followedUp: boolean } | null;
   /** Start today's notes with a follow-up line. */
   onFollowUp?: () => void;
+  /** The journey to point to once the day is done (see journeyNudge). */
+  journey?: JourneyNudge | null;
+  translationId: TranslationId;
 }
 
 const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
@@ -210,7 +215,7 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
 
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange }: Props) {
+function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange, journey, translationId }: Props) {
   const complete = isSessionComplete(progress);
   const week = weekRhythm(activeDays, date, today);
   const reflectedThisWeek = week.filter((d) => d.reflected).length;
@@ -265,6 +270,8 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
           {isToday && complete && ' Come back tomorrow for the next proverb.'}
         </p>
       </div>
+
+      {complete && journey && <JourneyNudgeCard nudge={journey} translationId={translationId} isToday={isToday} />}
 
       <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:justify-center">
         {complete ? (

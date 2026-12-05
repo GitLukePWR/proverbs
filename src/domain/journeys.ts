@@ -61,3 +61,65 @@ export function stepPosition(journey: Journey, proverbId: string): { step: numbe
 /** App route for a step, carrying the journey so the study can show where it sits. */
 export const journeyStepPath = (journeyId: string, proverbId: string): string =>
   `/proverb/${proverbId}?journey=${journeyId}`;
+
+/**
+ * Which journey to offer at the end of a daily session, so finishing the day
+ * points somewhere meaningful rather than just "come back tomorrow".
+ *
+ * - `here`: today's proverb is a step of a journey (an unfinished one first).
+ * - `continue`: the unfinished journey the user reflected in most recently.
+ * - `suggest`: nothing started yet: the first journey on one of the user's
+ *   focus areas, in the order they chose them, or else the first in the list.
+ * - null when every journey is complete.
+ *
+ * Pure and derived from the journal, like progress: nothing is stored.
+ */
+export type JourneyNudge =
+  | { kind: 'here'; journey: Journey; progress: JourneyProgress; step: number }
+  | { kind: 'continue'; journey: Journey; progress: JourneyProgress }
+  | { kind: 'suggest'; journey: Journey; progress: JourneyProgress };
+
+export function journeyNudge(
+  journeys: readonly Journey[],
+  entries: readonly JournalEntry[],
+  proverbId: string,
+  focusTopics: readonly TopicId[],
+): JourneyNudge | null {
+  const reflected = reflectedProverbIds(entries);
+  const all = journeys.map((journey) => ({ journey, progress: journeyProgress(journey, reflected) }));
+
+  const containing = all.filter((j) => stepPosition(j.journey, proverbId) !== null);
+  const here = containing.find((j) => !j.progress.complete) ?? containing[0];
+  if (here) return { kind: 'here', ...here, step: stepPosition(here.journey, proverbId)!.step };
+
+  const open = all.filter((j) => !j.progress.complete);
+  if (open.length === 0) return null;
+
+  // Most recent reflection on any of its steps; ties keep list order.
+  const lastActivity = new Map<string, string>();
+  for (const e of entries) {
+    if (isEntryEmpty(e)) continue;
+    const prev = lastActivity.get(e.proverbId);
+    if (!prev || e.updatedAt > prev) lastActivity.set(e.proverbId, e.updatedAt);
+  }
+  let best: (typeof open)[number] | null = null;
+  let bestAt = '';
+  for (const j of open) {
+    if (j.progress.doneCount === 0) continue;
+    const at = j.journey.steps.reduce((max, s) => {
+      const t = lastActivity.get(s.proverbId) ?? '';
+      return t > max ? t : max;
+    }, '');
+    if (!best || at > bestAt) {
+      best = j;
+      bestAt = at;
+    }
+  }
+  if (best) return { kind: 'continue', ...best };
+
+  for (const topic of focusTopics) {
+    const match = open.find((j) => j.journey.topic === topic);
+    if (match) return { kind: 'suggest', ...match };
+  }
+  return { kind: 'suggest', ...open[0]! };
+}

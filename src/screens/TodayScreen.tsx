@@ -7,12 +7,14 @@ import { ProverbStudyView } from '../components/ProverbStudyView';
 import type { JournalPrefill } from '../components/ReflectionJournal';
 import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
+import { JOURNEYS } from '../content/journeys';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
 import { isEntryEmpty } from '../domain/journal';
+import { journeyNudge } from '../domain/journeys';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
@@ -244,6 +246,8 @@ export function TodayScreen() {
         }}
         onShowFull={() => setView({ full: true })}
         intention={checkIn}
+        journey={step === 'done' && reflected ? journeyNudge(JOURNEYS, entries, proverb.id, prefs.focusTopics) : null}
+        translationId={prefs.translationId}
         onFollowUp={() => {
           if (checkIn) setPrefill({ key: 'notes', text: followUpStarter(checkIn.dayName), nonce: Date.now(), editorKey });
         }}

@@ -3,7 +3,7 @@ import { JOURNEYS, getJourney } from '../content/journeys';
 import { STUDY_IDS, getProverb } from '../content/library';
 import { TOPICS } from '../content/topics';
 import { createEntry } from './journal';
-import { type Journey, journeyProgress, reflectedProverbIds, stepPosition } from './journeys';
+import { type Journey, journeyNudge, journeyProgress, reflectedProverbIds, stepPosition } from './journeys';
 
 const now = new Date('2026-11-01T09:00:00Z');
 const entry = (proverbId: string, answers: { reflect?: string } = {}, notes = '') =>
@@ -99,5 +99,68 @@ describe('journey progress', () => {
   it('finds a study’s position in a journey', () => {
     expect(stepPosition(journey, 'prov-15-1')).toEqual({ step: 3, total: 3 });
     expect(stepPosition(journey, 'prov-1-7')).toBeNull();
+  });
+});
+
+describe('journey nudge on the Done panel', () => {
+  const other: Journey = {
+    id: 'jr-other',
+    title: 'Other',
+    topic: 'money',
+    summary: 's',
+    outcome: 'o',
+    steps: [
+      { proverbId: 'prov-22-7', title: 'a' },
+      { proverbId: 'prov-30-8-9', title: 'b' },
+    ],
+  };
+  const journeys = [journey, other];
+  const at = (proverbId: string, iso: string) => ({
+    ...createEntry({ proverb: getProverb(proverbId)!, dailyDate: null, writtenOn: iso.slice(0, 10), now: new Date(iso), answers: { reflect: 'x' } }),
+    updatedAt: iso,
+  });
+
+  it('places today in its journey and points to the first open step', () => {
+    const n = journeyNudge(journeys, [at('prov-18-13', '2026-11-02T09:00:00Z')], 'prov-18-13', []);
+    expect(n?.kind).toBe('here');
+    expect(n?.journey.id).toBe('jr-test');
+    expect(n?.kind === 'here' && n.step).toBe(2);
+    expect(n?.progress.nextIndex).toBe(0);
+  });
+
+  it('reports a journey finished by today', () => {
+    const entries = journey.steps.map((s) => at(s.proverbId, '2026-11-02T09:00:00Z'));
+    const n = journeyNudge(journeys, entries, 'prov-15-1', []);
+    expect(n?.kind).toBe('here');
+    expect(n?.progress.complete).toBe(true);
+  });
+
+  it('otherwise continues the open journey reflected in most recently', () => {
+    const entries = [at('prov-18-21', '2026-11-03T09:00:00Z'), at('prov-22-7', '2026-11-01T09:00:00Z')];
+    expect(journeyNudge(journeys, entries, 'prov-1-7', ['money'])?.journey.id).toBe('jr-test');
+    const later = [...entries, at('prov-22-7', '2026-11-04T09:00:00Z')];
+    expect(journeyNudge(journeys, later, 'prov-1-7', [])?.journey.id).toBe('jr-other');
+  });
+
+  it('skips finished journeys when continuing', () => {
+    const entries = [...other.steps.map((s) => at(s.proverbId, '2026-11-05T09:00:00Z')), at('prov-18-21', '2026-11-01T09:00:00Z')];
+    const n = journeyNudge(journeys, entries, 'prov-1-7', []);
+    expect(n).toMatchObject({ kind: 'continue', journey: { id: 'jr-test' } });
+  });
+
+  it('suggests a journey on a focus area, in the order chosen, when none is started', () => {
+    expect(journeyNudge(journeys, [], 'prov-1-7', ['emotions', 'money'])).toMatchObject({ kind: 'suggest', journey: { id: 'jr-other' } });
+    expect(journeyNudge(journeys, [], 'prov-1-7', [])).toMatchObject({ kind: 'suggest', journey: { id: 'jr-test' } });
+  });
+
+  it('ignores empty entries and returns nothing once every journey is complete', () => {
+    const empty = createEntry({ proverb: getProverb('prov-18-21')!, dailyDate: null, writtenOn: '2026-11-01', now });
+    expect(journeyNudge(journeys, [empty], 'prov-1-7', [])?.kind).toBe('suggest');
+    const all = [...journey.steps, ...other.steps].map((s) => at(s.proverbId, '2026-11-02T09:00:00Z'));
+    expect(journeyNudge(journeys, all, 'prov-1-7', [])).toBeNull();
+  });
+
+  it('works with the shipped journeys for every study', () => {
+    for (const id of STUDY_IDS) expect(journeyNudge(JOURNEYS, [], id, [])).not.toBeNull();
   });
 });
