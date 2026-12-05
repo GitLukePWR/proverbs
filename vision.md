@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, roadmap and next action, and **must be updated** whenever work is completed or priorities change. Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-04 (assessed against commit `03bc1a4`; R1–R3 completed since).
+> Last reviewed: 2026-12-05 (commit `9666edc`). Direction updated by the owner: focus on product value that carries to iOS (see §2.1 and §5.1).
 
 ---
 
@@ -72,6 +72,19 @@ Rules until the owner explicitly starts iOS development:
 
 Starting native iOS is a separate milestone. It begins only when the owner explicitly decides. At that point, the validated web product, content, data model and design principles become the foundation for the native implementation.
 
+### 2.1 Build what carries to iOS (owner direction, 2026-12-05)
+
+The web app is where the product is designed and proven. It is not the end product. **Spend effort on what the future iOS app will inherit:**
+
+- **User experience and interaction design** — flows, screens, feedback, delight.
+- **Features and mechanics** — the daily session, exercises, journeys, progress, review, personalisation.
+- **Content** — studies, explanations, scenarios, exercises, prompts, journeys.
+- **Domain logic and data models** — the pure rules in `domain/` and `content/`.
+
+**Web-only infrastructure** (PWA install, icons, service worker, bundle size, browser-storage workarounds, web CI tooling) is **not** roadmap work. Do it only when it fixes a real bug, data loss or a broken journey, or when a product feature needs it. Keep it small.
+
+The first three completed items (R1–R3: backup/restore, PNG icons, branch CI) were mostly web-only. They are useful, but they must not set the pattern. Ask of every task: *"Will an iPhone user of Wize feel this?"* If not, it is not the next task.
+
 ## 3. Business model and value proposition
 
 **Working assumption:** a subscription of about **£5/month**. This is a hypothesis, not a decision.
@@ -115,6 +128,23 @@ These are target outcomes, not a rebuild list.
 | **Continuity and growth** | Users can revisit past insights, notice recurring themes, return to saved proverbs and see progress over months — with no invented assessments or personality conclusions. |
 | **First run** | A new user understands what Wize is, why it is worth returning to, and where their data lives, in under a minute. |
 
+### 5.1 What "better than Duolingo" means for Wize
+
+Duolingo is the benchmark for turning learning into a daily habit people enjoy. Learn from what it does well; do not copy its look, characters or language-learning mechanics. Where Duolingo pushes engagement, Wize pushes understanding and application.
+
+| Duolingo does well | Wize's version | Wize does differently |
+| --- | --- | --- |
+| **A short daily session with a clear finish.** Users know how long it takes and when they're done. | A guided **daily session** of 3–5 minutes: read → understand → practise → reflect → done. A satisfying completion moment that shows what you did and what comes tomorrow. | The full study stays available for people who want depth. No timer pressure. |
+| **Active learning, not reading.** Every screen asks you to do something, with instant feedback. | **Practice exercises** built on each proverb: Wisdom in Action choices, "which proverb fits this situation?", recall the key phrase, spot the misreading, apply it to your week. | Feedback explains *why*; answers that depend on judgement are not marked right or wrong. |
+| **A visible path.** A map of units shows where you are and what's next. | **Journeys**: themed paths (e.g. Speech, Work, Money, Anger) of 5–10 proverbs, with a visible map and a clear outcome. | Paths end in reflection and a personal takeaway, not a test score. |
+| **Review and spaced repetition.** Old material returns at the right time. | **Review**: proverbs you've studied come back as short recall and application exercises; yesterday's "Act" commitment comes back as a check-in. | Review includes your *own* words and decisions, so it grows more personal over time. |
+| **Personalisation from day one.** Placement, goals and daily target. | **Onboarding** asks what you want help with (work, relationships, decisions, emotions…) and how much time you have, then shapes the daily choice and suggested journeys. | Choices are visible and editable. Nothing is inferred from journal text. |
+| **Delight and feedback.** Motion, sound and celebration make progress feel good. | Calm, tasteful micro-interactions and completion moments that fit Wize's tone. | No noise. Respect reduced-motion and quiet use. |
+| **Habit mechanics.** Streaks, goals, reminders. | A gentle rhythm: days reflected, weekly pattern, rest days that don't "break" anything. Reminders arrive with the iOS app. | No guilt, no "streak lost", no leaderboards by default. |
+| **Visible progress.** XP, levels, achievements. | **Meaningful progress**: proverbs studied, scenarios explored, journeys completed, commitments kept, and a personal wisdom library of your own takeaways. | No meaningless points. Progress reflects real practice. |
+
+Wize wins where Duolingo can't: **depth, nuance and personal relevance**. Every session should leave the user with one idea they understand better and one thing they will actually try.
+
 ## 6. Quality bar
 
 Use this as a review checklist. "Looks attractive" is not evidence of quality.
@@ -146,34 +176,44 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 - **Content:** 45 curated studies across 12 topics; 20 Wisdom in Action scenarios linked to 20 studies; all 31 chapters readable.
 - **Journal:** list with search (search words kept in memory only), month and proverb filters in the URL, edit, delete with confirmation.
 - **Explore:** Studies / Chapters / Scenarios / Saved tabs; reference and keyword search; topic filters; bookmarks with undo.
-- **Settings:** theme (auto/light/dark), reading size, export JSON and Markdown, delete all entries, clear scenario progress, honest "reminders not available" note.
-- **Quality:** 69 unit tests (Vitest) passing; `tsc -b` and build pass; UX audit with before/after measurements in `docs/UX-AUDIT.md` (Chromium only).
-- **Delivery:** GitHub Actions tests, builds and deploys to GitHub Pages on push to `main`.
+- **Settings:** theme (auto/light/dark), reading size, backup download and restore, Markdown export, storage-protection status, delete all entries, clear scenario progress, honest "reminders not available" note.
+- **Quality:** 83 unit tests (Vitest) passing; `tsc -b` and build pass; UX audit with before/after measurements in `docs/UX-AUDIT.md` (Chromium only).
+- **Delivery:** GitHub Actions checks every branch (`ci.yml`) and tests, builds and deploys to GitHub Pages on push to `main` (`deploy.yml`).
 
-### 7.2 Confirmed weaknesses (found in the codebase)
+### 7.2 Product gaps (found in the codebase; these carry to iOS)
 
-| # | Weakness | Evidence | Impact |
+Measured against §5.1. Each is confirmed by reading the code, not by user research.
+
+| # | Gap | Evidence | Impact |
 | --- | --- | --- | --- |
-| W1 | ~~Export exists but there is no import/restore.~~ **Resolved by R1.** | `storage/backup.ts`, Settings → Your data. | — |
-| W2 | ~~Storage persistence is never requested.~~ **Resolved by R1.** Browsers may still decline the request. | `platform/persistence.ts`. | Backups remain the real safeguard. |
-| W3 | ~~Export omits bookmarks, preferences and scenario progress.~~ **Resolved by R1.** | `wize-backup` v1 holds everything. | — |
-| W4 | **No onboarding or first-run explanation.** | No first-visit logic in `src/`. | New users land on a dense page with no framing of purpose, privacy or the daily ritual. |
-| W5 | ~~iOS home-screen icon is SVG only.~~ **Resolved by R2.** | `index.html` `apple-touch-icon` and manifest use `favicon.svg`; iOS ignores SVG touch icons. | "Add to Home Screen" on iPhone shows a screenshot instead of an icon; weakens the app-like mobile web experience. |
-| W6 | **Single 577 kB JS bundle** (187 kB gzip). | `npm run build` warns about chunk size; the WEB Proverbs JSON and all screens ship in one chunk. | Slower first load on mobile networks. |
-| W7 | **Service worker cache name is fixed (`wize-v1`).** | `public/sw.js`. | Stale-while-revalidate means users see the previous version for one load after a deploy. Acceptable now; revisit if releases need to land immediately. |
-| W8 | ~~CI runs only on `main`.~~ **Resolved by R3.** No lint step yet. | `package.json` scripts; `deploy.yml` triggers on `main` only. | Feature branches are not checked automatically; style drift is possible. |
-| W9 | **No committed end-to-end or accessibility tests.** | Only `*.test.ts` unit tests; the UX audit's journey tests are not in the repo. | UI regressions are caught only by manual review. |
-| W10 | **Content coverage is narrow.** | 45 studies, so the daily cycle repeats every 45 days; 25 studies have no scenario. | Long-term users will meet repeats within two months. |
+| G1 | **Today is one long scrolling document with no session structure or finish.** | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
+| G2 | **No onboarding or personalisation.** | No first-run logic; `Preferences` holds only translation, text size and theme; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience; first impressions are a dense page. |
+| G3 | **Only one kind of exercise.** | Wisdom in Action (choose 1 of 3) is the only interactive activity; studies are read-only. | Learning is mostly reading. Little active recall or practice. |
+| G4 | **No structured progression.** | Studies and scenarios are flat lists in Explore; topics are filters only. | No path, no "what's next", no sense of progress through material. |
+| G5 | **Little review or continuity.** | No resurfacing of past entries; the "Act" answer is never revisited; progress is a single streak number in the header. | Users don't see their growth; past reflections lose value. |
+| G6 | **Content is thin for daily use.** | 45 studies (cycle repeats every 45 days); 20 scenarios cover 20 studies. | Long-term users meet repeats within two months; exercises and journeys need more material. |
 
-### 7.3 Opportunities inferred from the vision (not yet evidenced by users)
+### 7.3 Web-only technical notes (not roadmap work; fix only if they cause a real problem)
+
+| # | Note | Status |
+| --- | --- | --- |
+| T1 | Restore/backup, storage persistence | Done (R1). Follow-up "last backup" reminder not planned. |
+| T2 | PNG app icons for home-screen install | Done (R2). |
+| T3 | Branch CI | Done (R3). No lint step. |
+| T4 | Single 577 kB JS bundle | Open. Address only if load time becomes a measured problem. |
+| T5 | Fixed service-worker cache name (`wize-v1`) | Open. Users see the previous version for one load after a deploy. |
+| T6 | No committed browser journey tests | Open. Add a journey test when building a new flow (e.g. the daily session), not as a standalone task. |
+
+### 7.4 Opportunities inferred from the vision (not yet evidenced by users)
 
 - Continuity features: "On this day" resurfacing of past reflections; revisiting the "Act" commitment the next day.
 - Themed learning paths built from existing studies and topics (e.g. "Speech: 7 days").
 - A gentle, honest reminder approach on web (e.g. an installable PWA with a calendar invite), until native notifications exist.
 
-### 7.4 Assumptions that need validation
+### 7.5 Assumptions that need validation
 
 - Target audience and faith framing (see §1).
+- That a guided, Duolingo-style session suits a reflective product better than the current long page (validate by building it well, keeping "read in full", and asking the owner to try both).
 - £5/month willingness to pay; which features users would value as premium.
 - Whether users want cloud sync/accounts, given the current privacy-first, device-only model.
 - Real-device Safari/iOS behaviour (keyboard, `beforeunload`, storage eviction) — the audit tested Chromium only.
@@ -184,14 +224,14 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 
 Investigate; do not treat as a checklist. Each must pass §15.
 
-| Opportunity | User problem | Why it differentiates | Complexity | Web now? |
+| Opportunity | User problem | Why it differentiates | Complexity | Carries to iOS? |
 | --- | --- | --- | --- | --- |
 | **Act → follow-through loop** | Reflections end at good intentions. | Turns the "Act" answer into a next-day check-in ("Did you try it? What happened?"). Few journaling apps close the loop. | Low–medium (domain + UI, no new storage kind needed beyond entry fields) | Yes |
 | **On this day / resurfacing** | Past insights are forgotten. | Personal continuity grows the app's value with every entry — a strong retention reason that is not manipulative. | Low | Yes |
 | **Learning paths** | Studies feel like a list, not a journey. | Structured, short paths (5–7 days) with a clear outcome, built from existing content. | Medium (mainly editorial) | Yes |
 | **Deeper interpretations** | Some meanings stay abstract. | Add "common misreading" and "when this doesn't apply" fields to studies — nuance is the editorial voice. | Medium (editorial) | Yes |
 | **Personal themes over time** | Users can't see how their thinking changes. | Topic counts and a yearly review from the user's own entries, computed on-device. No AI needed. | Medium | Yes |
-| **Privacy as a feature** | Journaling apps feel risky. | Device-only by default, full export and restore, optional passcode later. Make it visible, not buried. | Low–medium | Yes |
+| **Privacy as a feature** | Journaling apps feel risky. | Device-only by default, full export and restore, Face ID lock on iOS. Make it visible, not buried. | Low–medium | Partly (lock is native) |
 | **AI-assisted reflection** | Blank-page anxiety. | Potentially strong, but has privacy, consent and running-cost implications. **Not justified yet.** | High + recurring cost | Defer |
 
 ## 9. Free and premium hypothesis
@@ -222,75 +262,60 @@ Test every premium candidate against these questions:
 
 Priority key: **P0** critical (data loss, security, broken core journey) · **P1** next · **P2** soon · **P3** later. Status: `todo` · `in progress` · `done (commit)`.
 
-### Horizon 1 — Foundation (now)
+### Done (web foundation)
 
-#### R1. Backup and restore your data — P0 · done (commit "Add backup and restore")
-- **Problem:** export cannot be imported (W1); exports omit bookmarks, preferences and scenario progress (W3); persistence is not requested (W2).
-- **Rationale:** privacy-first, device-only storage is only trustworthy if users can back up and restore. Prerequisite for device changes and, later, migration into a native app.
-- **Expected outcome:** a user exports one complete backup file and restores it in another browser with nothing lost.
+- **R1. Backup and restore** — done (`e0484cd`). Settings → Your data: full backup file, restore with preview and merge, storage persistence request.
+- **R2. PNG app icons** — done (`9666edc`).
+- **R3. Branch CI** — done (`9666edc`).
+
+These were mainly web-only (§2.1). Details are in git history.
+
+### Horizon 1 — The daily core loop (now)
+
+#### R4. Guided daily session — P1 · todo · **next**
+- **Problem:** G1. Today is one long page with no structure or finish.
+- **Rationale:** the daily session is the habit. A short, guided flow with a clear end is the single biggest step toward the §5.1 bar, and its design carries straight to iOS.
+- **Expected outcome:** opening Wize leads to a 3–5 minute session that feels like an app, not a web page, and ends with a satisfying "done for today".
 - **Acceptance criteria:**
-  - Settings offers **Restore from backup** (file picker, `.json`).
-  - Accepts the existing journal export (`kind: 'journal-export', version: 1`) and a new full-backup format (journal, bookmarks, preferences, scenario progress) with its own version number.
-  - Validates and sanitises every record through the existing store sanitisers; rejects unknown or malformed files with a clear message and changes nothing.
-  - Merges by entry ID; on conflict keeps the most recently updated record. Shows a preview ("12 entries, 3 new, 1 updated") and requires confirmation before writing.
-  - Never deletes existing data during restore.
-  - Calls `navigator.storage.persist()` once after the first saved entry where supported, and shows the result in Settings ("Protected from automatic clearing" / not).
-  - Unit tests cover parsing, version handling, validation, merge rules and round-trip export → import.
-  - Works at 375px and on desktop, in both themes, keyboard accessible.
+  - Today opens a step-by-step session: **Read** (proverb + In Today's Words) → **Practise** (Wisdom in Action, or Live It Today when there is no scenario) → **Reflect** (one prompt first; more optional) → **Done**.
+  - A progress indicator shows the steps. Back and Next move between steps; the user can leave and return to the same step that day.
+  - The Done screen shows what was completed, the gentle rhythm (days reflected this week), and a teaser for tomorrow. Subtle motion; respects reduced motion.
+  - "Read the full study" keeps the current full page available for depth.
+  - Reflection still autosaves through the existing journal; no data change for existing entries. Session progress is derived from existing data or stored in a new versioned document.
+  - Past days still work (Looking back).
+  - Session logic (steps, completion, resume) lives in `domain/` with unit tests. Keyboard and screen-reader friendly; focus moves to each step's heading.
+  - Checked at 375px and desktop, light and dark. Add one browser journey test for the session (T6).
 - **Dependencies:** none.
-- **Risks:** merge bugs could corrupt entries → keep the merge pure in `domain/`, test heavily, and never write before confirmation. Large files → cap size (e.g. 5 MB) with a clear message.
-- **Implementation notes:** parsing and merging in `storage/backup.ts` (pure, reuses each store's sanitiser, iOS-reusable); persistence in `platform/persistence.ts`; UI in `components/DataSettings.tsx`. The journal-only JSON export was replaced by the full backup; old journal exports still restore.
-- **Delivered:** 14 unit tests; Chromium journey at 375px and 1366px (write → download → clear → restore → re-restore shows "already on this device" → invalid file rejected), no console errors, no horizontal overflow, checked in light and dark.
-- **Follow-ups (not started):** a gentle "last backup" date and reminder in Settings; real-device check on iOS Safari (file picker, persistence); two entries can share a day if a backup from another device has an entry for a day already written here (both are kept; Today shows the newest).
+- **Risks:** losing depth for engaged users → keep "read in full". Regressing autosave → reuse `ReflectionJournal` and `useReflectionDraft` unchanged.
 
-#### R2. iOS home-screen icons and install polish — P1 · done (commit "Add branch CI and PNG app icons")
-- **Problem:** SVG-only icons (W5).
-- **Outcome:** installing from Safari shows a proper Wize icon and themed splash colours.
-- **Acceptance:** 180×180 PNG `apple-touch-icon`; 192/512 PNG manifest icons (including `maskable`); `apple-mobile-web-app-title`; Lighthouse "installable" passes; no change to app behaviour.
-- **Risks:** low. Generate PNGs from `favicon.svg` with a committed script or commit the PNGs directly.
-- **Delivered:** PNGs rendered from the favicon design in the brand font (Newsreader italic) and committed to `public/`. Chromium reports no installability or manifest errors and every icon loads. Not yet checked on a real iPhone.
+#### R5. Onboarding and personalisation — P1 · todo
+- **Problem:** G2.
+- **Outcome:** a new user picks what they want help with (2–3 focus areas from the existing topics) and a daily time (2, 5 or 10 minutes). Wize explains the daily session and that data stays private. Under a minute, skippable.
+- **Acceptance:** choices stored in preferences (backward compatible); daily selection prefers focus topics without breaking determinism or the no-repeat rule (unit tested); choices editable in Settings; the session length follows the time choice (e.g. 2 min skips optional prompts).
+- **Dependencies:** R4 (the onboarding introduces the session).
 
-#### R3. Branch CI and a lint step — P1 · done (commit "Add branch CI and PNG app icons"), lint deferred
-- **Problem:** feature branches are not checked (W8).
-- **Outcome:** every push and pull request runs typecheck, tests and build.
-- **Acceptance:** a `ci.yml` workflow on `push` (all branches) and `pull_request`; deploy stays `main`-only. Add ESLint only if it is cheap to configure and passes cleanly.
-- **Risks:** low. Do not weaken the deploy workflow.
-- **Delivered:** `.github/workflows/ci.yml` runs typecheck, tests and build on every non-`main` push and on pull requests. ESLint was not added: it needs config and rule decisions, and TypeScript strict mode already catches most issues. Revisit if style drift appears.
+#### R6. Practice exercises — P1 · todo
+- **Problem:** G3.
+- **Outcome:** each session's Practise step can use more than one activity type, so learning is active.
+- **Acceptance:** at least two new exercise types built from existing study data (e.g. "Which proverb fits this situation?" and "Complete the proverb"), with explanatory feedback; content-integrity tests; exercise results stored in a versioned document; no right/wrong labels for judgement calls.
+- **Dependencies:** R4.
 
-#### R4. First-run welcome — P1 · todo
-- **Problem:** no onboarding (W4).
-- **Outcome:** a new user understands the daily ritual (read → understand → act → reflect), that data stays on the device, and how to back it up — in under a minute, skippable.
-- **Acceptance:** shown once (flag in preferences); at most 3 short screens or one panel; skippable; never blocks the daily proverb; accessible; no account required.
-- **Dependencies:** R1 (so the welcome can mention backup honestly).
+### Horizon 2 — Progression, review and depth
 
-### Horizon 2 — Core product excellence
-
-#### R5. Close the Act loop — P2 · todo
-Show yesterday's "Act" answer on Today with a light check-in ("Did you try it?"), stored with that entry. Acceptance: optional, dismissible, never shown if the answer was empty; no guilt wording; tests for date logic.
-
-#### R6. On this day and revisit — P2 · todo
-Resurface an entry from the same proverb or same date in earlier cycles. Acceptance: on-device only; only when a past entry exists; one tap to open.
-
-#### R7. Grow and deepen content — P2 · todo
-Raise studies from 45 toward 120+ (so the cycle stops repeating within two months) and add scenarios for unlinked studies. Optionally add "common misreading" and "limits" fields. Acceptance: content integrity tests pass; append-only IDs; editorial checklist in §6. *Large editorial effort: do in batches of ~10 with review.*
-
-#### R8. Bundle split — P2 · todo
-Load the WEB Proverbs JSON and less-used screens lazily (W6). Acceptance: main chunk < 300 kB, no build warning, offline still works.
-
-#### R9. Committed journey tests — P2 · todo
-Add Playwright tests for the audit's core journeys at 375px and 1366px (W9). Acceptance: runs locally and in CI with `--trace off`.
+- **R7. Journeys** (P2): themed paths of 5–10 proverbs with a visible map, start/continue from Today and Explore, and a closing reflection. Built from existing studies first.
+- **R8. Review and continuity** (P2): yesterday's "Act" commitment as a check-in; "on this day" resurfacing; a short review exercise on previously studied proverbs; a progress view (studied, explored, journeys, commitments kept). No guilt wording.
+- **R9. Content growth** (P2, continuous): studies from 45 toward 120+, scenarios and exercises for every study, journey content, and optional "common misreading" / "limits" fields. Batches of ~10 with review; append-only IDs.
 
 ### Horizon 3 — Differentiation
 
-- **R10. Learning paths** built from existing studies and scenarios (P3).
-- **R11. Personal themes and yearly review**, computed on-device (P3).
-- **R12. Optional passcode lock for the journal** on web (P3; evaluate real protection vs. false sense of security first).
+- **R10. Personal themes and yearly review**, computed on-device from the user's own choices and entries (P3).
+- **R11. AI-assisted reflection** — deferred until privacy, consent and cost are decided by the owner.
 
 ### Horizon 4 — Commercial readiness (blocked on decisions)
 
-- **R13.** Write the premium value proposition and validate it (owner decision).
-- **R14.** Decide on accounts and encrypted sync: cost, privacy model, provider.
-- **R15.** Privacy policy and terms pages.
+- **R12.** Write the premium value proposition and validate it (owner decision).
+- **R13.** Decide on accounts and encrypted sync: cost, privacy model, provider.
+- **R14.** Privacy policy and terms pages.
 - Only then: entitlements and payments.
 
 ### Horizon 5 — iOS readiness (does not interrupt web work)
@@ -322,20 +347,21 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 ## 12. Current priorities, blockers and next action
 
-**Recently completed:** R1 (backup and restore), R2 (PNG app icons), R3 (branch CI).
+**Owner direction (2026-12-05):** focus on usability, features and content that make Wize better than Duolingo and carry to the iOS app (§2.1, §5.1). Web-only infrastructure is not roadmap work.
 
-**Next recommended task: R4 — First-run welcome.**
+**Next recommended task: R4 — Guided daily session.**
 
 Why:
-- New users land on a dense page with no framing (W4). First impressions decide whether a daily habit starts.
-- R1 is done, so the welcome can honestly explain where data lives and how to back it up.
-- It is self-contained: one preference flag, one component, no new dependencies.
+- It is the core loop users repeat every day, and today it has no structure or finish (G1).
+- It is the foundation for onboarding (R5), new exercises (R6), journeys (R7) and review (R8).
+- Its design and session logic transfer directly to iOS.
+- It needs no new dependencies and reuses the existing journal and scenario components.
 
-Then: R5 (close the Act loop) or R8 (bundle split).
+Then: R5 (onboarding and personalisation), then R6 (practice exercises).
 
 **Open blockers and decisions for the owner:**
 - Audience and faith framing (§1, §7.4).
-- Whether cloud sync/accounts are ever wanted (affects R14 and premium).
+- Whether cloud sync/accounts are ever wanted (affects R13 and premium).
 - Real-device iOS Safari testing needs a physical device or a cloud device service (not available in cloud sessions).
 
 ---
@@ -348,7 +374,7 @@ At the start of each development session where this file exists:
 
 1. **Understand the current state.** Run `git status`, read recent `git log`, check open branches, and read Part B. Check whether roadmap items marked `todo` are already done in code.
 2. **Assess the product.** Compare the code against §4 principles and the §6 quality bar.
-3. **Pick the next improvement.** Use §12 first. If it is done or blocked, use §15 to choose. Critical bugs, data-loss risks, security issues and serious accessibility failures come first.
+3. **Pick the next improvement.** Use §12 first. If it is done or blocked, use §15 to choose. Critical bugs, data-loss risks, security issues and serious accessibility failures come first. Prefer product work that carries to iOS (§2.1); do not choose web-only infrastructure as a session's main task.
 4. **State the rationale.** One or two lines: what problem, why now.
 5. **Check dependencies and risks.** Effort, regression risk, evidence for the change.
 6. **Create a feature branch.** Use the branch the session names, if any. Otherwise `feat/<short-description>` or `fix/<short-description>` from an up-to-date `main`.
@@ -388,9 +414,11 @@ Score each candidate 1–3 on each factor; prefer the highest total, and break t
 | Effort | Completable and validated in one session |
 | Risk | Low regression, privacy and security risk |
 | Maintenance | Little ongoing cost; no new dependency |
-| Reuse | Logic reusable on a future native app |
+| **Carries to iOS (counts double)** | An iPhone user of the future app would feel this: UX, features, content or domain logic |
 
 Overrides (always first): data loss, security or privacy flaws, broken core journeys, serious accessibility failures.
+
+Web-only infrastructure scores 1 on "Carries to iOS". It should win only through an override or because a product feature needs it.
 
 Valid session outcomes also include: investigating and recording evidence, validating an assumption, removing complexity, or strengthening tests. Do not manufacture work.
 
@@ -399,6 +427,7 @@ Valid session outcomes also include: investigating and recording evidence, valid
 Apply in proportion to the change's size and risk.
 
 - [ ] The stated problem is solved, and the change fits this vision.
+- [ ] The change moves Wize toward the §5.1 bar, and its value carries to iOS (or it fixes a real bug).
 - [ ] Existing behaviour is not broken; stored data from older versions still loads.
 - [ ] Follows the existing layers (`domain/` pure, `platform/` for browser APIs, stores for persistence) and conventions.
 - [ ] Works at 375px and desktop widths, in light and dark themes.
