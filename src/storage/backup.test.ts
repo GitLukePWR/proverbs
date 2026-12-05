@@ -162,6 +162,20 @@ describe('restore planning', () => {
     expect(different.summary.preferencesChanged).toBe(true);
   });
 
+  it('never reopens a closed welcome, and does not count the welcome flag as a settings change', () => {
+    const base = { kind: 'wize-backup' as const, exportedAt: null, skippedEntries: 0, journal: [], bookmarks: [], scenarioProgress: [] };
+    const dismissed = { journal: {}, bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, welcomeDismissed: true }, scenarioProgress: {} };
+    // An older backup has no flag, so it parses as not dismissed.
+    const older = planRestore(dismissed, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } });
+    expect(older.preferences).toMatchObject({ theme: 'dark', welcomeDismissed: true });
+    const onlyFlag = planRestore(dismissed, { ...base, preferences: { ...DEFAULT_PREFERENCES } });
+    expect(onlyFlag.summary.preferencesChanged).toBe(false);
+    expect(isEmptyPlan(onlyFlag)).toBe(true);
+    const fresh = { journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {} };
+    const fromDismissed = planRestore(fresh, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'light', welcomeDismissed: true } });
+    expect(fromDismissed.preferences?.welcomeDismissed).toBe(true);
+  });
+
   it('recognises a backup that changes nothing', () => {
     const e = entry({ act: 'same' });
     const plan = planRestore(

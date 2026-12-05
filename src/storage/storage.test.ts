@@ -124,17 +124,27 @@ describe('bookmarks', () => {
 describe('preferences', () => {
   it('falls back to defaults for invalid values', () => {
     const kv = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'xyz', readingSize: 'huge' } }) });
-    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system' });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false });
   });
 
   it('defaults the theme to automatic for older saved preferences, and keeps explicit choices', () => {
     const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'web', readingSize: 'large' } }) });
-    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system' });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false });
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ theme: 'dark' });
     expect(createPreferencesStore(kv).repository.getSnapshot().theme).toBe('dark');
     const bad = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { theme: 'neon' } }) });
     expect(createPreferencesStore(bad).repository.getSnapshot().theme).toBe('system');
+  });
+
+  it('treats the welcome as not yet dismissed unless explicitly saved as true', () => {
+    const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { theme: 'dark' } }) });
+    expect(createPreferencesStore(old).repository.getSnapshot().welcomeDismissed).toBe(false);
+    const odd = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { welcomeDismissed: 'yes' } }) });
+    expect(createPreferencesStore(odd).repository.getSnapshot().welcomeDismissed).toBe(false);
+    const kv = createMemoryStore();
+    createPreferencesStore(kv).update({ welcomeDismissed: true });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ welcomeDismissed: true, theme: 'system' });
   });
 });
 

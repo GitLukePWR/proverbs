@@ -182,9 +182,18 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
     }
   }
 
-  const incoming = backup.preferences;
+  // Once the welcome is closed on either side it stays closed: an older backup
+  // (which lacks the flag) must never bring it back. The flag alone is not a
+  // setting the user would recognise, so it doesn't count as a change. (A backup
+  // whose only difference is the flag leaves it unwritten; that's harmless,
+  // because the restored data itself means the welcome won't be shown.)
+  const incoming = backup.preferences && {
+    ...backup.preferences,
+    welcomeDismissed: backup.preferences.welcomeDismissed || current.preferences.welcomeDismissed,
+  };
   const preferencesChanged =
-    incoming !== null && (Object.keys(incoming) as (keyof Preferences)[]).some((key) => incoming[key] !== current.preferences[key]);
+    incoming !== null &&
+    (Object.keys(incoming) as (keyof Preferences)[]).some((key) => key !== 'welcomeDismissed' && incoming[key] !== current.preferences[key]);
 
   return {
     journal,
