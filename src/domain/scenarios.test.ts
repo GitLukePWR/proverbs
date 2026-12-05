@@ -86,6 +86,12 @@ describe('scenario library', () => {
       'sc-good-enough-report',
       'sc-commission-mismatch',
       'sc-something-not-right',
+      'sc-nobody-checking',
+      'sc-rushed-repairs',
+      'sc-late-night-scroll',
+      'sc-joke-that-stung',
+      'sc-new-rota',
+      'sc-offer-not-signed',
     ];
     expect(SCENARIOS.slice(0, shipped.length).map((s) => s.id)).toEqual(shipped);
   });
@@ -103,6 +109,20 @@ describe('scenario library', () => {
       if (s.alignedOptionId) positions.add(shown.findIndex((o) => o.id === s.alignedOptionId));
     }
     expect(positions.size).toBe(3);
+  });
+
+  it('does not show the most aligned option in one position too often', () => {
+    // Keeps the considered response from becoming guessable by position.
+    const counts = [0, 0, 0];
+    for (const s of SCENARIOS) {
+      if (!s.alignedOptionId) continue;
+      const position = displayOptions(s).findIndex((o) => o.id === s.alignedOptionId);
+      expect(position, s.id).toBeGreaterThanOrEqual(0);
+      counts[position]! += 1;
+    }
+    const total = counts.reduce((a, b) => a + b, 0);
+    // When this test was added the split was 14 / 9 / 10. Half is the line where position starts to give the answer away.
+    for (const n of counts) expect(n / total).toBeLessThanOrEqual(0.5);
   });
 });
 
