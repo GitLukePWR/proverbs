@@ -27,6 +27,9 @@ describe('content library', () => {
       // Batch 1 (2026-12)
       'prov-11-1', 'prov-14-31', 'prov-21-3', 'prov-11-24-25', 'prov-22-29', 'prov-24-16', 'prov-28-6',
       'prov-24-11-12', 'prov-25-21-22', 'prov-14-12',
+      // Batch 2 (2026-12): work, money and justice
+      'prov-14-23', 'prov-21-5', 'prov-27-23-24', 'prov-24-27', 'prov-16-8', 'prov-15-16-17', 'prov-29-7',
+      'prov-22-22-23',
     ];
     expect(STUDY_IDS.slice(0, shipped.length)).toEqual(shipped);
   });
