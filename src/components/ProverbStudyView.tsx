@@ -22,6 +22,8 @@ interface Props {
   cardHeading?: 'h1' | 'h2';
   /** id for the journal section, so shortcuts can jump to it. */
   journalAnchorId?: string;
+  /** Shown after the journal, e.g. the next step of a journey. */
+  footer?: ReactNode;
 }
 
 /**
@@ -30,7 +32,7 @@ interface Props {
  * practice → activity (Wisdom in Action) → journal. Wide screens get more
  * whitespace rather than wider lines.
  */
-export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, intro, activity, prefill, cardHeading = 'h2', journalAnchorId }: Props) {
+export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, intro, activity, prefill, cardHeading = 'h2', journalAnchorId, footer }: Props) {
   const entries = useJournalEntries();
   const history = entries.filter((e) => e.proverbId === proverb.id && e.id !== entry?.id && !isEntryEmpty(e));
 
@@ -44,6 +46,7 @@ export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, 
         <TopicLinks proverb={proverb} />
         {activity}
         <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={dailyDate} prefill={prefill} anchorId={journalAnchorId} />
+        {footer}
 
         {history.length > 0 && (
           <section aria-labelledby={`history-${proverb.id}`}>
