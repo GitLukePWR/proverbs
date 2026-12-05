@@ -1149,7 +1149,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     alignedOptionId: 'c',
     wiserPath:
-      'Do not look away, and do not step in alone. Note down what you have seen, then share it. In the UK that means your local council (children’s services, or social work in Scotland) or the NSPCC helpline, and 999 if a child is in immediate danger. You do not need to be certain to raise a concern. Kindness to the child can sit alongside this, never instead of it.',
+      'Do not look away, and do not step in alone. Note down what you have seen, then share it. That means your local child protection or social services, or a child protection helpline, and the emergency services if a child is in immediate danger. You do not need to be certain to raise a concern. Kindness to the child can sit alongside this, never instead of it.',
     connection:
       'Proverbs 24:11–12 calls us to rescue those being led away to death, and warns that "we didn’t know" does not hide anything from the one who weighs hearts. Today, rescue usually means telling the right people, not acting alone.',
     followUp: 'Is there a situation you have been hoping someone else will notice? What is one safe step you could take?',

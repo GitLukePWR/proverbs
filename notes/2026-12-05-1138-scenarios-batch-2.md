@@ -21,12 +21,12 @@ The ID-order guard in `src/domain/scenarios.test.ts` now lists all 30 IDs. Studi
 ## Research
 
 - Verse wording in each `connection` was checked against `src/content/translations/web-proverbs.json` (WEB) for 14:31, 21:3, 22:29, 28:6 and 24:11–12.
-- **Safeguarding routes (UK).** If you're worried about a child, the routes are:
-  - your local council's children's services (in Scotland, social work)
-  - the NSPCC helpline, which adults can contact
-  - 999 when a child is in immediate danger
+- **Safeguarding routes.** The scenario names the routes generically, so they make sense outside the UK:
+  - local child protection or social services
+  - a child protection helpline
+  - the emergency services when a child is in immediate danger
 
-  Sources, checked 2026-12-05 via web search: https://www.gov.uk/report-child-abuse (contact the children's social care team at the child's local council), and https://www.nspcc.org.uk/keeping-children-safe/reporting-abuse/ (the NSPCC Helpline takes concerns from anyone worried about a child; call 999 if a child is in immediate danger). Helpline opening hours differ between NSPCC pages. The scenario gives no phone numbers, so it won't go stale if a number changes. It also says not to step in alone, and not to promise a child secrecy.
+  The owner asked for no UK-specific services (an earlier draft named the NSPCC), because the audience is not only in the UK. The general advice matches UK guidance (https://www.gov.uk/report-child-abuse, https://www.nspcc.org.uk/keeping-children-safe/reporting-abuse/, checked 2026-12-05). The scenario also says not to step in alone, and not to promise a child secrecy.
 - **Previews.** All five render at 375px (`/#/wisdom/<id>`) in light and dark, with no console errors and no horizontal overflow, after choosing an option.
 - **Independent review.** A subagent raised 11 points, and all of them were applied:
   - **21:3 was misapplied.** Volunteering at a food bank *is* justice, so the contrast is now with visible worship (a church welcome team). This matches the study's "religious moments".
@@ -37,7 +37,7 @@ The ID-order guard in `src/domain/scenarios.test.ts` now lists all 30 IDs. Studi
   - **Right/wrong labels were removed** from feedback ("the choice the proverb warns about", "this is right"), as were preachy closing lines.
   - **The cleaner scenario no longer moralises** about paying on the agreed date. It is now a window cleaner, which more readers will recognise.
   - **The commission scenario's reasoning was fixed.** Its connection no longer promises that integrity pays.
-  - **Safeguarding wording:** "gives the child the best chance of the right help" (not "protects"), Scotland's social work route added, and "asks neighbours for food" (observable) replaces "hungry".
+  - **Safeguarding wording:** "gives the child the best chance of the right help" (not "protects"), "asks neighbours for food" (observable) replaces "hungry".
   - **Option position:** the aligned options are now spread across a, a, b, c, c. Before this batch, b was the aligned option in 15 of 25 scenarios.
 
 ## Ideas
@@ -49,7 +49,11 @@ The ID-order guard in `src/domain/scenarios.test.ts` now lists all 30 IDs. Studi
 ## Rejected
 
 - **R6 (practice exercises).** It is next on the roadmap but is a multi-file feature, too big for one reviewable run. Content work is independent of it.
-- **Naming phone numbers in the safeguarding scenario.** Left out so the text can't go out of date.
+- **Naming phone numbers or national services in the safeguarding scenario.** Left out so the text works in any country and can't go out of date.
+
+## Ideas (safeguarding)
+
+- A future setting or locale could add country-specific helplines. Until then, the generic wording is safer than naming one country's services.
 
 ## Concerns
 
