@@ -19,7 +19,8 @@ npm run build      # typecheck + production build into dist/
 ## Conventions
 
 - Web app only. Do not start native iOS work or migrate frameworks unless the owner explicitly says so.
-- Prioritise usability, features and content that will carry to the iOS app (`vision.md` §2.1, §5.1). Web-only infrastructure is not roadmap work unless it fixes a real problem.
+- Every run moves Wize toward the two outcomes in `vision.md` §1.1: a product worth paying for, and a world-class, polished experience (standard in §6.1). Substance over feature count; polish over complexity.
+- Prioritise work that carries to the iOS app (`vision.md` §2.1). Web-only infrastructure is not roadmap work unless it fixes a real problem.
 - Layers: `domain/` and `content/` stay free of React and browser APIs; browser APIs go in `platform/`; persistence goes through the stores; only `app/services.ts` knows about localStorage.
 - Never rename or reuse study or scenario IDs. Append new studies to the end of `STUDIES`.
 - Never put journal text in URLs, share text or logs.

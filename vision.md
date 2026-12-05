@@ -2,7 +2,9 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, roadmap and next action, and **must be updated** whenever work is completed or priorities change. Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-05 (commit `e5b9553`, after merging PRs #1–#4). Direction updated by the owner: focus on product value that carries to iOS (see §2.1 and §5.1).
+> Last reviewed: 2026-12-05 (commit `066bdc4`, after R5 and PR #6). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
+
+> **North star in one line:** a daily wisdom app people open because it genuinely helps them, would pay for without hesitation, and admire for its craft.
 
 ---
 
@@ -10,11 +12,13 @@
 
 **Part A — Enduring vision**
 1. Product vision
+   1.1 The two outcomes and their success criteria
 2. Platform strategy: web first, iOS later
 3. Business model and value proposition
 4. Product principles
 5. Core user journeys and intended outcomes
 6. Quality bar
+   6.1 Premium design and motion standard
 
 **Part B — Current state and plan (update every session)**
 7. Current-state assessment
@@ -55,6 +59,44 @@ Wize does not exist to help people consume quotations. It exists to help people 
 
 **Content foundation (current, confirmed in code):** the Book of Proverbs, public-domain World English Bible text, with original Wize commentary clearly labelled as interpretation. Some commentary is explicitly faith-based (e.g. the "Trust in God" topic). *Assumption to validate with the owner:* whether Wize's audience is primarily Christian readers, a broader "wisdom" audience, or both, and whether other wisdom traditions are ever in scope. Do not change the content foundation without an explicit decision.
 
+### 1.1 The two outcomes and their success criteria (owner direction, 2026-12-05)
+
+Every autonomous run must move Wize measurably toward **both** of these outcomes, or toward one without harming the other. They are the test of whether work was worth doing.
+
+#### Outcome 1 — A genuinely valuable product
+
+Features that give real value, earn a daily return and make a premium subscription an easy decision.
+
+Wize is succeeding when:
+
+- **The daily session is worth the time.** A user finishes in 2–10 minutes with one idea understood better and one concrete thing to try. They would notice its absence.
+- **There is a reason to come back tomorrow** that isn't guilt. Examples: continuity with yesterday's commitment, a journey in progress, a review that uses their own words, visible personal progress.
+- **Learning is active.** Most sessions ask the user to do something (choose, recall, apply, write), with feedback that explains why.
+- **It becomes more valuable with use.** The user's archive, themes, takeaways and progress grow into something they would not want to lose.
+- **Premium has obvious, recurring worth.** Users can name what they would pay for, for example depth (journeys, deeper studies), continuity (review, insights, history) and personal tools. Meanwhile free remains excellent (§3, §9).
+- **Substance over quantity.** One feature that changes the daily experience beats five that add options. Every feature must earn its place on the screen.
+
+#### Outcome 2 — A world-class user experience
+
+The polish of an app built by a well-funded design team: beautiful, calm, fluid and precise. The bar is apps like Headspace, Calm, Duolingo, Things and Linear: users feel the care in every detail. Copy their standard of craft, not their look.
+
+Wize is succeeding when:
+
+- **First impression:** within five seconds on a phone, a new user thinks "this is beautiful and well made".
+- **Every screen feels designed.** Typography, spacing, colour and imagery follow one system. Nothing looks default, cramped, misaligned or unfinished, at 375px or on desktop, light or dark.
+- **Motion has purpose.** Transitions explain where things come from and go to. Feedback is immediate. Completion moments feel rewarding. Nothing janks, flickers, jumps or shifts layout.
+- **Interactions are effortless.** Every interaction has a clear primary action, responds instantly, gives visible feedback, and recovers gracefully from errors.
+- **Every state is crafted:** empty, loading, saving, success, error, first-run and returning. Each gets the same care as the hero screen.
+- **Accessible by default.** Polish never costs contrast, keyboard use, screen-reader clarity or reduced-motion support.
+
+The concrete standard for design and motion is §6.1.
+
+#### How the outcomes work together
+
+- **Polish over complexity.** Refining an existing journey until it is excellent usually beats adding a new one. Prefer fewer, finished, beautiful things.
+- **Value and craft reinforce each other.** A valuable feature shipped rough does not meet the bar. Nor does a beautiful screen with no reason to exist.
+- **Claude decides the path.** This document defines the destination and the standard. Each run independently finds the highest-impact opportunity against these outcomes (§13, §15). It may recommend changing the roadmap in Part B when the evidence says so.
+
 ## 2. Platform strategy: web first, iOS later
 
 The existing web app is the product and the source of truth. Make it exceptional before any native build.
@@ -76,7 +118,7 @@ Starting native iOS is a separate milestone. It begins only when the owner expli
 
 The web app is where the product is designed and proven. It is not the end product. **Spend effort on what the future iOS app will inherit:**
 
-- **User experience and interaction design** — flows, screens, feedback, delight.
+- **User experience, visual design and motion** — flows, screens, layout, typography, transitions, feedback, delight. The CSS is web-only, but the design decisions behind it carry directly to iOS, so craft on the web counts as product work.
 - **Features and mechanics** — the daily session, exercises, journeys, progress, review, personalisation.
 - **Content** — studies, explanations, scenarios, exercises, prompts, journeys.
 - **Domain logic and data models** — the pure rules in `domain/` and `content/`.
@@ -160,6 +202,34 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 - **Technical:** typecheck, tests and build pass; pure logic covered by unit tests; no unnecessary regressions.
 - **Commercial readiness:** clear value proposition; coherent free/premium split; transparent pricing and cancellation when implemented.
 
+### 6.1 Premium design and motion standard
+
+This is the working standard for Outcome 2. Evolve it deliberately: when a run improves the system, update the tokens and components, not one-off styles.
+
+**Visual system**
+- **One source of truth.** Colour, type, spacing, radius, shadow and motion live as tokens in `src/index.css`, and components use only tokens. A new value goes into the system first.
+- **Typography carries the brand.** A clear type scale with a restrained number of sizes and weights; serif for Scripture and headings; comfortable line length and leading for reading; balanced headings with no awkward wraps or orphans.
+- **Spacing is rhythmic.** It uses a consistent scale with generous whitespace and aligned edges. Related things are grouped, and unrelated things are separated.
+- **Colour is calm and intentional:** a small palette, accent used sparingly for meaning, and dark mode designed rather than inverted.
+- **Detail:** pixel-aligned icons at consistent sizes; consistent corner radii; subtle depth; and no stray borders, double dividers or uneven paddings.
+
+**Motion**
+- **Purposeful only.** Motion shows a change of place (navigation, steps), confirms an action (save, choose, complete) or celebrates a real milestone (finishing the day). No decorative looping.
+- **Fast and natural.** Most UI motion runs about 150–300 ms on ease-out curves. Larger transitions take up to about 450 ms. Animate transform and opacity only, so motion stays smooth on a mid-range phone.
+- **Continuity.** Step changes, screen changes, opening and closing, and lists that grow should transition instead of jumping. Use CSS transitions and keyframes first, and the View Transitions API where supported (with an instant fallback). Add an animation library only if a run shows CSS cannot meet the standard; justify the dependency and its size.
+- **Respect the user.** Every animation has a `prefers-reduced-motion` alternative: instant, or a simple fade. Motion never delays input or blocks reading.
+- **Moments that matter** get extra care. These are the first open, finishing the daily session, a reflection saved and a journey completed. They are calm, warm and brief, never noisy.
+
+**Interaction and feel**
+- **Instant response.** Pressed states, focus rings and hover states are consistent. Touch targets are at least 44px. There is no layout shift on load or while typing.
+- **Perceived performance.** Content appears immediately, with skeletons or placeholders where needed. Use optimistic UI where it is safe, and never show a blank screen.
+- **Clarity under failure.** Errors say what happened and what to do, in Wize's voice. Data is never lost silently.
+
+**How to check it** (any UI change)
+- Screenshots at 375px and 1366px, light and dark, reviewed against this section. Compare before and after for changed screens.
+- Check motion at normal speed and with reduced motion on. Watch for jank, flashes, layout shift and focus loss.
+- Look at each changed screen as a critical designer would: alignment, spacing, hierarchy, wording and states. Fix what you see before calling it done.
+
 ---
 
 # Part B — Current state and plan
@@ -173,7 +243,7 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 - **App:** "Wize", a static React 19 + TypeScript + Vite 8 + Tailwind 4 SPA. Hash routing via React Router data router with scroll restoration. No backend, accounts, analytics or environment variables. Screens other than Today load on demand; route errors show an in-app error screen.
 - **Layers:** `domain/` (pure logic, no React/browser), `content/` (studies, scenarios, topics, WEB JSON), `storage/` (versioned documents over a `KeyValueStore`, field-level sanitising, unreadable-data quarantine), `platform/` (share, download, theme, service worker), `app/services.ts` (the only place that knows about localStorage), `hooks/`, `components/`, `screens/`.
 - **Today:** a one-time, skippable first-run welcome panel (PR #1); deterministic daily proverb (seeded shuffle per cycle, no consecutive repeats, pinned by existing entries), meaning, practice, context, Wisdom in Action scenario, Understand/Reflect/Act journal with autosave, retry and unload warning. Previous days can be revisited.
-- **Content:** 55 curated studies across 12 topics (an append-only ID test guards their order); 20 Wisdom in Action scenarios linked to 20 studies; all 31 chapters readable.
+- **Content:** 55 curated studies across 12 topics (an append-only ID test guards their order); 30 Wisdom in Action scenarios linked to 30 studies (PRs #5, #6); all 31 chapters readable.
 - **Journal:** list with search (search words kept in memory only), month and proverb filters in the URL, edit, delete with confirmation.
 - **Explore:** Studies / Chapters / Scenarios / Saved tabs; reference and keyword search; topic filters; bookmarks with undo.
 - **Settings:** theme (auto/light/dark), reading size, backup download and restore, Markdown export, storage-protection status, delete all entries, clear scenario progress, honest "reminders not available" note.
@@ -191,7 +261,7 @@ Measured against §5.1. Each is confirmed by reading the code, not by user resea
 | G3 | **Only one kind of exercise.** | Wisdom in Action (choose 1 of 3) is the only interactive activity; studies are read-only. | Learning is mostly reading. Little active recall or practice. |
 | G4 | **No structured progression.** | Studies and scenarios are flat lists in Explore; topics are filters only. | No path, no "what's next", no sense of progress through material. |
 | G5 | **Little review or continuity.** | No resurfacing of past entries; the "Act" answer is never revisited; progress is a single streak number in the header. | Users don't see their growth; past reflections lose value. |
-| G6 | **Content is thin for daily use.** | 55 studies (cycle repeats every 55 days); 20 scenarios cover 20 studies, so 35 studies have none. | Long-term users meet repeats within two months; exercises and journeys need more material. |
+| G6 | **Content is thin for daily use.** | 55 studies (cycle repeats every 55 days); 30 scenarios cover 30 studies, so 25 studies have none. | Long-term users meet repeats within two months; exercises and journeys need more material. |
 
 ### 7.3 Web-only technical notes (not roadmap work; fix only if they cause a real problem)
 
@@ -330,11 +400,23 @@ These were mainly web-only (§2.1). Details are in git history.
 - **Acceptance:** at least two new exercise types built from existing study data (e.g. "Which proverb fits this situation?" and "Complete the proverb"), with explanatory feedback; content-integrity tests; exercise results stored in a versioned document; no right/wrong labels for judgement calls.
 - **Dependencies:** R4.
 
+#### R15. Premium polish foundation — P1 · todo
+- **Problem:** Outcome 2. The app is clean and consistent, but it is not yet "built by a $100m company". Motion is minimal: steps, screens and completion swap instantly or nearly so. The design tokens have no motion scale. Hero moments, such as finishing the day and the first open, have no special craft.
+- **Outcome:** a motion and visual foundation that every later feature reuses, applied first to the daily session, the screen that matters most.
+- **Acceptance:**
+  - Motion tokens (durations, easings) in `src/index.css`, with a reduced-motion fallback.
+  - Step-to-step and screen-to-screen transitions without layout shift.
+  - A crafted "done for today" moment.
+  - Press, focus and hover states that are consistent across buttons, chips and cards.
+  - A type and spacing audit of Today, with fixes.
+  - Before/after screenshots at 375px and 1366px, light and dark, and every §6.1 check passed.
+- **Dependencies:** none. It can run before, after or between R6 and R8; Claude chooses on impact.
+
 ### Horizon 2 — Progression, review and depth
 
 - **R7. Journeys** (P2): themed paths of 5–10 proverbs with a visible map, start/continue from Today and Explore, and a closing reflection. Built from existing studies first.
 - **R8. Review and continuity** (P2): yesterday's "Act" commitment as a check-in; "on this day" resurfacing; a short review exercise on previously studied proverbs; a progress view (studied, explored, journeys, commitments kept). No guilt wording.
-- **R9. Content growth** (P2, continuous; batch 1 done, 55 studies): studies toward 120+, scenarios and exercises for every study, journey content, and optional "common misreading" / "limits" fields. Batches of ~10 with review; append-only IDs.
+- **R9. Content growth** (P2, continuous; studies batch 1 done, 55 studies; scenarios batches 1–2 done, 30 scenarios): studies toward 120+, scenarios and exercises for every study, journey content, and optional "common misreading" / "limits" fields. Batches of ~10 with review; append-only IDs.
 
 ### Horizon 3 — Differentiation
 
@@ -377,17 +459,20 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 ## 12. Current priorities, blockers and next action
 
-**Owner direction (2026-12-05):** focus on usability, features and content that make Wize better than Duolingo and carry to the iOS app (§2.1, §5.1). Web-only infrastructure is not roadmap work.
+**Owner direction (2026-12-05):** every run moves Wize toward the two outcomes in §1.1: a genuinely valuable product people will pay for, and a world-class, polished experience. Substance over feature count, polish over complexity. Web app now; everything is built so it carries to iOS (§2.1).
 
-**Recently completed:** R5 first slice (focus areas, daily time, onboarding). Before that: R4 first slice, the guided daily session. Before that: PR #5 (5 new scenarios, 25 total), PR #1 (welcome panel), PR #2 (bundle split, error screen), PR #3 (10 new studies) and PR #4 (queue review and research).
+**Recently completed:**
+- PR #6: 5 scenarios, 30 total.
+- R5 first slice: focus areas, daily time and onboarding.
+- R4 first slice: the guided daily session.
+- Earlier: PRs #1–#5.
 
-**Next recommended task: R6 — Practice exercises.**
+**Strongest candidates now.** Claude picks one using §15 and may pick something else with stated evidence.
+1. **R15. Premium polish foundation** (Outcome 2). The core loop now exists. Making it feel exceptional is likely the biggest perceived-quality jump, and every later feature then inherits the motion and visual system.
+2. **R6. Practice exercises** (Outcome 1). This makes the Practise step active for every study, including the 25 without a scenario (G3, G6).
+3. **R8. Review and continuity** (Outcome 1). This gives a non-guilt reason to return tomorrow (G5), and it is the clearest early premium candidate.
 
-Why:
-- R4 gave the day a shape and R5 made it personal. The Practise step is still passive for the 30 studies without a scenario (G3, G6).
-- New exercise types built from existing study data make learning active, and the logic is pure domain code that carries to iOS.
-
-Then: R8 (review and continuity), then R7 (journeys).
+Then: R7 (journeys), and R9 content batches between features.
 
 **Open blockers and decisions for the owner:**
 - Audience and faith framing (§1, §7.4).
@@ -403,19 +488,22 @@ Then: R8 (review and continuity), then R7 (journeys).
 At the start of each development session where this file exists:
 
 1. **Understand the current state.** Run `git status`, read recent `git log`, check open branches, and read Part B. Check whether roadmap items marked `todo` are already done in code.
-2. **Assess the product.** Compare the code against §4 principles and the §6 quality bar.
-3. **Pick the next improvement.** Use §12 first. If it is done or blocked, use §15 to choose. Critical bugs, data-loss risks, security issues and serious accessibility failures come first. Prefer product work that carries to iOS (§2.1); do not choose web-only infrastructure as a session's main task.
-4. **State the rationale.** One or two lines: what problem, why now.
+2. **Assess the product against the two outcomes.** Use the app, not only the code: run it, take screenshots at 375px and desktop, and walk the core journeys (first run, today's session, journal, explore). Note where it falls short of §1.1 and §6.1, and where a user would get the most extra value.
+3. **Find the highest-impact opportunity.** Use §15 to score candidates. §12 lists strong candidates, but it is not a mandate: choose differently when the evidence says so, and say why. Critical bugs, data-loss risks, security issues and serious accessibility failures come first. Do not choose web-only infrastructure as a session's main task (§2.1).
+4. **State the rationale.** In one to three lines: which outcome this moves, what problem it solves, why it is the highest-impact choice now, and what you rejected.
 5. **Check dependencies and risks.** Effort, regression risk, evidence for the change.
 6. **Create a feature branch.** Use the branch the session names, if any. Otherwise `feat/<short-description>` or `fix/<short-description>` from an up-to-date `main`.
-7. **Implement completely.** A finished, coherent improvement — not a proposal, stub or mock-up.
-8. **Validate.** `npm run typecheck`, `npm test`, `npm run build`. Add or update unit tests for new logic. If a browser is available, check 375px and desktop, light and dark.
-9. **Review.** Correctness, responsiveness, accessibility, privacy, visual consistency, alignment with this vision.
+7. **Implement completely, to the polish bar.** Build a finished, coherent improvement, not a proposal, stub or mock-up. A feature is not done until it meets §6.1: states, motion, spacing and copy included. If time is short, ship a smaller slice that is finished and polished rather than a larger rough one.
+8. **Validate.** Run `npm run typecheck`, `npm test` and `npm run build`. Add or update unit tests for new logic. For any UI change, carry out the §6.1 checks:
+   - screenshots at 375px and desktop, light and dark, before and after;
+   - motion with and without reduced motion;
+   - no console errors, overflow or layout shift.
+9. **Review.** For user-facing changes, use an independent reviewer that hasn't seen your reasoning. Judge correctness, accessibility and privacy, and also craft: would a demanding designer at a top consumer-app company sign this off? Would a user value it enough to pay?
 10. **Fix what the change broke.** Re-run validation.
 11. **Update documentation.** Mark roadmap status with the commit, update §7 and §12, and update README if behaviour or architecture changed. *Exception:* improvement runs (the `improvement-run` skill) must not edit this file; they record status in their own `notes/` file instead (see §17).
 12. **Report.** What changed and why, validation results (pass/fail, honestly), limitations, and the recommended next task.
 
-One excellent, complete improvement per session beats many shallow ones.
+One excellent, complete, polished improvement per session beats many shallow ones.
 
 ## 14. Guardrails
 
@@ -438,17 +526,20 @@ Score each candidate 1–3 on each factor; prefer the highest total, and break t
 
 | Factor | 3 = strong |
 | --- | --- |
-| User value | Clearly improves a core journey or removes a real risk |
+| **Product value (Outcome 1, counts double)** | Makes the daily experience meaningfully more valuable, more engaging without manipulation, or more worth paying for |
+| **Experience quality (Outcome 2, counts double)** | Visibly raises the polish, beauty, fluidity or ease of a journey many users touch |
 | Vision alignment | Directly serves reflection, application or trust |
 | Confidence | Evidence in the code or a confirmed bug, not a guess |
 | Effort | Completable and validated in one session |
 | Risk | Low regression, privacy and security risk |
 | Maintenance | Little ongoing cost; no new dependency |
-| **Carries to iOS (counts double)** | An iPhone user of the future app would feel this: UX, features, content or domain logic |
+| Carries to iOS | An iPhone user of the future app would feel this: UX, design, features, content or domain logic |
 
 Overrides (always first): data loss, security or privacy flaws, broken core journeys, serious accessibility failures.
 
 Web-only infrastructure scores 1 on "Carries to iOS". It should win only through an override or because a product feature needs it.
+
+Prefer depth on the screens users see every day (Today and the session, the journal) over breadth across rarely visited screens. Prefer improving and finishing what exists over adding new surfaces, unless a missing feature is the bigger gap in Outcome 1.
 
 Valid session outcomes also include: investigating and recording evidence, validating an assumption, removing complexity, or strengthening tests. Do not manufacture work.
 
@@ -457,7 +548,8 @@ Valid session outcomes also include: investigating and recording evidence, valid
 Apply in proportion to the change's size and risk.
 
 - [ ] The stated problem is solved, and the change fits this vision.
-- [ ] The change moves Wize toward the §5.1 bar, and its value carries to iOS (or it fixes a real bug).
+- [ ] The change moves Wize toward at least one §1.1 outcome without weakening the other, and its value carries to iOS (or it fixes a real bug).
+- [ ] UI changes meet §6.1: consistent tokens, purposeful motion with a reduced-motion fallback, crafted states, no layout shift, and before/after screenshots reviewed.
 - [ ] Existing behaviour is not broken; stored data from older versions still loads.
 - [ ] Follows the existing layers (`domain/` pure, `platform/` for browser APIs, stores for persistence) and conventions.
 - [ ] Works at 375px and desktop widths, in light and dark themes.
