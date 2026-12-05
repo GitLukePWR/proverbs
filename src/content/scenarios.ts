@@ -1417,7 +1417,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Name the feeling, then lighten it. A message such as “Of course you’re nervous, it matters to you. You’ve got more to offer than you think, and I’m proud of you however it goes” acknowledges the weight without adding to it. Tips can wait for a later interview, and a quick call might help more than either.',
     connection:
-      'Proverbs 12:25 says, “Anxiety in a man’s heart weighs it down, but a kind word makes it glad.” It does not dismiss anxiety; it notices what a kind word can do.',
+      'Proverbs 12:25 does not dismiss anxiety or tell anyone to stop feeling it. It notices that a kind word can lift some of the weight.',
     followUp: 'Who in your life is carrying something heavy this week, and what kind word could you send them?',
   },
   {
@@ -1455,7 +1455,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Be open about the fault and let the price reflect it. If you can, get a garage quote first so buyers can see what the repair is likely to cost. You may sell for less, but the money you receive will be fairly earned, and nobody will discover your problem on a cold morning after you have gone.',
     connection:
-      'Proverbs 16:8 says, “Better is a little with righteousness, than great revenues with injustice.” A higher price that someone else quietly pays for is not a better deal.',
+      'Proverbs 16:8 ranks a little gained fairly above a lot gained unjustly. A higher price that someone else quietly pays for is not a better deal.',
     followUp: 'Where might a gain of yours be quietly paid for by someone else?',
   },
   {
@@ -1493,7 +1493,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Start with curiosity, not evidence. Ask what is taking longer than expected, or what would make the next fortnight easier, and leave silence for him to fill. If the delays still need to be addressed, raise them after you have heard him. People rarely share what is underneath until they feel it is safe to.',
     connection:
-      'Proverbs 20:5 says, “Counsel in the heart of man is like deep water, but a man of understanding will draw it out.” Drawing out takes patience and good questions.',
+      'Proverbs 20:5 pictures what a person really thinks as deep water. Understanding draws it out, and that takes patience and good questions.',
     followUp: 'Who has told you they are “fine” lately, and what question could you ask them next time?',
   },
   {
@@ -1531,7 +1531,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Help her think, then let her choose. Ask what she likes about it, what else the money could do, and how she might feel about it next month. Share your view once, honestly and briefly, if she asks. Then respect her decision, and if she regrets it, help her learn from it without saying “I told you so.”',
     connection:
-      'Proverbs 22:6 says, “Train up a child in the way he should go, and when he is old he will not depart from it.” Training is less about each decision than the habits of thought you pass on.',
+      'Proverbs 22:6 describes a general pattern: early training tends to last. Training is less about any one decision than the habits of thought you pass on.',
     followUp: 'What habit of thinking would you most like to pass on to a younger person in your life?',
   },
   {
@@ -1569,7 +1569,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Do the good that is within reach now. A short, sincere note naming what she did, such as “thank you for looking after Milo twice a day for two weeks”, matters more than the size of any gift. Admitting it is late costs you a moment of pride and gives her the thanks she was due.',
     connection:
-      'Proverbs 3:27 says, “Don’t withhold good from those to whom it is due, when it is in the power of your hand to do it.” Thanks you can give today is good within your power.',
+      'Proverbs 3:27 asks you not to hold back good that someone is due “when it is in the power of your hand to do it.” Thanks you can give today is within your power.',
     followUp: 'Is there thanks, credit or help you owe someone that you could give this week?',
   },
   {
@@ -1607,7 +1607,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'This depends on the people involved, but your word comes first. If you can keep the promise, keep it. If you genuinely want to renegotiate, do it openly, make it easy for them to say no, and accept their answer. What protects a good name is not never changing plans, but never changing them behind someone’s back.',
     connection:
-      'Proverbs 22:1 says, “A good name is more desirable than great riches.” A reputation is built from small promises kept, especially when keeping them costs something.',
+      'Proverbs 22:1 sets “a good name” above great riches. A reputation is built from small promises kept, especially when keeping them costs something.',
     followUp: 'Is there a promise you have made that you are tempted to quietly bend this week?',
   },
   {
@@ -1645,7 +1645,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Either going or resting can be wise. What matters is that the evening holds something that genuinely restores you, rather than more work or quiet withdrawal. Gladness is not a luxury to earn. If you feel flat for weeks rather than days, it is worth telling someone you trust.',
     connection:
-      'Proverbs 17:22 says, “A cheerful heart makes good medicine, but a crushed spirit dries up the bones.” Joy is worth making room for, not only when life is easy.',
+      'Proverbs 17:22 calls a cheerful heart “good medicine”. Joy is worth making room for, not only when life is easy.',
     followUp: 'What brings you genuine gladness, and when did you last make room for it?',
   },
   {
@@ -1683,7 +1683,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Tonight, be kind about their day. Then suggest a time to talk soon, and keep to it. Start with what you would like to change, not a list of what they haven’t done: “Can we work out a fairer way to split the cleaning?” The same words land very differently when the moment is right.',
     connection:
-      'Proverbs 25:11 says, “A word fitly spoken is like apples of gold in settings of silver.” Fit is about timing and manner as well as truth.',
+      'Proverbs 25:11 compares a word “fitly spoken” to fine gold work set in silver. Fit is about timing and manner as well as truth.',
     followUp: 'Is there something you need to say that would land better at a different time or in a different way?',
   },
 ];
