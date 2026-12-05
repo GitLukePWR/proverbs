@@ -105,13 +105,19 @@ describe('scenario library', () => {
   });
 
   it('quotes Scripture in connections only as it appears in the translation', () => {
-    // Commentary may quote the linked proverb, but the words must be the translation's own.
-    const normalise = (text: string) =>
-      text.replace(/[‘’]/g, "'").replace(/\s+/g, ' ').replace(/[.,;:!?]+$/, '').trim().toLowerCase();
+    // Rule: text in “double quotes” inside a scenario's connection is Scripture from the linked
+    // proverb, so it must be the translation's own words. Quotes are matched as whole words, and
+    // an ellipsis (…) may join separate fragments of the verse.
+    const wordsOf = (text: string) =>
+      ` ${text.replace(/[‘’]/g, "'").toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()} `;
     for (const s of SCENARIOS) {
-      const verse = normalise(getProverb(s.proverbId)?.text ?? '');
-      const quotes = [...s.connection.matchAll(/“([^”]+)”|"([^"]+)"/g)].map((m) => normalise(m[1] ?? m[2] ?? ''));
-      for (const q of quotes) expect(verse, `${s.id} quotes “${q}”`).toContain(q);
+      const verse = wordsOf(getProverb(s.proverbId)?.text ?? '');
+      const quotes = [...s.connection.matchAll(/“([^”]+)”|"([^"]+)"/g)].map((m) => m[1] ?? m[2] ?? '');
+      for (const quote of quotes) {
+        for (const fragment of quote.split('…').filter((f) => f.trim())) {
+          expect(verse, `${s.id} quotes “${fragment}”`).toContain(wordsOf(fragment));
+        }
+      }
     }
   });
 

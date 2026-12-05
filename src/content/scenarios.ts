@@ -1408,14 +1408,14 @@ export const SCENARIOS: Scenario[] = [
       {
         id: 'c',
         label: 'Send a short, warm message.',
-        detail: 'Say nerves make sense when it matters, you believe in him, and you are proud of him whatever happens.',
+        detail: 'Tell him it makes sense to be nervous, and that you believe in him.',
         feedback:
-          'This takes the feeling seriously without feeding it. It does not argue with his worry or try to solve it. It reminds him that he is not alone and that his worth does not hang on one morning. A few honest, kind words like these are often what an anxious person can actually take in late at night.',
+          'This takes the feeling seriously without feeding it. It does not argue with his worry or try to solve it. It reminds him that he is not alone and that his worth does not hang on one morning. A few honest, kind words like these are often what is easiest to take in late at night.',
       },
     ],
     alignedOptionId: 'c',
     wiserPath:
-      'Name the feeling, then lighten it. A message such as “Of course you’re nervous, it matters to you. You’ve got more to offer than you think, and I’m proud of you however it goes” acknowledges the weight without adding to it. Tips can wait for a later interview, and a quick call might help more than either.',
+      'Name the feeling, then lighten it. A message such as “Of course you’re nervous, it matters to you. You’ve got more to offer than you think, and I’m proud of you however it goes” acknowledges the weight without adding to it. Tips can wait for another time. If he wants to talk, a quick call is a kind word too.',
     connection:
       'Proverbs 12:25 does not dismiss anxiety or tell anyone to stop feeling it. It notices that a kind word can lift some of the weight.',
     followUp: 'Who in your life is carrying something heavy this week, and what kind word could you send them?',
@@ -1438,22 +1438,22 @@ export const SCENARIOS: Scenario[] = [
       },
       {
         id: 'b',
-        label: 'Book viewings for the afternoon.',
-        detail: 'By then the engine is warm, so the car shows at its best.',
+        label: 'Get it repaired before selling.',
+        detail: 'Have a garage fix the gearbox, then sell the car with the receipt.',
         feedback:
-          'Showing something at its best is normal when you sell. Here, though, the timing is chosen precisely so the fault stays hidden. It may get you a better price this week. The buyer pays for it later, on a cold morning, with a garage bill they never saw coming.',
+          'This is honest and leaves the buyer with a sound car. It costs you the repair up front, which may be more than the price drop would have been, and it takes time. It is only fair if the repair is done properly: a cheap fix that quietens the noise for a few weeks just hides the problem better.',
       },
       {
         id: 'c',
         label: 'Tell buyers about it up front.',
         detail: 'Describe the noise in the advert or at the viewing, and price the car to reflect it.',
         feedback:
-          'This will probably cost you money, and some buyers will walk away. That is the real price of honesty here, and it is not small. But the buyer who does go ahead knows what they are getting, and you can hand over the keys without anything to hide. The lower figure is the car’s true value.',
+          'This will probably cost you money, and some buyers will walk away. That is the real price of honesty here, and it is not small. But the buyer who does go ahead knows what they are getting, and you can hand over the keys without anything to hide. The lower figure is closer to the car’s true value.',
       },
     ],
-    alignedOptionId: 'c',
+    alignedOptionId: null,
     wiserPath:
-      'Be open about the fault and let the price reflect it. If you can, get a garage quote first so buyers can see what the repair is likely to cost. You may sell for less, but the money you receive will be fairly earned, and nobody will discover your problem on a cold morning after you have gone.',
+      'Disclosing the fault or repairing it properly can both be fair. Which is better depends on the cost of the repair and your budget. What matters is that the buyer does not pay for a fault they could not know about. You may get less, but the money will be fairly earned.',
     connection:
       'Proverbs 16:8 ranks a little gained fairly above a lot gained unjustly. A higher price that someone else quietly pays for is not a better deal.',
     followUp: 'Where might a gain of yours be quietly paid for by someone else?',
@@ -1464,34 +1464,34 @@ export const SCENARIOS: Scenario[] = [
     topics: ['relationships', 'work', 'speech'],
     title: '“It’s going fine”',
     situation:
-      'In your weekly one-to-one, a team member says his project is “going fine”. You can see from the tracker that two deadlines have slipped, and he seems more tired and guarded than usual.',
+      'A colleague you share a project with says her part is “going fine”. You can see from the shared tracker that two of her deadlines have slipped, and she seems more tired and guarded than usual.',
     question: 'How do you respond?',
     options: [
       {
         id: 'a',
         label: 'Accept it and move on.',
-        detail: 'Take him at his word for now, and keep an eye on the tracker yourself.',
+        detail: 'Take her at her word for now, and keep an eye on the tracker yourself.',
         feedback:
-          'This respects his privacy and avoids an awkward conversation, and sometimes people do need space. But it leaves you knowing something is off while acting as if it isn’t. The gap tends to grow, and he may take your silence as a sign that you don’t want to hear about problems.',
+          'This respects her privacy and avoids an awkward conversation, and sometimes people do need space. But it leaves you knowing something is off while acting as if it isn’t. The gap tends to grow, and she may take your silence as a sign that you don’t want to hear about problems.',
       },
       {
         id: 'b',
         label: 'Ask an open question, then listen.',
-        detail: '“What’s taking longer than you expected?” Then give him time to answer.',
+        detail: '“What’s taking longer than you expected?” Then give her time to answer.',
         feedback:
-          'This is slower and less certain: he may still say very little. But an open, specific question invites the real story without accusing him of hiding it. Listening without rushing to judge makes it safer to be honest. You may find a blocker you can remove, or something outside work that matters more than the dates.',
+          'This is slower and less certain: she may still say very little. But an open, specific question invites the real story without accusing her of hiding it. Listening without rushing to judge makes it safer to be honest. You may find a blocker you can remove, or something outside work that matters more than the dates.',
       },
       {
         id: 'c',
         label: 'Point to the slipped deadlines.',
-        detail: 'Show him the tracker and ask why the delays weren’t flagged sooner.',
+        detail: 'Bring up the tracker and ask why the delays weren’t flagged sooner.',
         feedback:
-          'Being direct has real value, and the deadlines do matter. Leading with the evidence, though, turns the conversation into a case to answer. He will probably explain the dates and defend himself, which leaves whatever is really going on still buried. You may get an update and lose the chance of the truth.',
+          'Being direct has real value, and the deadlines do matter. Leading with the evidence, though, turns the conversation into a case to answer. She will probably explain the dates and defend herself, which leaves whatever is really going on still buried. You may get an update and lose the chance of the truth.',
       },
     ],
     alignedOptionId: 'b',
     wiserPath:
-      'Start with curiosity, not evidence. Ask what is taking longer than expected, or what would make the next fortnight easier, and leave silence for him to fill. If the delays still need to be addressed, raise them after you have heard him. People rarely share what is underneath until they feel it is safe to.',
+      'Start with curiosity, not evidence. Ask what is taking longer than expected, or what would make the next fortnight easier, and leave silence for her to fill. If the delays still need to be addressed, raise them after you have heard her. People rarely share what is underneath until they feel it is safe to.',
     connection:
       'Proverbs 20:5 pictures what a person really thinks as deep water. Understanding draws it out, and that takes patience and good questions.',
     followUp: 'Who has told you they are “fine” lately, and what question could you ask them next time?',
@@ -1510,14 +1510,14 @@ export const SCENARIOS: Scenario[] = [
         label: 'Talk her out of it.',
         detail: 'Explain why it is a waste and suggest something better to spend it on.',
         feedback:
-          'You can see what she can’t yet, and wanting to protect her is natural. But her parents have left the choice to her. If you persuade her by force of argument, she learns that adults decide, not how to decide. She may give in this time and resent it, or simply wait until no one is watching.',
+          'You can see what she can’t yet, and wanting to protect her is natural. But her parents have left the choice to her. If you steer her to your answer, she learns that adults decide, not how to decide. She may go along with it this time without being convinced, or simply wait until no one is watching.',
       },
       {
         id: 'b',
         label: 'Let her go ahead, and say nothing.',
         detail: 'It is her money, and some lessons are best learned by experience.',
         feedback:
-          'There is real wisdom in letting young people make small mistakes while the stakes are low. The risk is that she misses the thinking behind a good decision. If she regrets it later, she may conclude she is bad with money rather than learning how to weigh a choice next time.',
+          'There is real wisdom in letting young people make small mistakes while the stakes are low. The risk is that she misses the thinking behind a good decision. If she regrets it later, she may simply feel foolish rather than wiser about how to weigh a choice next time.',
       },
       {
         id: 'c',
@@ -1529,7 +1529,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     alignedOptionId: 'c',
     wiserPath:
-      'Help her think, then let her choose. Ask what she likes about it, what else the money could do, and how she might feel about it next month. Share your view once, honestly and briefly, if she asks. Then respect her decision, and if she regrets it, help her learn from it without saying “I told you so.”',
+      'Help her think, then let her choose. Ask what she likes about it, what else the money could do, and how she might feel about it next month. Share your view once, honestly and briefly, if she asks. Then respect her decision, and if she regrets it, help her learn from it without saying “I told you so”.',
     connection:
       'Proverbs 22:6 describes a general pattern: early training tends to last. Training is less about any one decision than the habits of thought you pass on.',
     followUp: 'What habit of thinking would you most like to pass on to a younger person in your life?',
@@ -1560,16 +1560,16 @@ export const SCENARIOS: Scenario[] = [
       {
         id: 'c',
         label: 'Wait for the right occasion.',
-        detail: 'Give her a card and a gift at Christmas, when it will feel more natural.',
+        detail: 'Hold on until an occasion comes up, like her birthday or the end of the year.',
         feedback:
-          'Waiting for a natural moment avoids the awkwardness, and a gift at Christmas would still be kind. The risk is that “later” keeps moving. Folded into a seasonal card, your thanks may also read as general goodwill rather than recognition for what she actually did.',
+          'Waiting for a natural moment avoids the awkwardness, and a gift then would still be kind. The risk is that “later” keeps moving. Folded into another occasion, your thanks may also read as general goodwill rather than recognition for what she actually did.',
       },
     ],
     alignedOptionId: 'b',
     wiserPath:
-      'Do the good that is within reach now. A short, sincere note naming what she did, such as “thank you for looking after Milo twice a day for two weeks”, matters more than the size of any gift. Admitting it is late costs you a moment of pride and gives her the thanks she was due.',
+      'Do the good that is within reach now. A short, sincere note naming what she did, such as “thank you for feeding the cat twice a day for two weeks”, matters more than the size of any gift. Admitting it is late costs you a moment of pride and gives her the thanks she was due.',
     connection:
-      'Proverbs 3:27 asks you not to hold back good that someone is due “when it is in the power of your hand to do it.” Thanks you can give today is within your power.',
+      'Proverbs 3:27 asks you not to hold back good that someone is due “when it is in the power of your hand to do it”. Thanks you can give today is within your power.',
     followUp: 'Is there thanks, credit or help you owe someone that you could give this week?',
   },
   {
@@ -1590,10 +1590,10 @@ export const SCENARIOS: Scenario[] = [
       },
       {
         id: 'b',
-        label: 'Push the small job back quietly.',
-        detail: 'Tell the small client something has come up, and deliver the logo next week instead.',
+        label: 'Ask for a few more days.',
+        detail: 'Ask the small client if next Wednesday would work instead, without going into why.',
         feedback:
-          'It feels like a small slip, and a week rarely sinks a business. But a vague excuse puts your gain ahead of their trust without giving them any say. Local businesses talk to each other. If the real reason comes out, the damage is not to one deadline but to how people describe you.',
+          'This is polite, and a few days rarely sinks a small business. But they will probably assume a good reason and agree, and the real reason is that someone else is paying more. Local businesses talk to each other. If that comes out, the damage is not to one deadline but to how people describe you.',
       },
       {
         id: 'c',
@@ -1603,9 +1603,9 @@ export const SCENARIOS: Scenario[] = [
           'This is honest, and it gives the small client a real say, rather than presenting a decision you have already made. Some clients will happily take the discount. The risk is that, however openly you ask, they may feel they cannot say no. If they hesitate, honour the original promise.',
       },
     ],
-    alignedOptionId: null,
+    alignedOptionId: 'a',
     wiserPath:
-      'This depends on the people involved, but your word comes first. If you can keep the promise, keep it. If you genuinely want to renegotiate, do it openly, make it easy for them to say no, and accept their answer. What protects a good name is not never changing plans, but never changing them behind someone’s back.',
+      'Your word comes first. If you can keep the promise, keep it. If you genuinely want to renegotiate, do it openly, make it easy for them to say no, and accept their answer. What protects a good name is not never changing plans, but never changing them behind someone’s back.',
     connection:
       'Proverbs 22:1 sets “a good name” above great riches. A reputation is built from small promises kept, especially when keeping them costs something.',
     followUp: 'Is there a promise you have made that you are tempted to quietly bend this week?',
@@ -1643,10 +1643,10 @@ export const SCENARIOS: Scenario[] = [
     ],
     alignedOptionId: null,
     wiserPath:
-      'Either going or resting can be wise. What matters is that the evening holds something that genuinely restores you, rather than more work or quiet withdrawal. Gladness is not a luxury to earn. If you feel flat for weeks rather than days, it is worth telling someone you trust.',
+      'Either going or resting can be wise. What matters is that the evening holds something that genuinely restores you, rather than more work or quiet withdrawal. Gladness is not a luxury to earn. If the flatness lingers, it can help to tell someone you trust.',
     connection:
       'Proverbs 17:22 calls a cheerful heart “good medicine”. Joy is worth making room for, not only when life is easy.',
-    followUp: 'What brings you genuine gladness, and when did you last make room for it?',
+    followUp: 'When did you last do something just because it made you glad?',
   },
   {
     id: 'sc-chores-conversation',
@@ -1683,7 +1683,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Tonight, be kind about their day. Then suggest a time to talk soon, and keep to it. Start with what you would like to change, not a list of what they haven’t done: “Can we work out a fairer way to split the cleaning?” The same words land very differently when the moment is right.',
     connection:
-      'Proverbs 25:11 compares a word “fitly spoken” to fine gold work set in silver. Fit is about timing and manner as well as truth.',
-    followUp: 'Is there something you need to say that would land better at a different time or in a different way?',
+      'Proverbs 25:11 compares a word “fitly spoken” to “apples of gold in settings of silver”. Fit is about timing and manner as well as truth.',
+    followUp: 'What conversation have you been saving for the right moment, and when will that moment be?',
   },
 ];
