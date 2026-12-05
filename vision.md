@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, roadmap and next action, and **must be updated** whenever work is completed or priorities change. Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-05 (commit `9666edc`). Direction updated by the owner: focus on product value that carries to iOS (see §2.1 and §5.1).
+> Last reviewed: 2026-12-05 (commit `e5b9553`, after merging PRs #1–#4). Direction updated by the owner: focus on product value that carries to iOS (see §2.1 and §5.1).
 
 ---
 
@@ -170,14 +170,14 @@ Use this as a review checklist. "Looks attractive" is not evidence of quality.
 
 ### 7.1 What exists (confirmed in code)
 
-- **App:** "Wize", a static React 19 + TypeScript + Vite 8 + Tailwind 4 SPA. Hash routing via React Router data router with scroll restoration. No backend, accounts, analytics or environment variables.
+- **App:** "Wize", a static React 19 + TypeScript + Vite 8 + Tailwind 4 SPA. Hash routing via React Router data router with scroll restoration. No backend, accounts, analytics or environment variables. Screens other than Today load on demand; route errors show an in-app error screen.
 - **Layers:** `domain/` (pure logic, no React/browser), `content/` (studies, scenarios, topics, WEB JSON), `storage/` (versioned documents over a `KeyValueStore`, field-level sanitising, unreadable-data quarantine), `platform/` (share, download, theme, service worker), `app/services.ts` (the only place that knows about localStorage), `hooks/`, `components/`, `screens/`.
-- **Today:** deterministic daily proverb (seeded shuffle per cycle, no consecutive repeats, pinned by existing entries), meaning, practice, context, Wisdom in Action scenario, Understand/Reflect/Act journal with autosave, retry and unload warning. Previous days can be revisited.
-- **Content:** 45 curated studies across 12 topics; 20 Wisdom in Action scenarios linked to 20 studies; all 31 chapters readable.
+- **Today:** a one-time, skippable first-run welcome panel (PR #1); deterministic daily proverb (seeded shuffle per cycle, no consecutive repeats, pinned by existing entries), meaning, practice, context, Wisdom in Action scenario, Understand/Reflect/Act journal with autosave, retry and unload warning. Previous days can be revisited.
+- **Content:** 55 curated studies across 12 topics (an append-only ID test guards their order); 20 Wisdom in Action scenarios linked to 20 studies; all 31 chapters readable.
 - **Journal:** list with search (search words kept in memory only), month and proverb filters in the URL, edit, delete with confirmation.
 - **Explore:** Studies / Chapters / Scenarios / Saved tabs; reference and keyword search; topic filters; bookmarks with undo.
 - **Settings:** theme (auto/light/dark), reading size, backup download and restore, Markdown export, storage-protection status, delete all entries, clear scenario progress, honest "reminders not available" note.
-- **Quality:** 83 unit tests (Vitest) passing; `tsc -b` and build pass; UX audit with before/after measurements in `docs/UX-AUDIT.md` (Chromium only).
+- **Quality:** 97 unit tests (Vitest) passing; `tsc -b` and build pass; UX audit with before/after measurements in `docs/UX-AUDIT.md` (Chromium only).
 - **Delivery:** GitHub Actions checks every branch (`ci.yml`) and tests, builds and deploys to GitHub Pages on push to `main` (`deploy.yml`).
 
 ### 7.2 Product gaps (found in the codebase; these carry to iOS)
@@ -187,11 +187,11 @@ Measured against §5.1. Each is confirmed by reading the code, not by user resea
 | # | Gap | Evidence | Impact |
 | --- | --- | --- | --- |
 | G1 | **Today is one long scrolling document with no session structure or finish.** | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
-| G2 | **No onboarding or personalisation.** | No first-run logic; `Preferences` holds only translation, text size and theme; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience; first impressions are a dense page. |
+| G2 | **No personalisation; onboarding is a single info panel.** | PR #1 added a skippable welcome panel (`WelcomePanel`, `welcomeDismissed` preference). It asks nothing. `Preferences` has no focus areas or daily time; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience. |
 | G3 | **Only one kind of exercise.** | Wisdom in Action (choose 1 of 3) is the only interactive activity; studies are read-only. | Learning is mostly reading. Little active recall or practice. |
 | G4 | **No structured progression.** | Studies and scenarios are flat lists in Explore; topics are filters only. | No path, no "what's next", no sense of progress through material. |
 | G5 | **Little review or continuity.** | No resurfacing of past entries; the "Act" answer is never revisited; progress is a single streak number in the header. | Users don't see their growth; past reflections lose value. |
-| G6 | **Content is thin for daily use.** | 45 studies (cycle repeats every 45 days); 20 scenarios cover 20 studies. | Long-term users meet repeats within two months; exercises and journeys need more material. |
+| G6 | **Content is thin for daily use.** | 55 studies (cycle repeats every 55 days); 20 scenarios cover 20 studies, so 35 studies have none. | Long-term users meet repeats within two months; exercises and journeys need more material. |
 
 ### 7.3 Web-only technical notes (not roadmap work; fix only if they cause a real problem)
 
@@ -200,7 +200,7 @@ Measured against §5.1. Each is confirmed by reading the code, not by user resea
 | T1 | Restore/backup, storage persistence | Done (R1). Follow-up "last backup" reminder not planned. |
 | T2 | PNG app icons for home-screen install | Done (R2). |
 | T3 | Branch CI | Done (R3). No lint step. |
-| T4 | Single 577 kB JS bundle | Open. Address only if load time becomes a measured problem. |
+| T4 | Single 577 kB JS bundle | Done (PR #2): lazy screens and a vendor chunk; main chunk about 148 kB; no build warning. |
 | T5 | Fixed service-worker cache name (`wize-v1`) | Open. Users see the previous version for one load after a deploy. |
 | T6 | No committed browser journey tests | Open. Add a journey test when building a new flow (e.g. the daily session), not as a standalone task. |
 
@@ -267,8 +267,14 @@ Priority key: **P0** critical (data loss, security, broken core journey) · **P1
 - **R1. Backup and restore** — done (`e0484cd`). Settings → Your data: full backup file, restore with preview and merge, storage persistence request.
 - **R2. PNG app icons** — done (`9666edc`).
 - **R3. Branch CI** — done (`9666edc`).
+- **Bundle split and in-app error screen** — done (PR #2, `eb095fb`). Recorded as T4.
 
 These were mainly web-only (§2.1). Details are in git history.
+
+### Done (product)
+
+- **First-run welcome panel** — done (PR #1, `ae78940`). Interim onboarding: explains Read → Try → Reflect and privacy. R5 builds on it or replaces it.
+- **Content batch 1** — done (PR #3, `e5516ce`). 10 studies added (45 → 55), weighted to justice, integrity, money and work. Part of R9.
 
 ### Horizon 1 — The daily core loop (now)
 
@@ -293,6 +299,7 @@ These were mainly web-only (§2.1). Details are in git history.
 - **Outcome:** a new user picks what they want help with (2–3 focus areas from the existing topics) and a daily time (2, 5 or 10 minutes). Wize explains the daily session and that data stays private. Under a minute, skippable.
 - **Acceptance:** choices stored in preferences (backward compatible); daily selection prefers focus topics without breaking determinism or the no-repeat rule (unit tested); choices editable in Settings; the session length follows the time choice (e.g. 2 min skips optional prompts).
 - **Dependencies:** R4 (the onboarding introduces the session).
+- **Starting point:** the existing `WelcomePanel` (PR #1). Extend or replace it so there is one introduction, not two. Its Read → Try → Reflect copy should match the R4 session steps.
 
 #### R6. Practice exercises — P1 · todo
 - **Problem:** G3.
@@ -304,7 +311,7 @@ These were mainly web-only (§2.1). Details are in git history.
 
 - **R7. Journeys** (P2): themed paths of 5–10 proverbs with a visible map, start/continue from Today and Explore, and a closing reflection. Built from existing studies first.
 - **R8. Review and continuity** (P2): yesterday's "Act" commitment as a check-in; "on this day" resurfacing; a short review exercise on previously studied proverbs; a progress view (studied, explored, journeys, commitments kept). No guilt wording.
-- **R9. Content growth** (P2, continuous): studies from 45 toward 120+, scenarios and exercises for every study, journey content, and optional "common misreading" / "limits" fields. Batches of ~10 with review; append-only IDs.
+- **R9. Content growth** (P2, continuous; batch 1 done, 55 studies): studies toward 120+, scenarios and exercises for every study, journey content, and optional "common misreading" / "limits" fields. Batches of ~10 with review; append-only IDs.
 
 ### Horizon 3 — Differentiation
 
@@ -349,7 +356,9 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 **Owner direction (2026-12-05):** focus on usability, features and content that make Wize better than Duolingo and carry to the iOS app (§2.1, §5.1). Web-only infrastructure is not roadmap work.
 
-**Next recommended task: R4 — Guided daily session.**
+**Recently completed:** PR #1 (welcome panel), PR #2 (bundle split, error screen), PR #3 (10 new studies), PR #4 (queue review and R4 research in `notes/2026-12-05-1000-queue-review-and-r4-research.md`).
+
+**Next recommended task: R4 — Guided daily session.** A first slice and supporting research are in the PR #4 notes file.
 
 Why:
 - It is the core loop users repeat every day, and today it has no structure or finish (G1).
@@ -382,7 +391,7 @@ At the start of each development session where this file exists:
 8. **Validate.** `npm run typecheck`, `npm test`, `npm run build`. Add or update unit tests for new logic. If a browser is available, check 375px and desktop, light and dark.
 9. **Review.** Correctness, responsiveness, accessibility, privacy, visual consistency, alignment with this vision.
 10. **Fix what the change broke.** Re-run validation.
-11. **Update documentation.** Mark roadmap status with the commit, update §7 and §12, and update README if behaviour or architecture changed.
+11. **Update documentation.** Mark roadmap status with the commit, update §7 and §12, and update README if behaviour or architecture changed. *Exception:* improvement runs (the `improvement-run` skill) must not edit this file; they record status in their own `notes/` file instead (see §17).
 12. **Report.** What changed and why, validation results (pass/fail, honestly), limitations, and the recommended next task.
 
 One excellent, complete improvement per session beats many shallow ones.
@@ -444,6 +453,7 @@ Apply in proportion to the change's size and risk.
 
 - Part A changes only when the owner changes the direction.
 - Part B changes every session that completes or reprioritises work. Mark items `done (<commit>)`, then move them to a short "Recently completed" note or delete them once they no longer guide decisions.
+- **Improvement runs never edit this file.** They record what they did, and any roadmap status changes, in their own `notes/YYYY-MM-DD-HHMM-*.md` file. The owner, or an interactive session the owner asks, folds those notes into Part B after the PRs are merged. Interactive sessions should read recent `notes/` files as well as Part B before choosing work.
 - Keep the roadmap short: the next 3–5 items in detail, everything else as one line.
 - Record new evidence (bugs, measurements, owner decisions) in §7 with its source.
 - Operational instructions belong in `CLAUDE.md`; product strategy belongs here. Do not duplicate between them.
