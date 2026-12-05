@@ -294,7 +294,7 @@ These were mainly web-only (§2.1). Details are in git history.
 - **Dependencies:** none.
 - **Risks:** losing depth for engaged users → keep "read in full". Regressing autosave → reuse `ReflectionJournal` and `useReflectionDraft` unchanged.
 - **Delivered:**
-  - `domain/session.ts`: the steps, completion rule (a written reflection), resume step and weekly rhythm. 9 unit tests.
+  - `domain/session.ts`: the steps, completion rule (a written reflection), resume step and weekly rhythm. 7 unit tests.
   - `components/DailySession.tsx`: step indicator, one step at a time, Back/Next, and a Done panel with what was done, a Monday–Sunday rhythm and calm habit wording.
   - Step and view are kept in the URL (replaced, not pushed). A resumed step is pinned straight away, so the first autosave can't swap Reflect for Done. `?view=full` keeps the old one-page view, with the daily journal, and carries across days.
   - Moving past Read closes the first-run welcome. The Wisdom in Action hand-off opens Reflect with the starter text.
