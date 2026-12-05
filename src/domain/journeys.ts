@@ -70,6 +70,8 @@ export const journeyStepPath = (journeyId: string, proverbId: string): string =>
  * - `continue`: the unfinished journey the user reflected in most recently.
  * - `suggest`: nothing started yet: the first journey on one of the user's
  *   focus areas, in the order they chose them, or else the first in the list.
+ *   Only from the second day of reflecting, so a first finished day stays a
+ *   simple, uncluttered moment.
  * - null when every journey is complete.
  *
  * Pure and derived from the journal, like progress: nothing is stored.
@@ -117,6 +119,8 @@ export function journeyNudge(
   }
   if (best) return { kind: 'continue', ...best };
 
+  const daysReflected = new Set(entries.filter((e) => !isEntryEmpty(e)).map((e) => e.writtenOn));
+  if (daysReflected.size < 2) return null;
   for (const topic of focusTopics) {
     const match = open.find((j) => j.journey.topic === topic);
     if (match) return { kind: 'suggest', ...match };

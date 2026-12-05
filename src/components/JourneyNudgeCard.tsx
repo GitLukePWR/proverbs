@@ -16,16 +16,22 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
   const next = progress.nextIndex === null ? null : journey.steps[progress.nextIndex];
   const nextProverb = next && getProverb(next.proverbId, translationId);
   const day = isToday ? 'Today' : 'This day';
-  const heading = nudge.kind === 'here' ? 'Your journey' : nudge.kind === 'continue' ? 'Keep going' : 'Try a journey';
+  const heading = nudge.kind === 'here' ? 'Part of a journey' : nudge.kind === 'continue' ? 'Keep going' : 'Try a journey';
+
+  const nextNumber = (progress.nextIndex ?? 0) + 1;
+  // Today's proverb may be a later step of a journey not yet begun: then the next open step is a start, not a "next".
+  const startingOut = nudge.kind === 'here' && progress.doneCount === 1 && nextNumber < nudge.step;
+  const reflected = `${progress.doneCount} of ${total} reflected`;
 
   return (
-    <div className="mt-7 border-t border-line pt-6 text-left">
+    <div className="mx-auto mt-7 max-w-md border-t border-line pt-6 text-left">
       <h3 className="eyebrow flex items-center justify-center gap-1.5">
         <Route size={14} aria-hidden /> {heading}
       </h3>
       {progress.complete ? (
         <Link
           to={`/journey/${journey.id}`}
+          aria-label={`${journey.title} complete. You’ve reflected on every step. See the whole path.`}
           className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-sage-wash px-5 py-4 transition-colors hover:bg-sage-wash/70"
         >
           <span className="min-w-0">
@@ -42,6 +48,7 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
       ) : nudge.kind === 'suggest' || !next || !nextProverb ? (
         <Link
           to={`/journey/${journey.id}`}
+          aria-label={`${journey.title}: ${journey.summary} ${progress.doneCount === 0 ? `${total} steps` : reflected}. See the journey.`}
           className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3.5 transition-colors hover:border-line-strong"
         >
           <div className="min-w-0 flex-1">
@@ -56,6 +63,7 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
       ) : (
         <Link
           to={journeyStepPath(journey.id, next.proverbId)}
+          aria-label={`${startingOut ? 'Start' : 'Next'} in ${journey.title}: step ${nextNumber}, ${next.title}, ${nextProverb.reference}. ${reflected}.`}
           className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3.5 transition-colors hover:border-line-strong"
         >
           <div className="min-w-0 flex-1">
@@ -63,9 +71,11 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
               {journey.title}
               {nudge.kind === 'here' && ` · ${day} was step ${nudge.step} of ${total}`}
             </span>
-            <span className="mt-0.5 block font-medium text-ink">Next: {next.title}</span>
+            <span className="mt-0.5 block font-medium text-ink">
+              {startingOut ? 'Start at the beginning' : 'Next'}: {next.title}
+            </span>
             <span className="block text-xs text-muted">
-              Step {(progress.nextIndex ?? 0) + 1} · {nextProverb.reference}
+              Step {nextNumber} · {nextProverb.reference}
             </span>
             <div className="mt-2">
               <JourneyProgressBar done={progress.doneCount} total={total} compact />

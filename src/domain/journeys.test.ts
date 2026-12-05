@@ -148,19 +148,27 @@ describe('journey nudge on the Done panel', () => {
     expect(n).toMatchObject({ kind: 'continue', journey: { id: 'jr-test' } });
   });
 
+  // Two days of reflection on studies outside both test journeys.
+  const twoDays = [at('prov-1-7', '2026-11-01T09:00:00Z'), at('prov-3-5-6', '2026-11-02T09:00:00Z')];
+
   it('suggests a journey on a focus area, in the order chosen, when none is started', () => {
-    expect(journeyNudge(journeys, [], 'prov-1-7', ['emotions', 'money'])).toMatchObject({ kind: 'suggest', journey: { id: 'jr-other' } });
-    expect(journeyNudge(journeys, [], 'prov-1-7', [])).toMatchObject({ kind: 'suggest', journey: { id: 'jr-test' } });
+    expect(journeyNudge(journeys, twoDays, 'prov-1-7', ['emotions', 'money'])).toMatchObject({ kind: 'suggest', journey: { id: 'jr-other' } });
+    expect(journeyNudge(journeys, twoDays, 'prov-1-7', [])).toMatchObject({ kind: 'suggest', journey: { id: 'jr-test' } });
+  });
+
+  it('suggests nothing on the first day of reflecting', () => {
+    expect(journeyNudge(journeys, [], 'prov-1-7', ['money'])).toBeNull();
+    expect(journeyNudge(journeys, twoDays.slice(0, 1), 'prov-1-7', ['money'])).toBeNull();
   });
 
   it('ignores empty entries and returns nothing once every journey is complete', () => {
     const empty = createEntry({ proverb: getProverb('prov-18-21')!, dailyDate: null, writtenOn: '2026-11-01', now });
-    expect(journeyNudge(journeys, [empty], 'prov-1-7', [])?.kind).toBe('suggest');
+    expect(journeyNudge(journeys, [empty, ...twoDays], 'prov-1-7', [])?.kind).toBe('suggest');
     const all = [...journey.steps, ...other.steps].map((s) => at(s.proverbId, '2026-11-02T09:00:00Z'));
     expect(journeyNudge(journeys, all, 'prov-1-7', [])).toBeNull();
   });
 
   it('works with the shipped journeys for every study', () => {
-    for (const id of STUDY_IDS) expect(journeyNudge(JOURNEYS, [], id, [])).not.toBeNull();
+    for (const id of STUDY_IDS) expect(journeyNudge(JOURNEYS, twoDays, id, [])).not.toBeNull();
   });
 });

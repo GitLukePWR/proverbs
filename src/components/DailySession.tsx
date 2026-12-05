@@ -267,7 +267,7 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
         </ol>
         <p className="mt-3 text-sm text-muted">
           {reflectedThisWeek === 0 ? 'Every day is a fresh start.' : `${reflectedThisWeek} ${reflectedThisWeek === 1 ? 'day' : 'days'} of reflection this week.`}
-          {isToday && complete && ' Come back tomorrow for the next proverb.'}
+          {isToday && complete && (journey ? ' A new proverb arrives tomorrow.' : ' Come back tomorrow for the next proverb.')}
         </p>
       </div>
 
