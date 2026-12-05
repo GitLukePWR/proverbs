@@ -774,4 +774,194 @@ export const SCENARIOS: Scenario[] = [
       'Proverbs 14:30 says a heart at peace gives life, but envy rots the bones. Envy damages the one who carries it far more than the one envied.',
     followUp: 'Who or what do you find yourself comparing yourself to? What is that comparison telling you?',
   },
+  {
+    id: 'sc-rounding-hours',
+    proverbId: 'prov-11-1',
+    topics: ['integrity', 'work', 'money'],
+    title: 'Rounding up the hours',
+    situation:
+      'You freelance for a client who pays by the hour. This week you logged about 31 hours at your desk, though you lost focus for parts of several days. The timesheet is due, and everyone you know rounds up.',
+    question: 'What do you put on the timesheet?',
+    options: [
+      {
+        id: 'a',
+        label: 'Round up to 35.',
+        detail: 'It evens out over time, the client will never check, and you are underpaid anyway.',
+        feedback:
+          'This is common, and the reasons can feel fair: rates are tight and some unbilled work goes unrecorded. But the client is paying for hours you did not work, based on a number they trust you to measure. Small adjustments rarely stay small, and if the client ever compares output with hours, the trust that keeps the work coming is hard to rebuild.',
+      },
+      {
+        id: 'b',
+        label: 'Record what you actually worked.',
+        detail: 'Bill the real hours, and raise your rate openly if it is too low.',
+        feedback:
+          'This costs you a few hours of pay this week. It also means every number you send can be checked and will hold up. If your rate is genuinely too low, the honest fix is to say so and renegotiate, not to correct it quietly through the timesheet. Over time, that reliability is part of what you are selling.',
+      },
+      {
+        id: 'c',
+        label: 'Deduct every lapse in focus.',
+        detail: 'Knock off every lapse in focus, down to about 26 hours, to be safe.',
+        feedback:
+          'This comes from a good instinct and avoids any chance of overcharging. But an honest measure is accurate in both directions. Normal breaks and the ordinary ups and downs of focus are part of paid work, and consistently underbilling out of anxiety can quietly breed resentment or make the work unsustainable. It is worth asking what an honest, ordinary measure would be.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Use a measure you would be happy for the client to see you apply. Record the hours you genuinely worked, treating ordinary breaks the way a fair employer would. If the rate no longer covers your costs, raise it openly. Honest weights cut both ways: no padding, and no punishing yourself either.',
+    connection:
+      'Proverbs 11:1 says a false balance is detestable to Yahweh and accurate weights are his delight. A timesheet is a modern set of scales: the other person trusts that you have measured honestly.',
+    followUp: 'Where in your work do you report a number that someone else simply has to trust?',
+  },
+  {
+    id: 'sc-sure-thing',
+    proverbId: 'prov-14-12',
+    topics: ['decisions', 'humility', 'money'],
+    title: 'The move that feels certain',
+    situation:
+      'You have decided to put most of your savings into opening a café. You have done the sums, and it feels completely right. A friend who has run a small business asks if you have talked it through with anyone who might disagree.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Ask the friend to pick holes in it.',
+        detail: 'Show them the numbers and invite their hardest questions before you sign anything.',
+        feedback:
+          'This is uncomfortable, because it risks hearing that something you love has a flaw. But a sceptic who knows the trade can spot what enthusiasm hides: rent reviews, slow months, how long it takes to break even. If the plan survives, you go ahead with more confidence. If it does not, you have saved far more than a little pride.',
+      },
+      {
+        id: 'b',
+        label: 'Trust your gut and go ahead.',
+        detail: 'You have thought about it for months, and second-guessing will only make you nervous.',
+        feedback:
+          'Conviction matters, and no plan comes with a guarantee. But certainty is a feeling, not evidence. The more you want something, the easier it is to read every number in its favour. Going ahead without testing it means the first honest critique might come from the market, when changing course is much more expensive.',
+      },
+      {
+        id: 'c',
+        label: 'Ask people who will cheer you on.',
+        detail: 'Talk it through with family who are excited for you, to settle your nerves.',
+        feedback:
+          'Encouragement is valuable, and you will need people in your corner. But asking only those who already agree feels like taking advice while really just confirming the decision. It can leave you more confident and no better informed. Their support will matter later; right now, what the plan needs is a test.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Keep your enthusiasm, but test the plan before you commit. Ask someone experienced and honest to look for weaknesses, check how much you could lose, and decide in advance what would make you change course. If it still seems right after honest scrutiny, you will go ahead on firmer ground.',
+    connection:
+      'Proverbs 14:12 warns that a way can seem right and still lead to death in the end. The danger is not obvious foolishness but confident self-deception, so the wise test what feels certain.',
+    followUp: 'What decision are you sure about that you have not yet let anyone question?',
+  },
+  {
+    id: 'sc-after-the-rejection',
+    proverbId: 'prov-24-16',
+    topics: ['discipline', 'emotions'],
+    title: 'The third rejection',
+    situation:
+      'You have just been turned down for a job you really wanted. It is the third rejection this month, and the feedback was vague. Part of you wants to stop applying for a while.',
+    question: 'What do you do next?',
+    options: [
+      {
+        id: 'a',
+        label: 'Stop applying for now.',
+        detail: 'Take a break from job hunting until you feel more confident.',
+        feedback:
+          'Rest can be wise, and repeated rejection is tiring. The risk is that a break with no end date quietly turns into giving up, and confidence rarely returns by itself while you wait. If you need to pause, it helps to set a date to start again and to do something small in the meantime that keeps you moving.',
+      },
+      {
+        id: 'b',
+        label: 'Apply for everything straight away.',
+        detail: 'Send out as many applications as you can this week to prove the rejections wrong.',
+        feedback:
+          'The energy is good, and getting back up quickly matters. But rushing out applications without looking at what went wrong can repeat the same mistakes at a faster pace, and a run of quick rejections can hurt more. Resilience is not only getting up; it is getting up a little wiser each time.',
+      },
+      {
+        id: 'c',
+        label: 'Take stock, then try again.',
+        detail: 'Allow yourself a day to be disappointed, ask for specific feedback, adjust, and apply again.',
+        feedback:
+          'This takes the disappointment seriously without letting it decide what happens next. Asking for specific feedback is awkward, and not everyone will reply, but even one useful answer can change your next application. A short, deliberate pause followed by a concrete step is often what rising again looks like.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Let the disappointment be real, but not final. Give yourself a short pause, look honestly at what you can learn, ask for specific feedback, and set a date to try again. Getting back up is rarely dramatic; it is usually the next small, deliberate step.',
+    connection:
+      'Proverbs 24:16 says the righteous fall seven times and rise again. Falling is not the end of the story; the righteous get back up.',
+    followUp: 'Is there a setback you have been treating as the end of the story? What would one step back up look like?',
+  },
+  {
+    id: 'sc-loan-request',
+    proverbId: 'prov-11-24-25',
+    topics: ['money', 'relationships', 'decisions'],
+    title: 'A friend asks to borrow money',
+    situation:
+      'A close friend is struggling and asks to borrow £600 to cover rent. You could afford it, but it would use most of what you have saved this year, and they have not always repaid small amounts before.',
+    question: 'How do you respond?',
+    options: [
+      {
+        id: 'a',
+        label: 'Lend the full amount.',
+        detail: 'Agree a repayment plan and trust them to keep it.',
+        feedback:
+          'This meets the need fully and shows real trust. It can work well if the repayment plan is realistic and written down. The risk, given their history, is that the loan goes unpaid and the money becomes a quiet strain on the friendship. It is worth asking honestly whether you could live with that outcome.',
+      },
+      {
+        id: 'b',
+        label: 'Give a smaller amount as a gift.',
+        detail: 'Give what you can genuinely afford to lose, say £200, with nothing to repay.',
+        feedback:
+          'This is generous and protects the friendship from debt, because nothing is owed. It may not cover the whole problem, though, so it helps to say plainly what you can do and to think together about other help: a payment plan with the landlord, advice services or other support.',
+      },
+      {
+        id: 'c',
+        label: 'Say no, gently.',
+        detail: 'Explain that you cannot lend money, but offer other help such as working out a budget together.',
+        feedback:
+          'This can be the honest answer if lending would put you at risk or repeat an unhealthy pattern. Practical help can be valuable too. But if you could help without real harm to yourself, it is worth asking honestly whether caution is protecting you or just feels safer.',
+      },
+    ],
+    alignedOptionId: null,
+    wiserPath:
+      'There is no single right answer. Ask what would genuinely help, and what you can give without harm to yourself or the friendship. Then be wise about the form: give only what you could lose without resentment, make any terms clear, and keep the friendship more important than the money.',
+    connection:
+      'Proverbs 11:24–25 says the generous are refreshed while those who hold on too tightly end up poorer. Proverbs also values sound judgement, so generosity and good judgement belong together.',
+    followUp: 'Where might you be holding on more tightly than you need to: money, time or attention?',
+  },
+  {
+    id: 'sc-difficult-neighbour',
+    proverbId: 'prov-25-21-22',
+    topics: ['relationships', 'emotions'],
+    title: 'The neighbour you are at odds with',
+    situation:
+      'Your neighbour complained about you to the council over a fence, and you have not spoken for months. Now you hear they are unwell and struggling to get their shopping.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Leave it to someone else.',
+        detail: 'Others on the street can help, and your neighbour made it clear they want nothing to do with you.',
+        feedback:
+          'This is understandable. The hurt was real, and you are not obliged to fix their week. But it lets the dispute decide how you act when someone is in need. It may also close off the one moment that could change things between you. It is worth asking whether staying away protects you, or simply protects the grudge.',
+      },
+      {
+        id: 'b',
+        label: 'Offer practical help.',
+        detail: 'Leave a note offering to pick up their shopping this week, with no mention of the fence.',
+        feedback:
+          'This is harder than it sounds, because it means acting kindly toward someone who has not apologised. It meets a real need and keeps the offer simple, so they can accept without anyone losing face. It does not settle the fence dispute, and it does not have to. They may say no, but you will have refused to let hostility set the terms.',
+      },
+      {
+        id: 'c',
+        label: 'Help, but raise the dispute.',
+        detail: 'Offer help, and use the chance to sort out the fence while they are more open.',
+        feedback:
+          'Wanting to resolve the conflict is good. But linking help to the dispute can make the kindness feel like leverage, especially while they are unwell and less able to push back. It is usually better to meet the need first and talk about the fence later, when both of you are on an equal footing.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Meet the need simply and safely, with no conditions and no mention of the quarrel. Kindness to an opponent is not weakness or pretending nothing happened. It means their hostility does not decide your behaviour. Where someone has been abusive or unsafe, this never means putting yourself at risk.',
+    connection:
+      'Proverbs 25:21–22 tells us to give food and water to an enemy in need. Kindness that is not deserved can break a cycle of hostility, and the proverb says Yahweh rewards it.',
+    followUp: 'Who is hardest for you to wish well at the moment? What is one small, safe kindness you could show them?',
+  },
 ];
