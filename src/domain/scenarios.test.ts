@@ -81,6 +81,11 @@ describe('scenario library', () => {
       'sc-after-the-rejection',
       'sc-loan-request',
       'sc-difficult-neighbour',
+      'sc-cleaner-pay',
+      'sc-reference-request',
+      'sc-good-enough-report',
+      'sc-commission-mismatch',
+      'sc-something-not-right',
     ];
     expect(SCENARIOS.slice(0, shipped.length).map((s) => s.id)).toEqual(shipped);
   });

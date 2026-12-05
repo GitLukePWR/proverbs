@@ -964,4 +964,194 @@ export const SCENARIOS: Scenario[] = [
       'Proverbs 25:21–22 tells us to give food and water to an enemy in need. Kindness that is not deserved can break a cycle of hostility, and the proverb says Yahweh rewards it.',
     followUp: 'Who is hardest for you to wish well at the moment? What is one small, safe kindness you could show them?',
   },
+  {
+    id: 'sc-cleaner-pay',
+    proverbId: 'prov-14-31',
+    topics: ['justice', 'money'],
+    title: 'The window cleaner’s invoice',
+    situation:
+      'Your window cleaner sends this month’s invoice a few days early, with a note saying his rent is due. Money is a little tight for you too, and you know he is unlikely to chase you if you pay late.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Pay it today.',
+        detail: 'It means moving some money around, but you can cover it without real hardship.',
+        feedback:
+          'This takes his situation seriously and costs you some planning rather than real hardship. It treats prompt payment as a kindness that is in your power to give. It also tells him that his work and his rent matter to you, which builds the kind of trust that makes a working arrangement good for both of you.',
+      },
+      {
+        id: 'b',
+        label: 'Pay on your usual date.',
+        detail: 'That is what you agreed, and paying at the end of the month suits your budget.',
+        feedback:
+          'This keeps to what was agreed, and it is fair. If paying early would genuinely strain you, it may be the sensible choice. A quick message saying when the money will arrive still shows you have noticed his note, and it lets him plan.',
+      },
+      {
+        id: 'c',
+        label: 'Pay a little later than usual.',
+        detail: 'He won’t chase you, and it gives you some breathing room until your own pay arrives.',
+        feedback:
+          'This eases your month, but it does so by relying on the fact that he won’t chase you, at a time when he has told you money is tight. Small delays like this are how people with less margin end up carrying other people’s cash-flow problems.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'If you can pay now without real harm, do. Prompt, fair payment is one of the most practical kindnesses you can offer someone with less margin than you. If you genuinely cannot, pay when agreed and tell him the date, so he is not left guessing.',
+    connection:
+      'Proverbs 14:31 says that oppressing the poor shows contempt for their Maker, while kindness to the needy honours him. Kindness can be as ordinary as paying promptly when you are able to.',
+    followUp: 'Who depends on you being prompt and fair, and might not feel able to say so?',
+  },
+  {
+    id: 'sc-reference-request',
+    proverbId: 'prov-21-3',
+    topics: ['justice', 'integrity'],
+    title: 'The volunteer and the reference',
+    situation:
+      'You serve on your church’s welcome team every Sunday and are known for it. At work this week, a colleague you dislike asks you for a reference. Their work has been solid, but you are tempted to write something lukewarm.',
+    question: 'How do you write it?',
+    options: [
+      {
+        id: 'a',
+        label: 'Write it fairly.',
+        detail: 'Describe their work as it actually is, solid and reliable, setting your feelings aside.',
+        feedback:
+          'This is justice in a small, unseen place. Nobody would praise you for it, and nobody would know if you did otherwise. It gives the colleague what their work deserves, not what your mood allows. Your Sunday service is real devotion, and fairness here belongs alongside it.',
+      },
+      {
+        id: 'b',
+        label: 'Keep it brief and neutral.',
+        detail: 'Confirm their role and dates, without any comment on their work.',
+        feedback:
+          'A brief reference is sometimes standard, and it is not dishonest. But if you would normally say more for someone whose work is this good, cutting it short only for them uses silence to do what a negative word would. It is worth asking whether the format is policy or punishment.',
+      },
+      {
+        id: 'c',
+        label: 'Undersell them a little.',
+        detail: 'Stick to the facts, and leave out the warm words you would use for a friend.',
+        feedback:
+          'This is the trade the proverb refuses: letting good deeds in one place excuse unfairness in another. Faint praise can cost someone a job as surely as criticism. Your Sunday service is real devotion, but it does not balance out a quiet unfairness during the week.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Write what is true about their work, as you would for someone you like. If your dislike has a real cause, deal with it separately and directly. Visible devotion is good; it simply cannot stand in for fairness where no one is watching.',
+    connection:
+      'Proverbs 21:3 says that doing righteousness and justice is more acceptable to Yahweh than sacrifice. Visible devotion matters, but it cannot make up for treating someone unfairly.',
+    followUp: 'Is there a place where your good reputation makes it easier to get away with being unfair?',
+  },
+  {
+    id: 'sc-good-enough-report',
+    proverbId: 'prov-22-29',
+    topics: ['work', 'discipline'],
+    title: 'Good enough to send',
+    situation:
+      'It is 4:30 on Friday. Your report is finished and would pass, but you know the summary is muddled and two charts are hard to read. Nobody would mind if you sent it now.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Send it now.',
+        detail: 'It meets the brief, and you have earned your weekend.',
+        feedback:
+          'Sometimes this is the wiser call: rest matters, and not everything deserves polish. But you have noticed specific, fixable weaknesses, and someone will have to work around them on Monday. Settling for "well enough" every time also limits how much your skill grows.',
+      },
+      {
+        id: 'b',
+        label: 'Spend thirty minutes on the weak spots.',
+        detail: 'Rewrite the summary and fix the two charts, then send it.',
+        feedback:
+          'This is the kind of care that builds real skill: attention to the parts others would skip, in proportion to the task. Thirty minutes is a sensible limit. It makes the work genuinely useful to the reader without turning it into a weekend project.',
+      },
+      {
+        id: 'c',
+        label: 'Send it, and flag the weak spots.',
+        detail: 'Add a note that you will tidy the summary and the two charts on Monday.',
+        feedback:
+          'This is honest about the gaps and protects your weekend. It works if the reader can wait, though they may act on the muddled summary before Monday, and the fixes are quick now while the work is fresh in your mind.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Fix the weaknesses you can already see, within a sensible limit, and then let it go. Skill grows from repeated, proportionate care about details, not from heroic effort or from always stopping at "it will do".',
+    connection:
+      'Proverbs 22:29 pictures someone skilled in their work who ends up serving kings. Skill like that is built from many small choices to do the work well.',
+    followUp: 'Which piece of your work would benefit most from ten more minutes of real care?',
+  },
+  {
+    id: 'sc-commission-mismatch',
+    proverbId: 'prov-28-6',
+    topics: ['integrity', 'money'],
+    title: 'The higher commission',
+    situation:
+      'You sell phone contracts. A customer on a tight budget asks for advice. A premium plan would earn you a large commission and help you hit your target, but a cheaper plan clearly fits how they use their phone.',
+    question: 'Which do you recommend?',
+    options: [
+      {
+        id: 'a',
+        label: 'Recommend the premium plan.',
+        detail: 'It is a good product, and they can always change later.',
+        feedback:
+          'The plan is not bad in itself, but you know it does not fit this customer, and they trusted your advice. Changing later is often harder and costlier than it sounds. This is the kind of slightly crooked gain the proverb ranks below an honest, smaller income.',
+      },
+      {
+        id: 'b',
+        label: 'Show both, and let them decide.',
+        detail: 'Explain each plan fairly, and leave it to them.',
+        feedback:
+          'This respects their choice, but it is incomplete: they asked for advice, and you know which plan fits better. They asked what you would recommend, and a neutral list leaves the judging to the person with less knowledge. Honest advice includes saying plainly what you would choose in their place.',
+      },
+      {
+        id: 'c',
+        label: 'Recommend the cheaper plan.',
+        detail: 'Tell them it suits how they use their phone, even though it costs you commission.',
+        feedback:
+          'This costs you something real, and it may make your target harder this month. It also makes you someone whose advice can be trusted, which is worth more over a working life than any one sale. If targets regularly push against honesty, that is worth raising with your manager.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Recommend what genuinely fits, and accept the cost. Integrity is not proved in easy moments, but when honesty pays less. If a target system keeps rewarding the opposite, say so to someone who can change it.',
+    connection:
+      'Proverbs 28:6 says it is better to be poor and walk in integrity than to be rich and perverse in your ways. The proverb ranks integrity above gain, even when integrity pays less.',
+    followUp: 'Where does your income, or your targets, pull against telling people the plain truth?',
+  },
+  {
+    id: 'sc-something-not-right',
+    proverbId: 'prov-24-11-12',
+    topics: ['justice', 'integrity'],
+    title: 'Something is not right',
+    situation:
+      'A young teenager on your street is often out late on their own, and has asked neighbours for food more than once. Last night you heard shouting from their house again. You do not know the family well, and you are not sure it is your business.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Stay out of it.',
+        detail: 'You might be wrong, and you don’t want to cause trouble for the family.',
+        feedback:
+          'The fear of getting it wrong is understandable, and nobody wants to make false accusations. But staying out of it relies on the hope that someone else will notice. Raising a concern is not an accusation. It hands what you have seen to people trained to judge it.',
+      },
+      {
+        id: 'b',
+        label: 'Talk to the teenager first.',
+        detail: 'Offer them something to eat next time, and ask gently whether they are OK.',
+        feedback:
+          'Kindness and a safe adult to talk to can matter a great deal. But do not promise to keep secrets, and do not question them closely. Whatever they say, or don’t say, it is still worth passing on what you have seen, because one conversation cannot show the whole picture.',
+      },
+      {
+        id: 'c',
+        label: 'Tell someone who can act.',
+        detail: 'Share what you have seen with people trained to look into it.',
+        feedback:
+          'This is the safe, responsible step. You do not need proof or certainty: describing what you have seen lets professionals decide what, if anything, needs to happen. It gives the child the best chance of the right help, without you stepping in alone.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Do not look away, and do not step in alone. Note down what you have seen, then share it. In the UK that means your local council (children’s services, or social work in Scotland) or the NSPCC helpline, and 999 if a child is in immediate danger. You do not need to be certain to raise a concern. Kindness to the child can sit alongside this, never instead of it.',
+    connection:
+      'Proverbs 24:11–12 calls us to rescue those being led away to death, and warns that "we didn’t know" does not hide anything from the one who weighs hearts. Today, rescue usually means telling the right people, not acting alone.',
+    followUp: 'Is there a situation you have been hoping someone else will notice? What is one safe step you could take?',
+  },
 ];
