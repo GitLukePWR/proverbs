@@ -9,9 +9,13 @@ import { AutoTextarea } from './AutoTextarea';
 import { SaveIndicator } from './SaveIndicator';
 import { useToast } from './Toast';
 
-/** A request to start an answer with some text. Applied only if that answer is empty. */
+/**
+ * A request to start an answer with some text, applied only if that answer is
+ * empty. Notes are free-form, so a notes request is added on a new line after
+ * anything already there. Nothing the user wrote is ever replaced.
+ */
 export interface JournalPrefill {
-  key: PromptKey;
+  key: PromptKey | 'notes';
   text: string;
   /** Changes for each new request, so repeated clicks re-focus the field. */
   nonce: number;
@@ -44,14 +48,18 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const sectionRef = useRef<HTMLElement>(null);
   const answersRef = useRef(draft.answers);
   answersRef.current = draft.answers;
-  const { setAnswer } = draft;
+  const notesRef = useRef(draft.notes);
+  notesRef.current = draft.notes;
+  const { setAnswer, setNotes } = draft;
   const [expanded, setExpanded] = useState(false);
   // Worked out once, so clearing an answer never removes the field you're typing in.
   const [startKeys] = useState(() => PROMPT_KEYS.filter((k) => k === 'reflect' || draft.answers[k].trim() || prefill?.key === k));
-  const [startNotes] = useState(() => !!draft.notes.trim());
+  const [startNotes] = useState(() => !!draft.notes.trim() || prefill?.key === 'notes');
+  // A later notes request on a Quick day brings the notes field into view.
+  const [notesRequested, setNotesRequested] = useState(false);
   const showAll = !compact || expanded;
   const visibleKeys = showAll ? PROMPT_KEYS : startKeys;
-  const showNotes = showAll || startNotes;
+  const showNotes = showAll || startNotes || notesRequested;
   const hiddenCount = PROMPT_KEYS.length - visibleKeys.length + (showNotes ? 0 : 1);
 
   const showMore = () => {
@@ -62,16 +70,24 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   };
 
   // Start the requested answer with the given text, but never overwrite what
-  // the user has already written. Either way, bring them to the field.
+  // the user has already written (notes are added to, once). Either way,
+  // bring them to the field.
   useEffect(() => {
     if (!prefill) return;
-    const existing = answersRef.current[prefill.key];
-    const applied = !existing.trim();
-    if (applied) setAnswer(prefill.key, prefill.text);
+    const { key, text } = prefill;
+    const existing = key === 'notes' ? notesRef.current : answersRef.current[key];
+    const applied = key === 'notes' || !existing.trim();
+    // Suggested text is shown, not saved: it is kept once the user writes.
+    if (key === 'notes') {
+      setNotesRequested(true);
+      // Repeat requests (e.g. after switching views) never add the line twice.
+      if (!existing.includes(text.trim())) setNotes(existing.trim() ? `${existing.trimEnd()}\n\n${text}` : text, { save: false });
+    } else if (applied) setAnswer(key, text, { save: false });
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     sectionRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    const field = document.getElementById(`${baseId}-${prefill.key}`) as HTMLTextAreaElement | null;
     window.setTimeout(() => {
+      // Looked up after the render, in case the field has only just been shown.
+      const field = document.getElementById(`${baseId}-${key}`) as HTMLTextAreaElement | null;
       if (!field) return;
       field.focus({ preventScroll: true });
       const end = field.value.length;

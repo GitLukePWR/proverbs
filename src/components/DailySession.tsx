@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, NotebookPen, PenLine, ScrollText } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { fromDateKey } from '../domain/dates';
+import type { Intention } from '../domain/followThrough';
 import {
   isSessionComplete,
   nextStep,
@@ -13,6 +14,7 @@ import {
   type SessionStep,
 } from '../domain/session';
 import type { DailyTime, DateKey, JournalEntry, Proverb } from '../domain/types';
+import { IntentionCheckIn } from './IntentionCheckIn';
 import { ProverbCard } from './ProverbCard';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
 import { MeaningSection, PracticeSection } from './StudySections';
@@ -41,6 +43,10 @@ interface Props {
   /** Record a resumed step without moving focus, so later progress can't change it underfoot. */
   onPinStep: (step: SessionStep) => void;
   onShowFull: () => void;
+  /** A recent Act answer to check in on, shown above today's journal (today only). */
+  intention?: { intention: Intention; dayName: string; followedUp: boolean } | null;
+  /** Start today's notes with a follow-up line. */
+  onFollowUp?: () => void;
 }
 
 const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
@@ -55,7 +61,12 @@ const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if
  * One step at a time, with a clear finish. The full page stays one tap away.
  */
 export function DailySession(props: Props) {
-  const { proverb, entry, date, isToday, editorKey, label, intro, activity, prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull } = props;
+  const { proverb, entry, date, isToday, editorKey, label, intro, activity, prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
+  // Decided once per visit: a check-in already followed up stays away, and one
+  // followed up now stays put (showing it's done) so the journal never jumps
+  // while you type. Hiding it lasts for this visit only; nothing is stored.
+  const [checkInHidden, setCheckInHidden] = useState(() => !!intention?.followedUp);
+  const [followUpAdded, setFollowUpAdded] = useState(false);
   const stepRef = useRef<HTMLDivElement>(null);
   const shownStep = useRef(step);
 
@@ -98,6 +109,23 @@ export function DailySession(props: Props) {
             <PracticeSection proverb={proverb} />
             {activity}
           </>
+        )}
+
+        {step === 'reflect' && intention && onFollowUp && !checkInHidden && (
+          <IntentionCheckIn
+            intention={intention.intention}
+            dayName={intention.dayName}
+            added={followUpAdded}
+            onFollowUp={() => {
+              setFollowUpAdded(true);
+              onFollowUp();
+            }}
+            onHide={() => {
+              setCheckInHidden(true);
+              // The button disappears, so keep focus inside the step.
+              stepRef.current?.focus({ preventScroll: true });
+            }}
+          />
         )}
 
         {step === 'reflect' && (
