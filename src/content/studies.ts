@@ -756,4 +756,187 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one healthy way to process anger you could practise this week?',
     },
   },
+  {
+    id: 'prov-11-1',
+    book: 'Proverbs',
+    chapter: 11,
+    verseStart: 1,
+    topics: ['integrity', 'justice', 'work'],
+    meaning:
+      'Traders once weighed goods on hand scales, and a rigged balance let them cheat customers without a word being spoken. God does not merely dislike this; he finds it detestable, while honest measures delight him. Everyday business honesty is a spiritual matter. Modern versions are quieter: padding an invoice, rounding hours up, or applying one standard to yourself and another to everyone else.',
+    practice:
+      'Check one number you will report today — hours, expenses, a progress update, a price — and make sure it would hold up if the other person saw exactly how you arrived at it.',
+    prompts: {
+      understand: 'Why would something as ordinary as a set of weights matter to God?',
+      reflect: 'Where are you tempted to use one standard for yourself and a different one for others?',
+      act: 'What is one measure in your work or home life you could make more transparent this week?',
+    },
+    context:
+      'Weights were usually stones carried in a bag (16:11). Keeping two different sets, one for buying and one for selling, is condemned in 20:10 and 20:23, and the Law commands honest scales and weights in Leviticus 19:35–36 and Deuteronomy 25:13–16.',
+  },
+  {
+    id: 'prov-14-31',
+    book: 'Proverbs',
+    chapter: 14,
+    verseStart: 31,
+    topics: ['justice', 'money', 'faith'],
+    meaning:
+      'How you treat people with little money or power is how you treat the God who made them. Oppressing the poor shows contempt for their Maker; kindness to the needy honours him. Oppression need not be dramatic. It can look like exploiting someone\'s weak bargaining position, paying late because you can, or building systems that are easy for the comfortable and hard for everyone else.',
+    practice:
+      'Do one concrete kindness for someone in need today: give to a food bank, pay someone promptly and fairly, or ask a neighbour who is struggling what would actually help.',
+    prompts: {
+      understand: 'Why does the proverb link the way we treat the poor with the way we treat God?',
+      reflect: 'Whose dignity is easiest for you to overlook in an ordinary week?',
+      act: 'What is one practical kindness you could offer someone in need this week, without expecting anything back?',
+    },
+    context:
+      'The same link between the poor and their Maker appears in 17:5 and 22:2 ("Yahweh is the maker of them all"). Proverbs grounds care for the poor in creation, not in pity alone.',
+  },
+  {
+    id: 'prov-21-3',
+    book: 'Proverbs',
+    chapter: 21,
+    verseStart: 3,
+    topics: ['justice', 'integrity', 'faith'],
+    meaning:
+      'Doing what is right and fair matters more to God than religious ritual. Sacrifice was central to worship in ancient Israel, so this is a striking claim. The proverb does not dismiss worship; it says worship cannot stand in for how you treat people. It is easy to let visible faithfulness quietly excuse unfairness at work or at home. God looks at the whole life, not only its religious moments.',
+    practice:
+      'Name one way you are faithful in a visible way. Then choose one fair or right action, somewhere less visible, and do it today.',
+    prompts: {
+      understand: 'Why would justice be "more acceptable" than sacrifice, when both were commanded?',
+      reflect: 'Do you ever use good habits or a good reputation to make up for something you know is not right?',
+      act: 'What is one fair thing you could do this week that no one would applaud you for?',
+    },
+    context:
+      'The prophets make the same point in Hosea 6:6 and Micah 6:6–8, and 1 Samuel 15:22 makes a related one about obedience. Jesus quotes Hosea 6:6 in Matthew 9:13 and 12:7.',
+  },
+  {
+    id: 'prov-11-24-25',
+    book: 'Proverbs',
+    chapter: 11,
+    verseStart: 24,
+    verseEnd: 25,
+    topics: ['money', 'relationships'],
+    meaning:
+      'Generosity defies the usual arithmetic. Some give freely and end up richer; others hold on tighter than they should and end up poorer. Whoever waters others will be watered too. This is not a formula for getting rich by giving: Proverbs describes how life usually works, not a guaranteed return. Generous people tend to build trust and friendship, while tight-fisted living tends to shrink a person\'s world.',
+    practice:
+      'Give something small today without calculating what you will get back — time, attention, a meal, a little money — and notice how it feels.',
+    prompts: {
+      understand: 'What does "he who waters shall be watered" suggest about how generosity works?',
+      reflect: 'Where do you hold on "more than is appropriate" — to money, time, credit or praise?',
+      act: 'Who could you "water" this week, and how?',
+    },
+    context:
+      '"The liberal soul shall be made fat" is older English. "Liberal" means generous, and being "made fat" pictured wellbeing and plenty in a world where food was often scarce.',
+  },
+  {
+    id: 'prov-22-29',
+    book: 'Proverbs',
+    chapter: 22,
+    verseStart: 29,
+    topics: ['work', 'discipline'],
+    meaning:
+      'Proverbs observes that real skill often opens doors: a worker so good at their craft ends up serving kings rather than unknown people. The point is not chasing status but taking your work seriously. Skill grows from practice, attention and care for details others skip. It is not always recognised, but whether you write code, cook, teach or care for children, doing the work well is itself a form of wisdom.',
+    practice:
+      'Pick one task today and do it a little better than it strictly needs to be: the extra check, the clearer explanation, the tidier finish.',
+    prompts: {
+      understand: 'Why might skill, rather than ambition, be what brings someone before kings?',
+      reflect: 'Which part of your work or daily responsibilities have you settled into doing "well enough"?',
+      act: 'What is one skill you could deliberately practise for a few minutes each day this week?',
+    },
+    context:
+      'The Hebrew word translated "skilled" also describes Ezra as a skilled scribe in the law of Moses (Ezra 7:6).',
+  },
+  {
+    id: 'prov-24-16',
+    book: 'Proverbs',
+    chapter: 24,
+    verseStart: 16,
+    topics: ['discipline', 'faith', 'emotions'],
+    meaning:
+      'The righteous person here is not someone who is never knocked down. In context, the falls are trouble and attacks from others, and they come seven times, which suggests again and again. Yet the righteous rise each time, while the wicked are brought down by calamity and stay down. The verse is often applied more widely too: setbacks and even failures need not be the end of the story.',
+    practice:
+      'Name one recent setback, then take one small, concrete step that counts as getting up: asking for help, a restart, or a second attempt.',
+    prompts: {
+      understand: 'If not whether they fall, what does the proverb suggest separates the righteous from the wicked?',
+      reflect: 'Is there a fall you have been treating as final?',
+      act: 'What would "rising up again" look like for you this week, in one practical step?',
+    },
+    context:
+      'Verse 16 completes verse 15, which warns the wicked not to lie in wait against the home of the righteous: their attacks will not finish him. In the Bible, "seven" often stands for completeness or for many times.',
+  },
+  {
+    id: 'prov-28-6',
+    book: 'Proverbs',
+    chapter: 28,
+    verseStart: 6,
+    topics: ['integrity', 'money'],
+    meaning:
+      'Proverbs often treats wealth as a blessing and poverty as a hardship, so this comparison is deliberate: a poor person with integrity is better than a rich person whose ways are crooked. Money cannot buy back a compromised character. The proverb does not romanticise poverty; it ranks what matters most. When a deal or shortcut would mean bending the truth, it asks which kind of rich you want to be.',
+    practice:
+      'Before any decision today that involves money, ask: "Would I be comfortable explaining exactly how I gained this?"',
+    prompts: {
+      understand: 'Why might the proverb call the poor person with integrity "better", rather than happier or more successful?',
+      reflect: 'Has the prospect of gain ever pulled you toward something slightly crooked?',
+      act: 'Is there one compromise you could refuse or undo this week, even if it costs you something?',
+    },
+    context:
+      'This is one of several "better than" sayings in Proverbs. 19:1 says almost the same thing, and 15:16–17 and 16:8 make similar comparisons.',
+  },
+  {
+    id: 'prov-24-11-12',
+    book: 'Proverbs',
+    chapter: 24,
+    verseStart: 11,
+    verseEnd: 12,
+    topics: ['justice', 'integrity'],
+    meaning:
+      'This is one of the most urgent commands in Proverbs: rescue people who are being led away to death. It also closes an easy escape route, because God, who weighs hearts, sees past "we didn\'t know". The original setting may have been people facing unjust death or violence. Today it can mean speaking up for someone being harmed, or not looking away when looking would be inconvenient.',
+    practice:
+      'Choose one situation of harm you already know about and take one safe, concrete step: learn the facts, give, speak up, or tell someone who can act, such as a safeguarding lead or the police, rather than stepping in alone.',
+    prompts: {
+      understand: 'Why does the proverb anticipate the excuse "we didn\'t know"?',
+      reflect: 'Is there a situation near you that you would find easier not to know more about? What makes it hard to look?',
+      act: 'What is one way you could stand up for someone vulnerable this week?',
+    },
+    context:
+      'Verse 10 leads in: "If you falter in the time of trouble, your strength is small." The phrase "he who weighs the hearts" echoes 21:2, "Yahweh weighs the hearts."',
+  },
+  {
+    id: 'prov-25-21-22',
+    book: 'Proverbs',
+    chapter: 25,
+    verseStart: 21,
+    verseEnd: 22,
+    topics: ['relationships', 'emotions'],
+    meaning:
+      'If your enemy is hungry or thirsty, meet the need. Kindness to an opponent is not weakness; it refuses to let their hostility decide how you behave. It never means staying in harm\'s way. "Heaping coals of fire on his head" is a puzzling image, often read as the shame that undeserved kindness can stir. However it is read, the proverb ends with Yahweh rewarding this costly kindness.',
+    practice:
+      'Think of someone you are at odds with and do one small, safe good for them today, or simply choose to let go of a wish to get even. If someone has abused you, this does not ask you to contact them or speak well of them.',
+    prompts: {
+      understand: 'What do you think "heaping coals of fire on his head" means, and why?',
+      reflect: 'Who is hardest for you to wish well at the moment?',
+      act: 'What is one safe, practical kindness you could show someone you are at odds with this week?',
+    },
+    context:
+      'Interpreters disagree about the coals image; suggestions include burning shame that leads to repentance and an ancient gesture of contrition. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
+  },
+  {
+    id: 'prov-14-12',
+    book: 'Proverbs',
+    chapter: 14,
+    verseStart: 12,
+    topics: ['decisions', 'humility', 'wisdom'],
+    meaning:
+      'A path can feel completely right and still lead somewhere terrible. The danger is not obvious foolishness but confident self-deception: a plan that makes sense because we want it to. A risky investment, a slow drift away from someone, or a habit that "isn\'t a problem" can look reasonable at every step. Test what seems right against honest counsel and where the path actually ends.',
+    practice:
+      'Take one path you feel sure about and ask someone who will be honest with you: "Where do you think this leads?" Listen without arguing.',
+    prompts: {
+      understand: 'Why might a way that "seems right" be more dangerous than one that is obviously wrong?',
+      reflect: 'Is there a direction in your life you have stopped questioning because it feels right?',
+      act: 'How could you test one current decision against honest counsel this week?',
+    },
+    context:
+      'The same saying appears word for word in 16:25. Repeating it may be the book\'s way of underlining it.',
+  },
 ];

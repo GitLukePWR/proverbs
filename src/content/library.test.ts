@@ -11,6 +11,32 @@ describe('content library', () => {
     expect(new Set(STUDY_IDS).size).toBe(STUDY_IDS.length);
   });
 
+  it('keeps shipped study IDs in their original order (append-only)', () => {
+    // Daily selection and journal entries depend on these IDs and their order.
+    // New studies go at the END; never rename, reorder, remove or reuse one.
+    const shipped = [
+      'prov-3-5-6', 'prov-1-7', 'prov-4-23', 'prov-15-1', 'prov-27-17', 'prov-16-18', 'prov-18-21',
+      'prov-6-6-8', 'prov-10-4', 'prov-10-9', 'prov-11-2', 'prov-12-1', 'prov-12-15', 'prov-12-18',
+      'prov-12-25', 'prov-13-20', 'prov-14-29', 'prov-14-30', 'prov-15-22', 'prov-16-3', 'prov-16-9',
+      'prov-16-32', 'prov-17-17', 'prov-17-22', 'prov-18-13', 'prov-19-11', 'prov-20-5', 'prov-22-1',
+      'prov-22-6', 'prov-22-7', 'prov-25-11', 'prov-25-28', 'prov-26-4-5', 'prov-27-1', 'prov-27-6',
+      'prov-28-13', 'prov-29-25', 'prov-30-8-9', 'prov-31-8-9', 'prov-3-27', 'prov-13-11', 'prov-19-2',
+      'prov-20-22', 'prov-23-4-5', 'prov-29-11',
+      // Batch 1 (2026-12)
+      'prov-11-1', 'prov-14-31', 'prov-21-3', 'prov-11-24-25', 'prov-22-29', 'prov-24-16', 'prov-28-6',
+      'prov-24-11-12', 'prov-25-21-22', 'prov-14-12',
+    ];
+    expect(STUDY_IDS.slice(0, shipped.length)).toEqual(shipped);
+  });
+
+  it('phrases every reflection prompt as a question', () => {
+    for (const s of STUDIES) {
+      for (const key of ['understand', 'reflect', 'act'] as const) {
+        expect(s.prompts[key].trim().endsWith('?'), `${s.id} ${key} prompt`).toBe(true);
+      }
+    }
+  });
+
   it('uses IDs that match their references', () => {
     for (const s of STUDIES) expect(s.id).toBe(referenceId(s));
   });
