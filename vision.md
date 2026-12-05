@@ -1,8 +1,8 @@
 # Wize — Product Vision & Autonomous Development Strategy
 
-> **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, roadmap and next action, and **must be updated** whenever work is completed or priorities change. Part C is the operating mandate: how to choose, build, validate and report work.
+> **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, a record of what has shipped and open owner decisions, and **must be updated** whenever work is completed. There is no roadmap: each run chooses its own work (§13). Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-05 (commit `066bdc4`, after R5 and PR #6). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
+> Last reviewed: 2026-12-05 (commit `066bdc4`, after PR #6). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
 
 > **North star in one line:** a daily wisdom app people open because it genuinely helps them, would pay for without hesitation, and admire for its craft.
 
@@ -24,9 +24,9 @@
 7. Current-state assessment
 8. Differentiation opportunities
 9. Free and premium hypothesis
-10. Roadmap
+10. What has shipped
 11. Future iOS direction
-12. Current priorities, blockers and next action
+12. Owner direction and open decisions
 
 **Part C — Operating mandate**
 13. Autonomous, branch-based workflow
@@ -95,7 +95,7 @@ The concrete standard for design and motion is §6.1.
 
 - **Polish over complexity.** Refining an existing journey until it is excellent usually beats adding a new one. Prefer fewer, finished, beautiful things.
 - **Value and craft reinforce each other.** A valuable feature shipped rough does not meet the bar. Nor does a beautiful screen with no reason to exist.
-- **Claude decides the path.** This document defines the destination and the standard. Each run independently finds the highest-impact opportunity against these outcomes (§13, §15). It may recommend changing the roadmap in Part B when the evidence says so.
+- **Claude decides the path.** This document defines the destination and the standard. Each run independently finds the highest-impact opportunity against these outcomes (§13, §15). There is no roadmap to follow.
 
 ## 2. Platform strategy: web first, iOS later
 
@@ -123,9 +123,9 @@ The web app is where the product is designed and proven. It is not the end produ
 - **Content** — studies, explanations, scenarios, exercises, prompts, journeys.
 - **Domain logic and data models** — the pure rules in `domain/` and `content/`.
 
-**Web-only infrastructure** (PWA install, icons, service worker, bundle size, browser-storage workarounds, web CI tooling) is **not** roadmap work. Do it only when it fixes a real bug, data loss or a broken journey, or when a product feature needs it. Keep it small.
+**Web-only infrastructure** (PWA install, icons, service worker, bundle size, browser-storage workarounds, web CI tooling) is **not** a run's main work. Do it only when it fixes a real bug, data loss or a broken journey, or when a product feature needs it. Keep it small.
 
-The first three completed items (R1–R3: backup/restore, PNG icons, branch CI) were mostly web-only. They are useful, but they must not set the pattern. Ask of every task: *"Will an iPhone user of Wize feel this?"* If not, it is not the next task.
+The first completed items (backup/restore, PNG icons, branch CI) were mostly web-only. They are useful, but they must not set the pattern. Ask of every task: *"Will an iPhone user of Wize feel this?"* If not, it is not the next task.
 
 ## 3. Business model and value proposition
 
@@ -256,20 +256,20 @@ Measured against §5.1. Each is confirmed by reading the code, not by user resea
 
 | # | Gap | Evidence | Impact |
 | --- | --- | --- | --- |
-| G1 | ~~Today is one long scrolling document with no session structure or finish.~~ **Largely resolved by R4** (guided session with a Done screen). | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
-| G2 | ~~**No personalisation; onboarding is a single info panel.**~~ **Largely resolved by R5** (focus areas and daily time). | PR #1 added a skippable welcome panel (`WelcomePanel`, `welcomeDismissed` preference). It asks nothing. `Preferences` has no focus areas or daily time; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience. |
+| G1 | ~~Today is one long scrolling document with no session structure or finish.~~ **Largely resolved** by the guided daily session. | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
+| G2 | ~~**No personalisation; onboarding is a single info panel.**~~ **Largely resolved** by onboarding and personalisation (focus areas and daily time). | PR #1 added a skippable welcome panel (`WelcomePanel`, `welcomeDismissed` preference). It asks nothing. `Preferences` has no focus areas or daily time; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience. |
 | G3 | **Only one kind of exercise.** | Wisdom in Action (choose 1 of 3) is the only interactive activity; studies are read-only. | Learning is mostly reading. Little active recall or practice. |
 | G4 | **No structured progression.** | Studies and scenarios are flat lists in Explore; topics are filters only. | No path, no "what's next", no sense of progress through material. |
 | G5 | **Little review or continuity.** | No resurfacing of past entries; the "Act" answer is never revisited; progress is a single streak number in the header. | Users don't see their growth; past reflections lose value. |
 | G6 | **Content is thin for daily use.** | 55 studies (cycle repeats every 55 days); 30 scenarios cover 30 studies, so 25 studies have none. | Long-term users meet repeats within two months; exercises and journeys need more material. |
 
-### 7.3 Web-only technical notes (not roadmap work; fix only if they cause a real problem)
+### 7.3 Web-only technical notes (fix only if they cause a real problem)
 
 | # | Note | Status |
 | --- | --- | --- |
-| T1 | Restore/backup, storage persistence | Done (R1). Follow-up "last backup" reminder not planned. |
-| T2 | PNG app icons for home-screen install | Done (R2). |
-| T3 | Branch CI | Done (R3). No lint step. |
+| T1 | Restore/backup, storage persistence | Done. Follow-up "last backup" reminder not planned. |
+| T2 | PNG app icons for home-screen install | Done. |
+| T3 | Branch CI | Done. No lint step. |
 | T4 | Single 577 kB JS bundle | Done (PR #2): lazy screens and a vendor chunk; main chunk about 148 kB; no build warning. |
 | T5 | Fixed service-worker cache name (`wize-v1`) | Open. Users see the previous version for one load after a deploy. |
 | T6 | No committed browser journey tests | Open. Add a journey test when building a new flow (e.g. the daily session), not as a standalone task. |
@@ -328,111 +328,25 @@ Test every premium candidate against these questions:
 
 **Prerequisites before any payment work:** a validated premium value proposition with enough premium content to justify it; a decision on accounts and sync; legal/privacy pages; platform requirements (App Store in-app purchase rules for iOS). **Do not build payments, paywalls or entitlements to show progress.**
 
-## 10. Roadmap
+## 10. What has shipped
 
-Priority key: **P0** critical (data loss, security, broken core journey) · **P1** next · **P2** soon · **P3** later. Status: `todo` · `in progress` · `done (commit)`.
+There is **no roadmap**. Each run decides what to build next using its own judgement against §1.1, §6.1 and §15 (owner direction, 2026-12-05). This section is a record of past work. It is not a plan, and its order implies no priority. It exists so runs don't repeat work and can see known limitations.
 
-### Done (web foundation)
+**Product**
+- **Guided daily session** (`d3a78cd`): Read → Practise → Reflect → Done, with a step indicator, a Done panel and a Monday–Sunday rhythm. Progress is derived from existing data, the step is kept in the URL, and a one-page view is available.
+  - Known limitations: the tomorrow teaser is generic; focus moves to the step region, not a heading; there is no committed browser journey test; it has not been tested on a real iPhone.
+- **Onboarding and personalisation** (`5d322fd`): an intro, then up to 3 focus areas, then a daily time (Quick, Standard or Deep). Both are editable in Settings. The daily proverb leans toward the focus areas two days in three. Quick shows one reflection question first; Deep opens the background and links the chapter.
+  - Known limitations: changing focus changes today's proverb unless it has already been reflected on; the onboarding day may be a whole-library day; Deep adds little.
+- **First-run welcome** (PR #1): it has since become the onboarding above.
 
-- **R1. Backup and restore** — done (`e0484cd`). Settings → Your data: full backup file, restore with preview and merge, storage persistence request.
-- **R2. PNG app icons** — done (`9666edc`).
-- **R3. Branch CI** — done (`9666edc`).
-- **Bundle split and in-app error screen** — done (PR #2, `eb095fb`). Recorded as T4.
+**Content**
+- 55 studies: the original 45, plus batch 1 in PR #3, weighted to justice, integrity, money and work.
+- 30 Wisdom in Action scenarios: 20 original, plus PRs #5 and #6. 25 studies still have no scenario.
 
-These were mainly web-only (§2.1). Details are in git history.
-
-### Done (product)
-
-- **First-run welcome panel** — done (PR #1, `ae78940`). Extended by R5 into the one onboarding flow.
-- **Content batch 1** — done (PR #3, `e5516ce`). 10 studies added (45 → 55), weighted to justice, integrity, money and work. Part of R9.
-
-### Horizon 1 — The daily core loop (now)
-
-#### R4. Guided daily session — P1 · done, first slice (commit "Add guided daily session (R4)")
-- **Problem:** G1. Today is one long page with no structure or finish.
-- **Rationale:** the daily session is the habit. A short, guided flow with a clear end is the single biggest step toward the §5.1 bar, and its design carries straight to iOS.
-- **Expected outcome:** opening Wize leads to a 3–5 minute session that feels like an app, not a web page, and ends with a satisfying "done for today".
-- **Acceptance criteria:**
-  - Today opens a step-by-step session: **Read** (proverb + In Today's Words) → **Practise** (Wisdom in Action, or Live It Today when there is no scenario) → **Reflect** (one prompt first; more optional) → **Done**.
-  - A progress indicator shows the steps. Back and Next move between steps; the user can leave and return to the same step that day.
-  - The Done screen shows what was completed, the gentle rhythm (days reflected this week), and a teaser for tomorrow. Subtle motion; respects reduced motion.
-  - "Read the full study" keeps the current full page available for depth.
-  - Reflection still autosaves through the existing journal; no data change for existing entries. Session progress is derived from existing data or stored in a new versioned document.
-  - Past days still work (Looking back).
-  - Session logic (steps, completion, resume) lives in `domain/` with unit tests. Keyboard and screen-reader friendly; focus moves to each step's heading.
-  - Checked at 375px and desktop, light and dark. Add one browser journey test for the session (T6).
-- **Dependencies:** none.
-- **Risks:** losing depth for engaged users → keep "read in full". Regressing autosave → reuse `ReflectionJournal` and `useReflectionDraft` unchanged.
-- **Delivered:**
-  - `domain/session.ts`: the steps, completion rule (a written reflection), resume step and weekly rhythm. 7 unit tests.
-  - `components/DailySession.tsx`: step indicator, one step at a time, Back/Next, and a Done panel with what was done, a Monday–Sunday rhythm and calm habit wording.
-  - Step and view are kept in the URL (replaced, not pushed). A resumed step is pinned straight away, so the first autosave can't swap Reflect for Done. `?view=full` keeps the old one-page view, with the daily journal, and carries across days.
-  - Moving past Read closes the first-run welcome. The Wisdom in Action hand-off opens Reflect with the starter text.
-  - Checked in Chromium at 375px and 1366px, light and dark. No console errors, no horizontal overflow. An independent review found 11 issues, all fixed and re-verified.
-- **Not yet done (next slices):**
-  - ~~Reflect still shows all three prompts.~~ Done in R5: Quick days show one prompt first.
-  - The tomorrow teaser is a generic "come back tomorrow" line, not a topic preview.
-  - Focus moves to the step region, not a heading.
-  - No committed browser journey test (T6). It needs a new dev dependency and a browser install in CI, which is web-only tooling under §2.1.
-  - Not tested on a real iPhone.
-
-#### R5. Onboarding and personalisation — P1 · done, first slice (commit "R5: focus areas and daily time")
-- **Problem:** G2.
-- **Outcome:** a new user picks what they want help with (2–3 focus areas from the existing topics) and a daily time (2, 5 or 10 minutes). Wize explains the daily session and that data stays private. Under a minute, skippable.
-- **Acceptance:** choices stored in preferences (backward compatible); daily selection prefers focus topics without breaking determinism or the no-repeat rule (unit tested); choices editable in Settings; the session length follows the time choice (e.g. 2 min skips optional prompts).
-- **Dependencies:** R4 (the onboarding introduces the session).
-- **Starting point:** the existing `WelcomePanel` (PR #1). Extend or replace it so there is one introduction, not two. Its Read → Try → Reflect copy should match the R4 session steps.
-- **Delivered:**
-  - Preferences gain `focusTopics` (up to 3) and `dailyTime` (Quick, Standard or Deep). Both are sanitised, backward compatible, with no version bump. Backup restore compares topics as a set.
-  - `domain/personalise.ts`: two days in three come from the focus pool and the third from the whole library. It is deterministic, with no repeat within 3 days (it replays the previous 21 days). With no focus it is identical to the old rotation. Tested over 1,500 days and several focus sets; the reviewer swept all 298 topic combinations.
-  - The welcome is now intro → focus areas → daily time, all skippable; × keeps choices made so far. Settings → Your daily practice edits both.
-  - Quick: Reflect shows one question, plus anything already written, with "More questions and notes". Deep: Background open, and a chapter link on Done.
-  - Checked in Chromium at 375px and 1366px, light and dark. An independent review found 9 issues (3 should-fix); all fixed except the two noted below.
-- **Not yet done:**
-  - Changing focus changes today's proverb unless a reflection pins it (the Settings copy says so). Pinning on first view would need a new stored document.
-  - The day you onboard may be a whole-library day, so your first proverb may not match your focus.
-  - Deep is light: no extra content beyond the background and chapter link.
-  - Not tested on a real iPhone.
-
-#### R6. Practice exercises — P1 · todo
-- **Problem:** G3.
-- **Outcome:** each session's Practise step can use more than one activity type, so learning is active.
-- **Acceptance:** at least two new exercise types built from existing study data (e.g. "Which proverb fits this situation?" and "Complete the proverb"), with explanatory feedback; content-integrity tests; exercise results stored in a versioned document; no right/wrong labels for judgement calls.
-- **Dependencies:** R4.
-
-#### R15. Premium polish foundation — P1 · todo
-- **Problem:** Outcome 2. The app is clean and consistent, but it is not yet "built by a $100m company". Motion is minimal: steps, screens and completion swap instantly or nearly so. The design tokens have no motion scale. Hero moments, such as finishing the day and the first open, have no special craft.
-- **Outcome:** a motion and visual foundation that every later feature reuses, applied first to the daily session, the screen that matters most.
-- **Acceptance:**
-  - Motion tokens (durations, easings) in `src/index.css`, with a reduced-motion fallback.
-  - Step-to-step and screen-to-screen transitions without layout shift.
-  - A crafted "done for today" moment.
-  - Press, focus and hover states that are consistent across buttons, chips and cards.
-  - A type and spacing audit of Today, with fixes.
-  - Before/after screenshots at 375px and 1366px, light and dark, and every §6.1 check passed.
-- **Dependencies:** none. It can run before, after or between R6 and R8; Claude chooses on impact.
-
-### Horizon 2 — Progression, review and depth
-
-- **R7. Journeys** (P2): themed paths of 5–10 proverbs with a visible map, start/continue from Today and Explore, and a closing reflection. Built from existing studies first.
-- **R8. Review and continuity** (P2): yesterday's "Act" commitment as a check-in; "on this day" resurfacing; a short review exercise on previously studied proverbs; a progress view (studied, explored, journeys, commitments kept). No guilt wording.
-- **R9. Content growth** (P2, continuous; studies batch 1 done, 55 studies; scenarios batches 1–2 done, 30 scenarios): studies toward 120+, scenarios and exercises for every study, journey content, and optional "common misreading" / "limits" fields. Batches of ~10 with review; append-only IDs.
-
-### Horizon 3 — Differentiation
-
-- **R10. Personal themes and yearly review**, computed on-device from the user's own choices and entries (P3).
-- **R11. AI-assisted reflection** — deferred until privacy, consent and cost are decided by the owner.
-
-### Horizon 4 — Commercial readiness (blocked on decisions)
-
-- **R12.** Write the premium value proposition and validate it (owner decision).
-- **R13.** Decide on accounts and encrypted sync: cost, privacy model, provider.
-- **R14.** Privacy policy and terms pages.
-- Only then: entitlements and payments.
-
-### Horizon 5 — iOS readiness (does not interrupt web work)
-
-See §11. No iOS build until the owner explicitly authorises it.
+**Web foundation** (mostly web-only, §2.1)
+- Backup and restore (`e0484cd`).
+- PNG app icons and branch CI (`9666edc`).
+- Bundle split and in-app error screen (PR #2).
 
 ### Long-term advantage
 
@@ -446,38 +360,32 @@ Keep doing (cheap, already in place):
 - Storage behind `KeyValueStore`; versioned, sanitised documents.
 - Platform adapters in `platform/` (share, download, theme).
 - Journal entries that snapshot their Scripture and prompts.
-- A versioned backup format (R1) — this becomes the migration path from web to native.
+- A versioned backup format — this becomes the migration path from web to native.
 
 Considerations for when iOS starts (not now):
 
 - Choose the implementation strategy then, on evidence. The README's Capacitor plan is one option, **not a decision**. A SwiftUI app reusing the content JSON and a ported domain layer is another.
 - Native-only capabilities: local notifications, widgets, Face ID lock, iCloud/Keychain, App Store in-app purchase rules.
-- Data migration from web users via the backup file (R1).
+- Data migration from web users via the backup file.
 - App Store review: privacy nutrition label, Scripture licence statement, subscription disclosure.
 
 Do not migrate the current app or add native-only abstractions to prepare for this.
 
-## 12. Current priorities, blockers and next action
+## 12. Owner direction and open decisions
 
-**Owner direction (2026-12-05):** every run moves Wize toward the two outcomes in §1.1: a genuinely valuable product people will pay for, and a world-class, polished experience. Substance over feature count, polish over complexity. Web app now; everything is built so it carries to iOS (§2.1).
+**Owner direction (2026-12-05):**
+- Every run moves Wize toward the two outcomes in §1.1: a genuinely valuable product people will pay for, and a world-class, polished experience. Substance over feature count; polish over complexity.
+- Web app now, with everything built so it carries to iOS (§2.1).
+- There is no roadmap and no queued "next task". Each run assesses the product afresh and chooses the highest-impact work itself (§13, §15).
 
-**Recently completed:**
-- PR #6: 5 scenarios, 30 total.
-- R5 first slice: focus areas, daily time and onboarding.
-- R4 first slice: the guided daily session.
-- Earlier: PRs #1–#5.
-
-**Strongest candidates now.** Claude picks one using §15 and may pick something else with stated evidence.
-1. **R15. Premium polish foundation** (Outcome 2). The core loop now exists. Making it feel exceptional is likely the biggest perceived-quality jump, and every later feature then inherits the motion and visual system.
-2. **R6. Practice exercises** (Outcome 1). This makes the Practise step active for every study, including the 25 without a scenario (G3, G6).
-3. **R8. Review and continuity** (Outcome 1). This gives a non-guilt reason to return tomorrow (G5), and it is the clearest early premium candidate.
-
-Then: R7 (journeys), and R9 content batches between features.
-
-**Open blockers and decisions for the owner:**
+**Open decisions for the owner** (runs must not decide these):
 - Audience and faith framing (§1, §7.4).
-- Whether cloud sync/accounts are ever wanted (affects R13 and premium).
-- Real-device iOS Safari testing needs a physical device or a cloud device service (not available in cloud sessions).
+- Whether cloud sync or accounts are ever wanted (this affects premium).
+- The premium value proposition and pricing, before any payment work (§9).
+- Privacy policy and terms pages, before any public launch or payment work.
+- Any AI processing of journal content (§4, §14).
+
+**Known blockers:** real-device iOS Safari testing needs a physical device or a cloud device service. Neither is available in cloud sessions.
 
 ---
 
@@ -487,9 +395,9 @@ Then: R7 (journeys), and R9 content batches between features.
 
 At the start of each development session where this file exists:
 
-1. **Understand the current state.** Run `git status`, read recent `git log`, check open branches, and read Part B. Check whether roadmap items marked `todo` are already done in code.
+1. **Understand the current state.** Run `git status`, read recent `git log`, check open branches, read Part B and recent `notes/` files. Know what has shipped (§10) so you don't repeat it.
 2. **Assess the product against the two outcomes.** Use the app, not only the code: run it, take screenshots at 375px and desktop, and walk the core journeys (first run, today's session, journal, explore). Note where it falls short of §1.1 and §6.1, and where a user would get the most extra value.
-3. **Find the highest-impact opportunity.** Use §15 to score candidates. §12 lists strong candidates, but it is not a mandate: choose differently when the evidence says so, and say why. Critical bugs, data-loss risks, security issues and serious accessibility failures come first. Do not choose web-only infrastructure as a session's main task (§2.1).
+3. **Find the highest-impact opportunity.** Generate your own candidates from what you saw. Do not rely on any list in this file. Score them with §15 and pick the one with the highest impact. Critical bugs, data-loss risks, security issues and serious accessibility failures come first. Do not choose web-only infrastructure as a session's main task (§2.1).
 4. **State the rationale.** In one to three lines: which outcome this moves, what problem it solves, why it is the highest-impact choice now, and what you rejected.
 5. **Check dependencies and risks.** Effort, regression risk, evidence for the change.
 6. **Create a feature branch.** Use the branch the session names, if any. Otherwise `feat/<short-description>` or `fix/<short-description>` from an up-to-date `main`.
@@ -500,7 +408,7 @@ At the start of each development session where this file exists:
    - no console errors, overflow or layout shift.
 9. **Review.** For user-facing changes, use an independent reviewer that hasn't seen your reasoning. Judge correctness, accessibility and privacy, and also craft: would a demanding designer at a top consumer-app company sign this off? Would a user value it enough to pay?
 10. **Fix what the change broke.** Re-run validation.
-11. **Update documentation.** Mark roadmap status with the commit, update §7 and §12, and update README if behaviour or architecture changed. *Exception:* improvement runs (the `improvement-run` skill) must not edit this file; they record status in their own `notes/` file instead (see §17).
+11. **Update documentation.** Add the work to §10 with its commit and any known limitations, update §7 if the assessment changed, and update README if behaviour or architecture changed. *Exception:* improvement runs (the `improvement-run` skill) must not edit this file; they record status in their own `notes/` file instead (see §17).
 12. **Report.** What changed and why, validation results (pass/fail, honestly), limitations, and the recommended next task.
 
 One excellent, complete, polished improvement per session beats many shallow ones.
@@ -517,7 +425,7 @@ One excellent, complete, polished improvement per session beats many shallow one
 - No speculative changes to privacy, data handling or (future) authentication.
 - No broad rewrites when a targeted fix works. No framework migration. No iOS build until authorised.
 - Content: never rename or reuse study/scenario IDs; append new studies to the end of `STUDIES`; Scripture text comes only from the translation file; commentary stays labelled as interpretation. Only add translations whose licence permits redistribution.
-- Do not repeat completed work. Check git history and roadmap status first.
+- Do not repeat completed work. Check git history and §10 first.
 - If blocked (credentials, infrastructure, approvals, tools), complete safe preparatory work, document the blocker in §12, and name the smallest next step.
 
 ## 15. Prioritisation framework
@@ -558,7 +466,7 @@ Apply in proportion to the change's size and risk.
 - [ ] `npm run typecheck`, `npm test` and `npm run build` pass; new logic has tests.
 - [ ] Any new dependency is justified in the commit message.
 - [ ] Privacy and security implications considered.
-- [ ] This file (§7, §10 status, §12) and README are accurate.
+- [ ] This file (§7, §10, §12) and README are accurate.
 - [ ] The branch contains only the intended work.
 - [ ] Known limitations are documented.
 
@@ -566,7 +474,7 @@ Apply in proportion to the change's size and risk.
 
 - Part A changes only when the owner changes the direction.
 - Part B changes every session that completes or reprioritises work. Mark items `done (<commit>)`, then move them to a short "Recently completed" note or delete them once they no longer guide decisions.
-- **Improvement runs never edit this file.** They record what they did, and any roadmap status changes, in their own `notes/YYYY-MM-DD-HHMM-*.md` file. The owner, or an interactive session the owner asks, folds those notes into Part B after the PRs are merged. Interactive sessions should read recent `notes/` files as well as Part B before choosing work.
-- Keep the roadmap short: the next 3–5 items in detail, everything else as one line.
+- **Improvement runs never edit this file.** They record what they did, and anything shipped, in their own `notes/YYYY-MM-DD-HHMM-*.md` file. The owner, or an interactive session the owner asks, folds those notes into Part B after the PRs are merged. Interactive sessions should read recent `notes/` files as well as Part B before choosing work.
+- Do not add a roadmap, a priority queue or a "next task" here. Runs choose their own work. §10 records only what has shipped, briefly.
 - Record new evidence (bugs, measurements, owner decisions) in §7 with its source.
 - Operational instructions belong in `CLAUDE.md`; product strategy belongs here. Do not duplicate between them.
