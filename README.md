@@ -8,7 +8,7 @@ It is a static React app: no backend, no accounts, no analytics, no environment 
 
 ## Features
 
-- **Today**: a deterministic daily proverb, its meaning, a practice, tailored reflection prompts and an autosaving journal. Step back through previous days to revisit their proverbs and entries.
+- **Today**: a short guided session (**Read → Practise → Reflect → Done**) built around a deterministic daily proverb: its meaning, a practice, Wisdom in Action, tailored reflection prompts and an autosaving journal. The Done screen shows what you did and a gentle Monday–Sunday rhythm (no streak to lose). Your place is kept in the URL, and **Show today as one page** gives the full study on one page. Step back through previous days to revisit their proverbs and entries.
 - **First-run welcome**: a new visitor sees one short, skippable panel on Today explaining the daily ritual (read → try → reflect) and that reflections stay on the device, with a link to backup settings. It appears below the date, never in front of the proverb, and closes for good when started or closed. Anyone who has already reflected, saved a proverb or explored a scenario never sees it; restoring an older backup never brings it back.
 - **Wisdom in Action**: a short interactive scenario on the Today screen. Read a realistic situation, choose one of three plausible responses, then see how it might play out, compare the alternatives, read the linked Scripture and an explanation of the connection, and optionally take a follow-up question into your journal. There are 20 curated scenarios; progress is saved and can be revisited from Explore.
 - **Journal**: every reflection, newest first, with search, month/proverb filters, editing and deletion (with confirmation).

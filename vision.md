@@ -186,7 +186,7 @@ Measured against §5.1. Each is confirmed by reading the code, not by user resea
 
 | # | Gap | Evidence | Impact |
 | --- | --- | --- | --- |
-| G1 | **Today is one long scrolling document with no session structure or finish.** | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
+| G1 | ~~Today is one long scrolling document with no session structure or finish.~~ **Largely resolved by R4** (guided session with a Done screen). | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
 | G2 | **No personalisation; onboarding is a single info panel.** | PR #1 added a skippable welcome panel (`WelcomePanel`, `welcomeDismissed` preference). It asks nothing. `Preferences` has no focus areas or daily time; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience. |
 | G3 | **Only one kind of exercise.** | Wisdom in Action (choose 1 of 3) is the only interactive activity; studies are read-only. | Learning is mostly reading. Little active recall or practice. |
 | G4 | **No structured progression.** | Studies and scenarios are flat lists in Explore; topics are filters only. | No path, no "what's next", no sense of progress through material. |
@@ -278,7 +278,7 @@ These were mainly web-only (§2.1). Details are in git history.
 
 ### Horizon 1 — The daily core loop (now)
 
-#### R4. Guided daily session — P1 · todo · **next**
+#### R4. Guided daily session — P1 · done, first slice (commit "Add guided daily session (R4)")
 - **Problem:** G1. Today is one long page with no structure or finish.
 - **Rationale:** the daily session is the habit. A short, guided flow with a clear end is the single biggest step toward the §5.1 bar, and its design carries straight to iOS.
 - **Expected outcome:** opening Wize leads to a 3–5 minute session that feels like an app, not a web page, and ends with a satisfying "done for today".
@@ -293,6 +293,18 @@ These were mainly web-only (§2.1). Details are in git history.
   - Checked at 375px and desktop, light and dark. Add one browser journey test for the session (T6).
 - **Dependencies:** none.
 - **Risks:** losing depth for engaged users → keep "read in full". Regressing autosave → reuse `ReflectionJournal` and `useReflectionDraft` unchanged.
+- **Delivered:**
+  - `domain/session.ts`: the steps, completion rule (a written reflection), resume step and weekly rhythm. 9 unit tests.
+  - `components/DailySession.tsx`: step indicator, one step at a time, Back/Next, and a Done panel with what was done, a Monday–Sunday rhythm and calm habit wording.
+  - Step and view are kept in the URL (replaced, not pushed). A resumed step is pinned straight away, so the first autosave can't swap Reflect for Done. `?view=full` keeps the old one-page view, with the daily journal, and carries across days.
+  - Moving past Read closes the first-run welcome. The Wisdom in Action hand-off opens Reflect with the starter text.
+  - Checked in Chromium at 375px and 1366px, light and dark. No console errors, no horizontal overflow. An independent review found 11 issues, all fixed and re-verified.
+- **Not yet done (next slices):**
+  - Reflect still shows all three prompts; the plan was one prompt first, others optional. Best done with R5's daily-time choice.
+  - The tomorrow teaser is a generic "come back tomorrow" line, not a topic preview.
+  - Focus moves to the step region, not a heading.
+  - No committed browser journey test (T6). It needs a new dev dependency and a browser install in CI, which is web-only tooling under §2.1.
+  - Not tested on a real iPhone.
 
 #### R5. Onboarding and personalisation — P1 · todo
 - **Problem:** G2.
@@ -356,17 +368,16 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 **Owner direction (2026-12-05):** focus on usability, features and content that make Wize better than Duolingo and carry to the iOS app (§2.1, §5.1). Web-only infrastructure is not roadmap work.
 
-**Recently completed:** PR #1 (welcome panel), PR #2 (bundle split, error screen), PR #3 (10 new studies), PR #4 (queue review and R4 research in `notes/2026-12-05-1000-queue-review-and-r4-research.md`).
+**Recently completed:** R4 first slice, the guided daily session. Before that: PR #5 (5 new scenarios, 25 total), PR #1 (welcome panel), PR #2 (bundle split, error screen), PR #3 (10 new studies) and PR #4 (queue review and research).
 
-**Next recommended task: R4 — Guided daily session.** A first slice and supporting research are in the PR #4 notes file.
+**Next recommended task: R5 — Onboarding and personalisation.**
 
 Why:
-- It is the core loop users repeat every day, and today it has no structure or finish (G1).
-- It is the foundation for onboarding (R5), new exercises (R6), journeys (R7) and review (R8).
-- Its design and session logic transfer directly to iOS.
-- It needs no new dependencies and reuses the existing journal and scenario components.
+- R4 gives the day a shape; R5 makes it personal (G2). Users pick focus areas and a daily time, and the daily proverb leans toward their focus.
+- It can absorb the welcome panel (one introduction, not two) and deliver R4's remaining slice: a short "2-minute" day that shows one prompt first.
+- The choices and selection logic are pure domain code, so they carry to iOS.
 
-Then: R5 (onboarding and personalisation), then R6 (practice exercises).
+Then: R6 (practice exercises), then R8 (review and continuity).
 
 **Open blockers and decisions for the owner:**
 - Audience and faith framing (§1, §7.4).

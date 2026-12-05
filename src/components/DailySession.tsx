@@ -1,0 +1,272 @@
+import { ArrowLeft, ArrowRight, Check, CircleCheck, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { fromDateKey } from '../domain/dates';
+import {
+  isSessionComplete,
+  nextStep,
+  previousStep,
+  SESSION_PROGRESS_STEPS,
+  SESSION_STEP_LABELS,
+  weekRhythm,
+  type SessionProgress,
+  type SessionStep,
+} from '../domain/session';
+import type { DateKey, JournalEntry, Proverb } from '../domain/types';
+import { ProverbCard } from './ProverbCard';
+import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
+import { MeaningSection, PracticeSection } from './StudySections';
+
+interface Props {
+  proverb: Proverb;
+  entry: JournalEntry | undefined;
+  date: DateKey;
+  today: DateKey;
+  isToday: boolean;
+  editorKey: string;
+  label: string;
+  intro: ReactNode;
+  /** Wisdom in Action for the day, if there is one. */
+  activity?: ReactNode;
+  prefill: JournalPrefill | null;
+  step: SessionStep;
+  /** False when the step was worked out from progress rather than chosen (no step in the URL yet). */
+  stepPinned: boolean;
+  progress: SessionProgress;
+  /** Days with a written reflection, for the weekly rhythm. */
+  activeDays: DateKey[];
+  onStepChange: (step: SessionStep) => void;
+  /** Record a resumed step without moving focus, so later progress can't change it underfoot. */
+  onPinStep: (step: SessionStep) => void;
+  onShowFull: () => void;
+}
+
+const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
+  read: 'Read slowly, then see what it means today.',
+  practise: 'Turn it into something you could actually do.',
+  reflect: 'A line or two is plenty. It saves as you type.',
+};
+
+/**
+ * Today as a short guided session: Read → Practise → Reflect → Done.
+ * One step at a time, with a clear finish. The full page stays one tap away.
+ */
+export function DailySession(props: Props) {
+  const { proverb, entry, date, isToday, editorKey, label, intro, activity, prefill, step, stepPinned, progress, onStepChange, onPinStep, onShowFull } = props;
+  const stepRef = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(step);
+
+  // A resumed step is pinned straight away. Otherwise the first autosave on
+  // Reflect would mark the day done and swap the journal out mid-sentence.
+  useEffect(() => {
+    if (!stepPinned) onPinStep(step);
+  }, [stepPinned, step, onPinStep]);
+
+  // When the step changes (not on first show), start it at the top and move
+  // focus to it, so keyboard and screen-reader users land in the new content.
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    stepRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  const index = SESSION_PROGRESS_STEPS.indexOf(step as (typeof SESSION_PROGRESS_STEPS)[number]);
+  const stepName = step === 'done' ? 'Finished' : `Step ${index + 1} of ${SESSION_PROGRESS_STEPS.length}: ${SESSION_STEP_LABELS[step]}`;
+
+  return (
+    <div className="animate-rise mx-auto max-w-[44rem]">
+      {intro}
+      <StepIndicator step={step} progress={progress} onStepChange={onStepChange} />
+
+      <div ref={stepRef} tabIndex={-1} role="region" aria-label={stepName} className="mt-5 space-y-6 outline-none md:mt-6 md:space-y-8">
+        {step !== 'done' && <p className="px-1 text-sm text-muted">{STEP_HINTS[step]}</p>}
+
+        {step === 'read' && (
+          <>
+            <ProverbCard proverb={proverb} label={label} />
+            <MeaningSection proverb={proverb} />
+          </>
+        )}
+
+        {step === 'practise' && (
+          <>
+            <PracticeSection proverb={proverb} />
+            {activity}
+          </>
+        )}
+
+        {step === 'reflect' && (
+          <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={date} prefill={prefill} anchorId="today-journal" />
+        )}
+
+        {step === 'done' && <DonePanel {...props} />}
+
+        {step !== 'done' && (
+          <nav aria-label="Session" className="flex items-center justify-between gap-3 border-t border-line pt-5">
+            {step === 'read' ? (
+              <span />
+            ) : (
+              <button type="button" className="btn-quiet" onClick={() => onStepChange(previousStep(step))}>
+                <ArrowLeft size={16} aria-hidden /> Back
+              </button>
+            )}
+            <button type="button" className="btn-primary" onClick={() => onStepChange(nextStep(step))}>
+              {step === 'reflect' && progress.reflected ? (
+                <>
+                  Finish <Check size={16} aria-hidden />
+                </>
+              ) : (
+                <>
+                  Next: {SESSION_STEP_LABELS[nextStep(step)]} <ArrowRight size={16} aria-hidden />
+                </>
+              )}
+            </button>
+          </nav>
+        )}
+      </div>
+
+      <p className="mt-8 text-center">
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-muted hover:text-forest hover:underline" onClick={onShowFull}>
+          <ScrollText size={15} aria-hidden /> Show {isToday ? 'today' : 'this day'} as one page
+        </button>
+      </p>
+    </div>
+  );
+}
+
+/** Three labelled steps. Finished steps are ticked; any step can be opened directly. */
+function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; progress: SessionProgress; onStepChange: (step: SessionStep) => void }) {
+  const current = SESSION_PROGRESS_STEPS.indexOf(step as (typeof SESSION_PROGRESS_STEPS)[number]);
+  // Read is done once you've moved past it; Practise and Reflect only when actually done.
+  const finished = (s: (typeof SESSION_PROGRESS_STEPS)[number]) =>
+    s === 'read' ? step === 'done' || current > 0 : s === 'practise' ? progress.practised : progress.reflected;
+
+  return (
+    <nav aria-label="Session steps">
+      <ol className="flex gap-2">
+        {SESSION_PROGRESS_STEPS.map((s) => {
+          const isCurrent = s === step;
+          const done = finished(s);
+          return (
+            <li key={s} className="flex-1">
+              <button
+                type="button"
+                onClick={() => onStepChange(s)}
+                aria-current={isCurrent ? 'step' : undefined}
+                aria-label={`${SESSION_STEP_LABELS[s]}${done ? ', done' : ''}`}
+                className="group flex min-h-11 w-full flex-col justify-center gap-1.5 rounded-lg px-1 text-left"
+              >
+                <span
+                  className={`h-1.5 w-full rounded-full transition-colors duration-300 ${
+                    isCurrent ? 'bg-forest' : done ? 'bg-sage-deep' : 'bg-line-strong group-hover:bg-muted/60'
+                  }`}
+                  aria-hidden
+                />
+                <span className={`flex items-center gap-1 text-xs font-medium ${isCurrent ? 'text-forest' : 'text-muted'}`}>
+                  {done && <Check size={12} className="text-sage-deep" aria-hidden />}
+                  {SESSION_STEP_LABELS[s]}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function DonePanel({ proverb, date, today, isToday, progress, activeDays, onStepChange }: Props) {
+  const complete = isSessionComplete(progress);
+  const week = weekRhythm(activeDays, date, today);
+  const reflectedThisWeek = week.filter((d) => d.reflected).length;
+
+  return (
+    <section aria-labelledby="session-done" className="card px-6 py-7 text-center md:px-10 md:py-9">
+      <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${complete ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-muted'}`}>
+        {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={26} aria-hidden />}
+      </span>
+      <h2 id="session-done" className="mt-4 font-serif text-[1.7rem] leading-tight text-forest md:text-[2rem]">
+        {complete ? (isToday ? 'Done for today' : 'Done for this day') : 'One step to go'}
+      </h2>
+      <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted">
+        {complete
+          ? `You spent time with ${proverb.reference} and put it into your own words.`
+          : 'A line or two of reflection completes the day. It doesn’t need to be polished.'}
+      </p>
+
+      <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm" aria-label="What you did">
+        <DoneItem done>Read {proverb.reference}</DoneItem>
+        <DoneItem done={progress.practised} optional>
+          Practised it in Wisdom in Action
+        </DoneItem>
+        <DoneItem done={progress.reflected}>Wrote a reflection</DoneItem>
+      </ul>
+
+      <div className="mt-7 border-t border-line pt-6">
+        <h3 className="eyebrow">This week</h3>
+        <ol className="mt-3 flex justify-center gap-2">
+          {week.map((d, i) => (
+            <li key={d.date} className="flex flex-col items-center gap-1">
+              <span
+                className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs ${
+                  d.reflected
+                    ? 'border-sage-deep bg-sage-deep text-cream'
+                    : d.upcoming
+                      ? 'border-dashed border-faint text-faint'
+                      : 'border-muted text-muted'
+                } ${d.date === date ? 'ring-2 ring-forest/40 ring-offset-2 ring-offset-paper' : ''}`}
+                aria-hidden
+              >
+                {d.reflected ? <Check size={14} /> : WEEKDAY_INITIALS[i]}
+              </span>
+              <span className="sr-only">
+                {fromDateKey(d.date).toLocaleDateString(undefined, { weekday: 'long' })}: {d.reflected ? 'reflected' : d.upcoming ? 'to come' : 'no reflection'}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-sm text-muted">
+          {reflectedThisWeek === 0 ? 'Every day is a fresh start.' : `${reflectedThisWeek} ${reflectedThisWeek === 1 ? 'day' : 'days'} of reflection this week.`}
+          {isToday && complete && ' Come back tomorrow for the next proverb.'}
+        </p>
+      </div>
+
+      <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:justify-center">
+        {complete ? (
+          <button type="button" className="btn-quiet" onClick={() => onStepChange('reflect')}>
+            <PenLine size={16} aria-hidden /> Review your reflection
+          </button>
+        ) : (
+          <button type="button" className="btn-primary" onClick={() => onStepChange('reflect')}>
+            <PenLine size={16} aria-hidden /> Write a reflection
+          </button>
+        )}
+        <Link to="/journal" className="btn-quiet">
+          <NotebookPen size={16} aria-hidden /> Your journal
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function DoneItem({ done, optional = false, children }: { done: boolean; optional?: boolean; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2.5">
+      <span
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done ? 'bg-sage-deep text-cream' : 'border border-muted'}`}
+        aria-hidden
+      >
+        {done && <Check size={12} />}
+      </span>
+      <span className={done ? 'text-ink' : 'text-muted'}>
+        {children}
+        {!done && optional && <span className="text-faint"> (optional)</span>}
+        <span className="sr-only">{done ? ', done' : ', not yet'}</span>
+      </span>
+    </li>
+  );
+}

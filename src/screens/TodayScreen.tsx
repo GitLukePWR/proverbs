@@ -1,7 +1,8 @@
-import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, PenLine, Signpost } from 'lucide-react';
+import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
+import { DailySession } from '../components/DailySession';
 import { ProverbStudyView } from '../components/ProverbStudyView';
 import type { JournalPrefill } from '../components/ReflectionJournal';
 import { WelcomePanel } from '../components/WelcomePanel';
@@ -11,10 +12,27 @@ import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
 import { isEntryEmpty } from '../domain/journal';
+import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
+
+interface ViewPatch {
+  step?: SessionStep;
+  full?: boolean;
+  /** Forget the chosen step, so the session resumes from progress. */
+  resume?: boolean;
+}
+
+function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
+  const next = new URLSearchParams(prev);
+  if (patch.resume) next.delete('step');
+  if (patch.step) next.set('step', patch.step);
+  if (patch.full === true) next.set('view', 'full');
+  if (patch.full === false) next.delete('view');
+  return next;
+}
 
 const scenarioCache = new Map<string, ReturnType<typeof getDailyScenario>>();
 /** Selection is pure, so cache it rather than recomputing on every render. */
@@ -30,6 +48,7 @@ function getDailyScenarioMemo(date: string, proverbId: string) {
 
 export function TodayScreen() {
   const params = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const today = useToday();
   const prefs = usePreferences();
   const entries = useJournalEntries();
@@ -68,6 +87,17 @@ export function TodayScreen() {
   const editorKey = `daily-${date}-${proverb.id}`;
   const { scenario, matchesProverb } = getDailyScenarioMemo(date, proverb.id);
   const scenarioProverb = matchesProverb ? proverb : getProverb(scenario.proverbId, prefs.translationId);
+  const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
+  const progress = { reflected, practised: !!scenarioProgress[scenario.id] };
+
+  // The guided session is the default. The step and the one-page view live in
+  // the URL (replaced, not pushed), so a refresh keeps your place and Back
+  // still leaves Today in one step. With no step given, resume where you are.
+  const fullPage = searchParams.get('view') === 'full';
+  const stepParam = searchParams.get('step');
+  const step: SessionStep = isSessionStep(stepParam) ? stepParam : resumeStep(progress);
+  const setView = (patch: ViewPatch) => setSearchParams((prev) => patchView(prev, patch), { replace: true, preventScrollReset: true });
+  const pinStep = (s: SessionStep) => setView({ step: s });
 
   const activity = scenarioProverb && (
     <WisdomInAction
@@ -76,43 +106,53 @@ export function TodayScreen() {
       proverb={scenarioProverb}
       context={matchesProverb ? 'today' : 'today-other'}
       isToday={isToday}
-      onRevisitProverb={() =>
-        matchesProverb ? scrollToElement(`proverb-${proverb.id}`, { focus: true }) : navigate(`/proverb/${scenario.proverbId}`)
-      }
-      onReflect={() =>
-        matchesProverb
-          ? setPrefill({ key: 'reflect', text: journalStarter(scenario), nonce: Date.now(), editorKey })
-          : navigate(`/proverb/${scenario.proverbId}`, { state: { reflectOnScenario: scenario.id } })
-      }
+      onRevisitProverb={() => {
+        if (!matchesProverb) navigate(`/proverb/${scenario.proverbId}`);
+        else if (fullPage) scrollToElement(`proverb-${proverb.id}`, { focus: true });
+        else setView({ step: 'read' });
+      }}
+      onReflect={() => {
+        if (!matchesProverb) {
+          navigate(`/proverb/${scenario.proverbId}`, { state: { reflectOnScenario: scenario.id } });
+          return;
+        }
+        setPrefill({ key: 'reflect', text: journalStarter(scenario), nonce: Date.now(), editorKey });
+        if (!fullPage) setView({ step: 'reflect' });
+      }}
     />
   );
 
-  const dismissWelcome = () => {
+  const closeWelcome = () => {
     setWelcomeOpen(false);
     try {
       services.preferences.update({ welcomeDismissed: true });
     } catch {
       // Storage unavailable: it stays closed for this visit, which is all we can do.
     }
-    // The panel's buttons disappear, so hand focus to the proverb it introduced.
-    scrollToElement(`proverb-${proverb.id}`, { focus: true });
   };
 
-  const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
+  const dismissWelcome = () => {
+    closeWelcome();
+    // The panel's buttons disappear, so hand focus to the proverb it introduced.
+    if (fullPage || step === 'read') scrollToElement(`proverb-${proverb.id}`, { focus: true });
+    else setView({ step: 'read' });
+  };
+
   const previous = addDays(date, -1);
   const next = addDays(date, 1);
-  const nextHref = next === today ? '/' : `/day/${next}`;
+  const keepView = fullPage ? '?view=full' : '';
+  const nextHref = (next === today ? '/' : `/day/${next}`) + keepView;
 
   const intro = (
     <div className="mb-6 md:mb-8">
       <div className="flex items-center justify-between gap-3">
         <p className="eyebrow">{isToday ? 'Today' : 'Looking back'}</p>
         <nav aria-label="Change day" className="-mr-1 flex items-center gap-1">
-          <Link to={`/day/${previous}`} className="icon-btn" aria-label={`Previous day, ${formatLongDate(previous)}`}>
+          <Link to={`/day/${previous}${keepView}`} className="icon-btn" aria-label={`Previous day, ${formatLongDate(previous)}`}>
             <ChevronLeft size={20} aria-hidden />
           </Link>
           {!isToday && (
-            <Link to="/" className="btn-quiet">
+            <Link to={`/${keepView}`} className="btn-quiet">
               Today
             </Link>
           )}
@@ -130,28 +170,69 @@ export function TodayScreen() {
       <h1 className="font-serif text-[1.9rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.4rem]">
         <time dateTime={date}>{formatLongDate(date)}</time>
       </h1>
-      {/* Shortcuts double as the day's completion status. */}
-      <nav aria-label="On this page" className="mt-4 flex gap-2">
-        <Shortcut
-          target={`wisdom-${scenario.id}`}
-          icon={<Signpost size={16} aria-hidden />}
-          label="Wisdom in Action"
-          done={!!scenarioProgress[scenario.id]}
-          doneLabel="explored"
-        />
-        <Shortcut
-          target="today-journal"
-          icon={reflected ? <CircleCheck size={16} className="text-sage-deep" aria-hidden /> : <PenLine size={16} aria-hidden />}
-          label={reflected ? 'Reflected' : 'Reflect'}
-          done={reflected}
-          doneLabel={isToday ? 'written today' : 'written'}
-          hideCheck={reflected}
-        />
-      </nav>
+      {/* Shortcuts double as the day's completion status. Only the one-page view needs them. */}
+      {fullPage && (
+        <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-2">
+          <Shortcut
+            target={`wisdom-${scenario.id}`}
+            icon={<Signpost size={16} aria-hidden />}
+            label="Wisdom in Action"
+            done={!!scenarioProgress[scenario.id]}
+            doneLabel="explored"
+          />
+          <Shortcut
+            target="today-journal"
+            icon={reflected ? <CircleCheck size={16} className="text-sage-deep" aria-hidden /> : <PenLine size={16} aria-hidden />}
+            label={reflected ? 'Reflected' : 'Reflect'}
+            done={reflected}
+            doneLabel={isToday ? 'written today' : 'written'}
+            hideCheck={reflected}
+          />
+          <button type="button" onClick={() => setView({ full: false, resume: true })} className="btn-quiet">
+            <ListChecks size={16} aria-hidden /> Guided session
+          </button>
+        </nav>
+      )}
       {/* After the page heading, so headings stay in order for screen readers. */}
       {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={dismissWelcome} />}
     </div>
   );
+
+  const label = isToday ? 'Proverb of the day' : 'Proverb for this day';
+  // A day counts when a reflection was written on it (as for the header's streak)
+  // or written for it (a past day's session), so a finished day is always ticked.
+  const activeDays = entries.filter((e) => !isEntryEmpty(e)).flatMap((e) => (e.dailyDate ? [e.writtenOn, e.dailyDate] : [e.writtenOn]));
+
+  if (!fullPage) {
+    return (
+      <DailySession
+        key={date}
+        proverb={proverb}
+        entry={dayEntry}
+        date={date}
+        today={today}
+        isToday={isToday}
+        editorKey={editorKey}
+        label={label}
+        intro={intro}
+        activity={activity}
+        prefill={prefill?.editorKey === editorKey ? prefill : null}
+        step={step}
+        progress={progress}
+        activeDays={activeDays}
+        stepPinned={isSessionStep(stepParam)}
+        onPinStep={pinStep}
+        onStepChange={(s) => {
+          // Moving on from Read means the user has started, so the welcome has done its job.
+          if (welcomeOpen && s !== 'read') closeWelcome();
+          // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
+          if (s !== 'reflect') setPrefill(null);
+          setView({ step: s });
+        }}
+        onShowFull={() => setView({ full: true })}
+      />
+    );
+  }
 
   return (
     <ProverbStudyView
@@ -162,7 +243,7 @@ export function TodayScreen() {
       journalAnchorId="today-journal"
       activity={activity}
       prefill={prefill?.editorKey === editorKey ? prefill : null}
-      label={isToday ? 'Proverb of the day' : 'Proverb for this day'}
+      label={label}
       intro={intro}
     />
   );
