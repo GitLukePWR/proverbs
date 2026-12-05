@@ -7,7 +7,10 @@ import { LIBRARY_EDITIONS, STUDY_IDS } from './library';
  * proverb for dates already shown, so this list only ever grows: add each
  * new edition here in the same change that adds it to LIBRARY_EDITIONS.
  */
-const MERGED_EDITIONS = [{ size: 55, from: '1970-01-01' }];
+const MERGED_EDITIONS = [
+  { size: 55, from: '1970-01-01' },
+  { size: 63, from: '2026-12-08' },
+];
 
 describe('library editions', () => {
   it('put every study in the daily rotation, growing in order', () => {

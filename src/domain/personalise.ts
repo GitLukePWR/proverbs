@@ -68,6 +68,23 @@ const WARM_UP_DAYS = 21;
 /** Two days in three come from the focus pool; the third keeps the wider library in view. */
 const isFocusDay = (date: DateKey) => dayNumber(date) % 3 !== 2;
 
+const focusCache = new WeakMap<readonly RotationSegment[], WeakMap<readonly string[], RotationSegment[]>>();
+
+/** The focus pool's own segments, cached so their transition cycles are computed once. */
+function focusSegments(library: readonly RotationSegment[], focusIds: readonly string[]): RotationSegment[] {
+  let byFocus = focusCache.get(library);
+  if (!byFocus) focusCache.set(library, (byFocus = new WeakMap()));
+  let focus = byFocus.get(focusIds);
+  if (!focus) {
+    focus = library.map(({ start, items }) => {
+      const inEdition = new Set(items);
+      return { start, items: focusIds.filter((id) => inEdition.has(id)) };
+    });
+    byFocus.set(focusIds, focus);
+  }
+  return focus;
+}
+
 /**
  * The daily proverb, leaning toward the user's focus areas.
  *
@@ -93,10 +110,7 @@ export function selectPersonalDailyId(
   editions: readonly LibraryEdition[] = [{ size: ids.length, from: FIRST_EDITION_FROM }],
 ): string {
   const library = librarySegments(ids, editions);
-  const focus: RotationSegment[] = library.map(({ start, items }) => {
-    const inEdition = new Set(items);
-    return { start, items: focusIds.filter((id) => inEdition.has(id)) };
-  });
+  const focus = focusSegments(library, focusIds);
   // A pool too small to stay fresh, or as big as the library, falls back to the whole library.
   const usable = focus.map((f, i) => f.items.length >= MIN_FOCUS_POOL && f.items.length < (library[i]?.items.length ?? 0));
   const usableOn = (day: DateKey) => usable[segmentIndex(library, dayNumber(day))] === true;

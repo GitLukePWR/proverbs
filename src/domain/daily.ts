@@ -193,9 +193,23 @@ export function rotationFrom(segments: readonly RotationSegment[], date: DateKey
   return [...order.slice(position), ...order.slice(0, position), ...rest];
 }
 
-/** Rotation segments for a library that grows by editions. IDs beyond the last edition are left out. */
+const segmentsCache = new WeakMap<readonly LibraryEdition[], WeakMap<readonly string[], RotationSegment[]>>();
+
+/**
+ * Rotation segments for a library that grows by editions. IDs beyond the last
+ * edition are left out. The result is cached per (ids, editions) pair, so the
+ * transition-cycle cache (keyed on the segments array) is reused across calls
+ * instead of being rebuilt for every date.
+ */
 export function librarySegments(ids: readonly string[], editions: readonly LibraryEdition[]): RotationSegment[] {
-  return editions.map((edition, i) => ({ start: i === 0 ? 0 : dayNumber(edition.from), items: ids.slice(0, edition.size) }));
+  let byIds = segmentsCache.get(editions);
+  if (!byIds) segmentsCache.set(editions, (byIds = new WeakMap()));
+  let segments = byIds.get(ids);
+  if (!segments) {
+    segments = editions.map((edition, i) => ({ start: i === 0 ? 0 : dayNumber(edition.from), items: ids.slice(0, edition.size) }));
+    byIds.set(ids, segments);
+  }
+  return segments;
 }
 
 export function selectDailyId(ids: readonly string[], date: DateKey): string {

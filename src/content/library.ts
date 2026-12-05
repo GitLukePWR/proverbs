@@ -42,7 +42,11 @@ export const STUDY_IDS: readonly string[] = STUDIES.map((s) => s.id);
  * only. Never edit or remove an existing edition; `editions.test.ts` checks
  * this list.
  */
-export const LIBRARY_EDITIONS: readonly LibraryEdition[] = [{ size: 55, from: '1970-01-01' }];
+export const LIBRARY_EDITIONS: readonly LibraryEdition[] = [
+  { size: 55, from: '1970-01-01' },
+  // Batch 2 (PR #8): 8 studies join the daily rotation from this date.
+  { size: 63, from: '2026-12-08' },
+];
 
 export function getProverb(id: string, translationId?: TranslationId): Proverb | undefined {
   const study = studyById.get(id);
