@@ -1,15 +1,37 @@
 import { Navigate, RouterProvider, createHashRouter } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { ToastProvider } from './components/Toast';
-import { ChapterScreen } from './screens/ChapterScreen';
-import { ExploreScreen } from './screens/ExploreScreen';
-import { JournalEntryScreen } from './screens/JournalEntryScreen';
-import { JournalScreen } from './screens/JournalScreen';
+import { warmUp, withRetry } from './platform/chunkLoad';
 import { NotFoundScreen } from './screens/NotFoundScreen';
-import { ProverbScreen } from './screens/ProverbScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
+import { RouteErrorScreen } from './screens/RouteErrorScreen';
 import { TodayScreen } from './screens/TodayScreen';
-import { WisdomScreen } from './screens/WisdomScreen';
+
+/*
+ * Today is in the main bundle so the daily proverb appears without waiting.
+ * Every other screen is a separate file, fetched when first opened. The router
+ * finishes loading a screen before it navigates, so the current screen stays
+ * in place meanwhile (with a thin progress bar if it takes a moment).
+ * `warmUpScreens` fetches them all in the background after the first load, so
+ * they open instantly and the service worker caches them for offline use.
+ */
+const loaders = {
+  journal: () => import('./screens/JournalScreen').then((m) => ({ Component: m.JournalScreen })),
+  journalEntry: () => import('./screens/JournalEntryScreen').then((m) => ({ Component: m.JournalEntryScreen })),
+  explore: () => import('./screens/ExploreScreen').then((m) => ({ Component: m.ExploreScreen })),
+  chapter: () => import('./screens/ChapterScreen').then((m) => ({ Component: m.ChapterScreen })),
+  proverb: () => import('./screens/ProverbScreen').then((m) => ({ Component: m.ProverbScreen })),
+  wisdom: () => import('./screens/WisdomScreen').then((m) => ({ Component: m.WisdomScreen })),
+  settings: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsScreen })),
+};
+
+const screens = Object.fromEntries(
+  Object.entries(loaders).map(([name, load]) => [name, withRetry(load)]),
+) as typeof loaders;
+
+/** Called once from `main.tsx`, next to the service worker registration. */
+export function warmUpScreens(): void {
+  warmUp(Object.values(loaders));
+}
 
 /**
  * Hash-based routing (`/#/journal`) works on GitHub Pages without server
@@ -20,22 +42,38 @@ import { WisdomScreen } from './screens/WisdomScreen';
 const router = createHashRouter([
   {
     element: <AppShell />,
+    // Last resort for errors in the shell itself; screen errors are handled below.
+    errorElement: <RouteErrorScreen standalone />,
+    // Shown only while a directly opened screen (e.g. a bookmarked
+    // /#/settings) loads for the first time; normally a few milliseconds.
+    hydrateFallbackElement: <AppShellFallback />,
     children: [
-      { index: true, element: <TodayScreen /> },
-      { path: 'day/:date', element: <TodayScreen /> },
-      { path: 'journal', element: <JournalScreen /> },
-      { path: 'journal/:id', element: <JournalEntryScreen /> },
-      { path: 'explore', element: <ExploreScreen /> },
-      { path: 'explore/chapter/:chapter', element: <ChapterScreen /> },
-      { path: 'proverb/:id', element: <ProverbScreen /> },
-      { path: 'wisdom/:id', element: <WisdomScreen /> },
-      // Saved now lives inside Explore; keep the old address working.
-      { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },
-      { path: 'settings', element: <SettingsScreen /> },
-      { path: '*', element: <NotFoundScreen /> },
+      {
+        // Errors render inside the shell, so navigation stays usable.
+        errorElement: <RouteErrorScreen />,
+        children: [
+          { index: true, element: <TodayScreen /> },
+          { path: 'day/:date', element: <TodayScreen /> },
+          { path: 'journal', lazy: screens.journal },
+          { path: 'journal/:id', lazy: screens.journalEntry },
+          { path: 'explore', lazy: screens.explore },
+          { path: 'explore/chapter/:chapter', lazy: screens.chapter },
+          { path: 'proverb/:id', lazy: screens.proverb },
+          { path: 'wisdom/:id', lazy: screens.wisdom },
+          // Saved now lives inside Explore; keep the old address working.
+          { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },
+          { path: 'settings', lazy: screens.settings },
+          { path: '*', element: <NotFoundScreen /> },
+        ],
+      },
     ],
   },
 ]);
+
+/** A blank page in the app's background colour, so a cold deep link never flashes white. */
+function AppShellFallback() {
+  return <div className="min-h-dvh bg-cream" aria-busy="true" />;
+}
 
 export function App() {
   return (
