@@ -1154,4 +1154,232 @@ export const SCENARIOS: Scenario[] = [
       'Proverbs 24:11–12 calls us to rescue those being led away to death, and warns that "we didn’t know" does not hide anything from the one who weighs hearts. Today, rescue usually means telling the right people, not acting alone.',
     followUp: 'Is there a situation you have been hoping someone else will notice? What is one safe step you could take?',
   },
+  {
+    id: 'sc-nobody-checking',
+    proverbId: 'prov-6-6-8',
+    topics: ['work', 'discipline'],
+    title: 'Nobody is checking',
+    situation:
+      'You work from home and set your own pace. A big quarterly report is due in three weeks. Today is quiet, nothing is urgent, and no one would notice if you spent the afternoon on easy jobs.',
+    question: 'How do you use the afternoon?',
+    options: [
+      {
+        id: 'a',
+        label: 'Make a start on the report.',
+        detail: 'Spend an hour or two outlining it and gathering what you will need, while things are calm.',
+        feedback:
+          'This is the less exciting choice: nothing forces it, and no one will notice it today. But calm days are when preparation costs least. A rough outline now shows you what is missing while there is still time to ask for it, and turns a looming deadline into steady, manageable work.',
+      },
+      {
+        id: 'b',
+        label: 'Clear the easy jobs first.',
+        detail: 'Answer emails and tidy up small tasks. The report can start next week, when it feels pressing.',
+        feedback:
+          'This feels productive, and small tasks do need doing. But it lets the deadline, not you, decide when the real work starts. Next week will have its own interruptions, and the report may end up squeezed into the final days, with no room left to think, ask questions or fix problems.',
+      },
+      {
+        id: 'c',
+        label: 'Coast for the afternoon.',
+        detail: 'You have earned some slack, and you work better under pressure anyway.',
+        feedback:
+          'Rest matters, and a lighter afternoon is not a failing. If you need a break, take it openly and on purpose. The risk is the belief that pressure is when you do your best work, when often it is just when you finally start. The work still gets done, but with less care and more stress than it needed.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Use quiet time for the work that will matter later. Block a short session for the report, aim for one small first milestone, and decide when the next session will be. Then enjoy the easy jobs, or a proper break, without the report hanging over you. Self-motivation is often less about willpower than about starting before you have to.',
+    connection:
+      'Proverbs 6:6–8 points to the ant, which has no overseer yet provides its food in summer and gathers it at harvest. The lesson is foresight that does not wait for someone to make you.',
+    followUp: 'What is one piece of future work you could start while things are still quiet?',
+  },
+  {
+    id: 'sc-rushed-repairs',
+    proverbId: 'prov-10-4',
+    topics: ['work', 'money', 'discipline'],
+    title: 'The bike that came back',
+    situation:
+      'You repair bikes at weekends for extra income. Lately you have been rushing jobs, replying to messages days late and skipping the bookkeeping. A regular customer mentions that her bike came back with the brakes still rubbing.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Apologise and fix that one bike.',
+        detail: 'Sort the brakes for free, then carry on as before.',
+        feedback:
+          'Putting the mistake right quickly is good, and she will likely appreciate it. But it treats the complaint as bad luck rather than a signal. If the rushing, late replies and skipped records continue, more small slips will follow, and work that relies on word of mouth can fade quietly before you notice why.',
+      },
+      {
+        id: 'b',
+        label: 'Fix it, then reset how you work.',
+        detail: 'Put the bike right, then take fewer jobs so each one gets proper attention.',
+        feedback:
+          'This costs something now: fewer jobs may mean less money for a few weeks. But it deals with the pattern, not just the symptom. Careful work and prompt replies are what usually bring customers back and send their friends your way, and up-to-date records show you what the work actually earns.',
+      },
+      {
+        id: 'c',
+        label: 'Take on more jobs to keep the income up.',
+        detail: 'Money has been tight, so squeeze in extra work at weekends and in the evenings.',
+        feedback:
+          'When money is tight, more work can look like the only answer, and sometimes it is. But adding volume to a routine that is already slipping usually multiplies the mistakes. Rushed jobs can cost more in redos and reputation than they bring in, so the extra hours may not leave you better off.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Put the customer’s bike right first, without excuses. Then look honestly at what has slipped and why: too many jobs, too little time, or fading interest. Set a number of jobs you can do properly, a regular time for replies and a weekly half hour for the books. Diligence is rarely dramatic. It is doing the ordinary parts properly, again and again.',
+    connection:
+      'Proverbs 10:4 contrasts a lazy hand with a diligent one. It describes a general pattern, not a promise: steady, careful work usually builds up over time, while carelessness slowly wears away what you have.',
+    followUp: 'Where has your effort quietly slipped, and what small habit would bring it back?',
+  },
+  {
+    id: 'sc-late-night-scroll',
+    proverbId: 'prov-25-28',
+    topics: ['discipline', 'emotions'],
+    title: 'Still scrolling at midnight',
+    situation:
+      'It is 11:30pm. After a stressful day you meant to be asleep an hour ago, but you are still scrolling short videos in bed. You have an early start tomorrow, and stopping feels harder than it should.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Allow yourself ten more minutes.',
+        detail: 'You will stop after a few more, once you have properly wound down.',
+        feedback:
+          'Winding down after a hard day is a real need, and this feels like a fair compromise. But endless feeds make "a few more" easy to stretch, and late at night the line is hard to hold. Ten minutes often becomes forty, and tomorrow starts with less in reserve.',
+      },
+      {
+        id: 'b',
+        label: 'Set a curfew for tomorrow night.',
+        detail: 'Decide on a firm phone curfew from tomorrow, and finish this video first.',
+        feedback:
+          'Planning a better habit is sensible, and a curfew may well help. The catch is that "from tomorrow" lets tonight off the hook, and tomorrow night brings the same pull. Habits are built in the moments you would rather skip, so the best time to begin is often the one you are in.',
+      },
+      {
+        id: 'c',
+        label: 'Put the phone out of reach.',
+        detail: 'Plug it in across the room and settle down for the night.',
+        feedback:
+          'This feels abrupt, and lying awake for a while can be uncomfortable. But it settles the choice once, instead of re-making it every few minutes, which is where good intentions tend to slip. With the phone across the room, sticking to your decision no longer depends on saying no to the next video.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Make tonight’s choice once: put the phone out of reach and settle down, even if sleep takes a while. Tomorrow, notice what made stopping hard. Perhaps the stress of the day needed somewhere to go. Then plan a wind-down you will actually use, such as a set time to put the phone away and something calmer to do instead.',
+    connection:
+      'Proverbs 25:28 compares a person without self-restraint to a city whose walls are broken down, open to whatever comes. Small, practical limits are one way to rebuild those walls.',
+    followUp: 'Which part of your day leaves your walls weakest, and what one limit would help?',
+  },
+  {
+    id: 'sc-joke-that-stung',
+    proverbId: 'prov-12-18',
+    topics: ['speech', 'relationships'],
+    title: 'The joke at dinner',
+    situation:
+      'At a family dinner you joked about your sister’s cooking disasters. Everyone laughed, including her, but she went quiet afterwards and left early. She has not replied to your message about the weekend.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Apologise for the joke.',
+        detail: 'Tell her you are sorry for the joke about her cooking, and ask how she is.',
+        feedback:
+          'This risks a slightly awkward moment, and she may say it was nothing. But it shows you noticed, and that she matters more than the joke did. A plain apology for what you said, without "I was only joking", is often how healing begins. If she really was not bothered, you have lost nothing.',
+      },
+      {
+        id: 'b',
+        label: 'Give it time.',
+        detail: 'She probably had a long day, and mentioning it might make it bigger than it was.',
+        feedback:
+          'You may be right that it was nothing, and not every quiet moment needs a conversation. But if the joke did sting, silence leaves her to guess what you meant. Small hurts that are never acknowledged often settle into distance, and waiting can make them harder, not easier, to raise later.',
+      },
+      {
+        id: 'c',
+        label: 'Joke about yourself next time.',
+        detail: 'Even things up with some humour at your own expense at the next family gathering.',
+        feedback:
+          'This can feel like a gentle, face-saving fix, and humour does help families get along. But it does not speak to what she may have felt, and it waits until the next gathering. It can also come across as brushing the moment aside. Repair usually needs words aimed at the person, not at the room.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Reach out soon and keep it simple: say you are sorry for the joke about her cooking, and that you did not think about how it would land. Do not explain why it was funny or point out that everyone laughed. Then listen. If she says it was fine, take her at her word. Careless words can wound, but honest words afterwards can help heal.',
+    connection:
+      'Proverbs 12:18 contrasts rash words that pierce "like the piercing of a sword" with "the tongue of the wise", which heals. The voice that caused a hurt can also help repair it.',
+    followUp: 'Is there something you said recently that might have landed harder than you meant?',
+  },
+  {
+    id: 'sc-new-rota',
+    proverbId: 'prov-12-15',
+    topics: ['decisions', 'humility', 'wisdom'],
+    title: 'The new rota',
+    situation:
+      'You have redesigned the volunteer rota for your local sports club and plan to launch it on Saturday. A volunteer who ran the old rota for years offers to look it over first. You feel confident, and suspect she will just defend hers.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Thank her, but launch as planned.',
+        detail: 'You have thought it through, and reopening it now would only cause delay.',
+        feedback:
+          'Momentum matters, and a plan can be reworked forever. You probably have thought it through carefully. But reluctance to hear objections is worth noticing, because it can mean part of you expects some. A problem spotted on paper takes minutes to fix. Once forty volunteers are using the new rota, the same problem costs goodwill.',
+      },
+      {
+        id: 'b',
+        label: 'Ask her only about the details.',
+        detail: 'Get her view on the wording of the sign-up form, and keep the main design to yourself.',
+        feedback:
+          'This feels like a sensible middle way: help without losing control. The risk is that advice then reaches only the areas you already knew were uncertain. Blind spots are often the parts you feel surest about. Narrow questions tend to bring reassurance rather than a fresh perspective.',
+      },
+      {
+        id: 'c',
+        label: 'Ask what she would change.',
+        detail: 'Walk her through the whole rota and ask what she would do differently.',
+        feedback:
+          'This takes humility, especially when you feel sure and expect resistance. She may simply prefer the old way, and you are free to decline her suggestions. But years of running the rota mean she knows what tends to go wrong: last-minute gaps, unclear swaps, people who never read the emails. Asking what she would change, rather than for approval, gets her honest view.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Take up the offer before Saturday, and ask an open question: what would you change? Listen without defending each choice, and separate habit from experience: "we always did it that way" is different from "this is what goes wrong". Then decide for yourself. Seeking counsel does not mean handing over the decision. It means testing your plan while changes are still easy.',
+    connection:
+      'Proverbs 12:15 observes that "the way of a fool is right in his own eyes, but he who is wise listens to counsel." Feeling sure is not the same as being right.',
+    followUp: 'What decision are you sure about that you have not yet let anyone question?',
+  },
+  {
+    id: 'sc-offer-not-signed',
+    proverbId: 'prov-27-1',
+    topics: ['humility', 'decisions', 'work'],
+    title: 'Before the offer is signed',
+    situation:
+      'Your final interview went brilliantly, and the hiring manager hinted that the job is yours. A formal offer should arrive next week. You are tempted to tell your team you are leaving and start winding down your projects.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Wait for the written offer.',
+        detail: 'Keep working as normal and say nothing at work until it is confirmed and accepted.',
+        feedback:
+          'This can feel overly cautious when the signs are so good, and a week is a long time to keep exciting news to yourself. But a hint is not an offer: budgets get frozen, roles change and approvals stall. Waiting costs you a few quiet days. Announcing too early could cost you trust in a job you may still need.',
+      },
+      {
+        id: 'b',
+        label: 'Tell a few close colleagues.',
+        detail: 'Let a couple of people know quietly, so they are not caught off guard.',
+        feedback:
+          'Wanting to be considerate to colleagues is a good instinct. But news shared quietly at work rarely stays quiet, and if your manager hears it second-hand, the timing of that conversation is no longer yours. If the offer falls through, you are left explaining a departure that never happened.',
+      },
+      {
+        id: 'c',
+        label: 'Start handing things over now.',
+        detail: 'Begin winding down your projects so you can leave on good terms.',
+        feedback:
+          'Leaving well matters, and planning a handover shows care. Starting it before the offer is real, though, means acting on a future that has not arrived. People will notice, and if the job does not come through, your role and reputation may have quietly shifted. A private handover plan keeps the benefit without the risk.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Enjoy the good news privately and keep doing your current job well. If it helps, sketch a handover plan for your own use. Once a written offer arrives and you have accepted it, tell your manager first, then your team. Hoping is fine and planning is wise. What Proverbs warns against is acting as though tomorrow is already settled.',
+    connection:
+      'Proverbs 27:1 says, "Don’t boast about tomorrow; for you don’t know what a day may bring." It is not against planning, only against treating an uncertain future as certain.',
+    followUp: 'Where are you treating something you hope for as if it were already settled?',
+  },
 ];
