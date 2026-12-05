@@ -939,4 +939,151 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The same saying appears word for word in 16:25. Repeating it may be the book\'s way of underlining it.',
   },
+  {
+    id: 'prov-14-23',
+    book: 'Proverbs',
+    chapter: 14,
+    verseStart: 23,
+    topics: ['work', 'speech'],
+    meaning:
+      'Real effort tends to produce something, even when it is unglamorous, but talk on its own produces nothing, and can leave you worse off. The contrast is not between working and resting; it is between doing the work and talking about doing it. Meetings about meetings, big announcements and endless discussion can feel like progress while nothing moves. Proverbs values good words highly elsewhere, but here it warns against letting talk stand in for action.',
+    practice:
+      'Pick one thing you have been talking about doing — a project, a phone call, a repair — and spend twenty minutes actually starting it today, before you mention it to anyone.',
+    prompts: {
+      understand: 'Why might talking about work feel like progress even when nothing has changed?',
+      reflect: 'What have you been discussing, planning or promising for a while without starting?',
+      act: 'What is the smallest real piece of that work you could do this week?',
+    },
+    context:
+      '"The talk of the lips" is literally "a word of lips": words with nothing behind them. The Hebrew word for "profit" means gain or advantage of any kind, not only money; 21:5 uses the same word.',
+  },
+  {
+    id: 'prov-21-5',
+    book: 'Proverbs',
+    chapter: 21,
+    verseStart: 5,
+    topics: ['work', 'money', 'decisions'],
+    meaning:
+      'Careful, steady planning tends to pay off, while rushing tends to cost you. "Hasty" describes someone who wants the result now and skips the thinking: the impulse purchase, the contract signed before it is read, the job accepted without asking about the hours. Diligence here is not only hard work but patient preparation. This is a general pattern, not a guarantee, but haste rarely leaves anyone better off.',
+    practice:
+      'If a decision about money or a new commitment comes up today, write down the three things you would need to know first, and find out at least one of them before you say yes.',
+    prompts: {
+      understand: 'Why does the proverb set diligence against haste, rather than against laziness?',
+      reflect: 'When has rushing cost you something — money, trust or time?',
+      act: 'Which decision coming up this week could you slow down and plan more carefully?',
+    },
+    context:
+      'Haste is a repeated warning in Proverbs. 19:2 cautions against being "hasty with one\'s feet", and 28:22 observes that "a stingy man hurries after riches, and doesn\'t know that poverty waits for him."',
+  },
+  {
+    id: 'prov-27-23-24',
+    book: 'Proverbs',
+    chapter: 27,
+    verseStart: 23,
+    verseEnd: 24,
+    topics: ['work', 'money', 'discipline'],
+    meaning:
+      'A shepherd\'s wealth walked around on four legs, so knowing the condition of each animal was how you knew where you stood. The reason given is sobering: riches do not last, and even a crown is not secure for ever. Nothing looks after itself. Today it means paying regular attention to whatever you are responsible for — your money, your team, your home — rather than assuming it will hold.',
+    practice:
+      'Spend ten minutes today checking one thing you are responsible for but have not looked at closely in a while: a bank balance, a list of subscriptions, a colleague you manage, a repair at home.',
+    prompts: {
+      understand: 'Why would the fact that "riches are not forever" be a reason to pay closer attention, rather than to stop caring?',
+      reflect: 'What are you responsible for that you have been assuming is fine without checking?',
+      act: 'What regular check-in could you set up this week so that nothing important drifts unnoticed?',
+    },
+    context:
+      'These verses open a short poem (27:23–27) about looking after a flock. Tended well, it keeps providing clothing, the price of a field and milk for the whole household, year after year. The picture is faithful stewardship, not hoarding.',
+  },
+  {
+    id: 'prov-24-27',
+    book: 'Proverbs',
+    chapter: 24,
+    verseStart: 27,
+    topics: ['work', 'decisions', 'discipline'],
+    meaning:
+      'Get your fields ready first; build your house afterwards. In a farming household the fields were what fed you, so building a fine home before the land could support it put things in the wrong order. The principle still applies: lay the groundwork that will sustain a plan before investing in the parts people see. A business needs customers before a smart office, and a big commitment needs a stable base.',
+    practice:
+      'Take one plan you are excited about and name the "field" it depends on — the income, skill, time or support that has to be in place first. Do one thing today to prepare it.',
+    prompts: {
+      understand: 'Why might the order of things matter as much as the things themselves?',
+      reflect: 'Is there a "house" you are tempted to build before the "field" that would support it is ready?',
+      act: 'What groundwork could you do this week so that a future plan has something to stand on?',
+    },
+    context:
+      'Some readers take "build your house" to mean starting a household or family, as the phrase can in Hebrew (compare Ruth 4:11). Either way, the point is to give what you build something to stand on.',
+  },
+  {
+    id: 'prov-16-8',
+    book: 'Proverbs',
+    chapter: 16,
+    verseStart: 8,
+    topics: ['money', 'justice', 'integrity'],
+    meaning:
+      'A small income gained fairly is better than a large one that someone else quietly pays for. How you gain matters more than how much. Injustice here is rarely dramatic: underpaying people, cutting corners that others have to put right, or passing costs on to people who never agreed to them. The "great revenues" look like success, but the bill has simply landed on someone else.',
+    practice:
+      'Look at one way you earn, save or spend money and ask who else bears its cost. If someone is treated unfairly along the way, take one step today to put it right.',
+    prompts: {
+      understand: 'Why would "a little" ever be better than "great revenues"?',
+      reflect: 'Is there any part of how you earn or spend where someone else quietly pays the price?',
+      act: 'What is one fair choice with money you could make this week, even if it costs you a little?',
+    },
+    context:
+      'One of several "better than" sayings that rank character above wealth; compare 15:16–17 and 28:6.',
+  },
+  {
+    id: 'prov-15-16-17',
+    book: 'Proverbs',
+    chapter: 15,
+    verseStart: 16,
+    verseEnd: 17,
+    topics: ['money', 'relationships', 'faith'],
+    meaning:
+      'Two "better than" sayings sit side by side. A little, held with reverence for God, beats great treasure that comes with turmoil; a plain dinner of vegetables shared with love beats a feast eaten with hatred. The point is not that less is holier, but that more can cost too much. Both ask what wealth costs when it brings anxiety or broken relationships with it. A simple meal at a peaceful table can be the richer one.',
+    practice:
+      'Share an ordinary meal or a cup of tea with someone today, or call someone while you eat, with other apps put away, and give them your full attention.',
+    prompts: {
+      understand: 'What do the "trouble" of verse 16 and the "hatred" of verse 17 have in common?',
+      reflect: 'Has the pursuit of more ever brought trouble into your home or relationships?',
+      act: 'What is one way you could choose peace or love over "more" this week?',
+    },
+    context:
+      'A fattened calf was a rare luxury kept for feasts; ordinary meals were mostly bread, pulses and vegetables. 17:1 makes a similar point: "Better is a dry morsel with quietness, than a house full of feasting with strife."',
+  },
+  {
+    id: 'prov-29-7',
+    book: 'Proverbs',
+    chapter: 29,
+    verseStart: 7,
+    topics: ['justice', 'integrity'],
+    meaning:
+      'Caring about fairness for poor people is a mark of a righteous person. The verse is about knowledge as well as feeling: the righteous take the trouble to understand what the poor are up against, while the wicked show no interest in understanding. Justice starts with paying attention. That can mean learning how housing, debt or a court process actually treats someone with little money or power.',
+    practice:
+      'Spend fifteen minutes learning how one issue affecting people with little money works where you live — housing, debt, access to legal help — from a reliable source such as a local advice service or someone who works on it. If you are facing this yourself, find out what help exists for you.',
+    prompts: {
+      understand: 'Why might the proverb set caring about justice against having no concern for knowledge?',
+      reflect: 'Which struggles of the people around you do you know least about, and is that by choice?',
+      act: 'What is one thing you could learn or do this week to understand someone\'s situation before forming a view?',
+    },
+    context:
+      'More literally, the righteous person "knows the cause of the poor", using a word for a legal case. 31:8 uses the same word: "Open your mouth for the mute, in the cause of all who are left desolate."',
+  },
+  {
+    id: 'prov-22-22-23',
+    book: 'Proverbs',
+    chapter: 22,
+    verseStart: 22,
+    verseEnd: 23,
+    topics: ['justice', 'money', 'faith'],
+    meaning:
+      'Do not exploit poor people because they are easy to exploit, and do not crush the needy in court. Weakness is not an opportunity. The warning has teeth: Yahweh himself will take up their case against those who prey on them. Today it covers hidden charges, small print written to trap, and using rules or process against people who cannot afford to fight back.',
+    practice:
+      'Think of someone who depends on you and has little power to push back — a worker, a tenant, a supplier, a relative. Check today that you are treating them as you would if they could easily push back.',
+    prompts: {
+      understand: 'Why does the proverb say "because he is poor", and what does that reveal about how exploitation works?',
+      reflect: 'Where do you hold power over someone who would find it hard to challenge you?',
+      act: 'What is one way you could use that position fairly and generously this week?',
+    },
+    context:
+      'The Hebrew says "in the gate", where elders heard disputes in an ancient town (compare Ruth 4:1–2). "Plead their case" is legal language: God is pictured as the advocate of people with no one else to defend them, as in 23:10–11.',
+  },
 ];
