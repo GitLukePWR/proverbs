@@ -12,6 +12,9 @@ import { ProverbStudyView } from '../components/ProverbStudyView';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
 import { SearchX } from 'lucide-react';
+import { JourneyStepNav, JourneyStepBar } from '../components/JourneyStep';
+import { getJourney } from '../content/journeys';
+import { stepPosition } from '../domain/journeys';
 
 export function ProverbScreen() {
   const { id = '' } = useParams();
@@ -29,6 +32,9 @@ export function ProverbScreen() {
   const requestedScenario = getScenario(search.get('scenario') ?? '');
   const scenario =
     requestedScenario && requestedScenario.proverbId === id ? requestedScenario : scenariosForProverb(id)[0];
+  // Opened as a journey step (?journey=…): show where it sits and what comes next.
+  const journey = getJourney(search.get('journey') ?? '');
+  const position = journey ? stepPosition(journey, id) : null;
   const reflectOn = (location.state as { reflectOnScenario?: string } | null)?.reflectOnScenario;
 
   useEffect(() => {
@@ -45,7 +51,7 @@ export function ProverbScreen() {
 
   if (!proverb) {
     return (
-      <EmptyState icon={<SearchX size={22} />} title="Proverb not found" action={<Link to="/explore" className="btn-primary">Explore Proverbs</Link>}>
+      <EmptyState icon={<SearchX size={22} />} title="Proverb not found" headingLevel={1} action={<Link to="/explore" className="btn-primary">Explore Proverbs</Link>}>
         This study may have been moved. Try browsing or searching instead.
       </EmptyState>
     );
@@ -74,7 +80,13 @@ export function ProverbScreen() {
           />
         )
       }
-      intro={<BackLink fallback="/explore" />}
+      intro={
+        <>
+          <BackLink fallback={journey && position ? `/journey/${journey.id}` : '/explore'} />
+          {journey && position && <JourneyStepBar journey={journey} step={position.step} />}
+        </>
+      }
+      footer={journey && position && <JourneyStepNav journey={journey} step={position.step} />}
       cardHeading="h1"
     />
   );

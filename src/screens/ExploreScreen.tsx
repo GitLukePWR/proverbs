@@ -1,21 +1,24 @@
-import { Bookmark, BookOpen, ChevronRight, CircleCheck, Grid3x3, Search, Signpost, X } from 'lucide-react';
+import { Bookmark, BookOpen, ChevronRight, CircleCheck, Grid3x3, Route, Search, Signpost, X } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { services } from '../app/services';
 import { EmptyState } from '../components/EmptyState';
+import { JourneyProgressBar } from '../components/JourneyProgressBar';
 import { ProverbListItem } from '../components/ProverbListItem';
 import { SearchField } from '../components/SearchField';
 import { SegmentedTabs } from '../components/SegmentedTabs';
 import { useToast } from '../components/Toast';
+import { JOURNEYS } from '../content/journeys';
 import { STUDY_COUNT, getProverb, listProverbs, studiesInChapter } from '../content/library';
 import { SCENARIO_COUNT, listScenarios } from '../content/scenarioLibrary';
 import { TOPICS, topicLabel } from '../content/topics';
 import { CHAPTER_COUNT, getChapterVerses } from '../content/translations';
 import { type ExploreTab, parseExploreTab } from '../domain/exploreTabs';
+import { journeyProgress, reflectedProverbIds } from '../domain/journeys';
 import { parseReference } from '../domain/reference';
 import { searchProverbs, searchVerses } from '../domain/search';
 import type { TopicId } from '../domain/types';
-import { useBookmarks, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 const isTopic = (v: string | null): v is TopicId => !!v && TOPICS.some((t) => t.id === v);
 
@@ -105,6 +108,9 @@ function StudiesPanel() {
 
   return (
     <>
+      {/* Always shown, above search, so typing never shifts the field. */}
+      <JourneysSection />
+
       <SearchField value={q} onChange={(v) => update({ q: v })} label="Search studies by reference or keyword" placeholder="Try “3:5”, “anger” or “friend”" />
 
       <div role="group" aria-label="Filter by topic" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
@@ -184,6 +190,49 @@ function StudiesPanel() {
         </section>
       )}
     </>
+  );
+}
+
+/** Short themed paths through the studies, shown above search and the full list. */
+function JourneysSection() {
+  const entries = useJournalEntries();
+  const reflected = useMemo(() => reflectedProverbIds(entries), [entries]);
+  return (
+    <section aria-labelledby="journeys-heading" className="mb-7">
+      <div className="flex items-center gap-2 px-1">
+        <Route size={16} className="text-sage-deep" aria-hidden />
+        <h2 id="journeys-heading" className="eyebrow">
+          Journeys
+        </h2>
+      </div>
+      <p className="mt-1.5 px-1 text-sm text-muted">A few studies on one theme, in an order that builds.</p>
+      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
+        {JOURNEYS.map((j) => {
+          const p = journeyProgress(j, reflected);
+          return (
+            <li key={j.id} className="w-[16.5rem] shrink-0 snap-start md:w-auto">
+              <Link
+                to={`/journey/${j.id}`}
+                className="card group flex h-full flex-col px-4 py-4 transition-colors hover:border-line-strong"
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="font-serif text-lg leading-snug text-forest">{j.title}</span>
+                  {p.complete ? (
+                    <CircleCheck size={17} className="mt-1 shrink-0 text-sage-deep" aria-hidden />
+                  ) : (
+                    <ChevronRight size={16} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  )}
+                </span>
+                <span className="mt-1 line-clamp-2 flex-1 text-sm leading-relaxed text-muted">{j.summary}</span>
+                <div className="mt-3">
+                  <JourneyProgressBar done={p.doneCount} total={j.steps.length} compact />
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
