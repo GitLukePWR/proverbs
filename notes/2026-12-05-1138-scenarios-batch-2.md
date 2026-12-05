@@ -26,7 +26,7 @@ The ID-order guard in `src/domain/scenarios.test.ts` now lists all 30 IDs. Studi
   - the NSPCC helpline, which adults can contact
   - 999 when a child is in immediate danger
 
-  Source: NSPCC, "Reporting child abuse" guidance, nspcc.org.uk, checked 2026-12-05. The scenario gives no phone numbers, so it won't go stale if a number changes. It also says not to step in alone, and not to promise a child secrecy.
+  Sources, checked 2026-12-05 via web search: https://www.gov.uk/report-child-abuse (contact the children's social care team at the child's local council), and https://www.nspcc.org.uk/keeping-children-safe/reporting-abuse/ (the NSPCC Helpline takes concerns from anyone worried about a child; call 999 if a child is in immediate danger). Helpline opening hours differ between NSPCC pages. The scenario gives no phone numbers, so it won't go stale if a number changes. It also says not to step in alone, and not to promise a child secrecy.
 - **Previews.** All five render at 375px (`/#/wisdom/<id>`) in light and dark, with no console errors and no horizontal overflow, after choosing an option.
 - **Independent review.** A subagent raised 11 points, and all of them were applied:
   - **21:3 was misapplied.** Volunteering at a food bank *is* justice, so the contrast is now with visible worship (a church welcome team). This matches the study's "religious moments".
