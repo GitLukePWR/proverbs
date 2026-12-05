@@ -11,6 +11,7 @@ import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
+import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
 import { isEntryEmpty } from '../domain/journal';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { shouldShowWelcome } from '../domain/welcome';
@@ -206,6 +207,14 @@ export function TodayScreen() {
   // or written for it (a past day's session), so a finished day is always ticked.
   const activeDays = entries.filter((e) => !isEntryEmpty(e)).flatMap((e) => (e.dailyDate ? [e.writtenOn, e.dailyDate] : [e.writtenOn]));
 
+  // Close the loop on a recent intention: today only, until today's notes follow it up.
+  const recentIntention = isToday ? latestIntention(entries, today) : null;
+  const recentDayName = recentIntention && intentionDayName(recentIntention.day, today, 'en-GB');
+  const checkIn =
+    recentIntention && recentDayName
+      ? { intention: recentIntention, dayName: recentDayName, followedUp: hasFollowedUp(dayEntry?.notes, recentDayName) }
+      : null;
+
   if (!fullPage) {
     return (
       <DailySession
@@ -234,6 +243,10 @@ export function TodayScreen() {
           setView({ step: s });
         }}
         onShowFull={() => setView({ full: true })}
+        intention={checkIn}
+        onFollowUp={() => {
+          if (checkIn) setPrefill({ key: 'notes', text: followUpStarter(checkIn.dayName), nonce: Date.now(), editorKey });
+        }}
       />
     );
   }

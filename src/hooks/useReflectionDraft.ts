@@ -85,23 +85,26 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     timerRef.current = window.setTimeout(persist, AUTOSAVE_DELAY_MS);
   }, [persist]);
 
+  // `save: false` puts suggested text (a prefill) on screen without saving it.
+  // It is saved with the user's first real edit, so a tap alone never creates
+  // or completes a reflection.
   const setAnswer = useCallback(
-    (key: PromptKey, value: string) => {
+    (key: PromptKey, value: string, { save = true }: { save?: boolean } = {}) => {
       setAnswers((prev) => {
         const next = { ...prev, [key]: value };
         draftRef.current = { ...draftRef.current, answers: next };
         return next;
       });
-      schedule();
+      if (save) schedule();
     },
     [schedule],
   );
 
   const updateNotes = useCallback(
-    (value: string) => {
+    (value: string, { save = true }: { save?: boolean } = {}) => {
       setNotes(value);
       draftRef.current = { ...draftRef.current, notes: value };
-      schedule();
+      if (save) schedule();
     },
     [schedule],
   );
