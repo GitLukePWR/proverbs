@@ -4,13 +4,16 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
 import { ProverbStudyView } from '../components/ProverbStudyView';
 import type { JournalPrefill } from '../components/ReflectionJournal';
+import { WelcomePanel } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
 import { isEntryEmpty } from '../domain/journal';
-import { useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { shouldShowWelcome } from '../domain/welcome';
+import { services } from '../app/services';
+import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
 
 const scenarioCache = new Map<string, ReturnType<typeof getDailyScenario>>();
@@ -35,6 +38,16 @@ export function TodayScreen() {
   // Prefill requests are tied to the editor they were made for, so moving to
   // another day never carries one across.
   const [prefill, setPrefill] = useState<(JournalPrefill & { editorKey: string }) | null>(null);
+  const bookmarks = useBookmarks();
+  // Decided once when Today opens (see shouldShowWelcome). After that it closes
+  // only when dismissed, here or in another open tab.
+  const [welcomeOpen, setWelcomeOpen] = useState(() =>
+    shouldShowWelcome({
+      dismissed: prefs.welcomeDismissed,
+      hasUsedWize: entries.some((e) => !isEntryEmpty(e)) || bookmarks.list.length > 0 || Object.keys(scenarioProgress).length > 0,
+      isToday: params.date === undefined,
+    }),
+  );
 
   const requested = params.date;
   if (requested !== undefined && (!isValidDateKey(requested) || compareDateKeys(requested, today) > 0)) {
@@ -73,6 +86,17 @@ export function TodayScreen() {
       }
     />
   );
+
+  const dismissWelcome = () => {
+    setWelcomeOpen(false);
+    try {
+      services.preferences.update({ welcomeDismissed: true });
+    } catch {
+      // Storage unavailable: it stays closed for this visit, which is all we can do.
+    }
+    // The panel's buttons disappear, so hand focus to the proverb it introduced.
+    scrollToElement(`proverb-${proverb.id}`, { focus: true });
+  };
 
   const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
   const previous = addDays(date, -1);
@@ -124,6 +148,8 @@ export function TodayScreen() {
           hideCheck={reflected}
         />
       </nav>
+      {/* After the page heading, so headings stay in order for screen readers. */}
+      {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={dismissWelcome} />}
     </div>
   );
 

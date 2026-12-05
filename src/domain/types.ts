@@ -121,6 +121,8 @@ export interface Preferences {
   translationId: TranslationId;
   readingSize: ReadingSize;
   theme: ThemePreference;
+  /** The first-run welcome on Today has been closed. Device UI state, not a reading setting. */
+  welcomeDismissed: boolean;
 }
 
 export interface Bookmark {

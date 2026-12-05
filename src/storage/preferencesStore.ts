@@ -4,7 +4,7 @@ import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system' };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false };
 
 export const preferencesSpec: DocumentSpec<Preferences> = {
   key: `${NAMESPACE}.preferences`,
@@ -18,6 +18,8 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       // Added after v1 shipped: older documents simply lack it and get the default,
       // so no schema version bump or migration is needed.
       theme: d.theme === 'light' || d.theme === 'dark' ? d.theme : 'system',
+      // Also added later. Only an explicit `true` counts as dismissed.
+      welcomeDismissed: d.welcomeDismissed === true,
     };
   },
 };
