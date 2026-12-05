@@ -67,7 +67,7 @@ Adds 8 scenarios to the end of `SCENARIOS`, taking it from 36 to 44. Each one li
 
 ## Progress
 
-Status: ready for PR
+Status: PR opened
 Resumed: 0
 
 - [x] Baseline: `npm ci` OK; typecheck pass; 164 tests pass; build pass.
@@ -75,4 +75,4 @@ Resumed: 0
 - [x] Tests added (connection quote test; shipped-ID list)
 - [x] Tests pass (165), typecheck and build pass
 - [x] Review done (11 points; see PR)
-- [ ] PR opened
+- [x] PR opened (#15)
