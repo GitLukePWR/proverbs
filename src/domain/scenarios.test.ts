@@ -92,8 +92,27 @@ describe('scenario library', () => {
       'sc-joke-that-stung',
       'sc-new-rota',
       'sc-offer-not-signed',
+      'sc-night-before-interview',
+      'sc-car-with-a-fault',
+      'sc-going-fine',
+      'sc-birthday-money',
+      'sc-overdue-thank-you',
+      'sc-two-clients',
+      'sc-friday-night-invite',
+      'sc-chores-conversation',
     ];
     expect(SCENARIOS.slice(0, shipped.length).map((s) => s.id)).toEqual(shipped);
+  });
+
+  it('quotes Scripture in connections only as it appears in the translation', () => {
+    // Commentary may quote the linked proverb, but the words must be the translation's own.
+    const normalise = (text: string) =>
+      text.replace(/[‘’]/g, "'").replace(/\s+/g, ' ').replace(/[.,;:!?]+$/, '').trim().toLowerCase();
+    for (const s of SCENARIOS) {
+      const verse = normalise(getProverb(s.proverbId)?.text ?? '');
+      const quotes = [...s.connection.matchAll(/“([^”]+)”|"([^"]+)"/g)].map((m) => normalise(m[1] ?? m[2] ?? ''));
+      for (const q of quotes) expect(verse, `${s.id} quotes “${q}”`).toContain(q);
+    }
   });
 
   it('phrases every follow-up as a question', () => {
