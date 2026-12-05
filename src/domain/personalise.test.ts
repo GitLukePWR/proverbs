@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { STUDIES } from '../content/studies';
 import { STUDY_IDS } from '../content/library';
 import { TOPICS } from '../content/topics';
-import { selectDailyId } from './daily';
+import { FIRST_EDITION_FROM, selectDailyId, type LibraryEdition } from './daily';
 import { addDays } from './dates';
 import { focusPool, isDailyTime, MAX_FOCUS_TOPICS, MIN_FOCUS_POOL, selectPersonalDailyId, toggleFocusTopic } from './personalise';
 import type { TopicId } from './types';
@@ -78,6 +78,35 @@ describe('personalised daily selection', () => {
       expect(picks.some((id) => !pool.has(id)), focus.join('+')).toBe(true);
       // Every focus study comes up within a year.
       for (const id of pool) expect(picks, `${focus.join('+')} ${id}`).toContain(id);
+    }
+  });
+
+  it('keeps every date before a new edition, then brings the new studies in without repeats', () => {
+    const extras = Array.from({ length: 8 }, (_, i) => `new-${i}`);
+    const grown = [...STUDY_IDS, ...extras];
+    for (const from of ['2027-01-10', '2027-01-29']) {
+      const editions: LibraryEdition[] = [
+        { size: STUDY_IDS.length, from: FIRST_EDITION_FROM },
+        { size: grown.length, from },
+      ];
+      for (const focus of focusSets) {
+        const pool = focusPool(STUDIES, focus);
+        // New studies in the focus pool, or none (the pool keeps its size).
+        for (const grownPool of [[...pool, ...extras.slice(0, 4)], pool]) {
+          for (const d of days(addDays(from, -60), 60)) {
+            expect(selectPersonalDailyId(grown, grownPool, d, editions), `${focus.join('+')} ${d}`).toBe(selectPersonalDailyId(STUDY_IDS, pool, d));
+          }
+          const picks = days(addDays(from, -30), 400).map((d) => selectPersonalDailyId(grown, grownPool, d, editions));
+          for (let i = 1; i < picks.length; i++) {
+            expect(picks.slice(Math.max(0, i - 3), i), `${focus.join('+')} ${from} day ${i}`).not.toContain(picks[i]);
+          }
+          // New focus studies come up within the year (other new studies are covered with no focus below).
+          for (const id of grownPool.filter((id) => extras.includes(id))) expect(picks.slice(30), id).toContain(id);
+          expect(picks.slice(0, 30).some((id) => extras.includes(id))).toBe(false);
+        }
+      }
+      const plain = days(from, 80).map((d) => selectPersonalDailyId(grown, [], d, editions));
+      for (const id of extras) expect(plain, id).toContain(id);
     }
   });
 });
