@@ -3,10 +3,13 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyState } from '../components/EmptyState';
 import { EntryCard } from '../components/EntryCard';
+import { LookingBack } from '../components/LookingBack';
 import { PageHeader } from '../components/PageHeader';
 import { SearchField } from '../components/SearchField';
 import { entryDay, filterEntries, isEntryEmpty } from '../domain/journal';
+import { pickLookBack } from '../domain/lookBack';
 import { useJournalEntries } from '../hooks/useStores';
+import { useToday } from '../hooks/useToday';
 
 function monthLabel(month: string) {
   const [y, m] = month.split('-').map(Number) as [number, number];
@@ -15,9 +18,12 @@ function monthLabel(month: string) {
 
 /** Session-only memory of the journal search (not persisted, not in the URL). */
 let rememberedQuery = '';
+/** The day "Looking back" was put away with "Not now"; it returns the next day. Session only. */
+let lookBackDismissedOn = '';
 
 export function JournalScreen() {
   const all = useJournalEntries();
+  const today = useToday();
   const entries = useMemo(() => all.filter((e) => !isEntryEmpty(e)), [all]);
   // Month/proverb filters live in the URL so they survive opening an entry and
   // coming back. Search words can reveal private content, so they are kept in
@@ -43,6 +49,15 @@ export function JournalScreen() {
     for (const e of entries) map.set(e.proverbId, e.proverbReference);
     return [...map].sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true }));
   }, [entries]);
+
+  const lookBack = useMemo(() => pickLookBack(entries, today), [entries, today]);
+  const [lookBackHiddenOn, setLookBackHiddenOn] = useState(lookBackDismissedOn);
+  const dismissLookBack = () => {
+    lookBackDismissedOn = today;
+    setLookBackHiddenOn(today);
+    // The card held focus. Move it to the next heading, not the search box, so no keyboard pops up.
+    requestAnimationFrame(() => document.getElementById('journal-entries-heading')?.focus());
+  };
 
   const results = filterEntries(entries, { text, month: month || null, proverbId: proverbId || null });
   const filtering = !!(text || month || proverbId);
@@ -72,6 +87,12 @@ export function JournalScreen() {
         {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, stored privately on this device.
       </PageHeader>
 
+      {/* Above the search and not hidden while searching, so typing never shifts the field. */}
+      {lookBack && lookBackHiddenOn !== today && <LookingBack lookBack={lookBack} onDismiss={dismissLookBack} />}
+
+      <h2 id="journal-entries-heading" tabIndex={-1} className="sr-only">
+        All entries
+      </h2>
       <div className="mb-6 space-y-3">
         <SearchField value={text} onChange={setText} label="Search your journal" placeholder="Search your reflections" />
         <div className="grid grid-cols-2 gap-3">
