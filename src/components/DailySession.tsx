@@ -48,7 +48,7 @@ const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
   practise: 'Turn it into something you could actually do.',
   reflect: 'A line or two is plenty. It saves as you type.',
 };
-const QUICK_REFLECT_HINT = 'One question today. A single line is enough.';
+const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if you want them.';
 
 /**
  * Today as a short guided session: Read → Practise → Reflect → Done.

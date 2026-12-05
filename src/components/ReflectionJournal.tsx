@@ -46,9 +46,12 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   answersRef.current = draft.answers;
   const { setAnswer } = draft;
   const [expanded, setExpanded] = useState(false);
+  // Worked out once, so clearing an answer never removes the field you're typing in.
+  const [startKeys] = useState(() => PROMPT_KEYS.filter((k) => k === 'reflect' || draft.answers[k].trim() || prefill?.key === k));
+  const [startNotes] = useState(() => !!draft.notes.trim());
   const showAll = !compact || expanded;
-  const visibleKeys = showAll ? PROMPT_KEYS : PROMPT_KEYS.filter((k) => k === 'reflect' || draft.answers[k].trim() || prefill?.key === k);
-  const showNotes = showAll || !!draft.notes.trim();
+  const visibleKeys = showAll ? PROMPT_KEYS : startKeys;
+  const showNotes = showAll || startNotes;
   const hiddenCount = PROMPT_KEYS.length - visibleKeys.length + (showNotes ? 0 : 1);
 
   const showMore = () => {
@@ -88,7 +91,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-xl text-forest md:text-[1.4rem]">{showAll ? 'Sit with it for a few minutes.' : 'One question for today.'}</p>
+          <p className="mt-2 font-serif text-xl text-forest md:text-[1.4rem]">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>

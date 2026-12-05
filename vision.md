@@ -187,7 +187,7 @@ Measured against §5.1. Each is confirmed by reading the code, not by user resea
 | # | Gap | Evidence | Impact |
 | --- | --- | --- | --- |
 | G1 | ~~Today is one long scrolling document with no session structure or finish.~~ **Largely resolved by R4** (guided session with a Done screen). | `TodayScreen` renders `ProverbStudyView` as a single page; completion is shown only as two shortcut chips. The UX audit (`docs/UX-AUDIT.md` #8) called it "a long document". | No sense of a short daily ritual with a clear end. The core habit loop is weak. |
-| G2 | **No personalisation; onboarding is a single info panel.** | PR #1 added a skippable welcome panel (`WelcomePanel`, `welcomeDismissed` preference). It asks nothing. `Preferences` has no focus areas or daily time; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience. |
+| G2 | ~~**No personalisation; onboarding is a single info panel.**~~ **Largely resolved by R5** (focus areas and daily time). | PR #1 added a skippable welcome panel (`WelcomePanel`, `welcomeDismissed` preference). It asks nothing. `Preferences` has no focus areas or daily time; the daily proverb is a seeded shuffle that ignores user interests. | Every user gets the same generic experience. |
 | G3 | **Only one kind of exercise.** | Wisdom in Action (choose 1 of 3) is the only interactive activity; studies are read-only. | Learning is mostly reading. Little active recall or practice. |
 | G4 | **No structured progression.** | Studies and scenarios are flat lists in Explore; topics are filters only. | No path, no "what's next", no sense of progress through material. |
 | G5 | **Little review or continuity.** | No resurfacing of past entries; the "Act" answer is never revisited; progress is a single streak number in the header. | Users don't see their growth; past reflections lose value. |
@@ -273,7 +273,7 @@ These were mainly web-only (§2.1). Details are in git history.
 
 ### Done (product)
 
-- **First-run welcome panel** — done (PR #1, `ae78940`). Interim onboarding: explains Read → Try → Reflect and privacy. R5 builds on it or replaces it.
+- **First-run welcome panel** — done (PR #1, `ae78940`). Extended by R5 into the one onboarding flow.
 - **Content batch 1** — done (PR #3, `e5516ce`). 10 studies added (45 → 55), weighted to justice, integrity, money and work. Part of R9.
 
 ### Horizon 1 — The daily core loop (now)
@@ -300,18 +300,29 @@ These were mainly web-only (§2.1). Details are in git history.
   - Moving past Read closes the first-run welcome. The Wisdom in Action hand-off opens Reflect with the starter text.
   - Checked in Chromium at 375px and 1366px, light and dark. No console errors, no horizontal overflow. An independent review found 11 issues, all fixed and re-verified.
 - **Not yet done (next slices):**
-  - Reflect still shows all three prompts; the plan was one prompt first, others optional. Best done with R5's daily-time choice.
+  - ~~Reflect still shows all three prompts.~~ Done in R5: Quick days show one prompt first.
   - The tomorrow teaser is a generic "come back tomorrow" line, not a topic preview.
   - Focus moves to the step region, not a heading.
   - No committed browser journey test (T6). It needs a new dev dependency and a browser install in CI, which is web-only tooling under §2.1.
   - Not tested on a real iPhone.
 
-#### R5. Onboarding and personalisation — P1 · todo
+#### R5. Onboarding and personalisation — P1 · done, first slice (commit "R5: focus areas and daily time")
 - **Problem:** G2.
 - **Outcome:** a new user picks what they want help with (2–3 focus areas from the existing topics) and a daily time (2, 5 or 10 minutes). Wize explains the daily session and that data stays private. Under a minute, skippable.
 - **Acceptance:** choices stored in preferences (backward compatible); daily selection prefers focus topics without breaking determinism or the no-repeat rule (unit tested); choices editable in Settings; the session length follows the time choice (e.g. 2 min skips optional prompts).
 - **Dependencies:** R4 (the onboarding introduces the session).
 - **Starting point:** the existing `WelcomePanel` (PR #1). Extend or replace it so there is one introduction, not two. Its Read → Try → Reflect copy should match the R4 session steps.
+- **Delivered:**
+  - Preferences gain `focusTopics` (up to 3) and `dailyTime` (Quick, Standard or Deep). Both are sanitised, backward compatible, with no version bump. Backup restore compares topics as a set.
+  - `domain/personalise.ts`: two days in three come from the focus pool and the third from the whole library. It is deterministic, with no repeat within 3 days (it replays the previous 21 days). With no focus it is identical to the old rotation. Tested over 1,500 days and several focus sets; the reviewer swept all 298 topic combinations.
+  - The welcome is now intro → focus areas → daily time, all skippable; × keeps choices made so far. Settings → Your daily practice edits both.
+  - Quick: Reflect shows one question, plus anything already written, with "More questions and notes". Deep: Background open, and a chapter link on Done.
+  - Checked in Chromium at 375px and 1366px, light and dark. An independent review found 9 issues (3 should-fix); all fixed except the two noted below.
+- **Not yet done:**
+  - Changing focus changes today's proverb unless a reflection pins it (the Settings copy says so). Pinning on first view would need a new stored document.
+  - The day you onboard may be a whole-library day, so your first proverb may not match your focus.
+  - Deep is light: no extra content beyond the background and chapter link.
+  - Not tested on a real iPhone.
 
 #### R6. Practice exercises — P1 · todo
 - **Problem:** G3.
@@ -368,16 +379,15 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 
 **Owner direction (2026-12-05):** focus on usability, features and content that make Wize better than Duolingo and carry to the iOS app (§2.1, §5.1). Web-only infrastructure is not roadmap work.
 
-**Recently completed:** R4 first slice, the guided daily session. Before that: PR #5 (5 new scenarios, 25 total), PR #1 (welcome panel), PR #2 (bundle split, error screen), PR #3 (10 new studies) and PR #4 (queue review and research).
+**Recently completed:** R5 first slice (focus areas, daily time, onboarding). Before that: R4 first slice, the guided daily session. Before that: PR #5 (5 new scenarios, 25 total), PR #1 (welcome panel), PR #2 (bundle split, error screen), PR #3 (10 new studies) and PR #4 (queue review and research).
 
-**Next recommended task: R5 — Onboarding and personalisation.**
+**Next recommended task: R6 — Practice exercises.**
 
 Why:
-- R4 gives the day a shape; R5 makes it personal (G2). Users pick focus areas and a daily time, and the daily proverb leans toward their focus.
-- It can absorb the welcome panel (one introduction, not two) and deliver R4's remaining slice: a short "2-minute" day that shows one prompt first.
-- The choices and selection logic are pure domain code, so they carry to iOS.
+- R4 gave the day a shape and R5 made it personal. The Practise step is still passive for the 30 studies without a scenario (G3, G6).
+- New exercise types built from existing study data make learning active, and the logic is pure domain code that carries to iOS.
 
-Then: R6 (practice exercises), then R8 (review and continuity).
+Then: R8 (review and continuity), then R7 (journeys).
 
 **Open blockers and decisions for the owner:**
 - Audience and faith framing (§1, §7.4).

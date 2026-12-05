@@ -19,7 +19,7 @@ export const DEFAULT_DAILY_TIME: DailyTime = 'standard';
 export const DAILY_TIME_LABELS: Record<DailyTime, { label: string; minutes: string; detail: string }> = {
   quick: { label: 'Quick', minutes: 'about 2 min', detail: 'One question to reflect on. Add more whenever you like.' },
   standard: { label: 'Standard', minutes: 'about 5 min', detail: 'Three questions: understand, reflect and act.' },
-  deep: { label: 'Deep', minutes: '10 min or more', detail: 'Three questions, the background opened up, and the whole chapter to read.' },
+  deep: { label: 'Deep', minutes: '10 min or more', detail: 'Three questions, the background opened up, and a link to read the whole chapter.' },
 };
 
 export const isDailyTime = (value: unknown): value is DailyTime => DAILY_TIMES.includes(value as DailyTime);
@@ -33,6 +33,9 @@ export function sanitizeFocusTopics(value: unknown, known: readonly TopicId[]): 
   }
   return out.slice(0, MAX_FOCUS_TOPICS);
 }
+
+/** Same topics, in any order (the order makes no difference to selection). */
+export const sameFocusTopics = (a: readonly TopicId[], b: readonly TopicId[]): boolean => a.length === b.length && a.every((t) => b.includes(t));
 
 /** Toggle a topic in a focus list, keeping at most MAX_FOCUS_TOPICS (the oldest choice gives way). */
 export function toggleFocusTopic(current: readonly TopicId[], topic: TopicId): TopicId[] {
@@ -77,6 +80,10 @@ const isFocusDay = (date: DateKey) => dayNumber(date) % 3 !== 2;
  *   in that day's shuffled order.
  * - With no focus, or a focus pool too small to stay fresh, this is exactly
  *   the standard daily selection.
+ *
+ * The replay assumes the current focus for earlier days. A day pinned by a
+ * journal entry made under a different focus (or before focus was chosen)
+ * isn't seen, so in that rare case a repeat within three days is possible.
  */
 export function selectPersonalDailyId(ids: readonly string[], focusIds: readonly string[], date: DateKey): string {
   if (focusIds.length < MIN_FOCUS_POOL || focusIds.length >= ids.length) return selectDailyId(ids, date);

@@ -1,5 +1,6 @@
 import { isEntryEmpty, sortEntries } from '../domain/journal';
-import type { Bookmark, JournalEntry, Preferences, ScenarioProgress } from '../domain/types';
+import { sameFocusTopics } from '../domain/personalise';
+import type { Bookmark, JournalEntry, Preferences, ScenarioProgress, TopicId } from '../domain/types';
 import type { BookmarkStore } from './bookmarkStore';
 import { isObject } from './document';
 import { journalSpec, type JournalStore } from './journalStore';
@@ -182,9 +183,9 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
     }
   }
 
-  // Focus topics are a list, so compare them by value, in order.
+  // Focus topics are a list: the same topics in another order are no change.
   const samePreference = (a: unknown, b: unknown) =>
-    Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((v, i) => v === b[i]) : a === b;
+    Array.isArray(a) && Array.isArray(b) ? sameFocusTopics(a as TopicId[], b as TopicId[]) : a === b;
 
   // Once the welcome is closed on either side it stays closed: an older backup
   // (which lacks the flag) must never bring it back. The flag alone is not a

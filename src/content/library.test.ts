@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { STUDIES } from './studies';
-import { STUDY_IDS, getProverb, listProverbs } from './library';
+import { STUDY_IDS, getDailyProverbId, getProverb, listProverbs } from './library';
+import { getDailyScenario, getScenario } from './scenarioLibrary';
+import { addDays } from '../domain/dates';
 import { referenceId } from '../domain/reference';
 import { getVerseText } from './translations';
 import { TOPICS } from './topics';
@@ -71,5 +73,20 @@ describe('content library', () => {
 
   it('returns undefined for unknown ids', () => {
     expect(getProverb('prov-99-1')).toBeUndefined();
+  });
+});
+
+describe('daily selection with focus areas', () => {
+  it('threads focus through the proverb and the scenario lookback', () => {
+    const focus = ['money', 'work'] as const;
+    for (let i = 0; i < 60; i++) {
+      const d = addDays('2026-03-01', i);
+      const id = getDailyProverbId(d, [...focus]);
+      expect(getDailyProverbId(d, ['work', 'money'])).toBe(id); // order doesn't matter
+      const { scenario, matchesProverb } = getDailyScenario(d, id, [...focus]);
+      expect(getScenario(scenario.id)).toBeDefined();
+      if (matchesProverb) expect(scenario.proverbId).toBe(id);
+    }
+    expect(getDailyProverbId('2026-03-01')).toBe(getDailyProverbId('2026-03-01', []));
   });
 });

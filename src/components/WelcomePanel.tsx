@@ -24,23 +24,24 @@ export function WelcomePanel({ onDismiss, onFinish }: { onDismiss: () => void; o
   const [stage, setStage] = useState<Stage>('intro');
   const [focusTopics, setFocusTopics] = useState<TopicId[]>([]);
   const [dailyTime, setDailyTime] = useState<DailyTime>(DEFAULT_DAILY_TIME);
-  const firstShow = useRef(true);
+  const shownStage = useRef(stage);
 
   // Moving between stages swaps the buttons out, so take focus to the new heading.
   useEffect(() => {
-    if (firstShow.current) {
-      firstShow.current = false;
-      return;
-    }
+    if (shownStage.current === stage) return;
+    shownStage.current = stage;
     headingRef.current?.focus();
   }, [stage]);
+
+  // Closing part-way still keeps whatever has been chosen so far.
+  const close = () => (stage === 'intro' ? onDismiss() : onFinish({ focusTopics, dailyTime }));
 
   const heading =
     stage === 'intro' ? 'One proverb a day, put into practice' : stage === 'focus' ? 'What would you like wisdom for?' : 'How long would you like each day to take?';
 
   return (
     <section aria-labelledby={titleId} className="card relative mt-6 px-5 py-5 md:mt-8 md:px-7 md:py-6">
-      <button type="button" onClick={onDismiss} className="icon-btn absolute right-2 top-2 md:right-3 md:top-3" aria-label="Close welcome">
+      <button type="button" onClick={close} className="icon-btn absolute right-2 top-2 md:right-3 md:top-3" aria-label="Close welcome">
         <X size={20} aria-hidden />
       </button>
       <p className="eyebrow pr-12">{stage === 'intro' ? 'Welcome to Wize' : `Your daily practice · ${stage === 'focus' ? '1' : '2'} of 2`}</p>
@@ -54,7 +55,7 @@ export function WelcomePanel({ onDismiss, onFinish }: { onDismiss: () => void; o
             <Step icon={<BookOpen size={17} aria-hidden />} title="Read">
               A short passage from Proverbs, then what it means in today’s words.
             </Step>
-            <Step icon={<Signpost size={17} aria-hidden />} title="Try">
+            <Step icon={<Signpost size={17} aria-hidden />} title="Practise">
               One thing to practise, or a real-life choice in Wisdom in Action.
             </Step>
             <Step icon={<PenLine size={17} aria-hidden />} title="Reflect">

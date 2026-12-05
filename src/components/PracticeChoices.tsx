@@ -29,10 +29,14 @@ export function FocusTopicPicker({ value, onChange, legend }: { value: readonly 
             <button
               key={t.id}
               type="button"
-              className="chip gap-1.5 disabled:cursor-not-allowed disabled:opacity-60"
+              className="chip gap-1.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
               aria-pressed={selected}
-              disabled={!selected && full}
-              onClick={() => onChange(toggleFocusTopic(value, t.id))}
+              // Stays focusable so keyboard and screen-reader users can still find it.
+              aria-disabled={!selected && full ? true : undefined}
+              onClick={() => {
+                if (!selected && full) return;
+                onChange(toggleFocusTopic(value, t.id));
+              }}
             >
               {selected && <Check size={14} aria-hidden />}
               {t.label}

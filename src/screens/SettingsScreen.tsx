@@ -66,8 +66,8 @@ export function SettingsScreen() {
         <Section title="Your daily practice" icon={<Compass size={18} aria-hidden />}>
           <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
           <p className="text-xs">
-            Two days in three, your proverb comes from these areas; the third keeps the whole book in view. A day you’ve already reflected on keeps its
-            proverb.
+            Two days in three, your proverb comes from these areas; the third keeps the whole book in view. Changes apply straight away,
+            including to today’s proverb, unless you’ve already reflected on it.
           </p>
           <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
         </Section>
