@@ -1,11 +1,12 @@
 import { BookOpen, Compass, NotebookPen, Settings, Sprout } from 'lucide-react';
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
 import { useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
 import { currentStreak } from '../domain/streak';
 import { isEntryEmpty } from '../domain/journal';
 import { Wordmark } from './Wordmark';
+import { NavigationProgress } from './NavigationProgress';
 import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
 
@@ -46,6 +47,7 @@ export function AppShell() {
   const { pathname } = useLocation();
   const prefs = usePreferences();
   const { streak, hasWritten } = useStreak();
+  const navigating = useNavigation().state === 'loading';
 
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
@@ -108,12 +110,13 @@ export function AppShell() {
             </NavLink>
           </div>
         </div>
+        <NavigationProgress />
       </header>
 
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
-      <main id="main" className="mx-auto max-w-6xl px-5 pb-32 pt-6 md:px-8 md:pb-20 md:pt-10">
+      <main id="main" aria-busy={navigating || undefined} className="mx-auto max-w-6xl px-5 pb-32 pt-6 md:px-8 md:pb-20 md:pt-10">
         <Outlet />
       </main>
 

@@ -10,6 +10,17 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: process.env.BASE_PATH ?? './',
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // React and the router change rarely, so they get their own file that
+        // browsers can keep cached across Wize releases.
+        codeSplitting: {
+          groups: [{ name: 'vendor', test: /[\\/]node_modules[\\/](react|react-dom|react-router|scheduler|cookie|set-cookie-parser)[\\/]/ }],
+        },
+      },
+    },
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
