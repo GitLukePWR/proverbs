@@ -1,3 +1,4 @@
+import type { LibraryEdition } from '../domain/daily';
 import { focusPool, selectPersonalDailyId } from '../domain/personalise';
 import { formatReference, versesOf } from '../domain/reference';
 import type { DateKey, Proverb, ProverbStudy, TopicId, TranslationId } from '../domain/types';
@@ -31,6 +32,18 @@ const studyById = new Map(STUDIES.map((s) => [s.id, s]));
 
 export const STUDY_IDS: readonly string[] = STUDIES.map((s) => s.id);
 
+/**
+ * How the daily rotation grows. When you append studies to `STUDIES`, append
+ * an edition here with the new total and a `from` date at least two days
+ * after the change will be deployed (time zones ahead of the UK reach a date
+ * sooner); check the date again just before merging. On that date the new
+ * studies join the unshown rest of the current cycle, so no earlier date's
+ * proverb changes and no cycle is cut short. Until then they are in Explore
+ * only. Never edit or remove an existing edition; `editions.test.ts` checks
+ * this list.
+ */
+export const LIBRARY_EDITIONS: readonly LibraryEdition[] = [{ size: 55, from: '1970-01-01' }];
+
 export function getProverb(id: string, translationId?: TranslationId): Proverb | undefined {
   const study = studyById.get(id);
   return study ? resolveStudy(study, translationId) : undefined;
@@ -58,7 +71,7 @@ function focusPoolFor(focus: readonly TopicId[]): string[] {
  * selectPersonalDailyId); with none it is the standard rotation.
  */
 export function getDailyProverbId(date: DateKey, focusTopics: readonly TopicId[] = []): string {
-  return selectPersonalDailyId(STUDY_IDS, focusPoolFor(focusTopics), date);
+  return selectPersonalDailyId(STUDY_IDS, focusPoolFor(focusTopics), date, LIBRARY_EDITIONS);
 }
 
 /** Studies that include the given chapter (for highlighting in the chapter reader). */

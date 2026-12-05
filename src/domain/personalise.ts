@@ -1,4 +1,12 @@
-import { cycleOrder, selectDailyId } from './daily';
+import {
+  FIRST_EDITION_FROM,
+  librarySegments,
+  rotationFrom,
+  segmentIndex,
+  selectFromRotation,
+  type LibraryEdition,
+  type RotationSegment,
+} from './daily';
 import { addDays, dayNumber } from './dates';
 import type { DailyTime, DateKey, TopicId } from './types';
 
@@ -57,16 +65,6 @@ const RECENT_DAYS = 3;
 /** Days replayed before the target date so neighbouring dates always agree. */
 const WARM_UP_DAYS = 21;
 
-function rotate<T>(items: readonly T[], by: number): T[] {
-  return [...items.slice(by), ...items.slice(0, by)];
-}
-
-function cycleFrom(ids: readonly string[], date: DateKey): string[] {
-  const day = dayNumber(date);
-  const cycle = Math.floor(day / ids.length);
-  return rotate(cycleOrder(ids, cycle), day - cycle * ids.length);
-}
-
 /** Two days in three come from the focus pool; the third keeps the wider library in view. */
 const isFocusDay = (date: DateKey) => dayNumber(date) % 3 !== 2;
 
@@ -80,22 +78,39 @@ const isFocusDay = (date: DateKey) => dayNumber(date) % 3 !== 2;
  *   in that day's shuffled order.
  * - With no focus, or a focus pool too small to stay fresh, this is exactly
  *   the standard daily selection.
+ * - The library grows by `editions`. The focus pool grows on the same date,
+ *   with its own transition cycle (see `LibraryEdition`), so dates before an
+ *   edition keep their proverb. Without editions, `ids` is one edition.
  *
  * The replay assumes the current focus for earlier days. A day pinned by a
  * journal entry made under a different focus (or before focus was chosen)
  * isn't seen, so in that rare case a repeat within three days is possible.
  */
-export function selectPersonalDailyId(ids: readonly string[], focusIds: readonly string[], date: DateKey): string {
-  if (focusIds.length < MIN_FOCUS_POOL || focusIds.length >= ids.length) return selectDailyId(ids, date);
+export function selectPersonalDailyId(
+  ids: readonly string[],
+  focusIds: readonly string[],
+  date: DateKey,
+  editions: readonly LibraryEdition[] = [{ size: ids.length, from: FIRST_EDITION_FROM }],
+): string {
+  const library = librarySegments(ids, editions);
+  const focus: RotationSegment[] = library.map(({ start, items }) => {
+    const inEdition = new Set(items);
+    return { start, items: focusIds.filter((id) => inEdition.has(id)) };
+  });
+  // A pool too small to stay fresh, or as big as the library, falls back to the whole library.
+  const usable = focus.map((f, i) => f.items.length >= MIN_FOCUS_POOL && f.items.length < (library[i]?.items.length ?? 0));
+  const usableOn = (day: DateKey) => usable[segmentIndex(library, dayNumber(day))] === true;
+
+  if (!usableOn(date)) return selectFromRotation(library, date);
 
   const recent: string[] = [];
   let chosen = '';
   for (let back = WARM_UP_DAYS; back >= 0; back--) {
     const day = addDays(date, -back);
-    const focusDay = isFocusDay(day);
-    let pick = focusDay ? selectDailyId(focusIds, day) : selectDailyId(ids, day);
+    const focusDay = isFocusDay(day) && usableOn(day);
+    let pick = focusDay ? selectFromRotation(focus, day) : selectFromRotation(library, day);
     if (recent.includes(pick)) {
-      const candidates = focusDay ? [...cycleFrom(focusIds, day), ...cycleFrom(ids, day)] : cycleFrom(ids, day);
+      const candidates = focusDay ? [...rotationFrom(focus, day), ...rotationFrom(library, day)] : rotationFrom(library, day);
       pick = candidates.find((id) => !recent.includes(id)) ?? pick;
     }
     recent.push(pick);
