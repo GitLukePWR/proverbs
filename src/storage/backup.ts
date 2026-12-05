@@ -182,6 +182,10 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
     }
   }
 
+  // Focus topics are a list, so compare them by value, in order.
+  const samePreference = (a: unknown, b: unknown) =>
+    Array.isArray(a) && Array.isArray(b) ? a.length === b.length && a.every((v, i) => v === b[i]) : a === b;
+
   // Once the welcome is closed on either side it stays closed: an older backup
   // (which lacks the flag) must never bring it back. The flag alone is not a
   // setting the user would recognise, so it doesn't count as a change. (A backup
@@ -193,7 +197,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
   };
   const preferencesChanged =
     incoming !== null &&
-    (Object.keys(incoming) as (keyof Preferences)[]).some((key) => key !== 'welcomeDismissed' && incoming[key] !== current.preferences[key]);
+    (Object.keys(incoming) as (keyof Preferences)[]).some((key) => key !== 'welcomeDismissed' && !samePreference(incoming[key], current.preferences[key]));
 
   return {
     journal,

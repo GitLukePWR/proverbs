@@ -5,7 +5,7 @@ import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
 import { ProverbStudyView } from '../components/ProverbStudyView';
 import type { JournalPrefill } from '../components/ReflectionJournal';
-import { WelcomePanel } from '../components/WelcomePanel';
+import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
@@ -17,6 +17,7 @@ import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
+import type { TopicId } from '../domain/types';
 
 interface ViewPatch {
   step?: SessionStep;
@@ -36,11 +37,11 @@ function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
 
 const scenarioCache = new Map<string, ReturnType<typeof getDailyScenario>>();
 /** Selection is pure, so cache it rather than recomputing on every render. */
-function getDailyScenarioMemo(date: string, proverbId: string) {
-  const key = `${date}|${proverbId}`;
+function getDailyScenarioMemo(date: string, proverbId: string, focus: readonly TopicId[]) {
+  const key = `${date}|${proverbId}|${focus.join(',')}`;
   let hit = scenarioCache.get(key);
   if (!hit) {
-    hit = getDailyScenario(date, proverbId);
+    hit = getDailyScenario(date, proverbId, focus);
     scenarioCache.set(key, hit);
   }
   return hit;
@@ -80,12 +81,12 @@ export function TodayScreen() {
   // An existing entry pins the proverb for that date, so history stays intact
   // even if the library (and therefore the daily rotation) changes later.
   const dayEntry = entries.find((e) => e.dailyDate === date && getProverb(e.proverbId));
-  const proverbId = dayEntry?.proverbId ?? getDailyProverbId(date);
+  const proverbId = dayEntry?.proverbId ?? getDailyProverbId(date, prefs.focusTopics);
   const proverb = getProverb(proverbId, prefs.translationId);
   if (!proverb) return null; // unreachable: daily IDs come from the library
 
   const editorKey = `daily-${date}-${proverb.id}`;
-  const { scenario, matchesProverb } = getDailyScenarioMemo(date, proverb.id);
+  const { scenario, matchesProverb } = getDailyScenarioMemo(date, proverb.id, prefs.focusTopics);
   const scenarioProverb = matchesProverb ? proverb : getProverb(scenario.proverbId, prefs.translationId);
   const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
   const progress = { reflected, practised: !!scenarioProgress[scenario.id] };
@@ -122,19 +123,21 @@ export function TodayScreen() {
     />
   );
 
-  const closeWelcome = () => {
+  const closeWelcome = (choices?: WelcomeChoices) => {
     setWelcomeOpen(false);
     try {
-      services.preferences.update({ welcomeDismissed: true });
+      services.preferences.update({ ...choices, welcomeDismissed: true });
     } catch {
       // Storage unavailable: it stays closed for this visit, which is all we can do.
     }
   };
 
-  const dismissWelcome = () => {
-    closeWelcome();
+  const dismissWelcome = (choices?: WelcomeChoices) => {
+    closeWelcome(choices);
     // The panel's buttons disappear, so hand focus to the proverb it introduced.
-    if (fullPage || step === 'read') scrollToElement(`proverb-${proverb.id}`, { focus: true });
+    // New focus areas can change today's proverb, so wait for it to render.
+    const shownId = choices ? (dayEntry?.proverbId ?? getDailyProverbId(date, choices.focusTopics)) : proverb.id;
+    if (fullPage || step === 'read') window.setTimeout(() => scrollToElement(`proverb-${shownId}`, { focus: true }), 0);
     else setView({ step: 'read' });
   };
 
@@ -194,7 +197,7 @@ export function TodayScreen() {
         </nav>
       )}
       {/* After the page heading, so headings stay in order for screen readers. */}
-      {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={dismissWelcome} />}
+      {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={() => dismissWelcome()} onFinish={dismissWelcome} />}
     </div>
   );
 
@@ -220,6 +223,7 @@ export function TodayScreen() {
         step={step}
         progress={progress}
         activeDays={activeDays}
+        dailyTime={prefs.dailyTime}
         stepPinned={isSessionStep(stepParam)}
         onPinStep={pinStep}
         onStepChange={(s) => {

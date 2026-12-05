@@ -1,5 +1,5 @@
-import { Lock, PenLine } from 'lucide-react';
-import { useEffect, useId, useRef } from 'react';
+import { Lock, PenLine, Plus } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { formatDateTime } from '../domain/dates';
 import { PROMPT_LABELS } from '../domain/journal';
 import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionPrompts } from '../domain/types';
@@ -26,13 +26,18 @@ interface Props {
   title?: string;
   prefill?: JournalPrefill | null;
   anchorId?: string;
+  /**
+   * Quick days: show the one reflect question (plus anything already
+   * written), with the rest a tap away. Nothing is ever hidden once answered.
+   */
+  compact?: boolean;
 }
 
 /**
  * Guided reflection: the three prompts, each with its own answer field, plus
  * free notes. Autosaves to the device. Remount (via `key`) to switch entries.
  */
-export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId }: Props) {
+export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false }: Props) {
   const draft = useReflectionDraft({ proverb, entry, dailyDate });
   const baseId = useId();
   const toast = useToast();
@@ -40,6 +45,18 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const answersRef = useRef(draft.answers);
   answersRef.current = draft.answers;
   const { setAnswer } = draft;
+  const [expanded, setExpanded] = useState(false);
+  const showAll = !compact || expanded;
+  const visibleKeys = showAll ? PROMPT_KEYS : PROMPT_KEYS.filter((k) => k === 'reflect' || draft.answers[k].trim() || prefill?.key === k);
+  const showNotes = showAll || !!draft.notes.trim();
+  const hiddenCount = PROMPT_KEYS.length - visibleKeys.length + (showNotes ? 0 : 1);
+
+  const showMore = () => {
+    const firstHidden = PROMPT_KEYS.find((k) => !visibleKeys.includes(k));
+    setExpanded(true);
+    // Land on the first newly shown field once it renders.
+    window.setTimeout(() => document.getElementById(firstHidden ? `${baseId}-${firstHidden}` : `${baseId}-notes`)?.focus(), 0);
+  };
 
   // Start the requested answer with the given text, but never overwrite what
   // the user has already written. Either way, bring them to the field.
@@ -71,13 +88,13 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-xl text-forest md:text-[1.4rem]">Sit with it for a few minutes.</p>
+          <p className="mt-2 font-serif text-xl text-forest md:text-[1.4rem]">{showAll ? 'Sit with it for a few minutes.' : 'One question for today.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
 
       <ol className="mt-7 space-y-7">
-        {PROMPT_KEYS.map((key, index) => {
+        {visibleKeys.map((key, index) => {
           const fieldId = `${baseId}-${key}`;
           return (
             <li key={key}>
@@ -102,22 +119,30 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
             </li>
           );
         })}
-        <li>
-          <label htmlFor={`${baseId}-notes`} className="block">
-            <span className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">Anything else</span>
-            <span className="mt-1.5 block text-[0.95rem] text-muted">A prayer, a reminder, or whatever is on your mind. Optional.</span>
-          </label>
-          <AutoTextarea
-            id={`${baseId}-notes`}
-            rows={2}
-            value={draft.notes}
-            onChange={(e) => draft.setNotes(e.target.value)}
-            onBlur={draft.flush}
-            placeholder="Notes"
-            className="field mt-3 min-h-[4.5rem] resize-none leading-relaxed"
-          />
-        </li>
+        {showNotes && (
+          <li>
+            <label htmlFor={`${baseId}-notes`} className="block">
+              <span className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">Anything else</span>
+              <span className="mt-1.5 block text-[0.95rem] text-muted">A prayer, a reminder, or whatever is on your mind. Optional.</span>
+            </label>
+            <AutoTextarea
+              id={`${baseId}-notes`}
+              rows={2}
+              value={draft.notes}
+              onChange={(e) => draft.setNotes(e.target.value)}
+              onBlur={draft.flush}
+              placeholder="Notes"
+              className="field mt-3 min-h-[4.5rem] resize-none leading-relaxed"
+            />
+          </li>
+        )}
       </ol>
+
+      {hiddenCount > 0 && (
+        <button type="button" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-forest hover:underline" onClick={showMore}>
+          <Plus size={16} aria-hidden /> More questions and notes
+        </button>
+      )}
 
       <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-faint">
         <span className="inline-flex items-center gap-1.5">

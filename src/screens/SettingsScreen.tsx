@@ -1,4 +1,4 @@
-import { BellOff, BookOpen, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
+import { BellOff, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { services, storageRecoveredFromError } from '../app/services';
 import { STUDY_COUNT } from '../content/library';
@@ -7,6 +7,7 @@ import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
 import { DataSettings } from '../components/DataSettings';
+import { DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
 import { usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
@@ -62,6 +63,15 @@ export function SettingsScreen() {
       )}
 
       <div className="space-y-5">
+        <Section title="Your daily practice" icon={<Compass size={18} aria-hidden />}>
+          <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
+          <p className="text-xs">
+            Two days in three, your proverb comes from these areas; the third keeps the whole book in view. A day you’ve already reflected on keeps its
+            proverb.
+          </p>
+          <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
+        </Section>
+
         <Section title="Reading & appearance" icon={<BookOpen size={18} aria-hidden />}>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink">Appearance</legend>

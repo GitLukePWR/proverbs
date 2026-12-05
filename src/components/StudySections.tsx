@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { topicLabel } from '../content/topics';
 import type { Proverb } from '../domain/types';
 
-export function MeaningSection({ proverb }: { proverb: Proverb }) {
+/** `openBackground` starts the Background expanded (Deep days). */
+export function MeaningSection({ proverb, openBackground = false }: { proverb: Proverb; openBackground?: boolean }) {
   return (
     <section aria-labelledby={`meaning-${proverb.id}`} className="px-1">
       <div className="flex items-center gap-2">
@@ -15,7 +16,7 @@ export function MeaningSection({ proverb }: { proverb: Proverb }) {
       <p className="prose-body mt-3 text-ink/90 text-pretty">{proverb.meaning}</p>
       <p className="mt-3 text-xs text-faint">A modern explanation written for Wize — interpretation, not Scripture.</p>
       {proverb.context && (
-        <details className="group mt-4 border-t border-line pt-1">
+        <details className="group mt-4 border-t border-line pt-1" open={openBackground || undefined}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-forest [&::-webkit-details-marker]:hidden">
             <ChevronDown size={16} className="transition-transform duration-300 group-open:rotate-180" aria-hidden />
             Background

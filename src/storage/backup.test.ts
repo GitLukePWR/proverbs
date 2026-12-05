@@ -160,6 +160,10 @@ describe('restore planning', () => {
     const different = planRestore(current, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } });
     expect(different.preferences?.theme).toBe('dark');
     expect(different.summary.preferencesChanged).toBe(true);
+    // Focus topics compare by value, not by identity.
+    const withFocus = { ...current, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['money' as const, 'work' as const] } };
+    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['money', 'work'] } }).preferences).toBeNull();
+    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['work', 'money'] } }).summary.preferencesChanged).toBe(true);
   });
 
   it('never reopens a closed welcome, and does not count the welcome flag as a settings change', () => {

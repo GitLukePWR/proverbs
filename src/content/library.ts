@@ -1,6 +1,6 @@
-import { selectDailyId } from '../domain/daily';
+import { focusPool, selectPersonalDailyId } from '../domain/personalise';
 import { formatReference, versesOf } from '../domain/reference';
-import type { DateKey, Proverb, ProverbStudy, TranslationId } from '../domain/types';
+import type { DateKey, Proverb, ProverbStudy, TopicId, TranslationId } from '../domain/types';
 import { STUDIES } from './studies';
 import { DEFAULT_TRANSLATION_ID, getVerseText } from './translations';
 
@@ -42,8 +42,23 @@ export function listProverbs(translationId?: TranslationId): Proverb[] {
   );
 }
 
-export function getDailyProverbId(date: DateKey): string {
-  return selectDailyId(STUDY_IDS, date);
+const poolCache = new Map<string, string[]>();
+function focusPoolFor(focus: readonly TopicId[]): string[] {
+  const key = [...focus].sort().join(',');
+  let pool = poolCache.get(key);
+  if (!pool) {
+    pool = focusPool(STUDIES, focus);
+    poolCache.set(key, pool);
+  }
+  return pool;
+}
+
+/**
+ * The proverb for a date. With focus topics it leans toward them (see
+ * selectPersonalDailyId); with none it is the standard rotation.
+ */
+export function getDailyProverbId(date: DateKey, focusTopics: readonly TopicId[] = []): string {
+  return selectPersonalDailyId(STUDY_IDS, focusPoolFor(focusTopics), date);
 }
 
 /** Studies that include the given chapter (for highlighting in the chapter reader). */

@@ -124,12 +124,12 @@ describe('bookmarks', () => {
 describe('preferences', () => {
   it('falls back to defaults for invalid values', () => {
     const kv = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'xyz', readingSize: 'huge' } }) });
-    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard' });
   });
 
   it('defaults the theme to automatic for older saved preferences, and keeps explicit choices', () => {
     const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'web', readingSize: 'large' } }) });
-    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard' });
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ theme: 'dark' });
     expect(createPreferencesStore(kv).repository.getSnapshot().theme).toBe('dark');
@@ -145,6 +145,18 @@ describe('preferences', () => {
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ welcomeDismissed: true });
     expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ welcomeDismissed: true, theme: 'system' });
+  });
+
+  it('keeps valid focus topics and daily time, and cleans up anything else', () => {
+    const odd = createMemoryStore({
+      'wize.preferences': JSON.stringify({ version: 1, data: { focusTopics: ['money', 'nope', 'money', 'work', 'speech', 'justice'], dailyTime: 'forever' } }),
+    });
+    expect(createPreferencesStore(odd).repository.getSnapshot()).toMatchObject({ focusTopics: ['money', 'work', 'speech'], dailyTime: 'standard' });
+    const notList = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { focusTopics: 'money' } }) });
+    expect(createPreferencesStore(notList).repository.getSnapshot().focusTopics).toEqual([]);
+    const kv = createMemoryStore();
+    createPreferencesStore(kv).update({ focusTopics: ['emotions'], dailyTime: 'quick' });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ focusTopics: ['emotions'], dailyTime: 'quick' });
   });
 });
 

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, CircleCheck, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, NotebookPen, PenLine, ScrollText } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { fromDateKey } from '../domain/dates';
@@ -12,7 +12,7 @@ import {
   type SessionProgress,
   type SessionStep,
 } from '../domain/session';
-import type { DateKey, JournalEntry, Proverb } from '../domain/types';
+import type { DailyTime, DateKey, JournalEntry, Proverb } from '../domain/types';
 import { ProverbCard } from './ProverbCard';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
 import { MeaningSection, PracticeSection } from './StudySections';
@@ -35,6 +35,8 @@ interface Props {
   progress: SessionProgress;
   /** Days with a written reflection, for the weekly rhythm. */
   activeDays: DateKey[];
+  /** The user's chosen daily time: Quick trims Reflect to one question, Deep opens up the background and chapter. */
+  dailyTime: DailyTime;
   onStepChange: (step: SessionStep) => void;
   /** Record a resumed step without moving focus, so later progress can't change it underfoot. */
   onPinStep: (step: SessionStep) => void;
@@ -46,13 +48,14 @@ const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
   practise: 'Turn it into something you could actually do.',
   reflect: 'A line or two is plenty. It saves as you type.',
 };
+const QUICK_REFLECT_HINT = 'One question today. A single line is enough.';
 
 /**
  * Today as a short guided session: Read → Practise → Reflect → Done.
  * One step at a time, with a clear finish. The full page stays one tap away.
  */
 export function DailySession(props: Props) {
-  const { proverb, entry, date, isToday, editorKey, label, intro, activity, prefill, step, stepPinned, progress, onStepChange, onPinStep, onShowFull } = props;
+  const { proverb, entry, date, isToday, editorKey, label, intro, activity, prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull } = props;
   const stepRef = useRef<HTMLDivElement>(null);
   const shownStep = useRef(step);
 
@@ -81,12 +84,12 @@ export function DailySession(props: Props) {
       <StepIndicator step={step} progress={progress} onStepChange={onStepChange} />
 
       <div ref={stepRef} tabIndex={-1} role="region" aria-label={stepName} className="mt-5 space-y-6 outline-none md:mt-6 md:space-y-8">
-        {step !== 'done' && <p className="px-1 text-sm text-muted">{STEP_HINTS[step]}</p>}
+        {step !== 'done' && <p className="px-1 text-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
 
         {step === 'read' && (
           <>
             <ProverbCard proverb={proverb} label={label} />
-            <MeaningSection proverb={proverb} />
+            <MeaningSection proverb={proverb} openBackground={dailyTime === 'deep'} />
           </>
         )}
 
@@ -98,7 +101,7 @@ export function DailySession(props: Props) {
         )}
 
         {step === 'reflect' && (
-          <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={date} prefill={prefill} anchorId="today-journal" />
+          <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={date} prefill={prefill} anchorId="today-journal" compact={dailyTime === 'quick'} />
         )}
 
         {step === 'done' && <DonePanel {...props} />}
@@ -179,7 +182,7 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
 
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-function DonePanel({ proverb, date, today, isToday, progress, activeDays, onStepChange }: Props) {
+function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange }: Props) {
   const complete = isSessionComplete(progress);
   const week = weekRhythm(activeDays, date, today);
   const reflectedThisWeek = week.filter((d) => d.reflected).length;
@@ -249,6 +252,14 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, onStep
           <NotebookPen size={16} aria-hidden /> Your journal
         </Link>
       </div>
+      {dailyTime === 'deep' && (
+        <p className="mt-5 border-t border-line pt-5 text-sm text-muted">
+          Going deeper?{' '}
+          <Link to={`/explore/chapter/${proverb.chapter}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline-offset-2 hover:underline">
+            <BookOpen size={15} aria-hidden /> Read all of Proverbs {proverb.chapter}
+          </Link>
+        </p>
+      )}
     </section>
   );
 }
