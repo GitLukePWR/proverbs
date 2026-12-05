@@ -53,6 +53,42 @@ describe('scenario library', () => {
     expect(SCENARIOS.some((s) => s.alignedOptionId === null)).toBe(true);
   });
 
+  it('keeps shipped scenario IDs in their original order (append new scenarios to the end)', () => {
+    // Progress records reference these IDs and daily selection depends on their order.
+    const shipped = [
+      'sc-unfair-criticism',
+      'sc-mistake-nobody-saw',
+      'sc-pay-later',
+      'sc-office-gossip',
+      'sc-job-offer',
+      'sc-heated-message',
+      'sc-new-crowd',
+      'sc-launch-now',
+      'sc-the-promotion',
+      'sc-shared-credit',
+      'sc-friends-plan',
+      'sc-jumping-to-fix',
+      'sc-forgotten-birthday',
+      'sc-saying-yes',
+      'sc-hot-tip',
+      'sc-overlooked-voice',
+      'sc-online-argument',
+      'sc-bad-builder',
+      'sc-performance-review',
+      'sc-friends-news',
+      'sc-rounding-hours',
+      'sc-sure-thing',
+      'sc-after-the-rejection',
+      'sc-loan-request',
+      'sc-difficult-neighbour',
+    ];
+    expect(SCENARIOS.slice(0, shipped.length).map((s) => s.id)).toEqual(shipped);
+  });
+
+  it('phrases every follow-up as a question', () => {
+    for (const s of SCENARIOS) expect(s.followUp.trim(), s.id).toMatch(/\?$/);
+  });
+
   it('displays options in a stable order that varies across the library', () => {
     const positions = new Set<number>();
     for (const s of SCENARIOS) {
