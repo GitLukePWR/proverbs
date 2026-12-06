@@ -46,7 +46,20 @@ export function splitCouplet(verses: readonly string[]): CoupletSplit | null {
   const parts = verses.map((v) => v.trim()).filter(Boolean);
   const split = parts.length > 1 ? splitBetweenVerses(parts) : parts[0] ? splitWithinVerse(parts[0]) : null;
   if (!split || !split.opening || !split.ending || split.ending.length > MAX_ENDING_LENGTH) return null;
+  // A line that closes a quotation opened in another verse would read oddly as an option.
+  if (hasUnmatchedQuote(split.opening) || hasUnmatchedQuote(split.ending)) return null;
   return split;
+}
+
+function hasUnmatchedQuote(text: string): boolean {
+  const count = (re: RegExp) => (text.match(re) ?? []).length;
+  return count(/“/g) !== count(/”/g);
+}
+
+/** Whether an ending starts with a capital letter, so all three options can match and casing gives nothing away. */
+function startsUpper(text: string): boolean {
+  const first = text.match(/\p{L}/u)?.[0] ?? '';
+  return first !== first.toLowerCase();
 }
 
 function splitBetweenVerses(parts: readonly string[]): CoupletSplit {
@@ -136,20 +149,23 @@ function latestEntries(entries: readonly JournalEntry[]): Map<string, JournalEnt
  * A proverb is due when the user's latest reflection on it was exactly one
  * of REVIEW_INTERVALS days ago. When several are due, the one reflected on
  * longest ago comes back first, since it is the one most likely to have
- * faded. Today's own proverb is never reviewed.
+ * faded. Proverbs already on screen today (`excludedIds`: today's proverb and
+ * the scenario's) are never reviewed and never offered as distractors, so
+ * the answer is never visible above the question.
  */
 export function pickReview(
   entries: readonly JournalEntry[],
   sources: readonly ReviewSource[],
   today: DateKey,
-  todayProverbId: string,
+  excludedIds: readonly string[],
 ): Review | null {
+  const excluded = new Set(excludedIds);
   const byId = new Map(sources.map((s) => [s.proverbId, s]));
   const todayNumber = dayNumber(today);
   const due: { source: ReviewSource; split: CoupletSplit; entry: JournalEntry; daysAgo: number }[] = [];
 
   for (const [proverbId, entry] of latestEntries(entries)) {
-    if (proverbId === todayProverbId) continue;
+    if (excluded.has(proverbId)) continue;
     const daysAgo = todayNumber - dayNumber(entryDay(entry));
     if (!REVIEW_INTERVALS.includes(daysAgo)) continue;
     const source = byId.get(proverbId);
@@ -161,7 +177,7 @@ export function pickReview(
   const { source, split, entry, daysAgo } = due[0] as (typeof due)[number];
 
   const seed = hash(todayNumber ^ stringHash(source.proverbId));
-  const distractors = pickDistractors(source, split.ending, sources, todayProverbId, seed);
+  const distractors = pickDistractors(source, split.ending, sources, excluded, seed);
   if (distractors.length < 2) return null;
 
   const choices: ReviewChoice[] = [
@@ -176,27 +192,30 @@ export function pickReview(
 }
 
 /**
- * Two endings from other proverbs, of a similar length so length alone
- * doesn't give the answer away. Today's proverb is left out, since it is
- * fresh in mind and would be an easy rule-out.
+ * Two endings from other proverbs that start with the same case and are of a
+ * similar length, so neither capitalisation nor length gives the answer away.
+ * Proverbs on screen today are left out.
  */
 function pickDistractors(
   source: ReviewSource,
   ending: string,
   sources: readonly ReviewSource[],
-  todayProverbId: string,
+  excluded: ReadonlySet<string>,
   seed: number,
 ): Omit<ReviewChoice, 'correct'>[] {
   const pool: Omit<ReviewChoice, 'correct'>[] = [];
   for (const s of sources) {
-    if (s.proverbId === source.proverbId || s.proverbId === todayProverbId) continue;
+    if (s.proverbId === source.proverbId || excluded.has(s.proverbId)) continue;
     const split = splitCouplet(s.verses);
     if (!split || split.ending === ending) continue;
     pool.push({ proverbId: s.proverbId, reference: s.reference, ending: split.ending });
   }
+  const upper = startsUpper(ending);
+  const sameCase = pool.filter((p) => startsUpper(p.ending) === upper);
+  const base = sameCase.length >= 2 ? sameCase : pool;
   const ratio = (e: string) => e.length / ending.length;
-  const similar = pool.filter((p) => ratio(p.ending) >= 0.6 && ratio(p.ending) <= 1.6);
-  const from = similar.length >= 2 ? similar : pool;
+  const similar = base.filter((p) => ratio(p.ending) >= 0.6 && ratio(p.ending) <= 1.6);
+  const from = similar.length >= 2 ? similar : base;
   if (from.length < 2) return [];
   const first = seed % from.length;
   // A second, different index: step by a seed-derived offset in 1..n-1.

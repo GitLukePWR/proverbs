@@ -66,43 +66,43 @@ describe('splitCouplet', () => {
 
 describe('pickReview', () => {
   it('returns nothing without a reflection due today', () => {
-    expect(pickReview([], SOURCES, TODAY, TODAY_ID)).toBeNull();
-    expect(pickReview([entry('prov-15-1', addDays(TODAY, -2))], SOURCES, TODAY, TODAY_ID)).toBeNull();
-    expect(pickReview([entry('prov-15-1', addDays(TODAY, -5))], SOURCES, TODAY, TODAY_ID)).toBeNull();
+    expect(pickReview([], SOURCES, TODAY, [TODAY_ID])).toBeNull();
+    expect(pickReview([entry('prov-15-1', addDays(TODAY, -2))], SOURCES, TODAY, [TODAY_ID])).toBeNull();
+    expect(pickReview([entry('prov-15-1', addDays(TODAY, -5))], SOURCES, TODAY, [TODAY_ID])).toBeNull();
   });
 
   it('brings a proverb back on each interval after the reflection', () => {
     const day = '2026-01-10';
     const e = entry('prov-15-1', day);
     for (const n of REVIEW_INTERVALS) {
-      expect(pickReview([e], SOURCES, addDays(day, n), TODAY_ID)).toMatchObject({ proverbId: 'prov-15-1', daysAgo: n, entry: e });
+      expect(pickReview([e], SOURCES, addDays(day, n), [TODAY_ID])).toMatchObject({ proverbId: 'prov-15-1', daysAgo: n, entry: e });
     }
   });
 
   it('counts from the latest reflection, so writing again restarts the spacing', () => {
     const entries = [entry('prov-15-1', addDays(TODAY, -7)), entry('prov-15-1', addDays(TODAY, -2))];
-    expect(pickReview(entries, SOURCES, TODAY, TODAY_ID)).toBeNull();
-    expect(pickReview(entries, SOURCES, addDays(TODAY, 1), TODAY_ID)?.daysAgo).toBe(3);
+    expect(pickReview(entries, SOURCES, TODAY, [TODAY_ID])).toBeNull();
+    expect(pickReview(entries, SOURCES, addDays(TODAY, 1), [TODAY_ID])?.daysAgo).toBe(3);
   });
 
   it('ignores empty entries, today’s proverb and proverbs with no usable split', () => {
     const d = addDays(TODAY, -3);
-    expect(pickReview([entry('prov-15-1', d, { reflect: '  ' })], SOURCES, TODAY, TODAY_ID)).toBeNull();
-    expect(pickReview([entry(TODAY_ID, d)], SOURCES, TODAY, TODAY_ID)).toBeNull();
-    expect(pickReview([entry('prov-25-11', d)], SOURCES, TODAY, TODAY_ID)).toBeNull();
-    expect(pickReview([entry('prov-unknown', d)], SOURCES, TODAY, TODAY_ID)).toBeNull();
+    expect(pickReview([entry('prov-15-1', d, { reflect: '  ' })], SOURCES, TODAY, [TODAY_ID])).toBeNull();
+    expect(pickReview([entry(TODAY_ID, d)], SOURCES, TODAY, [TODAY_ID])).toBeNull();
+    expect(pickReview([entry('prov-25-11', d)], SOURCES, TODAY, [TODAY_ID])).toBeNull();
+    expect(pickReview([entry('prov-unknown', d)], SOURCES, TODAY, [TODAY_ID])).toBeNull();
   });
 
   it('chooses the proverb reflected on longest ago when several are due', () => {
     const entries = [entry('prov-15-1', addDays(TODAY, -3)), entry('prov-12-1', addDays(TODAY, -14)), entry('prov-16-18', addDays(TODAY, -7))];
-    expect(pickReview(entries, SOURCES, TODAY, TODAY_ID)?.proverbId).toBe('prov-12-1');
+    expect(pickReview(entries, SOURCES, TODAY, [TODAY_ID])?.proverbId).toBe('prov-12-1');
   });
 
   it('offers three different endings from three different proverbs, exactly one correct, never today’s', () => {
     for (let i = 0; i < 60; i++) {
       const today = addDays(TODAY, i);
       const e = entry('prov-15-1', addDays(today, -7));
-      const review = pickReview([e], SOURCES, today, 'prov-14-29');
+      const review = pickReview([e], SOURCES, today, ['prov-14-29']);
       expect(review).not.toBeNull();
       const choices = review?.choices ?? [];
       expect(choices).toHaveLength(3);
@@ -118,14 +118,45 @@ describe('pickReview', () => {
 
   it('is stable for a day and moves the correct answer around across days', () => {
     const at = (today: string) => {
-      const r = pickReview([entry('prov-15-1', addDays(today, -3))], SOURCES, today, TODAY_ID);
+      const r = pickReview([entry('prov-15-1', addDays(today, -3))], SOURCES, today, [TODAY_ID]);
       return r?.choices.findIndex((c) => c.correct);
     };
-    const first = pickReview([entry('prov-15-1', addDays(TODAY, -3), undefined, { id: 'same' })], SOURCES, TODAY, TODAY_ID);
-    const again = pickReview([entry('prov-15-1', addDays(TODAY, -3), undefined, { id: 'same' })], SOURCES, TODAY, TODAY_ID);
+    const first = pickReview([entry('prov-15-1', addDays(TODAY, -3), undefined, { id: 'same' })], SOURCES, TODAY, [TODAY_ID]);
+    const again = pickReview([entry('prov-15-1', addDays(TODAY, -3), undefined, { id: 'same' })], SOURCES, TODAY, [TODAY_ID]);
     expect(again).toEqual(first);
     const positions = new Set(Array.from({ length: 30 }, (_, i) => at(addDays(TODAY, i))));
     expect(positions).toEqual(new Set([0, 1, 2]));
+  });
+});
+
+describe('pickReview fairness', () => {
+  const upper = (t: string) => /^\p{Lu}/u.test(t.replace(/^[^\p{L}]+/u, ''));
+
+  it('offers endings that all start with the same case, so capitalisation never gives the answer away', () => {
+    const reviewable = SOURCES.filter((s) => splitCouplet(s.verses));
+    for (const s of reviewable) {
+      for (let i = 0; i < 5; i++) {
+        const today = addDays(TODAY, i);
+        const review = pickReview([entry(s.proverbId, addDays(today, -7))], SOURCES, today, [TODAY_ID]);
+        if (!review) continue;
+        const cases = new Set(review.choices.map((c) => upper(c.ending)));
+        expect(cases.size, s.reference).toBe(1);
+      }
+    }
+  });
+
+  it('never reviews or offers a proverb already on screen today', () => {
+    const d = addDays(TODAY, -3);
+    expect(pickReview([entry('prov-15-1', d)], SOURCES, TODAY, [TODAY_ID, 'prov-15-1'])).toBeNull();
+    for (let i = 0; i < 30; i++) {
+      const today = addDays(TODAY, i);
+      const review = pickReview([entry('prov-15-1', addDays(today, -3))], SOURCES, today, [TODAY_ID, 'prov-14-29', 'prov-10-9']);
+      expect(review?.choices.some((c) => ['prov-14-29', 'prov-10-9'].includes(c.proverbId))).toBe(false);
+    }
+  });
+
+  it('skips a proverb whose ending closes a quotation opened elsewhere', () => {
+    expect(splitCouplet(['Open your mouth for the mute.', 'Serve justice to the poor and needy.”'])).toBeNull();
   });
 });
 

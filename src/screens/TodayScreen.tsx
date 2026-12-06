@@ -130,11 +130,12 @@ export function TodayScreen() {
   );
 
   // A proverb reflected on a few days ago comes back as a short recall (today only).
-  const review = isToday ? pickReview(entries, reviewSources(prefs.translationId), today, proverb.id) : null;
+  // Proverbs already on screen (today's and the scenario's) are left out.
+  const review = isToday ? pickReview(entries, reviewSources(prefs.translationId), today, [proverb.id, scenario.proverbId]) : null;
   const activity = (scenarioActivity || review) && (
     <>
       {scenarioActivity}
-      {review && <ReviewRecall key={`${today}-${review.proverbId}`} review={review} />}
+      {review && <ReviewRecall key={`${today}-${review.proverbId}`} review={review} translationId={prefs.translationId} />}
     </>
   );
 

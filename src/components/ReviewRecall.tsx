@@ -1,7 +1,9 @@
 import { ArrowUpRight, Check, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { REVIEW_INTERVALS, reviewAgoLabel, type Review } from '../domain/review';
+import { getTranslation } from '../content/translations';
+import { reviewAgoLabel, type Review } from '../domain/review';
+import type { TranslationId } from '../domain/types';
 
 /**
  * A proverb from a few days back, as a quick recall exercise: read the
@@ -9,7 +11,7 @@ import { REVIEW_INTERVALS, reviewAgoLabel, type Review } from '../domain/review'
  * line comes from, and the user's own plan from that day. Nothing is stored
  * and nothing is scored.
  */
-export function ReviewRecall({ review }: { review: Review }) {
+export function ReviewRecall({ review, translationId }: { review: Review; translationId: TranslationId }) {
   const headingId = useId();
   const questionId = useId();
   const [chosen, setChosen] = useState<number | null>(null);
@@ -17,7 +19,8 @@ export function ReviewRecall({ review }: { review: Review }) {
   const gotIt = answered && review.choices[chosen]?.correct === true;
   const plan = review.entry.answers.act.trim();
   const ago = reviewAgoLabel(review.daysAgo);
-  const comesBack = review.daysAgo < (REVIEW_INTERVALS.at(-1) ?? 0);
+  const correct = review.choices.find((c) => c.correct);
+  const translation = getTranslation(translationId);
 
   return (
     <section aria-labelledby={headingId} className="card px-5 pb-5 pt-5 md:px-7 md:pb-6 md:pt-6">
@@ -55,7 +58,6 @@ export function ReviewRecall({ review }: { review: Review }) {
             <li key={choice.proverbId}>
               <button
                 type="button"
-                aria-pressed={isChosen}
                 aria-disabled={answered || undefined}
                 onClick={() => !answered && setChosen(i)}
                 className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors duration-200 ${
@@ -64,7 +66,7 @@ export function ReviewRecall({ review }: { review: Review }) {
                     : state === 'missed'
                       ? 'border-line-strong bg-paper'
                       : state === 'other'
-                        ? 'cursor-default border-line bg-paper opacity-70'
+                        ? 'cursor-default border-line bg-transparent'
                         : 'border-line bg-paper hover:border-line-strong hover:bg-cream/50'
                 } ${answered ? 'cursor-default' : ''}`}
               >
@@ -90,6 +92,9 @@ export function ReviewRecall({ review }: { review: Review }) {
           );
         })}
       </ul>
+      <p className="mt-2 px-1 text-xs text-muted">
+        The opening and all three endings are {translation.name} text. One ends {review.reference}; the others end other proverbs.
+      </p>
 
       <div aria-live="polite">
         {answered && (
@@ -97,7 +102,7 @@ export function ReviewRecall({ review }: { review: Review }) {
             <p className="px-1 text-[0.95rem] leading-relaxed text-ink">
               {gotIt
                 ? 'Yes, that’s it. Recalling a proverb after a few days helps it stay with you.'
-                : `Not quite: that line is from ${review.choices[chosen]?.reference}. The ticked line is how ${review.reference} ends.${comesBack ? ' It will come back again in a while.' : ''}`}
+                : `Not quite: that line is from ${review.choices[chosen]?.reference}. ${review.reference} ends “${correct?.ending ?? ''}”`}
             </p>
             {plan && (
               <figure className="border-l-2 border-sage pl-4">
@@ -114,7 +119,6 @@ export function ReviewRecall({ review }: { review: Review }) {
           </div>
         )}
       </div>
-      <p className="mt-3 px-1 text-xs text-faint">Every line here is the biblical text: one ends this proverb, the others come from elsewhere in Proverbs.</p>
     </section>
   );
 }
