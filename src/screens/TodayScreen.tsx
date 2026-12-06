@@ -4,10 +4,12 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
 import { ProverbStudyView } from '../components/ProverbStudyView';
+import { ReviewRecall } from '../components/ReviewRecall';
 import type { JournalPrefill } from '../components/ReflectionJournal';
 import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
+import { reviewSources } from '../content/reviewSources';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
@@ -15,6 +17,7 @@ import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../dom
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
 import { isEntryEmpty } from '../domain/journal';
 import { journeyNudge } from '../domain/journeys';
+import { pickReview } from '../domain/review';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
@@ -103,7 +106,7 @@ export function TodayScreen() {
   const setView = (patch: ViewPatch) => setSearchParams((prev) => patchView(prev, patch), { replace: true, preventScrollReset: true });
   const pinStep = (s: SessionStep) => setView({ step: s });
 
-  const activity = scenarioProverb && (
+  const scenarioActivity = scenarioProverb && (
     <WisdomInAction
       key={scenario.id}
       scenario={scenario}
@@ -124,6 +127,15 @@ export function TodayScreen() {
         if (!fullPage) setView({ step: 'reflect' });
       }}
     />
+  );
+
+  // A proverb reflected on a few days ago comes back as a short recall (today only).
+  const review = isToday ? pickReview(entries, reviewSources(prefs.translationId), today, proverb.id) : null;
+  const activity = (scenarioActivity || review) && (
+    <>
+      {scenarioActivity}
+      {review && <ReviewRecall key={`${today}-${review.proverbId}`} review={review} />}
+    </>
   );
 
   const closeWelcome = (choices?: WelcomeChoices) => {
