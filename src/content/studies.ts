@@ -80,6 +80,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Think of a recent conflict. Did your words turn it down or stir it up?',
       act: 'Is there a conversation you need to have where you could plan a gentle opening line?',
     },
+    judgement:
+      'A gentle answer often calms things, but not always, and it is not your job to absorb someone\'s anger. If someone is abusive or threatening, getting to safety comes before finding the right words.',
   },
   {
     id: 'prov-27-17',
@@ -147,6 +149,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Verses 6–8 are a short wisdom poem built on observing nature, a common technique in Proverbs and in ancient Near Eastern wisdom writing.',
+    judgement:
+      'The ant is a picture of foresight, not a command never to rest. Tiredness, illness and hard seasons are not laziness. The "sluggard" is someone who could act and keeps choosing not to, and the proverb answers with small, steady steps, not shame.',
   },
   {
     id: 'prov-10-4',
@@ -165,6 +169,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Proverbs typically states general truths. Elsewhere the book recognises that poverty can result from injustice rather than laziness (13:23), and that a little gained honestly is better than great wealth gained unjustly (16:8).',
+    judgement:
+      'Read this as a mirror for your own effort, not a verdict on other people\'s poverty. Many people who are struggling work very hard. Using the proverb to explain away someone else\'s hardship turns a call to diligence into an excuse not to care.',
   },
   {
     id: 'prov-10-9',
@@ -261,6 +267,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'What anxiety is weighing on your heart right now? Who could you share it with?',
       act: 'Who around you might need a "good word" this week?',
     },
+    judgement:
+      'A kind word can lighten a heavy heart, but it is not a cure, and quick reassurance can feel like being brushed off. Sometimes the kind word is simply listening. If worry is constant or overwhelming, for you or for someone else, it can help to talk to someone you trust, or to a doctor.',
   },
   {
     id: 'prov-13-20',
@@ -309,6 +317,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Who or what do you find yourself envying at the moment?',
       act: 'What practice could cultivate a "heart at peace" in you this week?',
     },
+    judgement:
+      'This is a picture, not a medical claim. Illness is not a sign of an envious heart, and peace of mind does not guarantee good health. Feeling a flash of envy is not failure either. The proverb warns against letting envy settle in and feed.',
   },
   {
     id: 'prov-15-22',
@@ -325,6 +335,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'What plan are you currently making mostly on your own?',
       act: 'Who are two people you could ask for counsel, and what would you ask them?',
     },
+    judgement:
+      'More voices are not always better. Advisers who share your blind spots add numbers, not counsel. Look for people who know the matter and will tell you the truth, and remember that taking advice is different from handing over the decision.',
   },
   {
     id: 'prov-16-3',
@@ -405,6 +417,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Is your spirit currently cheerful, crushed or somewhere in between? Why?',
       act: 'What is one source of healthy joy you could make more room for this week?',
     },
+    judgement:
+      'Do not use this to tell someone who is struggling to cheer up. A crushed spirit is not a choice or a failure of attitude, and laughter is not a treatment for illness. The proverb notices that joy and sorrow affect the whole person. It does not blame anyone for their sorrow.',
   },
   {
     id: 'prov-18-13',
@@ -437,6 +451,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Is there a minor grievance you are still holding onto?',
       act: 'What is the difference between overlooking an offence and avoiding a necessary conversation in your situation?',
     },
+    judgement:
+      'Overlooking is for offences against you that you can carry. It is not a duty to ignore harm done to someone else, or a pattern of harm done to you. Some things need to be named, and naming them calmly can be wise too.',
   },
   {
     id: 'prov-20-5',
@@ -453,6 +469,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Who in your life might have more going on beneath the surface than you know?',
       act: 'What questions could you ask this week to help someone share what is really on their heart?',
     },
+    judgement:
+      'Drawing someone out is not the same as prying. Some people do not want to talk, or not to you, or not yet, and that is theirs to decide. A good question offers an opening without demanding one. The aim is to help someone find their own words, not to steer them towards yours.',
   },
   {
     id: 'prov-22-1',
@@ -469,6 +487,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'What are you known for among the people around you?',
       act: 'Is there a decision ahead where you might be tempted to trade character for gain?',
     },
+    judgement:
+      'A good name is not the same as being liked by everyone. Doing right can cost you favour with some people, and chasing approval for its own sake leads somewhere else. The proverb means the trust that character earns over time, not managing an image.',
   },
   {
     id: 'prov-22-6',
@@ -503,6 +523,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Where do you feel the weight of what you owe — financially or otherwise?',
       act: 'What is one step you could take toward greater financial freedom this month?',
     },
+    judgement:
+      'It does not say all borrowing is wrong. A mortgage or a loan for study can be a sensible choice. It describes the power a lender gains. If debt already feels overwhelming, free, independent debt advice can help you see your options.',
   },
   {
     id: 'prov-25-11',
@@ -588,6 +610,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Do you surround yourself with honest friends or with flatterers?',
       act: 'Is there someone who needs you to be honest with them, lovingly, this week?',
     },
+    judgement:
+      'This is not permission to hurt people and call it honesty. These wounds are "faithful" because they come from a friend who wants your good, and they are given with care. Nor is every warm word an enemy\'s kiss: real encouragement belongs in friendship too.',
   },
   {
     id: 'prov-28-13',
@@ -658,6 +682,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Proverbs 31:1–9 records advice that King Lemuel\'s mother gave him about ruling well. The closing quotation mark in verse 9 ends her words.',
+    judgement:
+      'Speaking up for others works best alongside listening to them. Where people can speak for themselves, the task is often to make room for their voice rather than replace it. In context, "the mute" are people who cannot plead their own case, rather than a comment on anyone\'s speech.',
   },
   {
     id: 'prov-3-27',
@@ -674,6 +700,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Is there good you have been withholding from someone, even unintentionally?',
       act: 'What is within your power to do for someone this week?',
     },
+    judgement:
+      'The proverb has limits built in: "those to whom it is due" and "in the power of your hand". It does not ask you to meet every need you see, or to give what you do not have. It is about the good you already owe, or could easily do, and keep putting off.',
   },
   {
     id: 'prov-13-11',
@@ -690,6 +718,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Are you drawn to shortcuts anywhere in your finances or work?',
       act: 'What is one small, steady habit you could begin that would compound over time?',
     },
+    judgement:
+      'This describes a tendency, not a law. Some dishonest fortunes last a lifetime, and some honest savings are lost through no fault of their own. The proverb ranks two ways of gaining, rather than promising how each will turn out. And slow is not automatically honest: gradual gain can still be crooked.',
   },
   {
     id: 'prov-19-2',
@@ -706,6 +736,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Where are you rushing ahead without enough understanding?',
       act: 'What would it look like to slow down and learn before acting on one decision this week?',
     },
+    judgement:
+      'This is not a case against enthusiasm or acting quickly. Some moments need a fast response, and waiting to know everything can become its own way to miss the path. The warning is about zeal that will not stop to learn, not about energy itself.',
   },
   {
     id: 'prov-20-22',
@@ -864,6 +896,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Verse 16 completes verse 15, which warns the wicked not to lie in wait against the home of the righteous: their attacks will not finish him. In the Bible, "seven" often stands for completeness or for many times.',
+    judgement:
+      'It does not promise that a good person gets up quickly, or without help, and it is not a verdict on anyone who is still down. People struggle for many reasons. The contrast is about where a life is heading over time, not a way to sort the people around you into righteous and wicked.',
   },
   {
     id: 'prov-28-6',
@@ -938,6 +972,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'The same saying appears word for word in 16:25. Repeating it may be the book\'s way of underlining it.',
+    judgement:
+      'This is not a reason to distrust every conviction or to freeze before decisions. Feeling unsure does not make a path wise either. The warning is against certainty that refuses to be tested. "Death" is the starkest picture of where a self-deceived path can end; many wrong turns can still be put right.',
   },
   {
     id: 'prov-14-23',
@@ -1029,6 +1065,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'One of several "better than" sayings that rank character above wealth; compare 15:16–17 and 28:6.',
+    judgement:
+      'It does not say wealth is wrong, or that having little is a virtue in itself. The ranking applies when the choice is real: when the bigger income would come at someone else\'s expense. Honest work that pays well is not what the proverb warns against.',
   },
   {
     id: 'prov-15-16-17',

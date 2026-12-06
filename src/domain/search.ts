@@ -41,7 +41,7 @@ export function searchProverbs(proverbs: readonly Proverb[], query: ProverbQuery
   const terms = normalise(text).split(/\s+/).filter(Boolean);
   results = results.filter((p) => {
     const haystack = normalise(
-      [p.reference, p.text, p.meaning, p.practice, p.context ?? '', p.topics.join(' ')].join(' '),
+      [p.reference, p.text, p.meaning, p.practice, p.context ?? '', p.judgement ?? '', p.topics.join(' ')].join(' '),
     );
     return terms.every((t) => haystack.includes(t));
   });
