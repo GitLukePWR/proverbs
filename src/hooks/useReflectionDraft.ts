@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { services } from '../app/services';
 import { toDateKey } from '../domain/dates';
 import { EMPTY_ANSWERS, createEntry, isEntryEmpty } from '../domain/journal';
@@ -39,7 +39,9 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   // Latest context in a ref, so `persist` stays stable across parent re-renders
   // (otherwise the flush-on-leave listeners would be torn down and re-added).
   const contextRef = useRef({ proverb, dailyDate });
-  contextRef.current = { proverb, dailyDate };
+  useLayoutEffect(() => {
+    contextRef.current = { proverb, dailyDate };
+  }, [proverb, dailyDate]);
 
   const persist = useCallback(() => {
     window.clearTimeout(timerRef.current);

@@ -1,5 +1,5 @@
 import { Lock, PenLine, Plus } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { formatDateTime } from '../domain/dates';
 import { PROMPT_LABELS } from '../domain/journal';
 import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionPrompts } from '../domain/types';
@@ -46,10 +46,6 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const baseId = useId();
   const toast = useToast();
   const sectionRef = useRef<HTMLElement>(null);
-  const answersRef = useRef(draft.answers);
-  answersRef.current = draft.answers;
-  const notesRef = useRef(draft.notes);
-  notesRef.current = draft.notes;
   const { setAnswer, setNotes } = draft;
   const [expanded, setExpanded] = useState(false);
   // Worked out once, so clearing an answer never removes the field you're typing in.
@@ -57,6 +53,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const [startNotes] = useState(() => !!draft.notes.trim() || prefill?.key === 'notes');
   // A later notes request on a Quick day brings the notes field into view.
   const [notesRequested, setNotesRequested] = useState(false);
+  if (prefill?.key === 'notes' && !notesRequested) setNotesRequested(true);
   const showAll = !compact || expanded;
   const visibleKeys = showAll ? PROMPT_KEYS : startKeys;
   const showNotes = showAll || startNotes || notesRequested;
@@ -71,15 +68,14 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
 
   // Start the requested answer with the given text, but never overwrite what
   // the user has already written (notes are added to, once). Either way,
-  // bring them to the field.
-  useEffect(() => {
+  // bring them to the field. Reads the latest draft without re-running.
+  const applyPrefill = useEffectEvent(() => {
     if (!prefill) return;
     const { key, text } = prefill;
-    const existing = key === 'notes' ? notesRef.current : answersRef.current[key];
+    const existing = key === 'notes' ? draft.notes : draft.answers[key];
     const applied = key === 'notes' || !existing.trim();
     // Suggested text is shown, not saved: it is kept once the user writes.
     if (key === 'notes') {
-      setNotesRequested(true);
       // Repeat requests (e.g. after switching views) never add the line twice.
       if (!existing.includes(text.trim())) setNotes(existing.trim() ? `${existing.trimEnd()}\n\n${text}` : text, { save: false });
     } else if (applied) setAnswer(key, text, { save: false });
@@ -94,8 +90,13 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
       field.setSelectionRange(end, end);
     }, reduce ? 0 : 350);
     if (!applied) toast('Your existing reflection was kept as it is');
-    // Only react to new requests.
-  }, [prefill?.nonce]);
+  });
+
+  // Only react to new requests (each has a new nonce).
+  const prefillNonce = prefill?.nonce;
+  useEffect(() => {
+    if (prefillNonce !== undefined) applyPrefill();
+  }, [prefillNonce]);
 
   return (
     <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">

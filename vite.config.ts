@@ -22,7 +22,14 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
+    projects: [
+      // Pure logic and build helpers run in Node.
+      { extends: true, test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts', 'build/**/*.test.ts'] } },
+      // Components run in a simulated browser with Testing Library.
+      {
+        extends: true,
+        test: { name: 'component', environment: 'jsdom', include: ['src/**/*.test.tsx'], setupFiles: ['./src/test/setup.ts'] },
+      },
+    ],
   },
 });

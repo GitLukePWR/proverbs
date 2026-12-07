@@ -37,17 +37,26 @@ export function ProverbScreen() {
   const position = journey ? stepPosition(journey, id) : null;
   const reflectOn = (location.state as { reflectOnScenario?: string } | null)?.reflectOnScenario;
 
+  // Arriving from Today's "Reflect in your journal" for a scenario linked to this
+  // proverb: start the reflection once per arrival (adjusted during render, so
+  // the journal opens with it), then clear the request from history below.
+  const arrivingFrom = reflectOn ? getScenario(reflectOn) : undefined;
+  const reflectArrival = arrivingFrom && arrivingFrom.proverbId === id ? arrivingFrom : undefined;
+  const [handledArrival, setHandledArrival] = useState<string | null>(null);
+  if (reflectArrival && handledArrival !== location.key) {
+    setHandledArrival(location.key);
+    setPrefill((prev) => ({ key: 'reflect', text: journalStarter(reflectArrival), nonce: (prev?.nonce ?? 0) + 1, editorKey }));
+  }
+
+  const { pathname, search: query } = location;
   useEffect(() => {
-    // Arriving from Today's "Reflect in your journal" for a scenario linked to this proverb.
-    const target = reflectOn ? getScenario(reflectOn) : undefined;
-    if (target && target.proverbId === id) {
-      setPrefill({ key: 'reflect', text: journalStarter(target), nonce: Date.now(), editorKey });
-      navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null, preventScrollReset: true });
-    } else if (requestedScenario && !reflectOn) {
-      requestAnimationFrame(() => scrollToElement(`wisdom-${requestedScenario.id}`));
-    }
-    // Run once per arrival.
-  }, [id, reflectOn]);
+    if (reflectArrival) navigate({ pathname, search: query }, { replace: true, state: null, preventScrollReset: true });
+  }, [reflectArrival, navigate, pathname, query]);
+
+  // A requested scenario (?scenario=…) is scrolled into view on arrival.
+  useEffect(() => {
+    if (requestedScenario && !reflectOn) requestAnimationFrame(() => scrollToElement(`wisdom-${requestedScenario.id}`));
+  }, [requestedScenario, reflectOn]);
 
   if (!proverb) {
     return (
@@ -76,7 +85,7 @@ export function ProverbScreen() {
             proverb={proverb}
             context="study"
             onRevisitProverb={() => scrollToElement(`proverb-${proverb.id}`, { focus: true })}
-            onReflect={() => setPrefill({ key: 'reflect', text: journalStarter(scenario), nonce: Date.now(), editorKey })}
+            onReflect={() => setPrefill((prev) => ({ key: 'reflect', text: journalStarter(scenario), nonce: (prev?.nonce ?? 0) + 1, editorKey }))}
           />
         )
       }

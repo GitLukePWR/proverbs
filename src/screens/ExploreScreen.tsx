@@ -100,8 +100,10 @@ function StudiesPanel() {
   // Search and filters update the URL in place: no history spam, no scroll jump.
   const update = (next: { q?: string; topic?: TopicId | null }) => {
     const p = new URLSearchParams(params);
-    if (next.q !== undefined) (next.q ? p.set('q', next.q) : p.delete('q'));
-    if (next.topic !== undefined) (next.topic ? p.set('topic', next.topic) : p.delete('topic'));
+    if (next.q) p.set('q', next.q);
+    else if (next.q !== undefined) p.delete('q');
+    if (next.topic) p.set('topic', next.topic);
+    else if (next.topic !== undefined) p.delete('topic');
     setParams(p, { replace: true, preventScrollReset: true });
   };
   const filtering = !!(q || topic);
