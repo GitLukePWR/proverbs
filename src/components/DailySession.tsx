@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, History, NotebookPen, PenLine, ScrollText, Sunrise } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CircleCheck, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { fromDateKey } from '../domain/dates';
@@ -304,23 +304,26 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
   );
 }
 
+/** A topic label mid-sentence: "Trust in God" → "trust in God". */
+const inSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
+
 /** A calm look ahead: tomorrow's theme, and the check-in on today's plan. */
 function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
   return (
-    <div className="mx-auto mt-5 max-w-xs text-left">
+    <div className="mx-auto mt-5 w-fit max-w-xs text-left">
       <h3 className="eyebrow text-center">Tomorrow</h3>
       <ul className="mt-2.5 space-y-2 text-sm text-muted">
         <li className="flex items-start gap-2.5">
-          <Sunrise size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+          <CalendarDays size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           <span>
-            A proverb on <span className="font-medium text-ink">{topicLabel(preview.topic)}</span>
+            A proverb on {inSentence(topicLabel(preview.topic))}
             {preview.fromFocus && ', one of your focus areas'}
           </span>
         </li>
         {preview.planCheckIn && (
           <li className="flex items-start gap-2.5">
             <History size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
-            <span>A check-in on the plan you wrote today</span>
+            <span>When you reflect, a look back at the plan you wrote today</span>
           </li>
         )}
       </ul>
