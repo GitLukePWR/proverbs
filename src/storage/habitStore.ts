@@ -1,5 +1,5 @@
 import { compareDateKeys, isValidDateKey } from '../domain/dates';
-import { type DailyXp, emptyHabitRecord, type HabitRecord, reconcileHabit } from '../domain/habit';
+import { type DailyXp, emptyHabitRecord, type HabitRecord, reconcileHabit, type XpSources } from '../domain/habit';
 import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
@@ -18,6 +18,15 @@ function sanitizeDailyXp(raw: unknown): DailyXp {
   return out;
 }
 
+function sanitizeEntryXp(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isObject(raw)) return out;
+  for (const [id, xp] of Object.entries(raw)) {
+    if (id && Number.isInteger(xp) && (xp as number) > 0 && (xp as number) <= MAX_DAILY_XP) out[id] = xp as number;
+  }
+  return out;
+}
+
 function sanitizeDays(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return [...new Set(raw.filter(isValidDateKey))].sort(compareDateKeys);
@@ -28,6 +37,8 @@ export function sanitizeHabit(data: unknown): HabitRecord {
   if (!isObject(data)) return emptyHabitRecord();
   return {
     dailyXp: sanitizeDailyXp(data.dailyXp),
+    reflectionXp: sanitizeDailyXp(data.reflectionXp),
+    entryXp: sanitizeEntryXp(data.entryXp),
     frozenDays: sanitizeDays(data.frozenDays),
     settledThrough: dateOrNull(data.settledThrough),
     welcomeBackSeenOn: dateOrNull(data.welcomeBackSeenOn),
@@ -36,7 +47,7 @@ export function sanitizeHabit(data: unknown): HabitRecord {
 
 /**
  * The habit record (`wize.habit`): what the habit system cannot derive (see
- * `domain/habit.ts`). Each day's XP, the days a streak freeze covered, the
+ * `domain/habit.ts`). Each day's exercise and scenario XP, reflection XP per day and per entry, the days a streak freeze covered, the
  * last settled day and when "welcome back" was last shown. Its own document,
  * so nothing else is rewritten for it; every field is checked on read.
  */
@@ -54,7 +65,7 @@ export interface HabitStore {
    * used, and the settled day. Writes only when something changed; returns
    * true if it wrote. Throws if storage rejects the write.
    */
-  reconcile(derived: DailyXp, today: string, maxFreezes: number): boolean;
+  reconcile(sources: XpSources, today: string, maxFreezes: number): boolean;
   /** Remember that welcome back was shown today. */
   markWelcomeBackSeen(today: string): void;
   /** Forget XP and streak history (used only when the user deletes their progress). */
@@ -66,10 +77,10 @@ export function createHabitStore(kv: KeyValueStore): HabitStore {
   const repository = createRepository(kv, habitSpec, { protectNewer: true });
   return {
     repository,
-    reconcile(derived, today, maxFreezes) {
+    reconcile(sources, today, maxFreezes) {
       if (repository.readStatus === 'newer') return false;
       const current = repository.sync();
-      const next = reconcileHabit(current, derived, today, maxFreezes);
+      const next = reconcileHabit(current, sources, today, maxFreezes);
       if (next === current) return false;
       repository.commit(next);
       return true;

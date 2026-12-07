@@ -92,6 +92,16 @@ describe('WelcomeBackPanel', () => {
     expect(panel).not.toHaveTextContent(/lost|broke|missed|lose/i);
   });
 
+  it('leaves the level out while it is still level 1', () => {
+    const onStart = vi.fn();
+    const router = createMemoryRouter(
+      [{ path: '/', element: <WelcomeBackPanel info={{ daysAway: 3, coveredDays: [], streakKept: false, streak: 0 }} today={TODAY} todayProverb={proverb} reviews={[]} levelName={null} practiceDays={2} onStart={onStart} onClose={vi.fn()} /> }],
+      { initialEntries: ['/'] },
+    );
+    render(<RouterProvider router={router} />);
+    expect(screen.getByRole('region', { name: 'Good to see you again' })).toHaveTextContent('Everything you’ve done is still here: 2 days of practice. Here’s a short way back in.');
+  });
+
   it('offers a short catch-up: today’s proverb, then reviews as links', async () => {
     const { user, onStart, router } = renderPanel({ daysAway: 2, coveredDays: [], streakKept: false, streak: 0 });
     const list = screen.getByRole('list');

@@ -221,7 +221,7 @@ export function TodayScreen() {
           )}
         </nav>
       </div>
-      <h1 className="font-serif text-[1.9rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.4rem]">
+      <h1 id="day-heading" tabIndex={-1} className="font-serif text-[1.9rem] leading-tight tracking-[-0.015em] text-forest outline-none md:text-[2.4rem]">
         <time dateTime={date}>{formatLongDate(date)}</time>
       </h1>
       {/* Shortcuts double as the day's completion status. Only the one-page view needs them. */}
@@ -255,10 +255,14 @@ export function TodayScreen() {
           today={today}
           todayProverb={proverb}
           reviews={catchUpReviews}
-          levelName={`level ${habit.level.level}, ${habit.level.name}`}
+          levelName={habit.level.level > 1 ? `level ${habit.level.level}, ${habit.level.name}` : null}
           practiceDays={habit.streak.practiceDayCount}
           onStart={startFromWelcomeBack}
-          onClose={() => setWelcomeBack(null)}
+          onClose={() => {
+            setWelcomeBack(null);
+            // The panel's buttons disappear: hand focus to the day's heading above it.
+            window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
+          }}
         />
       )}
     </div>

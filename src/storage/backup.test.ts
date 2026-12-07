@@ -468,13 +468,13 @@ describe('learning in backups', () => {
 });
 
 describe('backup: the habit record (XP and streak)', () => {
-  const habit: HabitRecord = { dailyXp: { '2026-11-01': 15, '2026-11-02': 4 }, frozenDays: ['2026-10-30'], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
+  const habit: HabitRecord = { dailyXp: { '2026-11-01': 15, '2026-11-02': 4 }, reflectionXp: { '2026-11-03': 5 }, entryXp: { je_b: 5 }, frozenDays: ['2026-10-30'], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
   const current = (h?: HabitRecord) => ({ journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord(), habit: h });
 
   it('round-trips XP per day and covered days, but not the welcome-back day', () => {
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null, habit }));
     expect(raw.version).toBe(BACKUP_VERSION);
-    expect(raw.habit).toEqual({ dailyXp: habit.dailyXp, frozenDays: habit.frozenDays, settledThrough: habit.settledThrough });
+    expect(raw.habit).toEqual({ dailyXp: habit.dailyXp, reflectionXp: habit.reflectionXp, entryXp: habit.entryXp, frozenDays: habit.frozenDays, settledThrough: habit.settledThrough });
     expect(parsed(JSON.stringify(raw)).habit).toEqual({ ...habit, welcomeBackSeenOn: null });
   });
 
@@ -487,7 +487,7 @@ describe('backup: the habit record (XP and streak)', () => {
   it('sanitises the habit part of a file', () => {
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null }));
     raw.habit = { dailyXp: { '2026-11-01': 5, bad: 3, '2026-11-02': -1 }, frozenDays: ['nope'], settledThrough: 7 };
-    expect(parsed(JSON.stringify(raw)).habit).toEqual({ dailyXp: { '2026-11-01': 5 }, frozenDays: [], settledThrough: null, welcomeBackSeenOn: null });
+    expect(parsed(JSON.stringify(raw)).habit).toEqual({ dailyXp: { '2026-11-01': 5 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: null, welcomeBackSeenOn: null });
   });
 
   it('keeps the format at version 1, so older Wize restores everything else', () => {
@@ -498,13 +498,13 @@ describe('backup: the habit record (XP and streak)', () => {
   });
 
   it('merges by the higher XP per day and counts the days it adds', () => {
-    const here: HabitRecord = { dailyXp: { '2026-11-01': 20 }, frozenDays: [], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
+    const here: HabitRecord = { dailyXp: { '2026-11-01': 20 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
     const backup = parsed(createBackup({ journal: [], bookmarks: [], preferences: null, scenarioProgress: [], learning: null, habit }));
     const plan = planRestore(current(here), backup, TODAY);
     expect(plan.habit.dailyXp).toEqual({ '2026-11-01': 20, '2026-11-02': 4 });
     expect(plan.habit.frozenDays).toEqual(['2026-10-30']);
     expect(plan.habit.welcomeBackSeenOn).toBe(TODAY);
-    expect(plan.summary.practiceDaysAdded).toBe(1);
+    expect(plan.summary.practiceDaysAdded).toBe(2); // 2 November's exercises and 3 November's reflection
     expect(isEmptyPlan(plan)).toBe(false);
   });
 

@@ -79,7 +79,15 @@ export function createBackup(contents: BackupContents, now = new Date()): string
       scenarioProgress: contents.scenarioProgress,
       learning: contents.learning && { attempts: contents.learning.attempts, mastery: contents.learning.mastery },
       // The device's welcome-back day is left out: it isn't progress.
-      habit: contents.habit ? { dailyXp: contents.habit.dailyXp, frozenDays: contents.habit.frozenDays, settledThrough: contents.habit.settledThrough } : undefined,
+      habit: contents.habit
+        ? {
+            dailyXp: contents.habit.dailyXp,
+            reflectionXp: contents.habit.reflectionXp,
+            entryXp: contents.habit.entryXp,
+            frozenDays: contents.habit.frozenDays,
+            settledThrough: contents.habit.settledThrough,
+          }
+        : undefined,
     },
     null,
     2,

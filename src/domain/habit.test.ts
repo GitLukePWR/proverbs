@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './dates';
 import {
+  combinedDailyXp,
   computeStreak,
+  creditReflections,
+  EXERCISE_XP_PER_DAY,
   DAILY_GOAL_XP,
   DAILY_GOALS,
   defaultGoalFor,
@@ -29,6 +32,7 @@ import {
   xpForAttempt,
   xpForAttempts,
   xpForEntry,
+  type XpSources,
 } from './habit';
 import { currentStreak } from './streak';
 import type { DateKey, JournalEntry, ScenarioProgress } from './types';
@@ -70,6 +74,22 @@ function scenario(completedOn: DateKey, id = 'sc-a'): ScenarioProgress {
 
 const attempt = (dateKey: DateKey, correct: boolean | null = true) => ({ dateKey, correct });
 
+/** Sources giving exactly this XP per day: 5 per scenario, the rest from exercises. */
+function fromDaily(daily: Record<DateKey, number>): XpSources {
+  const attempts: { dateKey: DateKey; correct: boolean | null }[] = [];
+  const scenarioProgress: ScenarioProgress[] = [];
+  for (const [day, xp] of Object.entries(daily)) {
+    for (let i = 0; i < Math.floor(xp / 5); i++) scenarioProgress.push(scenario(day, `sc-${day}-${i}`));
+    let rest = xp % 5;
+    if (rest % 2 === 1) {
+      attempts.push(attempt(day, false));
+      rest -= 1;
+    }
+    for (let i = 0; i < rest / 2; i++) attempts.push(attempt(day));
+  }
+  return { attempts, journal: [], scenarioProgress };
+}
+
 describe('XP', () => {
   it('gives 2 for an exercise answered, 1 for a miss and 2 for a judgement item', () => {
     expect(xpForAttempt({ correct: true })).toBe(XP.exercise);
@@ -92,22 +112,66 @@ describe('XP', () => {
     expect(xpForEntry(entry(TODAY, {}, 'only notes'))).toBe(5);
   });
 
-  it('derives XP per day from attempts, reflections (on the day written) and completed scenarios', () => {
+  it('derives exercise and scenario XP per day (reflections are credited separately)', () => {
     const daily = derivedDailyXp({
       attempts: [attempt('2026-12-05'), attempt('2026-12-05', false), attempt('2026-12-06', null)],
-      journal: [entry('2026-12-06', { understand: 'a', act: 'b' }), entry('2026-12-04', {})],
       scenarioProgress: [scenario('2026-12-06'), { ...scenario('2026-12-03', 'sc-b'), completed: false }],
     });
-    expect(daily).toEqual({ '2026-12-05': 3, '2026-12-06': 2 + 10 + 5 });
+    expect(daily).toEqual({ '2026-12-05': 3, '2026-12-06': 2 + 5 });
   });
 
-  it('counts a reflection on the day it was written, not the day it was for', () => {
-    const late = { ...entry('2026-12-06'), dailyDate: '2026-12-01' };
-    expect(derivedDailyXp({ attempts: [], journal: [late], scenarioProgress: [] })).toEqual({ '2026-12-06': 5 });
+  it('caps exercise XP per day, so repeating items can’t pile up XP, but a whole lesson and a review still count in full', () => {
+    expect(EXERCISE_XP_PER_DAY).toBe(40);
+    const lessonAndReview = Array.from({ length: 8 + 12 }, () => attempt(TODAY));
+    expect(derivedDailyXp({ attempts: lessonAndReview, scenarioProgress: [] })[TODAY]).toBe(40);
+    const farmed = Array.from({ length: 2000 }, () => attempt(TODAY));
+    expect(derivedDailyXp({ attempts: farmed, scenarioProgress: [scenario(TODAY)] })[TODAY]).toBe(40 + 5);
+    // A full lesson of 8 items, all right, earns all 16.
+    expect(derivedDailyXp({ attempts: lessonAndReview.slice(0, 8), scenarioProgress: [] })[TODAY]).toBe(16);
+    // The cap is per day.
+    expect(derivedDailyXp({ attempts: [...farmed.slice(0, 30), ...Array.from({ length: 30 }, () => attempt('2026-12-06'))], scenarioProgress: [] })).toEqual({ [TODAY]: 40, '2026-12-06': 40 });
   });
 
   it('ignores attempts with an invalid day', () => {
-    expect(derivedDailyXp({ attempts: [attempt('not-a-day')], journal: [], scenarioProgress: [] })).toEqual({});
+    expect(derivedDailyXp({ attempts: [attempt('not-a-day')], scenarioProgress: [] })).toEqual({});
+  });
+
+  describe('reflection credit', () => {
+    const none = { reflectionXp: {}, entryXp: {} };
+    const edited = (e: JournalEntry, at: string, answers: Partial<JournalEntry['answers']>): JournalEntry => ({ ...e, updatedAt: at, answers: { ...e.answers, ...answers } });
+
+    it('credits a new entry in full on the day it was written, not the day it was for', () => {
+      const late = { ...entry('2026-12-06'), dailyDate: '2026-12-01' };
+      expect(creditReflections(none, [late])).toEqual({ reflectionXp: { '2026-12-06': 5 }, entryXp: { [late.id]: 5 } });
+    });
+
+    it('credits a later increase on the day of the edit, so an old day can’t be filled in afterwards', () => {
+      const e = entry('2026-12-01', { reflect: 'x' });
+      const first = creditReflections(none, [e]);
+      const later = edited(e, '2026-12-07T10:00:00', { understand: 'y', act: 'z' });
+      expect(creditReflections(first, [later])).toEqual({ reflectionXp: { '2026-12-01': 5, '2026-12-07': 10 }, entryXp: { [e.id]: 15 } });
+    });
+
+    it('never credits an entry more than its own maximum, however often it is edited', () => {
+      const e = entry(TODAY, { understand: 'a', reflect: 'b', act: 'c' });
+      let credit = creditReflections(none, [e]);
+      for (let i = 0; i < 5; i++) {
+        credit = creditReflections(credit, [edited(e, `${TODAY}T1${i}:00:00`, { act: '' })]);
+        credit = creditReflections(credit, [edited(e, `${TODAY}T1${i}:30:00`, { act: 'again' })]);
+      }
+      expect(credit.reflectionXp).toEqual({ [TODAY]: 15 });
+      expect(credit.entryXp).toEqual({ [e.id]: 15 });
+    });
+
+    it('keeps credit for a deleted entry, skips empty ones, and returns the same object when nothing changes', () => {
+      const credit = creditReflections(none, [entry(TODAY, { reflect: 'x' }), entry('2026-12-05', {})]);
+      expect(credit.reflectionXp).toEqual({ [TODAY]: 5 });
+      expect(creditReflections(credit, [])).toBe(credit);
+    });
+
+    it('combines with exercise XP per day', () => {
+      expect(combinedDailyXp({ dailyXp: { [TODAY]: 4, '2026-12-05': 2 }, reflectionXp: { [TODAY]: 10 } })).toEqual({ [TODAY]: 14, '2026-12-05': 2 });
+    });
   });
 
   it('merges stored and derived XP by keeping the higher value for each day, so XP never shrinks', () => {
@@ -278,8 +342,8 @@ describe('computeStreak', () => {
     const days = run('2026-12-05', 21);
     const ledger: StreakLedger = { frozenDays: ['2026-12-06'], settledThrough: '2026-12-06' };
     expect(computeStreak(days, ledger, '2026-12-08', 3)).toMatchObject({ streak: 21, newlyFrozen: ['2026-12-07'], frozenInRun: ['2026-12-06', '2026-12-07'], freezesHeld: 1 });
-    // With the free limit, the stored freeze stands but nothing covers the 7th.
-    expect(computeStreak(days, ledger, '2026-12-08', 1)).toMatchObject({ streak: 0, newlyFrozen: [], freezesHeld: 0 });
+    // With the free limit nothing covers the 7th, so the run ends and the stored freeze is given back.
+    expect(computeStreak(days, ledger, '2026-12-08', 1)).toMatchObject({ streak: 0, newlyFrozen: [], freezesHeld: 1 });
   });
 
   it('ignores practice days after today (a clock that was wrong)', () => {
@@ -331,72 +395,105 @@ describe('computeStreak', () => {
 describe('reconcileHabit', () => {
   it('returns the same record when nothing changed', () => {
     const record = emptyHabitRecord();
-    expect(reconcileHabit(record, {}, TODAY, 1)).toBe(record);
+    expect(reconcileHabit(record, fromDaily({}), TODAY, 1)).toBe(record);
     const settled: HabitRecord = { ...record, dailyXp: { [TODAY]: 5 }, settledThrough: '2026-12-06' };
-    expect(reconcileHabit(settled, { [TODAY]: 5 }, TODAY, 1)).toBe(settled);
+    expect(reconcileHabit(settled, fromDaily({ [TODAY]: 5 }), TODAY, 1)).toBe(settled);
   });
 
   it('stores new XP, the settled day, and freezes just used', () => {
-    const derived = Object.fromEntries(run('2026-12-05', 7).map((d) => [d, 5]));
-    const next = reconcileHabit(emptyHabitRecord(), derived, TODAY, 1);
-    expect(next).toEqual({ dailyXp: derived, frozenDays: ['2026-12-06'], settledThrough: '2026-12-06', welcomeBackSeenOn: null });
+    const daily = Object.fromEntries(run('2026-12-05', 7).map((d) => [d, 5]));
+    const next = reconcileHabit(emptyHabitRecord(), fromDaily(daily), TODAY, 1);
+    expect(next).toEqual({ ...emptyHabitRecord(), dailyXp: daily, frozenDays: ['2026-12-06'], settledThrough: '2026-12-06' });
     // Reconciling again changes nothing.
-    expect(reconcileHabit(next, derived, TODAY, 1)).toBe(next);
+    expect(reconcileHabit(next, fromDaily(daily), TODAY, 1)).toBe(next);
   });
 
-  it('keeps XP when its source disappears (an entry deleted, old attempts trimmed, progress cleared)', () => {
-    const next = reconcileHabit(emptyHabitRecord(), { [TODAY]: 15, '2026-12-06': 10 }, TODAY, 1);
-    const after = reconcileHabit(next, {}, TODAY, 1);
+  it('credits reflections and keeps them when the entry is deleted', () => {
+    const e = entry(TODAY, { understand: 'a', reflect: 'b' });
+    const next = reconcileHabit(emptyHabitRecord(), { attempts: [], journal: [e], scenarioProgress: [] }, TODAY, 1);
+    expect(next).toMatchObject({ reflectionXp: { [TODAY]: 10 }, entryXp: { [e.id]: 10 } });
+    expect(reconcileHabit(next, fromDaily({}), TODAY, 1)).toBe(next);
+  });
+
+  it('keeps XP when its source disappears (old attempts trimmed, progress cleared)', () => {
+    const next = reconcileHabit(emptyHabitRecord(), fromDaily({ [TODAY]: 15, '2026-12-06': 10 }), TODAY, 1);
+    const after = reconcileHabit(next, fromDaily({}), TODAY, 1);
     expect(after).toBe(next);
-    expect(computeStreak(practiceDaysOf(after.dailyXp), after, TODAY, 1).streak).toBe(2);
+    expect(computeStreak(practiceDaysOf(combinedDailyXp(after)), after, TODAY, 1).streak).toBe(2);
   });
 
   it('leaves the welcome-back day alone', () => {
     const record = { ...emptyHabitRecord(), welcomeBackSeenOn: '2026-12-01' };
-    expect(reconcileHabit(record, { [TODAY]: 5 }, TODAY, 1).welcomeBackSeenOn).toBe('2026-12-01');
+    expect(reconcileHabit(record, fromDaily({ [TODAY]: 5 }), TODAY, 1).welcomeBackSeenOn).toBe('2026-12-01');
+  });
+
+  it('gives back a freeze stored mid-gap when the gap grows too long to cover', () => {
+    // Practice on days 1–7, the app opened (no practice) on day 9, practice again on day 10.
+    const week = run('2026-12-07', 7); // 1–7 December
+    const day9 = '2026-12-09';
+    const day10 = '2026-12-10';
+    const opened = reconcileHabit(emptyHabitRecord(), fromDaily(Object.fromEntries(week.map((d) => [d, 5]))), day9, 1);
+    expect(opened.frozenDays).toEqual(['2026-12-08']);
+    expect(computeStreak(practiceDaysOf(combinedDailyXp(opened)), opened, day9, 1)).toMatchObject({ streak: 7, freezesHeld: 0 });
+
+    const back = reconcileHabit(opened, fromDaily(Object.fromEntries([...week, day10].map((d) => [d, 5]))), day10, 1);
+    expect(computeStreak(practiceDaysOf(combinedDailyXp(back)), back, day10, 1)).toMatchObject({ streak: 1, freezesHeld: 1 });
+    // The same on later days: the refund holds.
+    expect(computeStreak(practiceDaysOf(combinedDailyXp(back)), back, '2026-12-11', 1)).toMatchObject({ streak: 1, freezesHeld: 1 });
   });
 });
 
 describe('mergeHabit (restore)', () => {
-  const here: HabitRecord = { dailyXp: { '2026-12-01': 10, '2026-12-02': 5 }, frozenDays: ['2026-11-20'], settledThrough: '2026-12-06', welcomeBackSeenOn: TODAY };
+  const here: HabitRecord = { ...emptyHabitRecord(), dailyXp: { '2026-12-01': 10, '2026-12-02': 5 }, frozenDays: ['2026-11-20'], settledThrough: '2026-12-06', welcomeBackSeenOn: TODAY };
+  const incoming = (r: Partial<HabitRecord>) => ({ ...emptyHabitRecord(), ...r });
 
-  it('keeps the higher XP per day and every covered day, and counts days added', () => {
-    const { record, daysAdded } = mergeHabit(here, { dailyXp: { '2026-12-01': 4, '2026-12-02': 9, '2026-11-01': 3 }, frozenDays: ['2026-11-02'], settledThrough: '2026-11-30' });
+  it('keeps the higher XP per day and per entry, every covered day, and the later settled day', () => {
+    const { record, daysAdded } = mergeHabit(
+      here,
+      incoming({ dailyXp: { '2026-12-01': 4, '2026-12-02': 9, '2026-11-01': 3 }, reflectionXp: { '2026-11-05': 5 }, entryXp: { je_x: 5 }, frozenDays: ['2026-11-02'], settledThrough: '2026-11-30' }),
+    );
     expect(record.dailyXp).toEqual({ '2026-11-01': 3, '2026-12-01': 10, '2026-12-02': 9 });
+    expect(record.reflectionXp).toEqual({ '2026-11-05': 5 });
+    expect(record.entryXp).toEqual({ je_x: 5 });
     expect(record.frozenDays).toEqual(['2026-11-02', '2026-11-20']);
-    expect(record.settledThrough).toBe('2026-11-30');
+    expect(record.settledThrough).toBe('2026-12-06'); // an older backup never reopens decided days
     expect(record.welcomeBackSeenOn).toBe(TODAY);
-    expect(daysAdded).toBe(2);
+    expect(daysAdded).toBe(3);
+  });
+
+  it('moves the settled day on when the backup’s is later', () => {
+    expect(mergeHabit(here, incoming({ settledThrough: '2026-12-07' })).record.settledThrough).toBe('2026-12-07');
   });
 
   it('returns this record unchanged for a backup that adds nothing', () => {
-    expect(mergeHabit(here, { dailyXp: { '2026-12-01': 10 }, frozenDays: ['2026-11-20'], settledThrough: '2026-12-07' })).toEqual({ record: here, daysAdded: 0 });
-    expect(mergeHabit(here, { dailyXp: {}, frozenDays: [], settledThrough: null }).record).toBe(here);
+    expect(mergeHabit(here, incoming({ dailyXp: { '2026-12-01': 10 }, frozenDays: ['2026-11-20'], settledThrough: '2026-12-01' }))).toEqual({ record: here, daysAdded: 0 });
+    expect(mergeHabit(here, incoming({})).record).toBe(here);
   });
 
   it('takes the other settled day when one side has none', () => {
-    expect(mergeHabit(emptyHabitRecord(), { dailyXp: {}, frozenDays: [], settledThrough: '2026-12-01' }).record.settledThrough).toBe('2026-12-01');
+    expect(mergeHabit(emptyHabitRecord(), incoming({ settledThrough: '2026-12-01' })).record.settledThrough).toBe('2026-12-01');
   });
 });
 
 describe('habitSummary', () => {
   it('combines stored and derived XP into today’s goal, total, level and streak', () => {
     const record: HabitRecord = { ...emptyHabitRecord(), dailyXp: { '2026-12-06': 100 } };
-    const s = habitSummary({ record, derived: { [TODAY]: 12, '2026-12-06': 40 }, today: TODAY, maxFreezes: 1, goal: 'steady' });
-    expect(s).toMatchObject({ totalXp: 112, todayXp: 12, goal: { xp: 12, target: 20, met: false }, level: { level: 3, name: 'Seeker' }, streak: { streak: 2 } });
+    const s = habitSummary({ record, sources: fromDaily({ [TODAY]: 12, '2026-12-06': 40 }), today: TODAY, maxFreezes: 1, goal: 'steady' });
+    expect(s).toMatchObject({ totalXp: 112, todayXp: 12, maxFreezes: 1, goal: { xp: 12, target: 20, met: false }, level: { level: 3, name: 'Seeker' }, streak: { streak: 2 } });
   });
 
   it('includes freezes just used in the covered days', () => {
-    const derived = Object.fromEntries(run('2026-12-05', 7).map((d) => [d, 5]));
-    const s = habitSummary({ record: emptyHabitRecord(), derived, today: TODAY, maxFreezes: 1, goal: 'gentle' });
+    const daily = Object.fromEntries(run('2026-12-05', 7).map((d) => [d, 5]));
+    const s = habitSummary({ record: emptyHabitRecord(), sources: fromDaily(daily), today: TODAY, maxFreezes: 3, goal: 'gentle' });
     expect([...s.frozenDays]).toEqual(['2026-12-06']);
+    expect(s.maxFreezes).toBe(3);
   });
 });
 
 describe('welcomeBackFor', () => {
   const summary = (days: DateKey[], ledger: StreakLedger = NO_LEDGER, cap = 1, today = TODAY) => {
     const daily = Object.fromEntries(days.map((d) => [d, 5]));
-    return habitSummary({ record: { ...emptyHabitRecord(), ...ledger, frozenDays: [...ledger.frozenDays] }, derived: daily, today, maxFreezes: cap, goal: 'steady' });
+    return habitSummary({ record: { ...emptyHabitRecord(), ...ledger, frozenDays: [...ledger.frozenDays] }, sources: fromDaily(daily), today, maxFreezes: cap, goal: 'steady' });
   };
 
   it('is not shown to someone who has never practised', () => {

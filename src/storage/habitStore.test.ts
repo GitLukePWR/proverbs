@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { emptyHabitRecord } from '../domain/habit';
+import { emptyHabitRecord, type XpSources } from '../domain/habit';
 import { createHabitStore, habitSpec, sanitizeHabit } from './habitStore';
 import { createMemoryStore } from './kv';
 import { createPreferencesStore } from './preferencesStore';
 import { NewerVersionError } from './repository';
 
 const TODAY = '2026-12-07';
+
+/** Sources giving exactly this exercise XP per day (2 per right answer, 1 for a miss). */
+function xp(daily: Record<string, number>): XpSources {
+  const attempts: { dateKey: string; correct: boolean }[] = [];
+  for (const [dateKey, n] of Object.entries(daily)) {
+    if (n % 2) attempts.push({ dateKey, correct: false });
+    for (let i = 0; i < Math.floor(n / 2); i++) attempts.push({ dateKey, correct: true });
+  }
+  return { attempts, journal: [], scenarioProgress: [] };
+}
 const stored = (data: unknown, version = 1) => createMemoryStore({ 'wize.habit': JSON.stringify({ version, data }) });
 
 describe('habit document: sanitising', () => {
@@ -16,7 +26,7 @@ describe('habit document: sanitising', () => {
   });
 
   it('keeps valid values', () => {
-    const data = { dailyXp: { '2026-12-01': 15, '2026-12-02': 4 }, frozenDays: ['2026-11-30'], settledThrough: '2026-12-06', welcomeBackSeenOn: '2026-12-05' };
+    const data = { dailyXp: { '2026-12-01': 15, '2026-12-02': 4 }, reflectionXp: { '2026-12-01': 5 }, entryXp: { je_1: 5 }, frozenDays: ['2026-11-30'], settledThrough: '2026-12-06', welcomeBackSeenOn: '2026-12-05' };
     expect(sanitizeHabit(data)).toEqual(data);
   });
 
@@ -27,7 +37,7 @@ describe('habit document: sanitising', () => {
       settledThrough: 'yesterday',
       welcomeBackSeenOn: 7,
     });
-    expect(record).toEqual({ dailyXp: { '2026-12-01': 15 }, frozenDays: ['2026-11-01', '2026-12-03'], settledThrough: null, welcomeBackSeenOn: null });
+    expect(record).toEqual({ dailyXp: { '2026-12-01': 15 }, reflectionXp: {}, entryXp: {}, frozenDays: ['2026-11-01', '2026-12-03'], settledThrough: null, welcomeBackSeenOn: null });
   });
 
   it.each([null, 'text', 42, []])('reads %j as an empty record', (data) => {
@@ -47,21 +57,21 @@ describe('habit store', () => {
   it('writes only when something changed', () => {
     const kv = createMemoryStore();
     const store = createHabitStore(kv);
-    expect(store.reconcile({}, TODAY, 1)).toBe(false);
+    expect(store.reconcile(xp({}), TODAY, 1)).toBe(false);
     expect(kv.get('wize.habit')).toBeNull(); // nothing stored for someone who hasn't practised
 
-    expect(store.reconcile({ [TODAY]: 5 }, TODAY, 1)).toBe(true);
+    expect(store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1)).toBe(true);
     expect(store.repository.getSnapshot()).toMatchObject({ dailyXp: { [TODAY]: 5 }, settledThrough: '2026-12-06' });
-    expect(store.reconcile({ [TODAY]: 5 }, TODAY, 1)).toBe(false);
-    expect(store.reconcile({ [TODAY]: 3 }, TODAY, 1)).toBe(false); // lower XP never replaces higher
-    expect(store.reconcile({ [TODAY]: 9 }, TODAY, 1)).toBe(true);
+    expect(store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1)).toBe(false);
+    expect(store.reconcile(xp({ [TODAY]: 3 }), TODAY, 1)).toBe(false); // lower XP never replaces higher
+    expect(store.reconcile(xp({ [TODAY]: 9 }), TODAY, 1)).toBe(true);
     expect(createHabitStore(kv).repository.getSnapshot().dailyXp).toEqual({ [TODAY]: 9 });
   });
 
   it('stores a freeze used for a missed day', () => {
     const store = createHabitStore(createMemoryStore());
     const week = Object.fromEntries(['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'].map((d) => [d, 5]));
-    store.reconcile(week, TODAY, 1);
+    store.reconcile(xp(week), TODAY, 1);
     expect(store.repository.getSnapshot().frozenDays).toEqual(['2026-12-06']);
   });
 
@@ -69,8 +79,8 @@ describe('habit store', () => {
     const kv = createMemoryStore();
     const a = createHabitStore(kv);
     const b = createHabitStore(kv);
-    a.reconcile({ '2026-12-06': 10 }, TODAY, 1);
-    b.reconcile({ [TODAY]: 5 }, TODAY, 1);
+    a.reconcile(xp({ '2026-12-06': 10 }), TODAY, 1);
+    b.reconcile(xp({ [TODAY]: 5 }), TODAY, 1);
     expect(createHabitStore(kv).repository.getSnapshot().dailyXp).toEqual({ '2026-12-06': 10, [TODAY]: 5 });
   });
 
@@ -83,7 +93,7 @@ describe('habit store', () => {
 
   it('clears everything', () => {
     const store = createHabitStore(createMemoryStore());
-    store.reconcile({ [TODAY]: 5 }, TODAY, 1);
+    store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1);
     store.clear();
     expect(store.repository.getSnapshot()).toEqual(emptyHabitRecord());
   });
@@ -92,7 +102,7 @@ describe('habit store', () => {
     const kv = stored({ dailyXp: { [TODAY]: 50 } }, 2);
     const store = createHabitStore(kv);
     expect(store.repository.readStatus).toBe('newer');
-    expect(store.reconcile({ [TODAY]: 5 }, TODAY, 1)).toBe(false);
+    expect(store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1)).toBe(false);
     expect(() => store.markWelcomeBackSeen(TODAY)).toThrow(NewerVersionError);
     expect(() => store.clear()).toThrow(NewerVersionError);
     expect(JSON.parse(kv.get('wize.habit')!).version).toBe(2);
@@ -104,7 +114,7 @@ describe('habit store', () => {
     kv.set = () => {
       throw new Error('quota');
     };
-    expect(() => store.reconcile({ [TODAY]: 5 }, TODAY, 1)).toThrow('quota');
+    expect(() => store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1)).toThrow('quota');
     expect(store.repository.getSnapshot()).toEqual(emptyHabitRecord());
   });
 });

@@ -115,7 +115,7 @@ export function WelcomePanel({ onDismiss, onFinish }: { onDismiss: () => void; o
             XP comes from practice, never from speed: reflecting, answering exercises and working through Wisdom in Action. The ring at the top of the page fills as you go.
           </p>
           <DailyGoalPicker value={dailyGoal} onChange={setChosenGoal} legend="Daily goal" />
-          <StageNav onBack={() => setStage('time')} onNext={() => onFinish({ focusTopics, dailyTime, dailyGoal })} nextLabel="Start with today’s proverb" />
+          <StageNav onBack={() => setStage('time')} onNext={() => onFinish({ focusTopics, dailyTime, dailyGoal })} nextLabel="Let’s begin" />
         </div>
       )}
     </section>

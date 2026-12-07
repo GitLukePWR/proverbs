@@ -130,6 +130,7 @@ describe('HabitMenu', () => {
     expect(panel).toHaveTextContent('Level 1 · Newcomer');
     expect(panel).toHaveTextContent('15 XP in all · 15 XP to Listener');
     expect(panel).not.toHaveTextContent(/lost|lose/i);
+    expect(panel).toHaveTextContent('2 for each exercise (1 if missed)');
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('region', { name: 'Your practice' })).not.toBeInTheDocument();

@@ -69,7 +69,7 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
   await settle(page);
   expect(await seriousViolations(page)).toEqual([]);
   await page.getByText('Full', { exact: true }).click();
-  await page.getByRole('button', { name: 'Start with today’s proverb' }).click();
+  await page.getByRole('button', { name: 'Let’s begin' }).click();
 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
   expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });
@@ -103,7 +103,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(page.getByRole('button', { name: 'Today: 10 of 20 XP. 1 day in a row.' })).toBeVisible();
 
     // The day's XP is stored, so it survives the entry being deleted later.
-    await expect.poll(async () => (await habitDoc(page))?.data.dailyXp[dayKey(new Date())]).toBe(10);
+    await expect.poll(async () => (await habitDoc(page))?.data.reflectionXp[dayKey(new Date())]).toBe(10);
 
     await page.getByRole('button', { name: /of 20 XP/ }).click();
     const panel = page.getByRole('region', { name: 'Your practice' });
@@ -168,12 +168,14 @@ test('welcome back after a longer break never mentions a lost streak, and offers
 
   const panel = page.getByRole('region', { name: 'Good to see you again' });
   await expect(panel).toBeVisible();
-  await expect(panel).toContainText('Everything you’ve done is still here: 3 days of practice');
+  await expect(panel).toContainText('Everything you’ve done is still here: 3 days of practice. Here’s a short way back in.');
   await expect(panel).not.toContainText(/lost|lose|broke/i);
   await expect(panel.getByRole('link', { name: /^Review Proverbs/ })).toHaveCount(3);
   expect(await seriousViolations(page)).toEqual([]);
 
   await panel.getByRole('button', { name: 'Close welcome back' }).click();
   await expect(panel).toHaveCount(0);
+  // Focus moves to the day's heading, not to the top of the page.
+  await expect(page.locator('#day-heading')).toBeFocused();
   expect(errors).toEqual([]);
 });

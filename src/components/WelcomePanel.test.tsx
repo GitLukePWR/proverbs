@@ -65,7 +65,7 @@ describe('WelcomePanel', () => {
     // The goal follows the daily time until one is picked: Deep suggests Full.
     expect(screen.getByRole('radio', { name: /Full/ })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: /Steady/ }));
-    await user.click(screen.getByRole('button', { name: /Start with today’s proverb/ }));
+    await user.click(screen.getByRole('button', { name: /Let’s begin/ }));
     expect(onFinish).toHaveBeenCalledWith({ focusTopics: ['speech', 'work'], dailyTime: 'deep', dailyGoal: 'steady' });
   });
 

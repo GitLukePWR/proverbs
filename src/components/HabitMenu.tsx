@@ -1,7 +1,7 @@
 import { Milestone, Snowflake, Sprout } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
-import { DAILY_GOAL_LABELS, FREE_MAX_FREEZES, XP } from '../domain/habit';
+import { DAILY_GOAL_LABELS, PRACTICE_DAYS_PER_FREEZE, XP } from '../domain/habit';
 import { useHabit } from '../hooks/useHabit';
 import { usePreferences } from '../hooks/useStores';
 import { GoalRing } from './GoalRing';
@@ -152,8 +152,8 @@ export function HabitMenu() {
               </span>
               <span className="block text-muted">
                 {streak.nextFreezeIn === null
-                  ? `It covers a missed day for you. You can hold ${FREE_MAX_FREEZES} at a time.`
-                  : `You earn one with every 7 days of practice: ${plural(streak.nextFreezeIn, 'day', 'days')} to go.`}
+                  ? `It covers a missed day for you. You can hold ${habit.maxFreezes} at a time.`
+                  : `You earn one with every ${PRACTICE_DAYS_PER_FREEZE} days of practice: ${plural(streak.nextFreezeIn, 'day', 'days')} to go.`}
               </span>
             </Row>
             <Row icon={<Milestone size={17} aria-hidden />}>
@@ -170,7 +170,7 @@ export function HabitMenu() {
           </ul>
 
           <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
-            XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise and {XP.scenario} for a Wisdom
+            XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed) and {XP.scenario} for a Wisdom
             in Action scenario.
           </p>
           <Link to="/settings#daily-goal" className="btn-quiet mt-3 w-full">

@@ -36,8 +36,8 @@ export function WelcomeBackPanel({
   today: DateKey;
   todayProverb: Proverb;
   reviews: readonly Proverb[];
-  /** e.g. "level 3, Seeker". */
-  levelName: string;
+  /** e.g. "level 3, Seeker"; null while still at level 1, where it says nothing. */
+  levelName: string | null;
   practiceDays: number;
   onStart: () => void;
   onClose: () => void;
@@ -62,7 +62,7 @@ export function WelcomeBackPanel({
         </p>
       ) : (
         <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">
-          Everything you’ve done is still here: {plural(practiceDays, 'day', 'days')} of practice, and you’re at {levelName}. Here’s a short way back in.
+          Everything you’ve done is still here: {plural(practiceDays, 'day', 'days')} of practice{levelName ? <>, and you’re at {levelName}</> : null}. Here’s a short way back in.
         </p>
       )}
 

@@ -1,4 +1,4 @@
-import { addDays, compareDateKeys, dayNumber, isValidDateKey } from './dates';
+import { addDays, compareDateKeys, dayNumber, isValidDateKey, toDateKey } from './dates';
 import { isEntryEmpty } from './journal';
 import type { Attempt } from './learning';
 import { type DailyGoal, type DailyTime, type DateKey, type JournalEntry, PROMPT_KEYS, type ScenarioProgress } from './types';
@@ -13,15 +13,17 @@ import { type DailyGoal, type DailyTime, type DateKey, type JournalEntry, PROMPT
  * record, reflections, Wisdom in Action) counts without extra wiring:
  *
  * - XP for a day comes from exercise attempts answered that day (the
- *   learning record), journal answers written that day, and Wisdom in
- *   Action scenarios first completed that day.
+ *   learning record, up to EXERCISE_XP_PER_DAY), Wisdom in Action scenarios
+ *   first completed that day, and reflection answers written that day.
  * - A practice day is any day with XP. The streak, freezes and welcome back
  *   are worked out from practice days.
  *
- * Only what cannot be derived is stored: each day's XP (kept as the highest
- * value seen, so trimming old attempts or deleting an entry never takes XP
- * or a streak day away), the days a streak freeze covered, the last day
- * whose streak outcome is final, and the day "welcome back" was last shown.
+ * Only what cannot be derived is stored: each day's exercise and scenario
+ * XP (kept as the highest value seen, so trimming old attempts never takes
+ * XP or a streak day away), the reflection XP credited to each entry and
+ * each day (so XP is earned once per entry, on the day it was written), the
+ * days a streak freeze covered, the last day whose streak outcome is final,
+ * and the day "welcome back" was last shown.
  */
 
 /* ------------------------------------------------------------------ */
@@ -37,6 +39,10 @@ import { type DailyGoal, type DailyTime, type DateKey, type JournalEntry, PROMPT
  * - A reflection: 5 for each question answered (up to 15 for one proverb).
  *   An entry with only notes earns 5.
  * - A Wisdom in Action scenario completed: 5.
+ *
+ * Exercise XP is capped at EXERCISE_XP_PER_DAY a day, so answering the same
+ * items over and over can't pile up XP. A whole lesson (5–8 items, at most
+ * 16 XP) plus a full review always fits under the cap.
  */
 export const XP = {
   exercise: 2,
@@ -44,6 +50,9 @@ export const XP = {
   reflectionAnswer: 5,
   scenario: 5,
 } as const;
+
+/** The most XP exercises can earn in one day. */
+export const EXERCISE_XP_PER_DAY = 40;
 
 /** XP for one answered exercise. */
 export function xpForAttempt(attempt: Pick<Attempt, 'correct'>): number {
@@ -77,18 +86,73 @@ export interface XpSources {
 }
 
 /**
- * Each day's XP from what is stored now. A reflection counts on the day it
- * was written (`writtenOn`, as the original streak did), a scenario on the
- * day it was first completed, an exercise on the day it was answered.
+ * Each day's exercise and scenario XP from what is stored now: an exercise
+ * on the day it was answered (at most EXERCISE_XP_PER_DAY a day), a
+ * scenario on the day it was first completed. Reflections are credited
+ * separately (creditReflections), because an entry can be edited later.
  */
-export function derivedDailyXp({ attempts, journal, scenarioProgress }: XpSources): DailyXp {
+export function derivedDailyXp({ attempts, scenarioProgress }: Pick<XpSources, 'attempts' | 'scenarioProgress'>): DailyXp {
+  const exercises: DailyXp = {};
+  for (const a of attempts) if (isValidDateKey(a.dateKey)) exercises[a.dateKey] = (exercises[a.dateKey] ?? 0) + xpForAttempt(a);
   const out: DailyXp = {};
-  const add = (day: DateKey, xp: number) => {
-    if (xp > 0 && isValidDateKey(day)) out[day] = (out[day] ?? 0) + xp;
-  };
-  for (const a of attempts) add(a.dateKey, xpForAttempt(a));
-  for (const e of journal) add(e.writtenOn, xpForEntry(e));
-  for (const p of scenarioProgress) if (p.completed) add(p.completedOn, XP.scenario);
+  for (const [day, xp] of Object.entries(exercises)) out[day] = Math.min(xp, EXERCISE_XP_PER_DAY);
+  for (const p of scenarioProgress) if (p.completed && isValidDateKey(p.completedOn)) out[p.completedOn] = (out[p.completedOn] ?? 0) + XP.scenario;
+  return out;
+}
+
+/** The local day of an ISO timestamp, or null. */
+function dayOfIso(iso: string): DateKey | null {
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? null : toDateKey(new Date(t));
+}
+
+export interface ReflectionCredit {
+  /** Reflection XP per day. */
+  reflectionXp: DailyXp;
+  /** XP already credited per journal entry id (the most it has ever earned). */
+  entryXp: Record<string, number>;
+}
+
+/**
+ * Credit reflection XP once per entry, never more than the entry's own
+ * maximum (xpForEntry), so editing an entry back and forth earns nothing
+ * extra.
+ *
+ * - An entry never credited before is credited in full on the day it was
+ *   written (`writtenOn`). This is how existing journals upgrade: the same
+ *   days the original streak counted.
+ * - When a credited entry later earns more (another question answered),
+ *   only the increase is credited, on the day of that edit (`updatedAt`), so
+ *   an old missed day can't be filled in afterwards.
+ *
+ * Deleted entries keep what they earned. Returns `credit` itself when
+ * nothing changes.
+ */
+export function creditReflections(credit: ReflectionCredit, journal: readonly JournalEntry[]): ReflectionCredit {
+  let reflectionXp: DailyXp | null = null;
+  let entryXp: Record<string, number> | null = null;
+  for (const entry of journal) {
+    const xp = xpForEntry(entry);
+    const credited = credit.entryXp[entry.id];
+    if (xp <= (credited ?? 0)) continue;
+    let day: DateKey | null = entry.writtenOn;
+    if (credited !== undefined) {
+      const edited = dayOfIso(entry.updatedAt);
+      day = edited && compareDateKeys(edited, entry.writtenOn) > 0 ? edited : entry.writtenOn;
+    }
+    if (!isValidDateKey(day)) continue;
+    reflectionXp ??= { ...credit.reflectionXp };
+    entryXp ??= { ...credit.entryXp };
+    reflectionXp[day] = (reflectionXp[day] ?? 0) + xp - (credited ?? 0);
+    entryXp[entry.id] = xp;
+  }
+  return reflectionXp && entryXp ? { reflectionXp, entryXp } : credit;
+}
+
+/** Every day's XP: exercises and scenarios plus reflections. */
+export function combinedDailyXp(record: Pick<HabitRecord, 'dailyXp' | 'reflectionXp'>): DailyXp {
+  const out: DailyXp = { ...record.dailyXp };
+  for (const [day, xp] of Object.entries(record.reflectionXp)) out[day] = (out[day] ?? 0) + xp;
   return out;
 }
 
@@ -316,6 +380,7 @@ export function computeStreak(practiceDays: Iterable<DateKey>, ledger: StreakLed
     for (let d = day; compareDateKeys(d, end) <= 0; d = addDays(d, 1)) gap.push(d);
     const stored = gap.filter((d) => frozen.has(d));
     const open = gap.filter((d) => !frozen.has(d));
+    const heldBefore = held;
     held = Math.max(0, held - stored.length);
     const alreadySettled = open.some((d) => settled !== null && compareDateKeys(d, settled) <= 0);
 
@@ -326,6 +391,9 @@ export function computeStreak(practiceDays: Iterable<DateKey>, ledger: StreakLed
       newlyFrozen.push(...open);
       frozenInRun.push(...gap);
     } else {
+      // The run ends. Freezes stored for part of this gap (used when the
+      // app was opened mid-gap) bought nothing, so they are given back.
+      held = heldBefore;
       run = 0;
       frozenInRun = [];
     }
@@ -352,30 +420,48 @@ const laterOf = (a: DateKey | null, b: DateKey): DateKey => (a !== null && compa
 /* The stored record                                                   */
 /* ------------------------------------------------------------------ */
 
-export interface HabitRecord extends StreakLedger {
-  /** XP per day, the highest seen (see mergeDailyXp). */
+export interface HabitRecord extends StreakLedger, ReflectionCredit {
+  /** Exercise and scenario XP per day, the highest seen (see mergeDailyXp). */
   dailyXp: DailyXp;
   frozenDays: DateKey[];
   /** The last day "welcome back" was shown, so it appears once. */
   welcomeBackSeenOn: DateKey | null;
 }
 
-export const emptyHabitRecord = (): HabitRecord => ({ dailyXp: {}, frozenDays: [], settledThrough: null, welcomeBackSeenOn: null });
+export const emptyHabitRecord = (): HabitRecord => ({
+  dailyXp: {},
+  reflectionXp: {},
+  entryXp: {},
+  frozenDays: [],
+  settledThrough: null,
+  welcomeBackSeenOn: null,
+});
 
 const sortedUnion = (a: readonly DateKey[], b: readonly DateKey[]) => [...new Set([...a, ...b])].sort(compareDateKeys);
 
 /**
- * Bring the stored record up to date with what has been derived: keep the
- * higher XP for each day, store freezes just used, and move
- * `settledThrough` on. Returns `record` itself when nothing changes, so a
- * caller can skip the write.
+ * The record with what is stored now taken into account: higher exercise
+ * and scenario XP per day, and reflections credited. Returns `record` itself
+ * when nothing changes.
  */
-export function reconcileHabit(record: HabitRecord, derived: DailyXp, today: DateKey, maxFreezes: number): HabitRecord {
-  const dailyXp = mergeDailyXp(record.dailyXp, derived);
-  const streak = computeStreak(practiceDaysOf(dailyXp), record, today, maxFreezes);
-  const frozenDays = streak.newlyFrozen.length ? sortedUnion(record.frozenDays, streak.newlyFrozen) : record.frozenDays;
-  if (dailyXp === record.dailyXp && frozenDays === record.frozenDays && streak.settledThrough === record.settledThrough) return record;
-  return { ...record, dailyXp, frozenDays, settledThrough: streak.settledThrough };
+export function withPractice(record: HabitRecord, sources: XpSources): HabitRecord {
+  const dailyXp = mergeDailyXp(record.dailyXp, derivedDailyXp(sources));
+  const credit = creditReflections(record, sources.journal);
+  if (dailyXp === record.dailyXp && credit === record) return record;
+  return { ...record, dailyXp, reflectionXp: credit.reflectionXp, entryXp: credit.entryXp };
+}
+
+/**
+ * Bring the stored record up to date: XP from practice, freezes just used,
+ * and `settledThrough` moved on. Returns `record` itself when nothing
+ * changes, so a caller can skip the write.
+ */
+export function reconcileHabit(record: HabitRecord, sources: XpSources, today: DateKey, maxFreezes: number): HabitRecord {
+  const next = withPractice(record, sources);
+  const streak = computeStreak(practiceDaysOf(combinedDailyXp(next)), next, today, maxFreezes);
+  const frozenDays = streak.newlyFrozen.length ? sortedUnion(next.frozenDays, streak.newlyFrozen) : next.frozenDays;
+  if (next === record && frozenDays === record.frozenDays && streak.settledThrough === record.settledThrough) return record;
+  return { ...next, frozenDays, settledThrough: streak.settledThrough };
 }
 
 export interface HabitMerge {
@@ -384,21 +470,35 @@ export interface HabitMerge {
   daysAdded: number;
 }
 
+const maxMerge = <K extends string>(a: Record<K, number>, b: Record<K, number>): Record<K, number> => mergeDailyXp(a, b) as Record<K, number>;
+
 /**
  * Merge a backup's habit record into this one, losing nothing: the higher
- * XP per day, every covered day from either copy, and the earlier
- * `settledThrough` (so the restored history is worked through again, which
- * can only keep a streak going). This device's welcome-back day is kept.
+ * XP per day and per entry, every covered day from either copy, and the
+ * LATER `settledThrough`, so restoring an older backup never reopens days
+ * already decided. This device's welcome-back day is kept.
  */
-export function mergeHabit(current: HabitRecord, incoming: Pick<HabitRecord, 'dailyXp' | 'frozenDays' | 'settledThrough'>): HabitMerge {
-  const dailyXp = mergeDailyXp(current.dailyXp, incoming.dailyXp);
-  const daysAdded = Object.keys(incoming.dailyXp).filter((d) => (incoming.dailyXp[d] ?? 0) > (current.dailyXp[d] ?? 0)).length;
+export function mergeHabit(current: HabitRecord, incoming: Omit<HabitRecord, 'welcomeBackSeenOn'>): HabitMerge {
+  const dailyXp = maxMerge(current.dailyXp, incoming.dailyXp);
+  const reflectionXp = maxMerge(current.reflectionXp, incoming.reflectionXp);
+  const entryXp = maxMerge(current.entryXp, incoming.entryXp);
+  const before = combinedDailyXp(current);
+  const after = combinedDailyXp({ dailyXp, reflectionXp });
+  const daysAdded = Object.keys(after).filter((d) => (after[d] ?? 0) > (before[d] ?? 0)).length;
   const frozenDays = incoming.frozenDays.every((d) => current.frozenDays.includes(d)) ? current.frozenDays : sortedUnion(current.frozenDays, incoming.frozenDays);
   const a = current.settledThrough;
   const b = incoming.settledThrough;
-  const settledThrough = a === null ? b : b === null ? a : compareDateKeys(a, b) <= 0 ? a : b;
-  if (dailyXp === current.dailyXp && frozenDays === current.frozenDays && settledThrough === current.settledThrough) return { record: current, daysAdded };
-  return { record: { ...current, dailyXp, frozenDays, settledThrough }, daysAdded };
+  const settledThrough = a === null ? b : b === null ? a : compareDateKeys(a, b) >= 0 ? a : b;
+  if (
+    dailyXp === current.dailyXp &&
+    reflectionXp === current.reflectionXp &&
+    entryXp === current.entryXp &&
+    frozenDays === current.frozenDays &&
+    settledThrough === current.settledThrough
+  ) {
+    return { record: current, daysAdded };
+  }
+  return { record: { ...current, dailyXp, reflectionXp, entryXp, frozenDays, settledThrough }, daysAdded };
 }
 
 /* ------------------------------------------------------------------ */
@@ -411,22 +511,25 @@ export interface HabitSummary {
   level: LevelInfo;
   goal: GoalProgress;
   streak: StreakResult;
+  /** The most streak freezes that can be held (see maxStreakFreezes). */
+  maxFreezes: number;
   /** Covered days (stored and just used), for "a freeze covered Tuesday". */
   frozenDays: ReadonlySet<DateKey>;
 }
 
 export interface HabitInput {
   record: HabitRecord;
-  derived: DailyXp;
+  sources: XpSources;
   today: DateKey;
   maxFreezes: number;
   goal: DailyGoal;
 }
 
-/** Everything the header ring, its panel and welcome back show. */
-export function habitSummary({ record, derived, today, maxFreezes, goal }: HabitInput): HabitSummary {
-  const dailyXp = mergeDailyXp(record.dailyXp, derived);
-  const streak = computeStreak(practiceDaysOf(dailyXp), record, today, maxFreezes);
+/** Everything the header ring, its panel and welcome back show (the same as after reconcileHabit). */
+export function habitSummary({ record, sources, today, maxFreezes, goal }: HabitInput): HabitSummary {
+  const current = withPractice(record, sources);
+  const dailyXp = combinedDailyXp(current);
+  const streak = computeStreak(practiceDaysOf(dailyXp), current, today, maxFreezes);
   const todayXp = dailyXp[today] ?? 0;
   const total = totalXp(dailyXp);
   return {
@@ -435,7 +538,8 @@ export function habitSummary({ record, derived, today, maxFreezes, goal }: Habit
     level: levelFor(total),
     goal: goalProgress(todayXp, goal),
     streak,
-    frozenDays: new Set([...record.frozenDays, ...streak.newlyFrozen]),
+    maxFreezes,
+    frozenDays: new Set([...current.frozenDays, ...streak.newlyFrozen]),
   };
 }
 

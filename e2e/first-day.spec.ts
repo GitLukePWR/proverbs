@@ -22,7 +22,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.getByText('Standard', { exact: true }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByText('Steady', { exact: true }).click();
-    await page.getByRole('button', { name: 'Start with today’s proverb' }).click();
+    await page.getByRole('button', { name: 'Let’s begin' }).click();
     await expect(page.getByRole('heading', { name: /How long would you like/ })).toHaveCount(0);
 
     // Read.
