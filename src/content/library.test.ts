@@ -30,6 +30,10 @@ describe('content library', () => {
       // Batch 2 (2026-12): work, money and justice
       'prov-14-23', 'prov-21-5', 'prov-27-23-24', 'prov-24-27', 'prov-16-8', 'prov-15-16-17', 'prov-29-7',
       'prov-22-22-23',
+      // S14 batch 1 (2026-12): content growth
+      'prov-3-11-12', 'prov-9-8', 'prov-10-12', 'prov-13-12', 'prov-16-24', 'prov-17-28', 'prov-18-17',
+      'prov-18-24', 'prov-19-17', 'prov-20-1', 'prov-22-24-25', 'prov-24-17-18', 'prov-24-33-34', 'prov-26-20',
+      'prov-27-2', 'prov-28-1', 'prov-29-18', 'prov-30-5', 'prov-31-4-5', 'prov-31-30',
     ];
     expect(STUDY_IDS.slice(0, shipped.length)).toEqual(shipped);
   });

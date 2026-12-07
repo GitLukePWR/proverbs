@@ -166,4 +166,5 @@ Two honest caveats:
 | S3. Exercise content | done in `feat/s3-exercise-content` (PR #21) |
 | S2. Learning data model | done in this branch (`feat/s2-learning-model`). Nothing writes attempts yet: lessons (S4/S5) and review (S6) will. The existing recall card still does not record answers, as S6 replaces it. |
 | S4. Exercise engine | done in this branch (`feat/s4-exercise-engine`): `domain/exercises.ts`, `content/lessons.ts` and a `misreading` for all 35 studies with a judgement note. Item types follow the plan; one addition is a "which proverb says this?" variant of `meaning` that pads short lessons to five items and is always included at difficulty 3. Nothing on screen yet: S5 builds the lesson UI. |
-| S5–S14 | approved, not started |
+| S5–S13 | approved, not started |
+| S14. Content growth | batch 1 done in this branch (`feat/s14-content-1`): 20 new studies (63 → 83) with gist, keyword, context where it helps, and a judgement note and misreading for 17 of them; a library edition of 83 from 2026-12-14. No new Wisdom in Action scenarios in this batch (optional; the 20 new studies have no apply item yet). More batches to follow, toward 150+. |
