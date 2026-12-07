@@ -8,7 +8,7 @@ import type { ProverbStudy } from '../domain/types';
  *   comes verbatim from the source translation.
  * - `meaning`, `practice`, `prompts` and `context` are original Wize writing.
  *   They are interpretation, not Scripture, and are labelled as such in the UI.
- * - `gist` and `keyword` feed lesson exercises. Rules for writing them are on
+ * - `gist`, `keyword` and `misreading` feed lesson exercises. Rules for writing them are on
  *   `ProverbStudy` in `domain/types.ts`; `exerciseContent.test.ts` checks them.
  * - IDs are permanent. Journal entries reference them, so never rename or reuse one.
  * - Order matters for daily selection: append new studies to the END of the list.
@@ -92,6 +92,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'A gentle answer often calms things, but not always, and it is not your job to absorb someone\'s anger. If someone is abusive or threatening, getting to safety comes before finding the right words.',
+    misreading: 'You should keep absorbing an angry person\'s rage, because a gentle enough reply will always calm them.',
   },
   {
     id: 'prov-27-17',
@@ -169,6 +170,7 @@ export const STUDIES: ProverbStudy[] = [
       'Verses 6–8 are a short wisdom poem built on observing nature, a common technique in Proverbs and in ancient Near Eastern wisdom writing.',
     judgement:
       'The ant is a picture of foresight, not a command never to rest. Tiredness, illness and hard seasons are not laziness. The "sluggard" is someone who could act and keeps choosing not to, and the remedy the proverb offers is small, steady preparation.',
+    misreading: 'Resting when you are tired, ill or going through a hard season is a form of laziness.',
   },
   {
     id: 'prov-10-4',
@@ -191,6 +193,7 @@ export const STUDIES: ProverbStudy[] = [
       'Proverbs typically states general truths. Elsewhere the book recognises that poverty can result from injustice rather than laziness (13:23), and that a little gained honestly is better than great wealth gained unjustly (16:8).',
     judgement:
       'Read this as a mirror for your own effort, not a verdict on other people\'s poverty. Many people who are struggling work very hard. Using the proverb to explain away someone else\'s hardship turns a call to diligence into an excuse not to care.',
+    misreading: 'If someone is poor, it proves they have not worked hard enough.',
   },
   {
     id: 'prov-10-9',
@@ -301,6 +304,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'A kind word can lighten a heavy heart, but it is not a cure, and quick reassurance can feel like being brushed off. Sometimes the kind word is simply listening. If worry is constant or overwhelming, for you or for someone else, it can help to talk to someone you trust, or to a doctor.',
+    misreading: 'A quick word of reassurance is all anyone needs to get over constant, overwhelming worry.',
   },
   {
     id: 'prov-13-20',
@@ -357,6 +361,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'This is a picture, not a medical claim. Illness is not a sign of an envious heart, and peace of mind does not guarantee good health. Feeling a flash of envy is not failure either. The proverb warns against letting envy settle in and feed.',
+    misreading: 'If someone falls ill, it is a sign that envy has taken hold of their heart.',
   },
   {
     id: 'prov-15-22',
@@ -377,6 +382,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'More voices are not always better. Advisers who share your blind spots add numbers, not counsel. Look for people who know the matter and will tell you the truth, and remember that taking advice is different from handing over the decision.',
+    misreading: 'Sheer numbers make a plan succeed, even if none of your advisers knows the matter.',
   },
   {
     id: 'prov-16-3',
@@ -397,6 +403,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'When plans fail, this is not a verdict on how sincerely you trusted. Proverbs also expects careful planning and good advice, so committing your work to Yahweh is not a substitute for doing it well. It changes who carries the weight, not whether you do the work.',
+    misreading: 'If your plans fail, it shows you did not truly trust God with them.',
   },
   {
     id: 'prov-16-9',
@@ -435,6 +442,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Slow to anger is not never angry. Anger at injustice can be right, and pushing every feeling down is not the same as ruling your spirit. The strength here is choosing what you do with anger, including when and how you speak, rather than letting it choose for you.',
+    misreading: 'A strong person never feels angry, not even at injustice.',
   },
   {
     id: 'prov-17-17',
@@ -473,6 +481,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       '"Good medicine" is a picture, not a prescription: joy helps, but it is no substitute for care when someone is unwell. A crushed spirit is not a choice or a failure of attitude, so this is not a verse to hand someone who is struggling. The proverb notices; it does not blame.',
+    misreading: 'Someone with a crushed spirit simply needs to choose a more cheerful attitude.',
   },
   {
     id: 'prov-18-13',
@@ -493,6 +502,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Hearing someone out does not mean agreeing with them, or sitting silently through cruelty. It means not deciding what they meant before they have finished. Interrupting to stop harm is different from interrupting to win.',
+    misreading: 'Listening properly means agreeing with people and staying silent whatever they say.',
   },
   {
     id: 'prov-19-11',
@@ -513,6 +523,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Overlooking is for offences against you that you can carry. It is not a duty to ignore harm done to someone else, or a pattern of harm done to you. Some things need to be named, and naming them calmly can be wise too.',
+    misreading: 'A patient person overlooks every harm, including harm done to someone else.',
   },
   {
     id: 'prov-20-5',
@@ -533,6 +544,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Drawing someone out is not the same as prying. Some people do not want to talk, or not to you, or not yet, and that is theirs to decide. A good question offers an opening without demanding one. The aim is to help someone find their own words, not to steer them towards yours.',
+    misreading: 'An understanding person keeps pressing until others reveal what they really think.',
   },
   {
     id: 'prov-22-1',
@@ -553,6 +565,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'A good name is not the same as being liked by everyone. Doing right can cost you favour with some people, and chasing approval for its own sake bends your choices towards whoever is watching. The proverb means the trust that character earns over time, not managing an image.',
+    misreading: 'A good name means being liked by everyone, so it is wise to keep everyone\'s approval.',
   },
   {
     id: 'prov-22-6',
@@ -575,6 +588,7 @@ export const STUDIES: ProverbStudy[] = [
       'Readers should not treat this verse as blame for parents of children who later go their own way; proverbs express typical outcomes, not guarantees.',
     judgement:
       'This is about a child\'s early years, not a ruling on who someone becomes. People from loving homes sometimes wander, and people from hard starts can find their way. It is not too late for an adult, including you, to grow and change.',
+    misreading: 'If a grown child goes astray, it proves their parents did not raise them properly.',
   },
   {
     id: 'prov-22-7',
@@ -595,6 +609,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'It does not say all borrowing is wrong; borrowing can be a considered choice. It describes the power a lender gains, which is worth weighing before you borrow. If debt already feels overwhelming, it is worth seeking free, independent advice rather than facing it alone.',
+    misreading: 'All borrowing is wrong, whatever the circumstances.',
   },
   {
     id: 'prov-25-11',
@@ -674,6 +689,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'This is not a call to dread what a day may bring, or a reason to stop making promises. Holding a plan lightly is different from holding your word lightly: if you said you would, do it, or say so early when you cannot.',
+    misreading: 'Since nobody knows what tomorrow holds, there is no point in making promises.',
   },
   {
     id: 'prov-27-6',
@@ -694,6 +710,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'This is not permission to hurt people and call it honesty. These wounds are "faithful" because they come from a friend who wants your good, and they are given with care. Nor is every warm word an enemy\'s kiss: real encouragement belongs in friendship too.',
+    misreading: 'Any hurtful remark counts as a friend\'s honesty, and any warm word is flattery.',
   },
   {
     id: 'prov-28-13',
@@ -714,6 +731,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Confessing does not mean telling everyone everything. Choose the person it is owed to, and a setting that is safe for them as well as you. The mercy it promises does not oblige someone you have wronged to trust you again at once; rebuilding trust takes time.',
+    misreading: 'Owning up means telling everyone everything, and those you wronged must trust you again at once.',
   },
   {
     id: 'prov-29-25',
@@ -776,6 +794,7 @@ export const STUDIES: ProverbStudy[] = [
       'Proverbs 31:1–9 records advice that King Lemuel\'s mother gave him about ruling well. The closing quotation mark in verse 9 ends her words.',
     judgement:
       'Speaking for someone is not the same as speaking over them. Verse 9 ties the duty to judging fairly, so it serves their real case and needs, not a cause of your own carried in their name. Where people can speak for themselves, the task is often to make room for their voice.',
+    misreading: 'Defending others means speaking for them, even when they could speak for themselves.',
   },
   {
     id: 'prov-3-27',
@@ -796,6 +815,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'This is not a call to meet every need you see, or to give what you do not have; read that way, it leads to guilt or burnout. Its focus is narrower and harder: the good you already owe, or could easily do, and keep putting off.',
+    misreading: 'You must meet every need you see, even if it means giving what you do not have.',
   },
   {
     id: 'prov-13-11',
@@ -816,6 +836,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Some dishonest fortunes last a lifetime, and some honest savings are lost through no fault of their own. The proverb describes how each way of gaining tends to turn out, not a guarantee. And slow is not automatically honest: gradual gain can still be crooked.',
+    misreading: 'Dishonest wealth always vanishes, and money saved honestly is never lost.',
   },
   {
     id: 'prov-19-2',
@@ -836,6 +857,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'This is not a case against enthusiasm or acting quickly. Some moments need a fast response, and waiting to know everything can become its own way to miss the path. The warning is about zeal that will not stop to learn, not about energy itself.',
+    misreading: 'It is always better to wait until you know everything than to act quickly.',
   },
   {
     id: 'prov-20-22',
@@ -856,6 +878,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'Refusing revenge is not refusing justice. Reporting a crime, using a proper complaints process or protecting yourself and others is not saying "I will pay back evil". The proverb rules out taking punishment into your own hands, not seeking help or safety.',
+    misreading: 'Reporting a crime or making a formal complaint is just another way of taking revenge.',
   },
   {
     id: 'prov-23-4-5',
@@ -935,6 +958,7 @@ export const STUDIES: ProverbStudy[] = [
       'The same link between the poor and their Maker appears in 17:5 and 22:2 ("Yahweh is the maker of them all"). Proverbs grounds care for the poor in creation, not in pity alone.',
     judgement:
       'Generosity in one place does not make up for exploiting people in another; the proverb ties both to how you treat their Maker. Help that treats people as projects, or takes away their choices, falls short of honouring them.',
+    misreading: 'Helping the poor is just kindness; it has nothing to do with God.',
   },
   {
     id: 'prov-21-3',
@@ -957,6 +981,7 @@ export const STUDIES: ProverbStudy[] = [
       'The prophets make the same point in Hosea 6:6 and Micah 6:6–8, and 1 Samuel 15:22 makes a related one about obedience. Jesus quotes Hosea 6:6 in Matthew 9:13 and 12:7.',
     judgement:
       'Righteousness and justice reach beyond private kindness. Proverbs applies the same concern to honest weights (11:1), fair courts (18:5) and paying what is due (3:27): how you use whatever power you hold.',
+    misreading: 'Doing right is only about private kindness, not about fair dealing in business or the courts.',
   },
   {
     id: 'prov-11-24-25',
@@ -980,6 +1005,7 @@ export const STUDIES: ProverbStudy[] = [
       '"The liberal soul shall be made fat" is older English. "Liberal" means generous, and being "made fat" pictured wellbeing and plenty in a world where food was often scarce.',
     judgement:
       'The verse faults withholding "more than is appropriate", which assumes some keeping back is right. Bills, people who depend on you and saving for hard times are not stinginess. Generosity is an open hand, not giving beyond your means to whoever asks. Nor does it mean that people who are poor must have been tight-fisted.',
+    misreading: 'Keeping money back for bills, dependants or savings is a kind of stinginess.',
   },
   {
     id: 'prov-22-29',
@@ -1002,6 +1028,7 @@ export const STUDIES: ProverbStudy[] = [
       'The Hebrew word translated "skilled" also describes Ezra as a skilled scribe in the law of Moses (Ezra 7:6).',
     judgement:
       'This observes where skill tends to lead; it does not make excellent work for ordinary people a lesser calling. Nor does skill excuse character: a few verses earlier, 22:1 puts a good name above great riches.',
+    misreading: 'Skilled work done for ordinary people counts for less than work done for the powerful.',
   },
   {
     id: 'prov-24-16',
@@ -1024,6 +1051,7 @@ export const STUDIES: ProverbStudy[] = [
       'Verse 16 completes verse 15, which warns the wicked not to lie in wait against the home of the righteous: their attacks will not finish him. In the Bible, "seven" often stands for completeness or for many times.',
     judgement:
       'It does not promise that a good person gets up quickly, or without help, and it is not a verdict on anyone who is still down. People struggle for many reasons. The contrast is about where a life is heading over time, not a way to sort the people around you into righteous and wicked.',
+    misreading: 'A good person always bounces back quickly, so anyone still struggling must not be righteous.',
   },
   {
     id: 'prov-28-6',
@@ -1067,6 +1095,7 @@ export const STUDIES: ProverbStudy[] = [
       'Verse 10 leads in: "If you falter in the time of trouble, your strength is small." The phrase "he who weighs the hearts" echoes 21:2, "Yahweh weighs the hearts."',
     judgement:
       'This is about harm you can see, or could easily find out about, not a demand to carry every tragedy in the world. Speaking up can carry real risk, and choosing a safe route to help is not cowardice.',
+    misreading: 'You must carry every tragedy in the world yourself, whatever the risk of stepping in.',
   },
   {
     id: 'prov-25-21-22',
@@ -1090,6 +1119,7 @@ export const STUDIES: ProverbStudy[] = [
       'Interpreters disagree about the coals image; suggestions include burning shame that leads to repentance and an ancient gesture of contrition. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
     judgement:
       'Kindness meant to humiliate an enemy is revenge by another route. Whatever the coals mean, they are not the goal; the proverb asks for the food and water, given for the other person\'s sake.',
+    misreading: 'Being kind to an enemy is a clever way to humiliate them and get your own back.',
   },
   {
     id: 'prov-14-12',
@@ -1112,6 +1142,7 @@ export const STUDIES: ProverbStudy[] = [
       'The same saying appears word for word in 16:25. Repeating it may be the book\'s way of underlining it.',
     judgement:
       'This is not a reason to distrust every conviction or to freeze before decisions. Feeling unsure does not make a path wise either. The warning is against certainty that refuses to be tested. Death is where the proverb says such a path ends; many wrong turns can still be put right before then.',
+    misreading: 'You should distrust every conviction you hold and hold back from making decisions.',
   },
   {
     id: 'prov-14-23',
@@ -1134,6 +1165,7 @@ export const STUDIES: ProverbStudy[] = [
       '"The talk of the lips" is literally "a word of lips": words with nothing behind them. The Hebrew word for "profit" means gain or advantage of any kind, not only money; 21:5 uses the same word.',
     judgement:
       'This is not a promise that hard work always pays, or proof that someone who is struggling has not worked hard. The warning is about talk that replaces doing, not about planning or asking for help.',
+    misreading: 'Hard work always pays off, so anyone who is struggling cannot have worked hard.',
   },
   {
     id: 'prov-21-5',
@@ -1156,6 +1188,7 @@ export const STUDIES: ProverbStudy[] = [
       'Haste is a repeated warning in Proverbs. 19:2 cautions against being "hasty with one\'s feet", and 28:22 observes that "a stingy man hurries after riches, and doesn\'t know that poverty waits for him."',
     judgement:
       'Haste is often pushed on people, by an offer that ends today or an empty account that forces a quick choice. Pressure to decide at once is itself a reason to slow down where you can. When you cannot, that is circumstance, not folly.',
+    misreading: 'Anyone forced by circumstances to decide in a hurry is being foolish.',
   },
   {
     id: 'prov-27-23-24',
@@ -1179,6 +1212,7 @@ export const STUDIES: ProverbStudy[] = [
       'These verses open a short poem (27:23–27) about looking after a flock. Tended well, it keeps providing clothing, the price of a field and milk for the whole household, year after year. The picture is faithful stewardship, not hoarding.',
     judgement:
       'Knowing the state of things means regular, calm attention, not constant checking, which can wear you down. Attention is not a guarantee either: losses can come however carefully you watched. Noticing early is the aim, not blaming yourself later.',
+    misreading: 'Careful attention means checking constantly, and any loss shows you were not watching closely.',
   },
   {
     id: 'prov-24-27',
@@ -1221,6 +1255,7 @@ export const STUDIES: ProverbStudy[] = [
       'One of several "better than" sayings that rank character above wealth; compare 15:16–17 and 28:6.',
     judgement:
       'It does not say wealth is wrong, or that having little is a virtue in itself. The ranking applies when the choice is real: when the bigger income would come at someone else\'s expense. Honest work that pays well is not what the proverb warns against.',
+    misreading: 'Having little money is a virtue in itself, and earning well is always suspect.',
   },
   {
     id: 'prov-15-16-17',

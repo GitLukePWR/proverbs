@@ -102,6 +102,14 @@ export interface ProverbStudy extends ScriptureReference {
    * quotes must come from this study's own verses.
    */
   judgement?: string;
+  /**
+   * A tempting over-reading of the proverb that the `judgement` note
+   * explicitly corrects, for "Does the proverb say this?" exercises (the
+   * answer is always no). One sentence of at most 140 characters, original
+   * Wize writing that never quotes the verse. Present exactly when
+   * `judgement` is.
+   */
+  misreading?: string;
 }
 
 export interface Verse {
