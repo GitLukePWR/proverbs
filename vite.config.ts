@@ -2,7 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { serviceWorkerPlugin } from './build/serviceWorkerPlugin';
+import { serviceWorkerPlugin } from './build/serviceWorkerPlugin.ts';
 
 // A relative base ('./') lets the same build run from a GitHub Pages project
 // sub-path (https://<user>.github.io/<repo>/), from the domain root, and later

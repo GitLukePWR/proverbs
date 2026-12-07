@@ -1,7 +1,8 @@
 name: CI
 
-# Checks every branch and pull request. Deployment stays in deploy.yml,
-# which runs the same checks on main before publishing.
+# Checks every branch and pull request: lint, types, unit and component
+# tests, build, then end-to-end tests with accessibility checks. Deployment
+# stays in deploy.yml, which runs the same checks on main before publishing.
 on:
   push:
     branches-ignore: [main]
@@ -24,6 +25,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e

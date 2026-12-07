@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { Plugin } from 'vite';
-import { buildIdFor, renderServiceWorker, selectPrecache, type BuiltFile } from './serviceWorker';
+import { buildIdFor, renderServiceWorker, selectPrecache, type BuiltFile } from './serviceWorker.ts';
 
 /** Every file in the public folder, as it will be copied into the build. */
 function publicFiles(dir: string): BuiltFile[] {
