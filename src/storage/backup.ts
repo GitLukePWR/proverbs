@@ -1,8 +1,10 @@
+import { emptyHabitRecord, type HabitRecord, mergeHabit } from '../domain/habit';
 import { isEntryEmpty, sortEntries } from '../domain/journal';
 import { type LearningRecord, mergeLearning, seedMastery } from '../domain/learning';
 import { sameFocusTopics } from '../domain/personalise';
 import type { Bookmark, DateKey, JournalEntry, Preferences, ScenarioProgress, TopicId } from '../domain/types';
 import type { BookmarkStore } from './bookmarkStore';
+import { sanitizeHabit, type HabitStore } from './habitStore';
 import { isObject } from './document';
 import { journalSpec, type JournalStore } from './journalStore';
 import { bookmarksSpec } from './bookmarkStore';
@@ -19,7 +21,7 @@ import { scenarioProgressSpec, type ScenarioProgressStore } from './scenarioProg
  * never deletes anything.
  *
  * Compatibility: the format stays at version 1 and grows only by optional
- * fields, which older versions of Wize ignore. `learning` is one: a backup
+ * fields, which older versions of Wize ignore. `learning` and `habit` are two: a backup
  * made now still restores (journal, bookmarks, settings, scenarios) in an
  * older install, and a file without it (made before the learning record
  * existed, or an older journal-only export) restores here. Bump the version
@@ -44,6 +46,12 @@ export interface BackupContents {
   scenarioProgress: ScenarioProgress[];
   /** Null when the file holds no learning record (made before it existed, or a journal-only export). */
   learning: LearningRecord | null;
+  /**
+   * XP per day and the days a streak freeze covered. Optional: null or
+   * absent when the file has none (made before the habit system existed);
+   * the journal and progress it brings in are counted again on this device.
+   */
+  habit?: HabitRecord | null;
 }
 
 export interface ParsedBackup extends BackupContents {
@@ -51,6 +59,8 @@ export interface ParsedBackup extends BackupContents {
   exportedAt: string | null;
   /** Journal entries in the file that were unreadable and skipped. */
   skippedEntries: number;
+  /** The file's settings were saved before the daily goal existed, so this device's goal is kept. */
+  noDailyGoal?: boolean;
 }
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
@@ -68,6 +78,8 @@ export function createBackup(contents: BackupContents, now = new Date()): string
       preferences: contents.preferences,
       scenarioProgress: contents.scenarioProgress,
       learning: contents.learning && { attempts: contents.learning.attempts, mastery: contents.learning.mastery },
+      // The device's welcome-back day is left out: it isn't progress.
+      habit: contents.habit ? { dailyXp: contents.habit.dailyXp, frozenDays: contents.habit.frozenDays, settledThrough: contents.habit.settledThrough } : undefined,
     },
     null,
     2,
@@ -115,7 +127,9 @@ export function parseBackup(text: string): ParseResult {
         preferences: isObject(raw.preferences) ? preferencesSpec.sanitize(raw.preferences) : null,
         scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
         learning: isObject(raw.learning) ? sanitizeLearning(raw.learning) : null,
+        habit: isObject(raw.habit) ? { ...sanitizeHabit(raw.habit), welcomeBackSeenOn: null } : null,
         skippedEntries: entries.length - journal.length,
+        ...(isObject(raw.preferences) && !('dailyGoal' in raw.preferences) ? { noDailyGoal: true } : {}),
       },
     };
   }
@@ -133,6 +147,8 @@ export interface CurrentData {
   preferences: Preferences;
   scenarioProgress: Record<string, ScenarioProgress>;
   learning: LearningRecord;
+  /** Optional so callers without the habit system still work; treated as empty. */
+  habit?: HabitRecord;
 }
 
 export interface RestorePlan {
@@ -140,6 +156,7 @@ export interface RestorePlan {
   bookmarks: Bookmark[];
   scenarioProgress: Record<string, ScenarioProgress>;
   learning: LearningRecord;
+  habit: HabitRecord;
   /** Null when the backup has no preferences, or they match this device's. */
   preferences: Preferences | null;
   summary: {
@@ -156,6 +173,8 @@ export interface RestorePlan {
     learningUpdated: number;
     /** Answered exercises added to the history. */
     attemptsAdded: number;
+    /** Days of practice history (XP) the backup adds or raises. */
+    practiceDaysAdded: number;
     /** The backup's settings differ from this device's and will replace them. */
     preferencesChanged: boolean;
     skippedEntries: number;
@@ -240,16 +259,24 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
   const incoming = backup.preferences && {
     ...backup.preferences,
     welcomeDismissed: backup.preferences.welcomeDismissed || current.preferences.welcomeDismissed,
+    // A file from before the daily goal only has the default, not a choice: keep this device's.
+    dailyGoal: backup.noDailyGoal ? current.preferences.dailyGoal : backup.preferences.dailyGoal,
   };
   const preferencesChanged =
     incoming !== null &&
     (Object.keys(incoming) as (keyof Preferences)[]).some((key) => key !== 'welcomeDismissed' && !samePreference(incoming[key], current.preferences[key]));
+
+  // XP history: the higher value per day, and every covered streak day. A
+  // file without it adds nothing here; what it brings in is counted again.
+  const currentHabit = current.habit ?? emptyHabitRecord();
+  const habit = backup.habit ? mergeHabit(currentHabit, backup.habit) : { record: currentHabit, daysAdded: 0 };
 
   return {
     journal,
     bookmarks,
     scenarioProgress,
     learning,
+    habit: habit.record,
     preferences: preferencesChanged ? incoming : null,
     summary: {
       entriesAdded,
@@ -261,6 +288,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
       learningAdded: merged.masteryAdded + unseeded.length,
       learningUpdated: merged.masteryUpdated,
       attemptsAdded: merged.attemptsAdded,
+      practiceDaysAdded: habit.daysAdded,
       preferencesChanged,
       skippedEntries: backup.skippedEntries,
     },
@@ -270,7 +298,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
 /** True when restoring would change nothing on this device. */
 export function isEmptyPlan({ summary: s }: RestorePlan): boolean {
   return (
-    s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated + s.learningAdded + s.learningUpdated + s.attemptsAdded === 0 &&
+    s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated + s.learningAdded + s.learningUpdated + s.attemptsAdded + s.practiceDaysAdded === 0 &&
     !s.preferencesChanged
   );
 }
@@ -281,6 +309,8 @@ export interface RestoreStores {
   preferences: PreferencesStore;
   scenarioProgress: ScenarioProgressStore;
   learning: LearningStore;
+  /** Optional so callers without the habit system still work. */
+  habit?: HabitStore;
 }
 
 /**
@@ -295,6 +325,7 @@ export function applyRestore(stores: RestoreStores, plan: RestorePlan): void {
     { repo: stores.bookmarks.repository, next: plan.bookmarks },
     { repo: stores.learning.repository, next: plan.learning },
   ];
+  if (stores.habit && plan.habit !== stores.habit.repository.getSnapshot()) steps.push({ repo: stores.habit.repository, next: plan.habit });
   if (plan.preferences) steps.push({ repo: stores.preferences.repository, next: plan.preferences });
 
   const done: { repo: (typeof steps)[number]['repo']; previous: unknown }[] = [];

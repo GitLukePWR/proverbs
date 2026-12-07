@@ -1,4 +1,5 @@
 import { createBookmarkStore } from '../storage/bookmarkStore';
+import { createHabitStore } from '../storage/habitStore';
 import { createJournalStore } from '../storage/journalStore';
 import { createWebStorageStore } from '../storage/kv';
 import { createLearningStore } from '../storage/learningStore';
@@ -18,9 +19,10 @@ export const services = {
   preferences: createPreferencesStore(kv),
   scenarioProgress: createScenarioProgressStore(kv),
   learning: createLearningStore(kv),
+  habit: createHabitStore(kv),
 };
 
-const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning];
+const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
 
 export const storageRecoveredFromError = stores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 

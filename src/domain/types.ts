@@ -161,9 +161,14 @@ export interface Preferences {
   focusTopics: TopicId[];
   /** How long a typical day should take. Shapes the session; never hides content. */
   dailyTime: DailyTime;
+  /** How much practice (in XP) makes a full day. Shown as the ring in the header. */
+  dailyGoal: DailyGoal;
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';
+
+/** The daily goal: gentle (10 XP), steady (20 XP) or full (30 XP). See `domain/habit.ts`. */
+export type DailyGoal = 'gentle' | 'steady' | 'full';
 
 export interface Bookmark {
   proverbId: string;

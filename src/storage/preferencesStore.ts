@@ -1,12 +1,13 @@
 import { DEFAULT_TRANSLATION_ID, isTranslationId } from '../content/translations';
 import { TOPICS } from '../content/topics';
+import { defaultGoalFor, isDailyGoal } from '../domain/habit';
 import { DEFAULT_DAILY_TIME, isDailyTime, sanitizeFocusTopics } from '../domain/personalise';
 import type { Preferences } from '../domain/types';
 import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME) };
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -16,6 +17,7 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
   defaultValue: () => ({ ...DEFAULT_PREFERENCES, focusTopics: [] }),
   sanitize(data) {
     const d = isObject(data) ? data : {};
+    const dailyTime = isDailyTime(d.dailyTime) ? d.dailyTime : DEFAULT_DAILY_TIME;
     return {
       translationId: isTranslationId(d.translationId) ? d.translationId : DEFAULT_PREFERENCES.translationId,
       readingSize: d.readingSize === 'large' ? 'large' : 'standard',
@@ -26,7 +28,10 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       welcomeDismissed: d.welcomeDismissed === true,
       // Personalisation (R5), also added without a version bump.
       focusTopics: sanitizeFocusTopics(d.focusTopics, TOPIC_IDS),
-      dailyTime: isDailyTime(d.dailyTime) ? d.dailyTime : DEFAULT_DAILY_TIME,
+      dailyTime,
+      // The habit system (S7), also without a version bump. Until a goal is
+      // chosen, it follows the daily time (Quick → Gentle, Standard → Steady, Deep → Full).
+      dailyGoal: isDailyGoal(d.dailyGoal) ? d.dailyGoal : defaultGoalFor(dailyTime),
     };
   },
 };

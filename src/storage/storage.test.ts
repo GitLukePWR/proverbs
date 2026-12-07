@@ -127,12 +127,12 @@ describe('bookmarks', () => {
 describe('preferences', () => {
   it('falls back to defaults for invalid values', () => {
     const kv = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'xyz', readingSize: 'huge' } }) });
-    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard' });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', dailyGoal: 'steady' });
   });
 
   it('defaults the theme to automatic for older saved preferences, and keeps explicit choices', () => {
     const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'web', readingSize: 'large' } }) });
-    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard' });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', dailyGoal: 'steady' });
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ theme: 'dark' });
     expect(createPreferencesStore(kv).repository.getSnapshot().theme).toBe('dark');
