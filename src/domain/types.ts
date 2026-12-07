@@ -169,6 +169,8 @@ export interface Preferences {
   focusTopics: TopicId[];
   /** How long a typical day should take. Shapes the session; never hides content. */
   dailyTime: DailyTime;
+  /** Soft synthesised sounds when answering in a lesson. Off unless turned on. */
+  sounds: boolean;
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';

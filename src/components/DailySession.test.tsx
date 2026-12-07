@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { getProverb } from '../content/library';
@@ -13,6 +13,9 @@ const proverb = getProverb(STUDIES[0]!.id)!;
 const TODAY = '2026-12-07';
 
 interface HarnessProps {
+  practise?: ReactNode;
+  lessonOpen?: boolean;
+  lessonDone?: boolean;
   initialStep?: SessionStep;
   progress?: SessionProgress;
   isToday?: boolean;
@@ -23,7 +26,7 @@ interface HarnessProps {
 }
 
 /** Holds the step like TodayScreen does (there it lives in the URL). */
-function Harness({ initialStep = 'read', progress = { reflected: false, practised: false }, isToday = true, stepPinned = true, dailyTime = 'standard', onPinStep = () => {}, onShowFull = () => {} }: HarnessProps) {
+function Harness({ practise, lessonOpen, lessonDone, initialStep = 'read', progress = { reflected: false, practised: false }, isToday = true, stepPinned = true, dailyTime = 'standard', onPinStep = () => {}, onShowFull = () => {} }: HarnessProps) {
   const [step, setStep] = useState<SessionStep>(initialStep);
   return (
     <DailySession
@@ -36,6 +39,9 @@ function Harness({ initialStep = 'read', progress = { reflected: false, practise
       label="Today’s proverb"
       intro={<h1>Today</h1>}
       activity={<p>Scenario goes here</p>}
+      practise={practise}
+      lessonOpen={lessonOpen}
+      lessonDone={lessonDone}
       prefill={null}
       step={step}
       stepPinned={stepPinned}
@@ -142,5 +148,22 @@ describe('DailySession', () => {
     const { user } = setup({ onShowFull });
     await user.click(screen.getByRole('button', { name: /Show today as one page/ }));
     expect(onShowFull).toHaveBeenCalledOnce();
+  });
+
+  it('shows the lesson on Practise, and hands Back/Next to it while it is under way', () => {
+    setup({ initialStep: 'practise', practise: <p>Today’s lesson here</p>, lessonOpen: true });
+    expect(screen.getByText('Today’s lesson here')).toBeInTheDocument();
+    expect(screen.queryByText('Scenario goes here')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Session' })).not.toBeInTheDocument();
+  });
+
+  it('keeps Back/Next on Practise while the lesson is closed', () => {
+    setup({ initialStep: 'practise', practise: <p>Today’s lesson here</p> });
+    expect(within(sessionNav()).getByRole('button', { name: /Next: Reflect/ })).toBeInTheDocument();
+  });
+
+  it('names a finished lesson on the Done panel', () => {
+    setup({ initialStep: 'done', practise: <p>lesson</p>, lessonDone: true, progress: { reflected: true, practised: true } });
+    expect(screen.getByRole('list', { name: 'What you did' })).toHaveTextContent('Finished today’s lesson, done');
   });
 });

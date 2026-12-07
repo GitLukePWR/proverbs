@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { VIEWPORTS, seriousViolations, settle, watchForErrors } from './helpers';
+import { VIEWPORTS, finishLesson, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
  * A new visitor's first day, end to end: the welcome and its two choices,
- * then Read → Practise (a Wisdom in Action choice) → Reflect (autosaved) →
+ * then Read → Practise (today's lesson, by keyboard) → Reflect (autosaved) →
  * Done. Reloading keeps the day done and the welcome closed.
  */
 for (const [size, viewport] of Object.entries(VIEWPORTS)) {
@@ -29,14 +29,12 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(page.getByRole('heading', { name: 'In Today’s Words' })).toBeVisible();
     await page.getByRole('button', { name: 'Next: Practise' }).click();
 
-    // Practise: choose a response in Wisdom in Action.
+    // Practise: today's lesson, answered by keyboard to the finish.
     await expect(step).toHaveAccessibleName('Step 2 of 3: Practise');
-    const options = page.getByRole('group').filter({ has: page.getByRole('list') }).first();
-    const firstOption = options.getByRole('button').first();
-    await firstOption.click();
-    await expect(firstOption).toHaveAttribute('aria-pressed', 'true');
-    await expect(options.getByText('Your choice')).toBeVisible();
-    await settle(page); // let the revealed outcome finish fading in
+    await page.getByRole('button', { name: 'Start the lesson' }).click();
+    const answered = await finishLesson(page);
+    expect(answered).toBeGreaterThanOrEqual(5);
+    await settle(page);
     expect(await seriousViolations(page)).toEqual([]);
     await page.getByRole('button', { name: 'Next: Reflect' }).click();
 
@@ -49,7 +47,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // Done.
     await expect(step).toHaveAccessibleName('Finished');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Practised it in Wisdom in Action, done');
+    await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Finished today’s lesson, done');
 
     // A reload keeps the day done, and the welcome stays closed.
     await page.reload();

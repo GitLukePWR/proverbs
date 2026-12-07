@@ -127,12 +127,12 @@ describe('bookmarks', () => {
 describe('preferences', () => {
   it('falls back to defaults for invalid values', () => {
     const kv = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'xyz', readingSize: 'huge' } }) });
-    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard' });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', sounds: false });
   });
 
   it('defaults the theme to automatic for older saved preferences, and keeps explicit choices', () => {
     const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'web', readingSize: 'large' } }) });
-    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard' });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', sounds: false });
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ theme: 'dark' });
     expect(createPreferencesStore(kv).repository.getSnapshot().theme).toBe('dark');
@@ -160,6 +160,16 @@ describe('preferences', () => {
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ focusTopics: ['emotions'], dailyTime: 'quick' });
     expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ focusTopics: ['emotions'], dailyTime: 'quick' });
+  });
+
+  it('keeps lesson sounds off unless explicitly turned on, and remembers the choice', () => {
+    const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { theme: 'dark' } }) });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toMatchObject({ sounds: false, theme: 'dark' });
+    const odd = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { sounds: 'on' } }) });
+    expect(createPreferencesStore(odd).repository.getSnapshot().sounds).toBe(false);
+    const kv = createMemoryStore();
+    createPreferencesStore(kv).update({ sounds: true });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ sounds: true, theme: 'system' });
   });
 });
 

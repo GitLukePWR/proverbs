@@ -6,7 +6,7 @@ import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false };
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -27,6 +27,8 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       // Personalisation (R5), also added without a version bump.
       focusTopics: sanitizeFocusTopics(d.focusTopics, TOPIC_IDS),
       dailyTime: isDailyTime(d.dailyTime) ? d.dailyTime : DEFAULT_DAILY_TIME,
+      // Lesson sounds (S5), added without a version bump. Only an explicit `true` turns them on.
+      sounds: d.sounds === true,
     };
   },
 };

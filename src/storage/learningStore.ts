@@ -92,13 +92,21 @@ export interface NewAttempt {
   kind: ExerciseKind;
   correct: boolean | null;
   lessonId?: string;
+  /**
+   * A stable id (a lesson's answers use `lessonAttemptId`). An attempt with
+   * this id already recorded is not recorded again, so an answer is never
+   * counted twice, even from another tab. Without it a fresh id is made.
+   */
+  id?: string;
 }
 
 export interface LearningStore {
   repository: Repository<LearningRecord>;
   /**
-   * Record an answer and update that proverb's mastery in one write. Throws
-   * (changing nothing) if storage rejects the write.
+   * Record an answer and update that proverb's mastery in one write. If
+   * `input.id` is already recorded, nothing is written and the stored
+   * attempt is returned. Throws (changing nothing) if storage rejects the
+   * write.
    */
   record(input: NewAttempt, now?: Date): Attempt;
   /**
@@ -123,8 +131,12 @@ export function createLearningStore(kv: KeyValueStore): LearningStore {
   return {
     repository,
     record(input, now = new Date()) {
+      // Start from what is stored now, so an answer or a clear in another tab is never undone.
+      const current = repository.sync();
+      const existing = input.id ? current.attempts.find((a) => a.id === input.id) : undefined;
+      if (existing) return existing;
       const attempt: Attempt = {
-        id: createId('at'),
+        id: input.id || createId('at'),
         proverbId: input.proverbId,
         kind: input.kind,
         correct: input.correct,
@@ -132,8 +144,7 @@ export function createLearningStore(kv: KeyValueStore): LearningStore {
         dateKey: toDateKey(now),
         ...(input.lessonId ? { lessonId: input.lessonId } : {}),
       };
-      // Start from what is stored now, so an answer or a clear in another tab is never undone.
-      repository.commit(recordAttempt(repository.sync(), attempt));
+      repository.commit(recordAttempt(current, attempt));
       return attempt;
     },
     clear() {
