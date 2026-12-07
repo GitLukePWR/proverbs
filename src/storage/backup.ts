@@ -1,10 +1,12 @@
 import { isEntryEmpty, sortEntries } from '../domain/journal';
+import { type LearningRecord, mergeLearning, seedMastery } from '../domain/learning';
 import { sameFocusTopics } from '../domain/personalise';
-import type { Bookmark, JournalEntry, Preferences, ScenarioProgress, TopicId } from '../domain/types';
+import type { Bookmark, DateKey, JournalEntry, Preferences, ScenarioProgress, TopicId } from '../domain/types';
 import type { BookmarkStore } from './bookmarkStore';
 import { isObject } from './document';
 import { journalSpec, type JournalStore } from './journalStore';
 import { bookmarksSpec } from './bookmarkStore';
+import { sanitizeLearning, type LearningStore } from './learningStore';
 import { preferencesSpec, type PreferencesStore } from './preferencesStore';
 import { scenarioProgressSpec, type ScenarioProgressStore } from './scenarioProgressStore';
 
@@ -12,15 +14,19 @@ import { scenarioProgressSpec, type ScenarioProgressStore } from './scenarioProg
  * Backup and restore.
  *
  * A backup is one JSON file holding everything Wize stores: journal entries,
- * bookmarks, preferences and Wisdom in Action progress. Restoring merges a
- * backup into what is already on the device. It never deletes anything.
+ * bookmarks, preferences, Wisdom in Action progress and (from version 2) the
+ * learning record. Restoring merges a backup into what is already on the
+ * device. It never deletes anything.
+ *
+ * Versions: 1 had no learning record; 2 adds `learning`. Version 1 files and
+ * older journal-only exports are still read.
  *
  * Everything here is pure (no browser APIs), so the same format can carry a
  * user's data from the web app into a future native app.
  */
 
 export const BACKUP_KIND = 'wize-backup';
-export const BACKUP_VERSION = 1;
+export const BACKUP_VERSION = 2;
 /** Older journal-only exports (Settings → Export JSON before backups existed). */
 const LEGACY_JOURNAL_KIND = 'journal-export';
 /** Refuse files larger than this before reading them. */
@@ -32,6 +38,8 @@ export interface BackupContents {
   /** Null when the file holds no preferences (e.g. a journal-only export). */
   preferences: Preferences | null;
   scenarioProgress: ScenarioProgress[];
+  /** Null when the file holds no learning record (version 1 and journal-only exports). */
+  learning: LearningRecord | null;
 }
 
 export interface ParsedBackup extends BackupContents {
@@ -55,6 +63,7 @@ export function createBackup(contents: BackupContents, now = new Date()): string
       bookmarks: contents.bookmarks,
       preferences: contents.preferences,
       scenarioProgress: contents.scenarioProgress,
+      learning: contents.learning && { attempts: contents.learning.attempts, mastery: contents.learning.mastery },
     },
     null,
     2,
@@ -83,7 +92,7 @@ export function parseBackup(text: string): ParseResult {
     const journal = Object.values(journalSpec.sanitize(entries));
     return {
       ok: true,
-      backup: { kind: LEGACY_JOURNAL_KIND, exportedAt, journal, bookmarks: [], preferences: null, scenarioProgress: [], skippedEntries: entries.length - journal.length },
+      backup: { kind: LEGACY_JOURNAL_KIND, exportedAt, journal, bookmarks: [], preferences: null, scenarioProgress: [], learning: null, skippedEntries: entries.length - journal.length },
     };
   }
 
@@ -101,6 +110,7 @@ export function parseBackup(text: string): ParseResult {
         bookmarks: bookmarksSpec.sanitize(raw.bookmarks),
         preferences: isObject(raw.preferences) ? preferencesSpec.sanitize(raw.preferences) : null,
         scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
+        learning: version >= 2 && isObject(raw.learning) ? sanitizeLearning(raw.learning) : null,
         skippedEntries: entries.length - journal.length,
       },
     };
@@ -118,12 +128,14 @@ export interface CurrentData {
   bookmarks: Bookmark[];
   preferences: Preferences;
   scenarioProgress: Record<string, ScenarioProgress>;
+  learning: LearningRecord;
 }
 
 export interface RestorePlan {
   journal: Record<string, JournalEntry>;
   bookmarks: Bookmark[];
   scenarioProgress: Record<string, ScenarioProgress>;
+  learning: LearningRecord;
   /** Null when the backup has no preferences, or they match this device's. */
   preferences: Preferences | null;
   summary: {
@@ -134,6 +146,12 @@ export interface RestorePlan {
     bookmarksAdded: number;
     scenariosAdded: number;
     scenariosUpdated: number;
+    /** Proverbs new to the learning record (from the backup's record, or seeded from its journal). */
+    learningAdded: number;
+    /** Proverbs whose learning progress the backup replaces with a more recent copy. */
+    learningUpdated: number;
+    /** Answered exercises added to the history. */
+    attemptsAdded: number;
     /** The backup's settings differ from this device's and will replace them. */
     preferencesChanged: boolean;
     skippedEntries: number;
@@ -146,9 +164,18 @@ const newer = (a: string, b: string) => Date.parse(a) > Date.parse(b);
  * Merge a backup into the current data without deleting anything.
  * Records are matched by ID; when both sides have one, the most recently
  * updated copy wins. Bookmarks are a union.
+ *
+ * Learning: mastery per proverb, the newer copy wins (real answers always
+ * beat a seed); attempts are a union by id. A backup without a learning
+ * record (version 1, journal-only) has the entries and scenarios it brings
+ * in seeded the same way as the first-run migration, for proverbs with no
+ * mastery yet (`today` is the local day), so its progress is kept too.
  */
-export function planRestore(current: CurrentData, backup: ParsedBackup): RestorePlan {
+export function planRestore(current: CurrentData, backup: ParsedBackup, today: DateKey): RestorePlan {
   const journal = { ...current.journal };
+  // Records the restore brings in, for seeding learning from a backup that has no learning record.
+  const arrivedEntries: JournalEntry[] = [];
+  const arrivedProgress: ScenarioProgress[] = [];
   let entriesAdded = 0;
   let entriesUpdated = 0;
   let entriesUnchanged = 0;
@@ -156,9 +183,11 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
     const existing = journal[entry.id];
     if (!existing) {
       journal[entry.id] = entry;
+      arrivedEntries.push(entry);
       entriesAdded++;
     } else if (newer(entry.updatedAt, existing.updatedAt)) {
       journal[entry.id] = entry;
+      arrivedEntries.push(entry);
       entriesUpdated++;
     } else {
       entriesUnchanged++;
@@ -176,12 +205,24 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
     const existing = scenarioProgress[progress.scenarioId];
     if (!existing) {
       scenarioProgress[progress.scenarioId] = progress;
+      arrivedProgress.push(progress);
       scenariosAdded++;
     } else if (newer(progress.updatedAt, existing.updatedAt)) {
       scenarioProgress[progress.scenarioId] = progress;
+      arrivedProgress.push(progress);
       scenariosUpdated++;
     }
   }
+
+  const merged = mergeLearning(current.learning, backup.learning ?? { attempts: [], mastery: {} });
+  // A backup with its own learning record is taken as it is; an older one has
+  // its journal and Wisdom in Action seeded, as on first run.
+  const seeded = backup.learning ? {} : seedMastery({ journal: arrivedEntries, scenarioProgress: arrivedProgress }, today);
+  const unseeded = Object.values(seeded).filter((state) => !merged.record.mastery[state.proverbId]);
+  const learning: LearningRecord =
+    unseeded.length === 0
+      ? merged.record
+      : { ...merged.record, mastery: { ...merged.record.mastery, ...Object.fromEntries(unseeded.map((s) => [s.proverbId, s])) } };
 
   // Focus topics are a list: the same topics in another order are no change.
   const samePreference = (a: unknown, b: unknown) =>
@@ -204,6 +245,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
     journal,
     bookmarks,
     scenarioProgress,
+    learning,
     preferences: preferencesChanged ? incoming : null,
     summary: {
       entriesAdded,
@@ -212,6 +254,9 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
       bookmarksAdded: addedBookmarks.length,
       scenariosAdded,
       scenariosUpdated,
+      learningAdded: merged.masteryAdded + unseeded.length,
+      learningUpdated: merged.masteryUpdated,
+      attemptsAdded: merged.attemptsAdded,
       preferencesChanged,
       skippedEntries: backup.skippedEntries,
     },
@@ -220,7 +265,10 @@ export function planRestore(current: CurrentData, backup: ParsedBackup): Restore
 
 /** True when restoring would change nothing on this device. */
 export function isEmptyPlan({ summary: s }: RestorePlan): boolean {
-  return s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated === 0 && !s.preferencesChanged;
+  return (
+    s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated + s.learningAdded + s.learningUpdated + s.attemptsAdded === 0 &&
+    !s.preferencesChanged
+  );
 }
 
 export interface RestoreStores {
@@ -228,6 +276,7 @@ export interface RestoreStores {
   bookmarks: BookmarkStore;
   preferences: PreferencesStore;
   scenarioProgress: ScenarioProgressStore;
+  learning: LearningStore;
 }
 
 /**
@@ -240,6 +289,7 @@ export function applyRestore(stores: RestoreStores, plan: RestorePlan): void {
     { repo: stores.journal.repository, next: plan.journal },
     { repo: stores.scenarioProgress.repository, next: plan.scenarioProgress },
     { repo: stores.bookmarks.repository, next: plan.bookmarks },
+    { repo: stores.learning.repository, next: plan.learning },
   ];
   if (plan.preferences) steps.push({ repo: stores.preferences.repository, next: plan.preferences });
 

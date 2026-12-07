@@ -1,9 +1,10 @@
-import { Download, FileUp, ShieldCheck, ShieldAlert, Trash2 } from 'lucide-react';
+import { Download, FileUp, RotateCcw, ShieldCheck, ShieldAlert, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { services } from '../app/services';
 import { formatDateTime, toDateKey } from '../domain/dates';
 import { entriesToMarkdown, isEntryEmpty } from '../domain/journal';
-import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { hasLearningProgress } from '../domain/learning';
+import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { downloadFile } from '../platform/download';
 import { getPersistenceState, requestPersistence, type PersistenceState } from '../platform/persistence';
 import { applyRestore, createBackup, isEmptyPlan, MAX_BACKUP_BYTES, parseBackup, planRestore, type RestorePlan } from '../storage/backup';
@@ -23,15 +24,18 @@ export function DataSettings() {
   const { list: bookmarks } = useBookmarks();
   const preferences = usePreferences();
   const progress = useScenarioProgress();
+  const learning = useLearning();
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [restore, setRestore] = useState<RestoreState>({ step: 'idle' });
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [alsoClearLearning, setAlsoClearLearning] = useState(false);
   const written = entries.filter((e) => !isEntryEmpty(e));
-  const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0;
+  const hasLearning = hasLearningProgress(learning);
+  const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0 && !hasLearning;
 
   const downloadBackup = () => {
-    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress) });
+    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning });
     downloadFile(`wize-backup-${toDateKey(new Date())}.json`, json, 'application/json');
     toast(`Backup downloaded: ${plural(written.length, 'entry', 'entries')}`);
   };
@@ -62,8 +66,10 @@ export function DataSettings() {
           bookmarks: services.bookmarks.repository.getSnapshot(),
           preferences: services.preferences.repository.getSnapshot(),
           scenarioProgress: services.scenarioProgress.repository.getSnapshot(),
+          learning: services.learning.repository.getSnapshot(),
         },
         result.backup,
+        toDateKey(new Date()),
       );
       setRestore({ step: 'preview', fileName: file.name, exportedAt: result.backup.exportedAt, plan });
     } catch {
@@ -85,11 +91,32 @@ export function DataSettings() {
   const deleteAll = () => {
     try {
       services.journal.clear();
-      setConfirmDelete(false);
-      toast('All journal entries deleted');
     } catch {
       toast('Could not delete — browser storage is unavailable');
+      return;
     }
+    let learningCleared = false;
+    if (alsoClearLearning) {
+      try {
+        services.learning.clear();
+        learningCleared = true;
+      } catch {
+        // The journal is already gone; say plainly that progress was kept.
+      }
+    }
+    closeDelete();
+    toast(
+      !alsoClearLearning
+        ? 'All journal entries deleted'
+        : learningCleared
+          ? 'All journal entries and learning progress deleted'
+          : 'Journal entries deleted. Learning progress couldn’t be cleared.',
+    );
+  };
+
+  const closeDelete = () => {
+    setConfirmDelete(false);
+    setAlsoClearLearning(false);
   };
 
   return (
@@ -119,7 +146,7 @@ export function DataSettings() {
         <input ref={fileInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden onChange={onFileChosen} />
       </div>
       <p className="text-xs">
-        A backup holds your journal, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
+        A backup holds your journal, learning progress, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
         device. Markdown is easy to read or print, but can’t be restored.
       </p>
 
@@ -146,14 +173,30 @@ export function DataSettings() {
         />
       )}
 
+      <LearningRecordSettings />
+
       <div className="border-t border-line pt-4">
         {confirmDelete ? (
           <div role="alertdialog" aria-labelledby="delete-all" className="space-y-3">
             <p id="delete-all" className="text-ink">
               Permanently delete all {written.length} journal entries from this device? Consider downloading a backup first. This can’t be undone.
             </p>
+            {hasLearning && (
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
+                  checked={alsoClearLearning}
+                  onChange={(e) => setAlsoClearLearning(e.target.checked)}
+                />
+                <span>
+                  Also clear my learning progress
+                  <span className="block text-xs text-muted">Leave this unticked to keep what you’ve learned and when each proverb comes back for review.</span>
+                </span>
+              </label>
+            )}
             <div className="flex gap-2">
-              <button type="button" className="btn-quiet" onClick={() => setConfirmDelete(false)} autoFocus>
+              <button type="button" className="btn-quiet" onClick={closeDelete} autoFocus>
                 Cancel
               </button>
               <button type="button" className="btn-danger" onClick={deleteAll}>
@@ -173,6 +216,67 @@ export function DataSettings() {
         )}
       </div>
     </>
+  );
+}
+
+/** One plain line about the learning record, and a separate, confirmed way to clear it. */
+function LearningRecordSettings() {
+  const learning = useLearning();
+  const toast = useToast();
+  const [confirming, setConfirming] = useState(false);
+  const titleId = useId();
+  const proverbs = Object.keys(learning.mastery).length;
+  const answers = learning.attempts.length;
+  const empty = !hasLearningProgress(learning);
+
+  const clear = () => {
+    try {
+      services.learning.clear();
+      setConfirming(false);
+      toast('Learning progress cleared');
+    } catch {
+      toast('Could not clear — browser storage is unavailable');
+    }
+  };
+
+  return (
+    <div className="space-y-3 border-t border-line pt-4">
+      <p>
+        {empty ? (
+          'Your learning record is empty. It fills in as you practise.'
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">{plural(proverbs, 'proverb', 'proverbs')}</strong> in your learning record
+            {answers > 0 && <>, from {plural(answers, 'answer', 'answers')}</>}.
+          </>
+        )}
+      </p>
+      {confirming ? (
+        <div role="alertdialog" aria-labelledby={titleId} className="space-y-3">
+          <p id={titleId} className="text-ink">
+            Clear your learning progress on this device? Every proverb starts again as new. Your journal, saved proverbs and Wisdom in Action
+            choices stay as they are. This can’t be undone.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-quiet" onClick={() => setConfirming(false)} autoFocus>
+              Cancel
+            </button>
+            <button type="button" className="btn-danger" onClick={clear}>
+              Clear progress
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
+          onClick={() => setConfirming(true)}
+          disabled={empty}
+        >
+          <RotateCcw size={15} aria-hidden /> Clear learning progress
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -197,6 +301,9 @@ function RestorePreview({
     s.entriesUpdated > 0 && `${plural(s.entriesUpdated, 'entry', 'entries')} replaced by a more recently edited version`,
     s.bookmarksAdded > 0 && plural(s.bookmarksAdded, 'saved proverb', 'saved proverbs'),
     s.scenariosAdded + s.scenariosUpdated > 0 && plural(s.scenariosAdded + s.scenariosUpdated, 'Wisdom in Action choice', 'Wisdom in Action choices'),
+    s.learningAdded > 0 && `${plural(s.learningAdded, 'proverb', 'proverbs')} added to your learning record`,
+    s.learningUpdated > 0 && `More recent learning progress for ${plural(s.learningUpdated, 'proverb', 'proverbs')}`,
+    s.attemptsAdded > 0 && `${plural(s.attemptsAdded, 'answer', 'answers')} from past practice`,
     s.preferencesChanged && 'Your appearance, text size and translation settings from the backup',
   ].filter((line): line is string => !!line);
 
