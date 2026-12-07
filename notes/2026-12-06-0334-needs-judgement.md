@@ -17,7 +17,7 @@
 ## Progress
 
 Status: in progress
-Resumed: 0
+Resumed: 1
 
 - [x] Baseline tests: `npm ci` OK; typecheck pass; 164 tests pass; build pass.
 - [ ] Change made
