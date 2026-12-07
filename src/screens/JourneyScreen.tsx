@@ -4,10 +4,12 @@ import { Link, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
 import { EmptyState } from '../components/EmptyState';
 import { JourneyProgressBar } from '../components/JourneyProgressBar';
+import { JourneyRecap } from '../components/JourneyRecap';
 import { fromJourneyState } from '../components/JourneyStep';
 import { getJourney } from '../content/journeys';
 import { getProverb } from '../content/library';
 import { topicLabel } from '../content/topics';
+import { journeyReflections } from '../domain/journeyRecap';
 import { journeyProgress, journeyStepPath, reflectedProverbIds } from '../domain/journeys';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 
@@ -22,6 +24,7 @@ export function JourneyScreen() {
   const entries = useJournalEntries();
   const journey = getJourney(id);
   const reflected = useMemo(() => reflectedProverbIds(entries), [entries]);
+  const reflections = useMemo(() => (journey ? journeyReflections(journey, entries) : []), [journey, entries]);
 
   if (!journey) {
     return (
@@ -72,11 +75,13 @@ export function JourneyScreen() {
           </Link>
         ) : (
           <p className="mt-5 rounded-xl bg-sage-wash px-4 py-3 text-[0.95rem] leading-relaxed text-forest">
-            <strong className="font-semibold">Journey complete.</strong> You’ve reflected on every step. Your entries are in your
-            journal, and any step is here to revisit.
+            <strong className="font-semibold">Journey complete.</strong> You’ve reflected on every step. What you wrote is
+            below, and any step is here to revisit.
           </p>
         )}
       </section>
+
+      {progress.complete && <JourneyRecap journey={journey} reflections={reflections} complete />}
 
       <section aria-labelledby="journey-steps" className="mt-8">
         <h2 id="journey-steps" className="eyebrow mb-3 px-1">
@@ -128,6 +133,8 @@ export function JourneyScreen() {
           journal, including entries you wrote before starting this journey.
         </p>
       </section>
+
+      {!progress.complete && <JourneyRecap journey={journey} reflections={reflections} complete={false} />}
     </div>
   );
 }
