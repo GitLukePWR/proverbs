@@ -50,6 +50,16 @@ describe('"Where it needs judgement" notes', () => {
     for (const s of sentences(p.judgement!)) expect(meaning.has(s)).toBe(false);
   });
 
+  it('never repeats a sentence across notes', () => {
+    const seen = new Map<string, string>();
+    for (const p of withJudgement) {
+      for (const s of sentences(p.judgement!)) {
+        expect(seen.get(s), `"${s}" appears in ${seen.get(s)} and ${p.id}`).toBeUndefined();
+        seen.set(s, p.id);
+      }
+    }
+  });
+
   it('is included in study search', () => {
     // "prying" appears in the 20:5 judgement note, not in its meaning or verse.
     const ids = searchProverbs(listProverbs(), { text: 'prying' }).map((p) => p.id);

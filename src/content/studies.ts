@@ -388,7 +388,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one small act of self-mastery you could practise daily this week?',
     },
     judgement:
-      'Slow to anger is not never angry. Anger at injustice can be right, and pushing every feeling down is not the same as ruling your spirit. The strength here is choosing what you do with anger, when and how you speak, rather than letting it choose for you.',
+      'Slow to anger is not never angry. Anger at injustice can be right, and pushing every feeling down is not the same as ruling your spirit. The strength here is choosing what you do with anger, including when and how you speak, rather than letting it choose for you.',
   },
   {
     id: 'prov-17-17',
@@ -440,7 +440,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What would help you listen fully in your conversations this week?',
     },
     judgement:
-      'Hearing someone out does not mean agreeing with them, or sitting silently through cruelty. It means not deciding what they meant before they have finished. A short question to check you have understood is often the quickest way to hear properly.',
+      'Hearing someone out does not mean agreeing with them, or sitting silently through cruelty. It means not deciding what they meant before they have finished. Interrupting to stop harm is different from interrupting to win.',
   },
   {
     id: 'prov-19-11',
@@ -514,7 +514,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Readers should not treat this verse as blame for parents of children who later go their own way; proverbs express typical outcomes, not guarantees.',
     judgement:
-      'The second line is not a verdict on anyone\'s future. Adults raised well sometimes wander, and adults raised badly often find their way. Use it to take your influence on a child seriously, not to decide that an adult, or you, can no longer change.',
+      'This is about a child\'s early years, not a ruling on who someone becomes. People from loving homes sometimes wander, and people from hard starts can find their way. It is not too late for an adult, including you, to grow and change.',
   },
   {
     id: 'prov-22-7',
@@ -603,7 +603,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'How could you live more fully in today while still preparing for tomorrow?',
     },
     judgement:
-      'This is not a call to dread what a day may bring, or to stop making promises. Plans, hopes and commitments are good; the warning is against boasting, as if tomorrow were already yours. Holding a plan lightly is different from not keeping your word.',
+      'This is not a call to dread what a day may bring, or a reason to stop making promises. Holding a plan lightly is different from holding your word lightly: if you said you would, do it, or say so early when you cannot.',
   },
   {
     id: 'prov-27-6',
@@ -838,7 +838,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The same link between the poor and their Maker appears in 17:5 and 22:2 ("Yahweh is the maker of them all"). Proverbs grounds care for the poor in creation, not in pity alone.',
     judgement:
-      'Kindness in one place does not cancel out oppression in another; the proverb sets the two side by side. And the reason it gives is dignity, not pity: the poor share the same Maker. Help that treats people as projects, or strips them of choice, misses that.',
+      'Generosity in one place does not make up for exploiting people in another; the proverb ties both to how you treat their Maker. Help that treats people as projects, or takes away their choices, falls short of honouring them.',
   },
   {
     id: 'prov-21-3',
@@ -858,7 +858,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The prophets make the same point in Hosea 6:6 and Micah 6:6–8, and 1 Samuel 15:22 makes a related one about obedience. Jesus quotes Hosea 6:6 in Matthew 9:13 and 12:7.',
     judgement:
-      'Righteousness and justice reach beyond private kindness. Elsewhere in Proverbs they include honest weights, fair courts and paying what is due: how you use whatever power you hold. Being personally pleasant does not cover for unfairness built into how you run things.',
+      'Righteousness and justice reach beyond private kindness. Proverbs applies the same concern to honest weights (11:1), fair courts (18:5) and paying what is due (3:27): how you use whatever power you hold.',
   },
   {
     id: 'prov-11-24-25',
@@ -879,7 +879,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       '"The liberal soul shall be made fat" is older English. "Liberal" means generous, and being "made fat" pictured wellbeing and plenty in a world where food was often scarce.',
     judgement:
-      'The verse faults withholding "more than is appropriate", which assumes some keeping back is right. Bills, people who depend on you and saving for hard times are not stinginess. Generosity is an open hand, not giving beyond your means to whoever asks.',
+      'The verse faults withholding "more than is appropriate", which assumes some keeping back is right. Bills, people who depend on you and saving for hard times are not stinginess. Generosity is an open hand, not giving beyond your means to whoever asks. Nor does it mean that people who are poor must have been tight-fisted.',
   },
   {
     id: 'prov-22-29',
@@ -899,7 +899,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The Hebrew word translated "skilled" also describes Ezra as a skilled scribe in the law of Moses (Ezra 7:6).',
     judgement:
-      'This observes where skill tends to lead; it does not rank the people you serve. Doing excellent work for people who will never be famous is not a lesser calling. And skill does not excuse character: Proverbs values a good name above great riches.',
+      'This observes where skill tends to lead; it does not make excellent work for ordinary people a lesser calling. Nor does skill excuse character: a few verses earlier, 22:1 puts a good name above great riches.',
   },
   {
     id: 'prov-24-16',
@@ -958,7 +958,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Verse 10 leads in: "If you falter in the time of trouble, your strength is small." The phrase "he who weighs the hearts" echoes 21:2, "Yahweh weighs the hearts."',
     judgement:
-      'This is about harm you can see, or could easily find out about, not a demand to carry every tragedy in the world. Its sharp edge is against choosing not to know. Doing your part safely, and passing it to people who can act, is answering the call.',
+      'This is about harm you can see, or could easily find out about, not a demand to carry every tragedy in the world. Speaking up can carry real risk, and choosing a safe route to help is not cowardice.',
   },
   {
     id: 'prov-25-21-22',
@@ -979,7 +979,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Interpreters disagree about the coals image; suggestions include burning shame that leads to repentance and an ancient gesture of contrition. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
     judgement:
-      'Kindness done to make an enemy squirm is revenge by another route. The coals are not a tactic to aim for. The proverb asks for the food and water, and the reward it names comes from Yahweh, not from the other person\'s discomfort.',
+      'Kindness meant to humiliate an enemy is revenge by another route. Whatever the coals mean, they are not the goal; the proverb asks for the food and water, given for the other person\'s sake.',
   },
   {
     id: 'prov-14-12',
@@ -1019,7 +1019,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       '"The talk of the lips" is literally "a word of lips": words with nothing behind them. The Hebrew word for "profit" means gain or advantage of any kind, not only money; 21:5 uses the same word.',
     judgement:
-      'Not all talk is empty: planning, asking for help and talking a problem through can be part of the work. The warning is about talk that replaces doing. Nor does it settle what work is worth; that effort brings some gain is no reason to say a worker is paid enough.',
+      'This is not a promise that hard work always pays, or proof that someone who is struggling has not worked hard. The warning is about talk that replaces doing, not about planning or asking for help.',
   },
   {
     id: 'prov-21-5',
@@ -1039,7 +1039,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Haste is a repeated warning in Proverbs. 19:2 cautions against being "hasty with one\'s feet", and 28:22 observes that "a stingy man hurries after riches, and doesn\'t know that poverty waits for him."',
     judgement:
-      'Haste is not the same as speed. Some moments call for a quick decision, and endless preparation can be its own way of avoiding the work. The warning is against skipping the thinking, not against acting promptly once you have done it.',
+      'Haste is often pushed on people, by an offer that ends today or an empty account that forces a quick choice. Pressure to decide at once is itself a reason to slow down where you can. When you cannot, that is circumstance, not folly.',
   },
   {
     id: 'prov-27-23-24',
@@ -1060,7 +1060,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'These verses open a short poem (27:23–27) about looking after a flock. Tended well, it keeps providing clothing, the price of a field and milk for the whole household, year after year. The picture is faithful stewardship, not hoarding.',
     judgement:
-      'Knowing the state of things is regular, calm attention, not constant checking. Watching a balance or a team anxiously can become its own trap. The aim is to notice problems early enough to act, and then to rest, trusting that you have done your part.',
+      'Knowing the state of things means regular, calm attention, not constant checking, which can wear you down. Attention is not a guarantee either: losses can come however carefully you watched. Noticing early is the aim, not blaming yourself later.',
   },
   {
     id: 'prov-24-27',
