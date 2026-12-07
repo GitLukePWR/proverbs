@@ -377,6 +377,7 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 - Every run moves Wize toward the two outcomes in §1.1: a genuinely valuable product people will pay for, and a world-class, polished experience. Substance over feature count; polish over complexity.
 - Web app now, with everything built so it carries to iOS (§2.1).
 - There is no roadmap and no queued "next task". Each run assesses the product afresh and chooses the highest-impact work itself (§13, §15).
+- 2026-12-07: the owner approved `docs/roadmap.md` (a Duolingo-class learning programme, slices S1–S14). Until it is complete, it governs what runs build; §1.1 and §6.1 still set the quality bar.
 
 **Open decisions for the owner** (runs must not decide these):
 - Audience and faith framing (§1, §7.4).

@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             className="animate-rise pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full bg-forest pl-4 pr-1 text-sm text-cream shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]"
           >
-            <Icon size={16} aria-hidden className="shrink-0 text-sage" />
+            <Icon size={16} aria-hidden className="shrink-0 text-cream/70" />
             <span className={`py-2.5 ${toast.action || toast.persistent ? '' : 'pr-3'}`}>{toast.message}</span>
             {toast.action && (
               <button
@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   toast.action?.onClick();
                   setToast(null);
                 }}
-                className="min-h-11 shrink-0 rounded-full px-3 font-semibold text-sage underline-offset-4 hover:underline"
+                className="min-h-11 shrink-0 rounded-full px-3 font-semibold text-sage-wash underline decoration-1 underline-offset-4 hover:bg-cream/10"
               >
                 {toast.action.label}
               </button>

@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { preview, type PreviewServer } from 'vite';
-import { settle, watchForErrors } from './helpers';
+import { seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
  * A new release while Wize is open: the new worker installs in the
@@ -50,6 +50,12 @@ test('offers a calm Refresh when a new version is ready', async ({ page }) => {
   const toast = page.getByRole('status').filter({ hasText: 'A new version of Wize is ready' });
   await expect(toast).toBeVisible();
   await expect(toast.getByRole('button', { name: 'Dismiss' })).toBeVisible();
+  // Readable in both themes.
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await settle(page);
+    expect(await seriousViolations(page), `${colorScheme} theme`).toEqual([]);
+  }
   // Nothing reloads by itself: the old version keeps running until asked.
   expect(await page.evaluate(() => window.caches.keys())).toHaveLength(2);
 
