@@ -55,4 +55,4 @@ Resumed: 1
 - [x] Tests added (8 in tomorrow.test.ts)
 - [x] Tests pass: 268, typecheck and build pass
 - [x] Review done (independent subagent: no serious issues; copy, centring, icon, capitalisation and README fixed; theme hedge declined, see Rejected)
-- [ ] PR opened
+- [x] PR opened (#19)
