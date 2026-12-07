@@ -1,5 +1,13 @@
 # Wize release notes
 
+## Daily reminders
+
+- **A reminder at a time that suits you.** Settings › Reminders has a new home for reminders. Choose a time (8:00am to start with) and use either kind of reminder, or both.
+- **A daily notification while Wize is open.** Turn it on and Wize reminds you at your chosen time while it's open in a tab, or installed on your device and running. Browsers can't show it when Wize is closed, and the screen says so plainly. If you've already practised that day, it stays quiet. It tells you your daily goal and never mentions your streak. If several Wize tabs are open, you still get just one reminder.
+- **Add a daily reminder to your calendar.** One tap downloads a small calendar file with an event at your chosen time every day. Open it to add it to Apple Calendar, Google Calendar or Outlook, and your calendar reminds you even when Wize is closed.
+- **Asked at the right moment, never on arrival.** Wize only asks your browser's permission when you turn notifications on, or when you choose "Remind me daily" in a one-time offer after you finish a day. "Not now" closes it for good. If notifications are blocked or not available in your browser, Wize explains calmly and offers the calendar instead.
+- Nothing from your journal is ever included. Your reminder settings are kept in backups; older backups keep the reminder settings you have now.
+
 ## A daily goal, a streak that forgives, and welcome back
 
 - **A daily goal.** Choose how much practice makes a full day: Gentle (10 XP), Steady (20 XP) or Full (30 XP). New visitors pick one as the last of the welcome's three quick choices, and anyone can change it in Settings › Your daily practice. If you have used Wize before, your goal starts out matching your daily time.

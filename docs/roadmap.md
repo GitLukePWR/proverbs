@@ -166,4 +166,5 @@ Two honest caveats:
 | S3. Exercise content | done in `feat/s3-exercise-content` (PR #21) |
 | S2. Learning data model | done in this branch (`feat/s2-learning-model`). Nothing writes attempts yet: lessons (S4/S5) and review (S6) will. The existing recall card still does not record answers, as S6 replaces it. |
 | S7. Habit system | done in this branch (`feat/s7-habit`). XP, levels and the streak are derived from the journal, the learning record and Wisdom in Action, so S5's lessons count with no extra wiring (`xpForAttempts` in `domain/habit.ts` gives a lesson's XP). The free freeze limit (1) sits behind `maxStreakFreezes(premium)` for S11. Reviews in the welcome-back catch-up link to the proverb page until S6 adds a review session. |
-| S4–S6, S8–S14 | approved, not started |
+| S12. Reminders | done in this branch (`feat/s12-reminders`, built on `feat/s7-habit`). Local notifications while Wize is open or installed (permission asked only from Settings or the offer after a finished day), a daily `.ics` calendar reminder, and Settings › Reminders. **Deferred:** web push and email reminders (H5), which need a server, a push or email provider and the collection of addresses. Reminders stay quiet once the day has any practice. |
+| S4–S6, S8–S11, S13–S14 | approved, not started |
