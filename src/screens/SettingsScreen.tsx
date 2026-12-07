@@ -1,5 +1,6 @@
 import { BellOff, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
 import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
@@ -7,7 +8,9 @@ import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
 import { DataSettings } from '../components/DataSettings';
-import { DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
+import { DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
+import { PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
+import { scrollToElement } from '../platform/scroll';
 import { usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
@@ -28,6 +31,12 @@ export function SettingsScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const explored = Object.keys(useScenarioProgress()).length;
   const translations = listTranslations();
+  const { hash } = useLocation();
+
+  // "Change daily goal" from the header's progress panel lands on the goal.
+  useEffect(() => {
+    if (hash === '#daily-goal') scrollToElement('daily-goal', { focus: true });
+  }, [hash]);
 
   const updatePrefs = (patch: Parameters<typeof services.preferences.update>[0]) => {
     try {
@@ -70,6 +79,11 @@ export function SettingsScreen() {
             including to today’s proverb, unless you’ve already reflected on it.
           </p>
           <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
+          <DailyGoalPicker id="daily-goal" value={prefs.dailyGoal} onChange={(dailyGoal) => updatePrefs({ dailyGoal })} legend="Daily goal" />
+          <p className="text-xs">
+            The ring at the top of the page fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
+            practice earn a streak freeze, which covers a missed day for you automatically.
+          </p>
         </Section>
 
         <Section title="Reading & appearance" icon={<BookOpen size={18} aria-hidden />}>

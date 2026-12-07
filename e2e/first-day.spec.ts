@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { VIEWPORTS, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
- * A new visitor's first day, end to end: the welcome and its two choices,
+ * A new visitor's first day, end to end: the welcome and its three choices,
  * then Read → Practise (a Wisdom in Action choice) → Reflect (autosaved) →
  * Done. Reloading keeps the day done and the welcome closed.
  */
@@ -20,6 +20,8 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.getByRole('button', { name: 'Speech' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByText('Standard', { exact: true }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByText('Steady', { exact: true }).click();
     await page.getByRole('button', { name: 'Start with today’s proverb' }).click();
     await expect(page.getByRole('heading', { name: /How long would you like/ })).toHaveCount(0);
 
@@ -50,6 +52,8 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(step).toHaveAccessibleName('Finished');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Practised it in Wisdom in Action, done');
+    // The header ring: 5 XP for the scenario and 5 for one reflection answer, toward the Steady goal.
+    await expect(page.getByRole('button', { name: 'Today: 10 of 20 XP. 1 day in a row.' })).toBeVisible();
 
     // A reload keeps the day done, and the welcome stays closed.
     await page.reload();

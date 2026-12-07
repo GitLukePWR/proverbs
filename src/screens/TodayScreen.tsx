@@ -1,11 +1,12 @@
 import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
 import { ProverbStudyView } from '../components/ProverbStudyView';
 import { ReviewRecall } from '../components/ReviewRecall';
 import type { JournalPrefill } from '../components/ReflectionJournal';
+import { WelcomeBackPanel } from '../components/WelcomeBackPanel';
 import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
@@ -15,14 +16,17 @@ import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
+import { welcomeBackFor } from '../domain/habit';
 import { isEntryEmpty } from '../domain/journal';
+import { dueItems } from '../domain/learning';
 import { journeyNudge } from '../domain/journeys';
 import { pickReview } from '../domain/review';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
-import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { useHabit } from '../hooks/useHabit';
+import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
 import type { DateKey, JournalEntry, TopicId, TranslationId } from '../domain/types';
 
@@ -75,6 +79,22 @@ export function TodayScreen() {
       isToday: params.date === undefined,
     }),
   );
+  const habit = useHabit();
+  const learning = useLearning();
+  // Welcome back after a missed day: also decided once when Today opens, and
+  // never alongside the first-run welcome.
+  const [welcomeBack, setWelcomeBack] = useState(() =>
+    params.date === undefined && !welcomeOpen ? welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn) : null,
+  );
+  // Shown once a day: remember it as soon as it appears, so a reload doesn't bring it back.
+  useEffect(() => {
+    if (!welcomeBack) return;
+    try {
+      services.habit.markWelcomeBackSeen(habit.today);
+    } catch {
+      // Storage unavailable: it may show again on the next visit, which is harmless.
+    }
+  }, [welcomeBack, habit.today]);
 
   const requested = params.date;
   if (requested !== undefined && (!isValidDateKey(requested) || compareDateKeys(requested, today) > 0)) {
@@ -158,6 +178,20 @@ export function TodayScreen() {
     else setView({ step: 'read' });
   };
 
+  const startFromWelcomeBack = () => {
+    setWelcomeBack(null);
+    if (fullPage || step === 'read') window.setTimeout(() => scrollToElement(`proverb-${proverb.id}`, { focus: true }), 0);
+    else setView({ step: 'read' });
+  };
+  // Up to three proverbs due for review, other than today's.
+  const catchUpReviews = welcomeBack
+    ? dueItems(Object.values(learning.mastery), today)
+        .filter((s) => s.proverbId !== proverb.id)
+        .map((s) => getProverb(s.proverbId, prefs.translationId))
+        .filter((p) => p !== undefined)
+        .slice(0, 3)
+    : [];
+
   const previous = addDays(date, -1);
   const next = addDays(date, 1);
   const keepView = fullPage ? '?view=full' : '';
@@ -215,6 +249,18 @@ export function TodayScreen() {
       )}
       {/* After the page heading, so headings stay in order for screen readers. */}
       {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={() => dismissWelcome()} onFinish={dismissWelcome} />}
+      {welcomeBack && isToday && (
+        <WelcomeBackPanel
+          info={welcomeBack}
+          today={today}
+          todayProverb={proverb}
+          reviews={catchUpReviews}
+          levelName={`level ${habit.level.level}, ${habit.level.name}`}
+          practiceDays={habit.streak.practiceDayCount}
+          onStart={startFromWelcomeBack}
+          onClose={() => setWelcomeBack(null)}
+        />
+      )}
     </div>
   );
 
@@ -254,6 +300,7 @@ export function TodayScreen() {
         onStepChange={(s) => {
           // Moving on from Read means the user has started, so the welcome has done its job.
           if (welcomeOpen && s !== 'read') closeWelcome();
+          if (welcomeBack && s !== 'read') setWelcomeBack(null);
           // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
           if (s !== 'reflect') setPrefill(null);
           setView({ step: s });

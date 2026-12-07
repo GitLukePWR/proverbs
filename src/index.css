@@ -169,6 +169,38 @@
   animation: rise 420ms var(--ease-calm) both;
 }
 
+/* A small panel opening from the control that owns it. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-pop {
+  animation: pop 200ms var(--ease-calm) both;
+  transform-origin: top right;
+}
+
+/* The daily goal ring, once, when the goal is reached. */
+@keyframes goal-met {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-goal-met {
+  animation: goal-met 600ms var(--ease-calm);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,10 +1,10 @@
-import { BookOpen, Compass, NotebookPen, Settings, Sprout } from 'lucide-react';
+import { BookOpen, Compass, NotebookPen, Settings } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
 import { useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
-import { useToday } from '../hooks/useToday';
-import { currentStreak } from '../domain/streak';
+import { useHabitSync } from '../hooks/useHabit';
 import { isEntryEmpty } from '../domain/journal';
+import { HabitMenu } from './HabitMenu';
 import { Wordmark } from './Wordmark';
 import { NavigationProgress } from './NavigationProgress';
 import { applyTheme } from '../platform/theme';
@@ -32,11 +32,8 @@ const NAV = [
   { to: '/explore', label: 'Explore', icon: Compass, end: false },
 ] as const;
 
-function useStreak() {
-  const entries = useJournalEntries();
-  const today = useToday();
-  const days = entries.filter((e) => !isEntryEmpty(e)).map((e) => e.writtenOn);
-  return { streak: currentStreak(days, today), hasWritten: days.length > 0 };
+function useHasWritten() {
+  return useJournalEntries().some((e) => !isEntryEmpty(e));
 }
 
 function isTodayPath(pathname: string) {
@@ -46,11 +43,12 @@ function isTodayPath(pathname: string) {
 export function AppShell() {
   const { pathname } = useLocation();
   const prefs = usePreferences();
-  const { streak, hasWritten } = useStreak();
+  const hasWritten = useHasWritten();
   const navigating = useNavigation().state === 'loading';
 
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
+  useHabitSync();
 
   return (
     <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">
@@ -88,19 +86,7 @@ export function AppShell() {
           </nav>
 
           <div className="flex items-center gap-1">
-            {streak > 1 && (
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-sage-deep"
-                title={`You've reflected ${streak} days in a row`}
-              >
-                <Sprout size={15} aria-hidden />
-                <span>
-                  {streak}
-                  <span className="sr-only"> days of reflection in a row</span>
-                  <span aria-hidden className="hidden sm:inline"> days</span>
-                </span>
-              </span>
-            )}
+            <HabitMenu />
             <NavLink
               to="/settings"
               aria-label="Settings"
