@@ -1,4 +1,5 @@
 import type { Difficulty, ReviewRequest } from './exercises';
+import { lessonAttemptId } from './lessonRun';
 import { compareDateKeys, dayNumber, fromDateKey } from './dates';
 import { dueItems, masteryLevel, type Attempt, type MasteryLevel, type MasteryState } from './learning';
 import type { DateKey, TopicId } from './types';
@@ -35,8 +36,12 @@ const PREFIX = 'review:';
 /** Whether a lesson id (an attempt's `lessonId`) belongs to a review session. */
 export const isReviewId = (lessonId: string | undefined): boolean => !!lessonId && lessonId.startsWith(PREFIX);
 
-/** The attempt id for an item in a review. Stable, so the same answer is never recorded twice. */
-export const reviewAttemptId = (sessionId: string, itemId: string) => `${sessionId}#${itemId}`;
+/**
+ * The attempt id for an item in a review: the lesson scheme itself
+ * (`lessonAttemptId`), so the player resumes a review exactly as it
+ * resumes a lesson and the two can never drift apart.
+ */
+export const reviewAttemptId: (sessionId: string, itemId: string) => string = lessonAttemptId;
 
 /** The proverbs answered in review sessions on `date`. */
 export function reviewedOn(attempts: readonly Attempt[], date: DateKey): Set<string> {
@@ -309,6 +314,21 @@ export function reviewCompleteMessage(summary: { accuracy: number | null }): str
 
 /** The calm words for the free daily limit: what was done, and that the rest will come. Never a hard sell. */
 export const reviewLimitMessage = (reviewedToday: number) => `${reviewedToday} reviewed today. More will come round tomorrow.`;
+
+/** The short state for the Review link in Explore. */
+export function reviewLinkLabel(status: ReviewStatus): string {
+  switch (status.kind) {
+    case 'ready':
+      return `${status.count} to review`;
+    case 'in-progress':
+      return 'Review under way';
+    case 'limit':
+    case 'done':
+      return 'Done for today';
+    case 'empty':
+      return 'Nothing due';
+  }
+}
 
 /** "About 2 minutes" for a review of `count` proverbs. */
 export function reviewTime(count: number): string {

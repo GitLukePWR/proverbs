@@ -18,7 +18,7 @@ import { journeyProgress, reflectedProverbIds } from '../domain/journeys';
 import { parseReference } from '../domain/reference';
 import { searchProverbs, searchVerses } from '../domain/search';
 import type { TopicId } from '../domain/types';
-import { practisedLevel } from '../domain/review';
+import { practisedLevel, reviewLinkLabel } from '../domain/review';
 import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 
@@ -208,7 +208,7 @@ function ReviewLink() {
   const { status } = useReview();
   const learned = Object.values(learning.mastery).filter((s) => s.box > 0 && isKnownProverb(s.proverbId)).length;
   if (learned === 0 && status.kind === 'empty') return null;
-  const due = status.kind === 'ready' ? `${status.count} to review` : status.kind === 'in-progress' ? 'Review under way' : 'Nothing due';
+  const due = reviewLinkLabel(status);
   return (
     <Link
       to="/review"

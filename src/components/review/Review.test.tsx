@@ -192,8 +192,64 @@ describe('ReviewScreen', () => {
     for (let i = 0; i < 5; i++) await answerOne(user);
     await user.click(screen.getByRole('button', { name: /Done/ }));
     // Back where it was opened from: the overview, now at today's limit.
-    expect(screen.getByRole('heading', { name: 'That’s today’s review' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Reviewed for today' })).toBeInTheDocument();
     expect(screen.getByText('5 reviewed today. More will come round tomorrow.')).toBeInTheDocument();
+    // The three still due wait for tomorrow, and say so.
+    expect(screen.getAllByText('Back tomorrow')).toHaveLength(3);
+    expect(screen.queryByText('Due for review')).toBeNull();
+  });
+
+  it('a review saved by a newer version of Wize: a distinct message, nothing written', async () => {
+    seed(2);
+    window.localStorage.setItem('wize.review', JSON.stringify({ version: 2, data: { session: null } }));
+    services.review.repository.reload();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderReview();
+    await user.click(screen.getByRole('button', { name: 'Start review' }));
+    expect(screen.getByText('Wize was updated in another tab. Reload to review.')).toBeInTheDocument();
+    expect(screen.queryByText(/browser storage is unavailable/)).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem('wize.review')!).version).toBe(2);
+    window.localStorage.removeItem('wize.review');
+    services.review.repository.reload();
+  });
+
+  it('a session from a previous day resumes from its address', async () => {
+    seed(3);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const router = renderReview();
+    await user.click(screen.getByRole('button', { name: 'Start review' }));
+    await answerOne(user);
+    const address = `/review${router.state.location.search}`;
+    cleanup();
+
+    // The next morning, the same address (a reload, or a tab left open) carries on.
+    vi.setSystemTime(new Date(2026, 11, 8, 8, 0, 0));
+    renderReview(address);
+    const progress = screen.getByRole('progressbar', { name: 'Review progress' });
+    expect(progress).toHaveAttribute('aria-valuenow', '1');
+    expect(progress).toHaveAttribute('aria-valuemax', '3');
+  });
+
+  it('stays on screen when another tab replaces the stored session', async () => {
+    seed(3, 0);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderReview();
+    await user.click(screen.getByRole('button', { name: 'Start review' }));
+    const mine = services.review.repository.getSnapshot().session!;
+    await answerOne(user);
+    const question = screen.getByRole('heading', { level: 2 }).textContent;
+
+    // Another tab starts a different review (as after midnight); this tab hears of it.
+    act(() => {
+      services.review.repository.commit({ session: { ...mine, id: 'review:2026-12-08:other', date: '2026-12-08' } });
+    });
+    expect(screen.getByRole('progressbar', { name: 'Review progress' })).toHaveAttribute('aria-valuenow', '1');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(question ?? '');
+
+    // Answers still go to the review on screen.
+    await answerOne(user);
+    expect(services.learning.repository.getSnapshot().attempts.filter((a) => a.lessonId === mine.id)).toHaveLength(2);
   });
 
   it('an address for a session that is no longer stored shows the overview', async () => {

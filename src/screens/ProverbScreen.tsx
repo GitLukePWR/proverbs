@@ -13,6 +13,7 @@ import { useJournalEntries, useLearning, usePreferences } from '../hooks/useStor
 import { MasteryIndicator } from '../components/MasteryIndicator';
 import { isDue } from '../domain/learning';
 import { masteryOf } from '../domain/review';
+import { useReview } from '../hooks/useReview';
 import { useToday } from '../hooks/useToday';
 import { SearchX } from 'lucide-react';
 import { JourneyStepNav, JourneyStepBar } from '../components/JourneyStep';
@@ -25,6 +26,8 @@ export function ProverbScreen() {
   const today = useToday();
   const entries = useJournalEntries();
   const learning = useLearning();
+  // At today's free limit a due proverb waits for tomorrow, so it isn't offered for review now.
+  const reviewAtLimit = useReview().status.kind === 'limit';
   const navigate = useNavigate();
   const location = useLocation();
   const [search] = useSearchParams();
@@ -104,18 +107,17 @@ export function ProverbScreen() {
       footer={journey && position && <JourneyStepNav journey={journey} step={position.step} />}
       cardHeading="h1"
       cardMeta={
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-4">
           <MasteryIndicator level={masteryOf(learning.mastery, proverb.id)} size="md" />
-          {mastery && isDue(mastery, today) && (
-            <>
-              <span aria-hidden className="text-faint">
-                ·
-              </span>
+          {mastery &&
+            isDue(mastery, today) &&
+            (reviewAtLimit ? (
+              <span className="text-sm font-medium text-muted">Back tomorrow</span>
+            ) : (
               <Link to="/review" className="inline-flex min-h-11 items-center text-sm font-medium text-sage-deep underline-offset-2 hover:underline">
                 Due for review
               </Link>
-            </>
-          )}
+            ))}
         </span>
       }
     />

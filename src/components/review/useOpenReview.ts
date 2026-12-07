@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import type { UseReview } from '../../hooks/useReview';
+import type { ReviewStartError, UseReview } from '../../hooks/useReview';
 import { useToast } from '../Toast';
 
 /** The address of an open review session. */
@@ -19,6 +19,13 @@ export function useOpenReview(start: UseReview['start']) {
       navigate(reviewSessionPath(result.session.id), { state: { reviewPushed: true } });
       return;
     }
-    toast(result.error === 'storage' ? 'Couldn’t start the review — browser storage is unavailable.' : 'Nothing is due for review right now.');
+    toast(START_ERRORS[result.error]);
   };
 }
+
+/** What to say when a review can't start. */
+export const START_ERRORS: Readonly<Record<ReviewStartError, string>> = {
+  'nothing-due': 'Nothing is due for review right now.',
+  storage: 'Couldn’t start the review — browser storage is unavailable.',
+  newer: 'Wize was updated in another tab. Reload to review.',
+};

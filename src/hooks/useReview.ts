@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { services } from '../app/services';
+import { NewerVersionError } from '../storage/repository';
 import { getProverb } from '../content/library';
 import { createReviewSession, nextSessionStates, reviewStatus, sessionAnswered, type ReviewSession, type ReviewStatus } from '../domain/review';
 import type { DateKey } from '../domain/types';
@@ -8,6 +9,13 @@ import { useToday } from './useToday';
 
 /** Proverbs still in the library. States for removed studies are kept in the record but never reviewed. */
 export const isKnownProverb = (proverbId: string) => getProverb(proverbId) !== undefined;
+
+/**
+ * Why a review could not start: nothing due, storage unavailable, or the
+ * stored review was saved by a newer version of Wize (another tab was
+ * updated), which this tab must not write over until it reloads.
+ */
+export type ReviewStartError = 'nothing-due' | 'storage' | 'newer';
 
 export interface UseReview {
   today: DateKey;
@@ -19,7 +27,7 @@ export interface UseReview {
    * another tab started it). Returns null when nothing is due or storage
    * is unavailable (`error` says which).
    */
-  start(): { session: ReviewSession } | { session: null; error: 'nothing-due' | 'storage' };
+  start(): { session: ReviewSession } | { session: null; error: ReviewStartError };
 }
 
 /**
@@ -50,11 +58,12 @@ export function useReview({ unlimited = false }: { unlimited?: boolean } = {}): 
     };
     try {
       const stored = services.review.repository.sync().session;
+      if (services.review.repository.readStatus === 'newer') return { session: null, error: 'newer' };
       if (chosen.length === 0 && !(stored && stored.date === today && unfinished(stored))) return { session: null, error: 'nothing-due' };
       const started = services.review.start(today, unfinished, () => createReviewSession(today, chosen, new Date().toISOString()));
       return { session: started };
-    } catch {
-      return { session: null, error: 'storage' };
+    } catch (error) {
+      return { session: null, error: error instanceof NewerVersionError ? 'newer' : 'storage' };
     }
   }, [today, unlimited]);
 

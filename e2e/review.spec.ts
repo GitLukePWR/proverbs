@@ -117,7 +117,7 @@ test('the free limit: five a day, then a calm message', async ({ page }) => {
   await page.getByRole('button', { name: 'Done' }).click();
 
   const limit = page.locator('[data-review-state="limit"]');
-  await expect(limit.getByRole('heading', { name: 'That’s today’s review' })).toBeVisible();
+  await expect(limit.getByRole('heading', { name: 'Reviewed for today' })).toBeVisible();
   await expect(limit).toContainText('5 reviewed today. More will come round tomorrow.');
   await expect(page.getByRole('button', { name: 'Start review' })).toHaveCount(0);
   await settle(page);
@@ -127,6 +127,11 @@ test('the free limit: five a day, then a calm message', async ({ page }) => {
   await page.goto('#/?step=practise');
   await settle(page);
   await expect(page.getByRole('region', { name: 'Reviewed for today' })).toContainText('More will come round tomorrow.');
+
+  // Explore agrees: done for today, not "nothing due".
+  await page.goto('#/explore');
+  await settle(page);
+  await expect(page.getByRole('link', { name: /Review · Done for today/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

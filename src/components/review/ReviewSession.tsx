@@ -6,7 +6,9 @@ import { reviewAttemptId, reviewCompleteMessage, reviewRequest, type ReviewSessi
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { LessonPlayer, type PlayerLabels } from '../lesson/LessonPlayer';
+import { NewerVersionError } from '../../storage/repository';
 import { useToast } from '../Toast';
+import { START_ERRORS } from './useOpenReview';
 
 const REVIEW_LABELS: PlayerLabels = {
   region: 'Review',
@@ -40,8 +42,12 @@ export function ReviewSession({ session, onClose, onFinish }: Props) {
   const save = (item: ExerciseItem, _answer: unknown, result: GradeResult) => {
     try {
       services.learning.record({ ...attemptInput(item, result, session.id), id: reviewAttemptId(session.id, item.id) });
-    } catch {
-      toast('Couldn’t save this answer — browser storage is unavailable. The review carries on.');
+    } catch (error) {
+      toast(
+        error instanceof NewerVersionError
+          ? START_ERRORS.newer
+          : 'Couldn’t save this answer — browser storage is unavailable. The review carries on.',
+      );
     }
   };
 

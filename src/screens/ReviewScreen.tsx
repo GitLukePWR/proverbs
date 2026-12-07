@@ -1,5 +1,5 @@
 import { ChevronRight, CircleCheck, RotateCcw, Sunrise } from 'lucide-react';
-import { useEffect, useId, useMemo, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { MasteryIndicator } from '../components/MasteryIndicator';
 import { ReviewCard } from '../components/review/ReviewCard';
@@ -8,7 +8,7 @@ import { useOpenReview } from '../components/review/useOpenReview';
 import { getProverb } from '../content/library';
 import { topicLabel } from '../content/topics';
 import { isDue, MASTERY_LABELS, masteryLevel, type MasteryLevel, type MasteryState } from '../domain/learning';
-import { masteryCounts, nextDueDate, nextDueLabel, reviewLimitMessage } from '../domain/review';
+import { masteryCounts, nextDueDate, nextDueLabel, reviewLimitMessage, type ReviewSession as Session } from '../domain/review';
 import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useLearning, usePreferences } from '../hooks/useStores';
 
@@ -29,7 +29,13 @@ export function ReviewScreen() {
   const openId = params.get('session');
   const stored = review.session;
   // A session is opened only by its id, so a stale address never opens a different review.
-  const session = openId && stored && stored.id === openId && stored.proverbs.some((p) => isKnownProverb(p.proverbId)) ? stored : null;
+  const live = openId && stored && stored.id === openId && stored.proverbs.some((p) => isKnownProverb(p.proverbId)) ? stored : null;
+  // The session this tab opened stays on screen even if another tab replaces
+  // the stored one (a new review after midnight, say): its items are fixed and
+  // its answers are recorded against its own id, so nothing is lost.
+  const [held, setHeld] = useState<Session | null>(null);
+  if (live && held?.id !== live.id) setHeld(live);
+  const session = live ?? (held && held.id === openId ? held : null);
 
   // An address for a session that is no longer stored (cleared, or replaced in
   // another tab) shows the overview instead, and drops the stale id.
@@ -78,7 +84,7 @@ export function ReviewScreen() {
 
       <div className="space-y-8 md:space-y-10">
         <Status review={review} onStart={openReview} />
-        <YourProverbs today={review.today} />
+        <YourProverbs today={review.today} atLimit={review.status.kind === 'limit'} />
       </div>
     </div>
   );
@@ -96,7 +102,7 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
       return <ReviewCard status={status} onStart={onStart} />;
     case 'limit':
       return (
-        <Resting icon={<Sunrise size={22} />} title="That’s today’s review" state="limit">
+        <Resting icon={<Sunrise size={22} />} title="Reviewed for today" state="limit">
           <p>{reviewLimitMessage(status.reviewedToday)}</p>
           {/* TODO(S11): with Advanced review (premium), offer to keep going here. Calm, never a hard sell. */}
         </Resting>
@@ -152,7 +158,7 @@ function Resting({ icon, title, state, children, action }: { icon: ReactNode; ti
 const LEVELS: readonly MasteryLevel[] = [1, 2, 3, 4, 5];
 
 /** How well each practised proverb is known: a count per level, then each proverb with its level. */
-function YourProverbs({ today }: { today: string }) {
+function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
   const record = useLearning();
   const prefs = usePreferences();
   const headingId = useId();
@@ -204,7 +210,10 @@ function YourProverbs({ today }: { today: string }) {
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <MasteryIndicator level={masteryLevel(state)} />
-                {isDue(state, today) && <span className="text-xs font-medium text-sage-deep">Due for review</span>}
+                {isDue(state, today) && (
+                  // At today's free limit a due proverb waits for tomorrow.
+                  <span className={`text-xs font-medium ${atLimit ? 'text-muted' : 'text-sage-deep'}`}>{atLimit ? 'Back tomorrow' : 'Due for review'}</span>
+                )}
               </span>
               <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>

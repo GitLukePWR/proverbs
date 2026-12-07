@@ -21,6 +21,7 @@ import {
   reviewCompleteMessage,
   reviewedOn,
   reviewLimitMessage,
+  reviewLinkLabel,
   reviewRequest,
   reviewSessionId,
   reviewStatus,
@@ -133,7 +134,8 @@ describe('sessions', () => {
   });
 
   it('uses the same attempt ids as lessons, so the player resumes it', () => {
-    expect(reviewAttemptId('review:x', 'meaning:a')).toBe(lessonAttemptId('review:x', 'meaning:a'));
+    expect(reviewAttemptId).toBe(lessonAttemptId);
+    expect(reviewAttemptId('review:x', 'meaning:a')).toBe('review:x#meaning:a');
   });
 
   it('counts answered proverbs from the record, for this session only', () => {
@@ -292,6 +294,14 @@ describe('words', () => {
     expect(nextDueLabel('2026-12-08', TODAY, 'en-GB')).toBe('tomorrow');
     expect(nextDueLabel('2026-12-10', TODAY, 'en-GB')).toBe('Thursday');
     expect(nextDueLabel('2026-12-17', TODAY, 'en-GB')).toBe('Thursday 17 December');
+  });
+
+  it('the Explore link says what is left today', () => {
+    expect(reviewLinkLabel({ kind: 'ready', count: 3, due: 3, reviewedToday: 0 })).toBe('3 to review');
+    expect(reviewLinkLabel({ kind: 'in-progress', session: createReviewSession(TODAY, [state('a', 1, TODAY)], AT), answered: 0, total: 1 })).toBe('Review under way');
+    expect(reviewLinkLabel({ kind: 'limit', reviewedToday: 5, due: 2 })).toBe('Done for today');
+    expect(reviewLinkLabel({ kind: 'done', reviewedToday: 2 })).toBe('Done for today');
+    expect(reviewLinkLabel({ kind: 'empty', learned: 3, nextDue: null })).toBe('Nothing due');
   });
 
   it('the limit message is calm and says more will come', () => {
