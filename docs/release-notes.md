@@ -1,5 +1,12 @@
 # Wize release notes
 
+## Your progress is kept
+
+- Wize now keeps a private record of what you've learned, ready for the short lessons and reviews that are coming soon. It remembers which proverbs you've practised, how well each one has stuck, and when it's worth bringing back.
+- Nothing you've already done is lost. Every proverb you've reflected on, and every Wisdom in Action scenario you've explored, is carried into the record, and comes back for review on the same kind of schedule as before.
+- Your learning progress is now included in backups, so it moves with you to a new browser or device. Older backups still restore as before.
+- Settings › Your data shows how many proverbs are in your learning record, and has a separate **Clear learning progress** that never touches your journal. When you delete all journal entries, you can choose whether to clear your learning progress too; it's kept unless you tick the box.
+
 ## Groundwork for lessons
 
 - Behind the scenes: every study now has a one-line summary of what the proverb means, and a key word from the verse with a few look-alike alternatives. You will meet these in short lessons that are coming soon: choosing the line that best captures a proverb, matching proverbs to their meanings, and filling in a missing word.
