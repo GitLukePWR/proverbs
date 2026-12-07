@@ -92,8 +92,33 @@ describe('scenario library', () => {
       'sc-joke-that-stung',
       'sc-new-rota',
       'sc-offer-not-signed',
+      'sc-night-before-interview',
+      'sc-car-with-a-fault',
+      'sc-going-fine',
+      'sc-birthday-money',
+      'sc-overdue-thank-you',
+      'sc-two-clients',
+      'sc-friday-night-invite',
+      'sc-chores-conversation',
     ];
     expect(SCENARIOS.slice(0, shipped.length).map((s) => s.id)).toEqual(shipped);
+  });
+
+  it('quotes Scripture in connections only as it appears in the translation', () => {
+    // Rule: text in “double quotes” inside a scenario's connection is Scripture from the linked
+    // proverb, so it must be the translation's own words. Quotes are matched as whole words, and
+    // an ellipsis (…) may join separate fragments of the verse.
+    const wordsOf = (text: string) =>
+      ` ${text.replace(/[‘’]/g, "'").toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim()} `;
+    for (const s of SCENARIOS) {
+      const verse = wordsOf(getProverb(s.proverbId)?.text ?? '');
+      const quotes = [...s.connection.matchAll(/“([^”]+)”|"([^"]+)"/g)].map((m) => m[1] ?? m[2] ?? '');
+      for (const quote of quotes) {
+        for (const fragment of quote.split('…').filter((f) => f.trim())) {
+          expect(verse, `${s.id} quotes “${fragment}”`).toContain(wordsOf(fragment));
+        }
+      }
+    }
   });
 
   it('phrases every follow-up as a question', () => {

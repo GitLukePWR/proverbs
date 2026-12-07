@@ -1382,4 +1382,308 @@ export const SCENARIOS: Scenario[] = [
       'Proverbs 27:1 says, "Don’t boast about tomorrow; for you don’t know what a day may bring." It is not against planning, only against treating an uncertain future as certain.',
     followUp: 'Where are you treating something you hope for as if it were already settled?',
   },
+  {
+    id: 'sc-night-before-interview',
+    proverbId: 'prov-12-25',
+    topics: ['emotions', 'speech', 'relationships'],
+    title: 'The night before the interview',
+    situation:
+      'Your brother has a job interview tomorrow morning for a role he really wants. At ten at night he messages: “Can’t sleep. Pretty sure I’m going to mess this up.”',
+    question: 'How do you reply?',
+    options: [
+      {
+        id: 'a',
+        label: 'Send him some interview tips.',
+        detail: 'Remind him to research the company, prepare examples and ask good questions.',
+        feedback:
+          'This comes from a good place: you want him to feel prepared. But at ten the night before, the preparation is mostly done, and a list of things to remember can quietly add to the pile he is already carrying. Tips answer the interview. His message is about how he feels about it.',
+      },
+      {
+        id: 'b',
+        label: 'Tell him not to worry.',
+        detail: '“You’ll be fine. Stop overthinking it and get some sleep.”',
+        feedback:
+          'It is quick, it is meant kindly, and it may even be true. But being told not to worry rarely makes worry go away, and it can leave someone feeling that their nerves are a silly overreaction. He reached out because the feeling is real. A brush-off, however warm, closes that door.',
+      },
+      {
+        id: 'c',
+        label: 'Send a short, warm message.',
+        detail: 'Tell him it makes sense to be nervous, and that you believe in him.',
+        feedback:
+          'This takes the feeling seriously without feeding it. It does not argue with his worry or try to solve it. It reminds him that he is not alone and that his worth does not hang on one morning. A few honest, kind words like these are often what is easiest to take in late at night.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Name the feeling, then lighten it. A message such as “Of course you’re nervous, it matters to you. You’ve got more to offer than you think, and I’m proud of you however it goes” acknowledges the weight without adding to it. Tips can wait for another time. If he wants to talk, a quick call is a kind word too.',
+    connection:
+      'Proverbs 12:25 does not dismiss anxiety or tell anyone to stop feeling it. It notices that a kind word can lift some of the weight.',
+    followUp: 'Who in your life is carrying something heavy this week, and what kind word could you send them?',
+  },
+  {
+    id: 'sc-car-with-a-fault',
+    proverbId: 'prov-16-8',
+    topics: ['money', 'integrity', 'justice'],
+    title: 'Selling the car',
+    situation:
+      'You are selling your car privately. The gearbox makes a grinding noise for the first few minutes on a cold morning, and a buyer on a short afternoon test drive would never hear it. Mentioning it could knock hundreds off the price.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Mention it only if asked.',
+        detail: 'You won’t lie, but it is the buyer’s job to ask the right questions.',
+        feedback:
+          'This feels honest enough: you are not saying anything false. But you know something the buyer cannot easily find out, and you know it affects what they would pay. Staying quiet means the cost of the repair moves from you to them without their agreement. Silence chosen for profit is a decision, not an accident.',
+      },
+      {
+        id: 'b',
+        label: 'Get it repaired before selling.',
+        detail: 'Have a garage fix the gearbox, then sell the car with the receipt.',
+        feedback:
+          'This is honest and leaves the buyer with a sound car. It costs you the repair up front, which may be more than the price drop would have been, and it takes time. It is only fair if the repair is done properly: a cheap fix that quietens the noise for a few weeks just hides the problem better.',
+      },
+      {
+        id: 'c',
+        label: 'Tell buyers about it up front.',
+        detail: 'Describe the noise in the advert or at the viewing, and price the car to reflect it.',
+        feedback:
+          'This will probably cost you money, and some buyers will walk away. That is the real price of honesty here, and it is not small. But the buyer who does go ahead knows what they are getting, and you can hand over the keys without anything to hide. The lower figure is closer to the car’s true value.',
+      },
+    ],
+    alignedOptionId: null,
+    wiserPath:
+      'Disclosing the fault or repairing it properly can both be fair. Which is better depends on the cost of the repair and your budget. What matters is that the buyer does not pay for a fault they could not know about. You may get less, but the money will be fairly earned.',
+    connection:
+      'Proverbs 16:8 ranks a little gained fairly above a lot gained unjustly. A higher price that someone else quietly pays for is not a better deal.',
+    followUp: 'Where might a gain of yours be quietly paid for by someone else?',
+  },
+  {
+    id: 'sc-going-fine',
+    proverbId: 'prov-20-5',
+    topics: ['relationships', 'work', 'speech'],
+    title: '“It’s going fine”',
+    situation:
+      'A colleague you share a project with says her part is “going fine”. You can see from the shared tracker that two of her deadlines have slipped, and she seems more tired and guarded than usual.',
+    question: 'How do you respond?',
+    options: [
+      {
+        id: 'a',
+        label: 'Accept it and move on.',
+        detail: 'Take her at her word for now, and keep an eye on the tracker yourself.',
+        feedback:
+          'This respects her privacy and avoids an awkward conversation, and sometimes people do need space. But it leaves you knowing something is off while acting as if it isn’t. The gap tends to grow, and she may take your silence as a sign that you don’t want to hear about problems.',
+      },
+      {
+        id: 'b',
+        label: 'Ask an open question, then listen.',
+        detail: '“What’s taking longer than you expected?” Then give her time to answer.',
+        feedback:
+          'This is slower and less certain: she may still say very little. But an open, specific question invites the real story without accusing her of hiding it. Listening without rushing to judge makes it safer to be honest. You may find a blocker you can remove, or something outside work that matters more than the dates.',
+      },
+      {
+        id: 'c',
+        label: 'Point to the slipped deadlines.',
+        detail: 'Bring up the tracker and ask why the delays weren’t flagged sooner.',
+        feedback:
+          'Being direct has real value, and the deadlines do matter. Leading with the evidence, though, turns the conversation into a case to answer. She will probably explain the dates and defend herself, which leaves whatever is really going on still buried. You may get an update and lose the chance of the truth.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Start with curiosity, not evidence. Ask what is taking longer than expected, or what would make the next fortnight easier, and leave silence for her to fill. If the delays still need to be addressed, raise them after you have heard her. People rarely share what is underneath until they feel it is safe to.',
+    connection:
+      'Proverbs 20:5 pictures what a person really thinks as deep water. Understanding draws it out, and that takes patience and good questions.',
+    followUp: 'Who has told you they are “fine” lately, and what question could you ask them next time?',
+  },
+  {
+    id: 'sc-birthday-money',
+    proverbId: 'prov-22-6',
+    topics: ['relationships', 'money', 'wisdom'],
+    title: 'The birthday money',
+    situation:
+      'Your eleven-year-old niece is staying with you for the weekend. She wants to spend all her birthday money, saved for months, on an item in a game she may soon tire of. Her parents have said the money is hers to decide.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Talk her out of it.',
+        detail: 'Explain why it is a waste and suggest something better to spend it on.',
+        feedback:
+          'You can see what she can’t yet, and wanting to protect her is natural. But her parents have left the choice to her. If you steer her to your answer, she learns that adults decide, not how to decide. She may go along with it this time without being convinced, or simply wait until no one is watching.',
+      },
+      {
+        id: 'b',
+        label: 'Let her go ahead, and say nothing.',
+        detail: 'It is her money, and some lessons are best learned by experience.',
+        feedback:
+          'There is real wisdom in letting young people make small mistakes while the stakes are low. The risk is that she misses the thinking behind a good decision. If she regrets it later, she may simply feel foolish rather than wiser about how to weigh a choice next time.',
+      },
+      {
+        id: 'c',
+        label: 'Ask questions, then let her choose.',
+        detail: 'Ask what she likes about it and how she will feel in a month, then leave it to her.',
+        feedback:
+          'This takes patience, and she may still buy it. But a few honest questions show her how to think it through, which is a habit she can take into much bigger decisions. Respecting her choice afterwards tells her that her judgement matters, and it keeps her willing to talk money with you again.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Help her think, then let her choose. Ask what she likes about it, what else the money could do, and how she might feel about it next month. Share your view once, honestly and briefly, if she asks. Then respect her decision, and if she regrets it, help her learn from it without saying “I told you so”.',
+    connection:
+      'Proverbs 22:6 describes a general pattern: early training tends to last. Training is less about any one decision than the habits of thought you pass on.',
+    followUp: 'What habit of thinking would you most like to pass on to a younger person in your life?',
+  },
+  {
+    id: 'sc-overdue-thank-you',
+    proverbId: 'prov-3-27',
+    topics: ['relationships', 'justice'],
+    title: 'The thank-you you never gave',
+    situation:
+      'While you were away for a fortnight, your neighbour fed your cat twice a day and would not take any money. You meant to thank her properly. A month has passed, and now it feels awkward to bring it up.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Let it go now.',
+        detail: 'You said thanks on the doorstep, and she probably isn’t expecting more.',
+        feedback:
+          'This is the easy path, and she may genuinely not mind. But you know you meant to do more, and that small, unfinished debt can make you feel slightly awkward every time you see her. Gratitude that stays in your head does her no good. The awkwardness of lateness fades. Unspoken thanks tends to linger.',
+      },
+      {
+        id: 'b',
+        label: 'Thank her today, lateness and all.',
+        detail: 'Drop round with a note and something small, and admit it is overdue.',
+        feedback:
+          'This means a moment of embarrassment, but it is only a moment. Late thanks is still thanks, and saying “I should have done this weeks ago” is honest rather than shameful. She receives the recognition she earned, and the neighbourly goodwill between you grows instead of quietly cooling.',
+      },
+      {
+        id: 'c',
+        label: 'Wait for the right occasion.',
+        detail: 'Hold on until an occasion comes up, like her birthday or the end of the year.',
+        feedback:
+          'Waiting for a natural moment avoids the awkwardness, and a gift then would still be kind. The risk is that “later” keeps moving. Folded into another occasion, your thanks may also read as general goodwill rather than recognition for what she actually did.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Do the good that is within reach now. A short, sincere note naming what she did, such as “thank you for feeding the cat twice a day for two weeks”, matters more than the size of any gift. Admitting it is late costs you a moment of pride and gives her the thanks she was due.',
+    connection:
+      'Proverbs 3:27 asks you not to hold back good that someone is due “when it is in the power of your hand to do it”. Thanks you can give today is within your power.',
+    followUp: 'Is there thanks, credit or help you owe someone that you could give this week?',
+  },
+  {
+    id: 'sc-two-clients',
+    proverbId: 'prov-22-1',
+    topics: ['integrity', 'money', 'work'],
+    title: 'Two clients, one week',
+    situation:
+      'You work for yourself. You promised a small local business their new logo by Friday, at an agreed fee. On Monday a much larger client offers you well-paid work, but only if you can start this week.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Keep your promise.',
+        detail: 'Finish the logo by Friday, and tell the large client the earliest date you can start.',
+        feedback:
+          'This may cost you the larger job, which is a real loss for someone self-employed. But your word holds exactly as given, and the small client will never know how close you came to letting them down. Some large clients respect a person who keeps commitments, and may wait. Others won’t, and that is the price.',
+      },
+      {
+        id: 'b',
+        label: 'Ask for a few more days.',
+        detail: 'Ask the small client if next Wednesday would work instead, without going into why.',
+        feedback:
+          'This is polite, and a few days rarely sinks a small business. But they will probably assume a good reason and agree, and the real reason is that someone else is paying more. Local businesses talk to each other. If that comes out, the damage is not to one deadline but to how people describe you.',
+      },
+      {
+        id: 'c',
+        label: 'Be honest and offer a choice.',
+        detail: 'Explain the situation to the small client, and offer a delay at a lower fee or a trusted designer to finish it.',
+        feedback:
+          'This is honest, and it gives the small client a real say, rather than presenting a decision you have already made. Some clients will happily take the discount. The risk is that, however openly you ask, they may feel they cannot say no. If they hesitate, honour the original promise.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Your word comes first. If you can keep the promise, keep it. If you genuinely want to renegotiate, do it openly, make it easy for them to say no, and accept their answer. What protects a good name is not never changing plans, but never changing them behind someone’s back.',
+    connection:
+      'Proverbs 22:1 sets “a good name” above great riches. A reputation is built from small promises kept, especially when keeping them costs something.',
+    followUp: 'Is there a promise you have made that you are tempted to quietly bend this week?',
+  },
+  {
+    id: 'sc-friday-night-invite',
+    proverbId: 'prov-17-22',
+    topics: ['emotions', 'relationships'],
+    title: 'The Friday night invitation',
+    situation:
+      'After several draining weeks, a few old friends invite you to a comedy night on Friday. You feel flat and behind on everything. Part of you thinks you haven’t earned a night off yet.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Stay in and catch up.',
+        detail: 'Use the evening to clear emails and chores so next week feels lighter.',
+        feedback:
+          'Getting on top of things can bring real relief, and sometimes it is the right call. But “I’ll enjoy myself once everything is done” can become a rule that never ends, because the list never does. If gladness always comes last, it may not come at all.',
+      },
+      {
+        id: 'b',
+        label: 'Go, and let yourself enjoy it.',
+        detail: 'Put work out of your mind for one evening and laugh with people you like.',
+        feedback:
+          'This treats joy as something worth making room for, not a reward you have to earn. Time with old friends and a good laugh can lift a heavy week in ways that rest alone may not. The only risk is going when you are truly exhausted. If that is the case, a shorter evening still counts.',
+      },
+      {
+        id: 'c',
+        label: 'Decline, and rest at home.',
+        detail: 'Say no kindly, and spend a quiet evening doing something you enjoy.',
+        feedback:
+          'Rest is a good thing, and knowing when you have nothing left to give is wise. Chosen deliberately, a quiet evening you enjoy can restore you. The question to ask is whether this is rest you would welcome, or a way of withdrawing because you feel too flat to try.',
+      },
+    ],
+    alignedOptionId: null,
+    wiserPath:
+      'Either going or resting can be wise. What matters is that the evening holds something that genuinely restores you, rather than more work or quiet withdrawal. Gladness is not a luxury to earn. If the flatness lingers, it can help to tell someone you trust.',
+    connection:
+      'Proverbs 17:22 calls a cheerful heart “good medicine”. Joy is worth making room for, not only when life is easy.',
+    followUp: 'When did you last do something just because it made you glad?',
+  },
+  {
+    id: 'sc-chores-conversation',
+    proverbId: 'prov-25-11',
+    topics: ['speech', 'relationships'],
+    title: 'The chores conversation',
+    situation:
+      'For weeks you have done most of the cleaning in the flat you share, and you have decided to raise it. Your flatmate has just walked in after what was clearly an awful day at work.',
+    question: 'When do you bring it up?',
+    options: [
+      {
+        id: 'a',
+        label: 'Now, while it’s on your mind.',
+        detail: 'You have finally worked up to it, and if you wait you may lose your nerve.',
+        feedback:
+          'Momentum matters, and putting it off has already cost you weeks. But tonight your flatmate has little left to listen with. Even fair, calmly worded points may land as one more thing going wrong, and the conversation becomes about their bad day rather than a fairer arrangement.',
+      },
+      {
+        id: 'b',
+        label: 'Leave a note on the fridge.',
+        detail: 'Write down what is bothering you so they can read it in their own time.',
+        feedback:
+          'A note avoids the awkward moment and lets you choose your words carefully. But written complaints often read colder than they were meant, and a fridge note can feel like a public reprimand. It also leaves no room for their side, so the conversation you need still hasn’t happened.',
+      },
+      {
+        id: 'c',
+        label: 'Choose a calmer moment soon.',
+        detail: 'Ask if you can talk at the weekend, and raise it then, face to face.',
+        feedback:
+          'This means sitting with it a little longer, and it only works if you actually follow through. But a time you both expect, when neither of you is worn out, gives your words the best chance of being heard. Saying “Can we talk about the flat at the weekend?” also stops it feeling like an ambush.',
+      },
+    ],
+    alignedOptionId: 'c',
+    wiserPath:
+      'Tonight, be kind about their day. Then suggest a time to talk soon, and keep to it. Start with what you would like to change, not a list of what they haven’t done: “Can we work out a fairer way to split the cleaning?” The same words land very differently when the moment is right.',
+    connection:
+      'Proverbs 25:11 compares a word “fitly spoken” to “apples of gold in settings of silver”. Fit is about timing and manner as well as truth.',
+    followUp: 'What conversation have you been saving for the right moment, and when will that moment be?',
+  },
 ];
