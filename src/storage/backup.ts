@@ -14,19 +14,23 @@ import { scenarioProgressSpec, type ScenarioProgressStore } from './scenarioProg
  * Backup and restore.
  *
  * A backup is one JSON file holding everything Wize stores: journal entries,
- * bookmarks, preferences, Wisdom in Action progress and (from version 2) the
- * learning record. Restoring merges a backup into what is already on the
- * device. It never deletes anything.
+ * bookmarks, preferences, Wisdom in Action progress and the learning
+ * record. Restoring merges a backup into what is already on the device. It
+ * never deletes anything.
  *
- * Versions: 1 had no learning record; 2 adds `learning`. Version 1 files and
- * older journal-only exports are still read.
+ * Compatibility: the format stays at version 1 and grows only by optional
+ * fields, which older versions of Wize ignore. `learning` is one: a backup
+ * made now still restores (journal, bookmarks, settings, scenarios) in an
+ * older install, and a file without it (made before the learning record
+ * existed, or an older journal-only export) restores here. Bump the version
+ * only for a change an older reader would get wrong.
  *
  * Everything here is pure (no browser APIs), so the same format can carry a
  * user's data from the web app into a future native app.
  */
 
 export const BACKUP_KIND = 'wize-backup';
-export const BACKUP_VERSION = 2;
+export const BACKUP_VERSION = 1;
 /** Older journal-only exports (Settings → Export JSON before backups existed). */
 const LEGACY_JOURNAL_KIND = 'journal-export';
 /** Refuse files larger than this before reading them. */
@@ -38,7 +42,7 @@ export interface BackupContents {
   /** Null when the file holds no preferences (e.g. a journal-only export). */
   preferences: Preferences | null;
   scenarioProgress: ScenarioProgress[];
-  /** Null when the file holds no learning record (version 1 and journal-only exports). */
+  /** Null when the file holds no learning record (made before it existed, or a journal-only export). */
   learning: LearningRecord | null;
 }
 
@@ -110,7 +114,7 @@ export function parseBackup(text: string): ParseResult {
         bookmarks: bookmarksSpec.sanitize(raw.bookmarks),
         preferences: isObject(raw.preferences) ? preferencesSpec.sanitize(raw.preferences) : null,
         scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
-        learning: version >= 2 && isObject(raw.learning) ? sanitizeLearning(raw.learning) : null,
+        learning: isObject(raw.learning) ? sanitizeLearning(raw.learning) : null,
         skippedEntries: entries.length - journal.length,
       },
     };
@@ -167,7 +171,7 @@ const newer = (a: string, b: string) => Date.parse(a) > Date.parse(b);
  *
  * Learning: mastery per proverb, the newer copy wins (real answers always
  * beat a seed); attempts are a union by id. A backup without a learning
- * record (version 1, journal-only) has the entries and scenarios it brings
+ * record (made before it existed, or journal-only) has the entries and scenarios it brings
  * in seeded the same way as the first-run migration, for proverbs with no
  * mastery yet (`today` is the local day), so its progress is kept too.
  */

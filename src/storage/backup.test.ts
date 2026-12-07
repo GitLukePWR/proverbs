@@ -3,13 +3,14 @@ import { getProverb } from '../content/library';
 import { createEntry } from '../domain/journal';
 import type { JournalEntry, ScenarioProgress } from '../domain/types';
 import { applyRestore, BACKUP_VERSION, createBackup, isEmptyPlan, parseBackup, planRestore, type ParsedBackup } from './backup';
-import { createBookmarkStore } from './bookmarkStore';
-import { createJournalStore } from './journalStore';
+import { bookmarksSpec, createBookmarkStore } from './bookmarkStore';
+import { isObject } from './document';
+import { createJournalStore, journalSpec } from './journalStore';
 import { createLearningStore } from './learningStore';
 import { type Attempt, emptyLearningRecord, type LearningRecord, type MasteryState } from '../domain/learning';
 import { createMemoryStore, type KeyValueStore } from './kv';
-import { createPreferencesStore, DEFAULT_PREFERENCES } from './preferencesStore';
-import { createScenarioProgressStore } from './scenarioProgressStore';
+import { createPreferencesStore, DEFAULT_PREFERENCES, preferencesSpec } from './preferencesStore';
+import { createScenarioProgressStore, scenarioProgressSpec } from './scenarioProgressStore';
 
 const proverb = getProverb('prov-15-1')!;
 const at = (iso: string) => new Date(iso);
@@ -287,7 +288,7 @@ describe('applying a restore', () => {
   });
 });
 
-describe('learning in backups (version 2)', () => {
+describe('learning in backups', () => {
   const mastery = (proverbId: string, box: MasteryState['box'], updatedAt: string, seeded = false): MasteryState => ({
     proverbId,
     box,
@@ -306,19 +307,51 @@ describe('learning in backups (version 2)', () => {
     scenarioProgress: {},
     learning,
   });
-  const v2 = (learning: unknown, journal: unknown[] = []) => JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 2, journal, learning });
+  const v2 = (learning: unknown, journal: unknown[] = []) => JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal, learning });
 
-  it('writes version 2 with the learning record, leaving out the device-only seed marker', () => {
+  it('adds the learning record as an optional field, leaving out the device-only seed marker', () => {
     const learning: LearningRecord = { attempts: [attempt('a1', '2026-11-01T09:00:00.000Z')], mastery: { 'prov-15-1': mastery('prov-15-1', 2, AT_ISO) }, seed: { at: AT_ISO, proverbs: 1 } };
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning }));
-    expect(raw.version).toBe(2);
+    expect(raw.version).toBe(1);
     expect(raw.learning).toEqual({ attempts: learning.attempts, mastery: learning.mastery });
     expect(parsed(JSON.stringify(raw)).learning).toEqual({ ...learning, seed: null });
   });
 
-  it('reads a version 1 backup as having no learning record, even if one sneaked in', () => {
-    const backup = parsed(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [], learning: { mastery: { x: mastery('x', 3, AT_ISO) } } }));
+  it('reads a backup made before the learning record as having none', () => {
+    const backup = parsed(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [] }));
     expect(backup.learning).toBeNull();
+    expect(parsed(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [], learning: 'junk' })).learning).toBeNull();
+  });
+
+  it('a backup with learning still restores in an older install of Wize', () => {
+    // The checks the backup parser made before the learning record existed (S1), unchanged.
+    const olderParse = (text: string) => {
+      const raw: unknown = JSON.parse(text);
+      if (!isObject(raw) || raw.app !== 'wize' || raw.kind !== 'wize-backup') return null;
+      const version = typeof raw.version === 'number' ? raw.version : NaN;
+      if (!(version >= 1) || version > 1) return null;
+      return {
+        journal: Object.values(journalSpec.sanitize(Array.isArray(raw.journal) ? raw.journal : [])),
+        bookmarks: bookmarksSpec.sanitize(raw.bookmarks),
+        preferences: isObject(raw.preferences) ? preferencesSpec.sanitize(raw.preferences) : null,
+        scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
+      };
+    };
+    const e = entry({ reflect: 'made on the new version' });
+    const learning: LearningRecord = { attempts: [attempt('a1', AT_ISO)], mastery: { 'prov-15-1': mastery('prov-15-1', 2, AT_ISO) }, seed: null };
+    const file = createBackup({
+      journal: [e],
+      bookmarks: [{ proverbId: 'prov-3-5-6', createdAt: AT_ISO }],
+      preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' },
+      scenarioProgress: [progress('sc-one')],
+      learning,
+    });
+    const old = olderParse(file);
+    expect(old).not.toBeNull();
+    expect(old?.journal).toEqual([e]);
+    expect(old?.bookmarks).toHaveLength(1);
+    expect(old?.preferences?.theme).toBe('dark');
+    expect(old?.scenarioProgress).toHaveLength(1);
   });
 
   it('sanitises the learning record in the file', () => {
@@ -356,7 +389,7 @@ describe('learning in backups (version 2)', () => {
     expect(isEmptyPlan(plan)).toBe(false);
   });
 
-  it('a version 2 backup already on this device changes nothing', () => {
+  it('a backup with learning that is already on this device changes nothing', () => {
     const learning: LearningRecord = { attempts: [attempt('a1', AT_ISO)], mastery: { 'prov-15-1': mastery('prov-15-1', 2, AT_ISO) }, seed: null };
     const e = entry({ reflect: 'here and there' });
     const file = createBackup({ journal: [e], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning });
@@ -364,7 +397,7 @@ describe('learning in backups (version 2)', () => {
     expect(isEmptyPlan(plan)).toBe(true);
   });
 
-  it('seeds learning from what a version 1 backup brings in, without touching existing progress', () => {
+  it('seeds learning from what an older backup (no learning record) brings in, without touching existing progress', () => {
     const arriving = entry({ reflect: 'from the old phone' });
     const other = { ...entry({ reflect: 'another' }), proverbId: 'prov-3-5-6' };
     const v1 = JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [arriving, other] });
@@ -386,7 +419,7 @@ describe('learning in backups (version 2)', () => {
     expect(isEmptyPlan(already)).toBe(true);
   });
 
-  it('does not seed from the journal of a version 2 backup: its own record is taken as it is', () => {
+  it('does not seed from the journal of a backup with its own learning record: it is taken as it is', () => {
     const e = entry({ reflect: 'cleared on the other device' });
     const plan = planRestore(current(emptyLearningRecord()), parsed(v2({ attempts: [], mastery: {} }, [e])), TODAY);
     expect(plan.learning.mastery).toEqual({});

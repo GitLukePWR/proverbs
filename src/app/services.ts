@@ -22,7 +22,7 @@ export const services = {
 
 const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning];
 
-export const storageRecoveredFromError = stores.some((s) => s.repository.readStatus === 'recovered');
+export const storageRecoveredFromError = stores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 
 // The first time the learning record exists, seed it from the journal and
 // Wisdom in Action, so progress made before it existed is kept. Runs once.

@@ -10,6 +10,7 @@ import {
   type LearningSeed,
   type MasteryState,
   normaliseAttempts,
+  preferMastery,
   recordAttempt,
   seedMastery,
   type SeedSources,
@@ -102,7 +103,8 @@ export interface LearningStore {
   record(input: NewAttempt, now?: Date): Attempt;
   /**
    * Clear attempts and mastery. The seed marker is kept, so the one-time
-   * seed from the journal never runs again and undoes the clear.
+   * seed from the journal never runs again and undoes the clear. Throws
+   * NewerVersionError if the record was saved by a newer version.
    */
   clear(): void;
   /**
@@ -110,12 +112,14 @@ export interface LearningStore {
    * seeded, seed mastery from the journal and Wisdom in Action (adding only
    * proverbs that have no state yet) and save it with the seed marker.
    * Returns true if it seeded. A failed write is left for the next visit.
+   * Never seeds over a record saved by a newer version of Wize.
    */
   seedIfNeeded(sources: () => SeedSources, now?: Date): boolean;
 }
 
 export function createLearningStore(kv: KeyValueStore): LearningStore {
-  const repository = createRepository(kv, learningSpec);
+  // A stale tab must never write over a record saved by a newer version of Wize.
+  const repository = createRepository(kv, learningSpec, { protectNewer: true });
   return {
     repository,
     record(input, now = new Date()) {
@@ -128,19 +132,24 @@ export function createLearningStore(kv: KeyValueStore): LearningStore {
         dateKey: toDateKey(now),
         ...(input.lessonId ? { lessonId: input.lessonId } : {}),
       };
-      repository.commit(recordAttempt(repository.getSnapshot(), attempt));
+      // Start from what is stored now, so an answer or a clear in another tab is never undone.
+      repository.commit(recordAttempt(repository.sync(), attempt));
       return attempt;
     },
     clear() {
-      const { seed } = repository.getSnapshot();
+      const { seed } = repository.sync();
       repository.commit({ ...emptyLearningRecord(), seed });
     },
     seedIfNeeded(sources, now = new Date()) {
-      const current = repository.getSnapshot();
-      if (current.seed) return false;
+      const current = repository.sync();
+      if (current.seed || repository.readStatus === 'newer') return false;
       const seeded = seedMastery(sources(), toDateKey(now));
-      // Anything already recorded (if an earlier seed could not be saved) is kept as it is.
-      const mastery = { ...seeded, ...current.mastery };
+      // Anything already recorded (if an earlier seed could not be saved) is kept, unless the seed knows more.
+      const mastery = { ...seeded };
+      for (const state of Object.values(current.mastery)) {
+        const seed = mastery[state.proverbId];
+        mastery[state.proverbId] = seed ? preferMastery(state, seed) : state;
+      }
       try {
         repository.commit({ ...current, mastery, seed: { at: now.toISOString(), proverbs: Object.keys(seeded).length } });
         return true;

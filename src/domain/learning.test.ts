@@ -25,6 +25,7 @@ import {
   preferMastery,
   recordAttempt,
   seedDueDate,
+  SEED_DUE_PER_DAY,
   seedMastery,
   TOP_BOX_REPEAT_INTERVAL,
 } from './learning';
@@ -179,6 +180,12 @@ describe('dueItems', () => {
     expect(dueItems(items, today, 0)).toEqual([]);
     expect(dueItems([], today, 5)).toEqual([]);
   });
+
+  it('guards odd limits: negative gives none, fractions round down, NaN means no limit', () => {
+    expect(dueItems(items, today, -3)).toEqual([]);
+    expect(dueItems(items, today, 2.9).map((s) => s.proverbId)).toEqual(['c', 'b']);
+    expect(dueItems(items, today, Number.NaN)).toHaveLength(5);
+  });
 });
 
 describe('attempts', () => {
@@ -310,10 +317,26 @@ describe('seedMastery', () => {
     });
     const seeded = seedMastery({ journal, scenarioProgress: [] }, today);
     expect(Object.keys(seeded)).toHaveLength(STUDIES.length);
+    const perDay = new Map<string, number>();
     for (const s of Object.values(seeded)) {
       expect(s.box).toBe(1);
       expect(s.due >= today).toBe(true);
+      perDay.set(s.due, (perDay.get(s.due) ?? 0) + 1);
     }
+    expect(Math.max(...perDay.values())).toBeLessThanOrEqual(SEED_DUE_PER_DAY);
+  });
+
+  it('spreads proverbs that would all be due on one day, longest-unpractised first', () => {
+    // Twelve proverbs last reflected on more than a year ago would all be due today.
+    const journal = STUDIES.slice(0, 12).map((study, i) => journalOn(study.id, addDays('2024-01-01', i)));
+    const seeded = seedMastery({ journal, scenarioProgress: [] }, today);
+    const dues = STUDIES.slice(0, 12).map((study) => seeded[study.id]?.due);
+    expect(dues).toEqual([
+      ...Array(SEED_DUE_PER_DAY).fill(today),
+      ...Array(SEED_DUE_PER_DAY).fill(addDays(today, 1)),
+      addDays(today, 2),
+      addDays(today, 2),
+    ]);
   });
 });
 
@@ -326,6 +349,10 @@ describe('merging', () => {
     const seed = { ...real('2026-12-01T00:00:00Z', 1), seeded: true as const };
     expect(preferMastery(seed, real('2026-10-01T00:00:00Z'))).not.toBe(seed);
     expect(preferMastery(real('2026-10-01T00:00:00Z'), seed)).not.toBe(seed);
+    // A real state still in box 0 (judgement answers only) knows less than a seed.
+    const box0 = real('2026-12-02T00:00:00Z', 0);
+    expect(preferMastery(box0, seed)).toBe(seed);
+    expect(preferMastery(seed, box0)).toBe(seed);
   });
 
   it('merges mastery by proverb and attempts by id, counting what changes', () => {
