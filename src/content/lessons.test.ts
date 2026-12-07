@@ -10,6 +10,8 @@ import {
   type MeaningItem,
   MIN_LESSON_ITEMS,
   MISREADING_NO,
+  MISREADING_YES,
+  maskedOpening,
   type MisreadingItem,
   type OriginItem,
   grade,
@@ -83,7 +85,7 @@ function checkItem(item: ExerciseItem, lesson: Lesson) {
         const study = byId.get(p.proverbId)!;
         expect(p.gist).toBe(study.gist);
         expect(p.reference).toBe(study.reference);
-        expect(study.text.startsWith(p.opening.replace(/…$/, ''))).toBe(true);
+        expect(p.opening).toBe(maskedOpening(study));
       }
       const partners = ids.filter((id) => id !== item.proverbId);
       const sharing = partners.filter((id) => sharesTopic(id, item.proverbId)).length;
@@ -104,14 +106,20 @@ function checkItem(item: ExerciseItem, lesson: Lesson) {
       const section = originFor(target.chapter, target.verseStart)!;
       expect(item.sectionId).toBe(section.id);
       expect(item.prompt).toBe(section.question.prompt);
-      expect(item.options.map((o) => o.text)).toEqual(section.question.options);
+      expect(item.options.map((o) => o.id)).toEqual(['a', 'b', 'c']);
+      expect([...item.options.map((o) => o.text)].sort()).toEqual([...section.question.options].sort());
       expect(item.options.find((o) => o.id === item.answerId)!.text).toBe(section.question.options[section.question.answerIndex]);
       break;
     }
     case 'misreading':
-      expect(item.statement).toBe(target.misreading);
-      expect(item.explanation).toBe(target.judgement);
-      expect(item.answerId).toBe(MISREADING_NO);
+      expect(item.explanation).toContain(target.judgement);
+      if (item.claim === 'misreading') {
+        expect(item.statement).toBe(target.misreading);
+        expect(item.answerId).toBe(MISREADING_NO);
+      } else {
+        expect(item.statement).toBe(target.gist);
+        expect(item.answerId).toBe(MISREADING_YES);
+      }
       break;
     case 'apply': {
       const scenario = scenariosForProverb(item.proverbId).find((s) => s.id === item.scenarioId)!;
@@ -281,10 +289,49 @@ describe('grading against real items', () => {
     expect(grade(item, wrong)).toMatchObject({ correct: false, explanation: originFor(15, 1)!.question.explanation });
   });
 
-  it('misreading: "No" is right, explained by the judgement note', () => {
-    const item = itemsOf(lesson, 'misreading')[0] as MisreadingItem;
-    expect(grade(item, 'no')).toEqual({ correct: true, correctAnswer: 'No', explanation: proverb.judgement });
-    expect(grade(item, 'yes').correct).toBe(false);
+  it('misreading: right and wrong both ways, explained by the judgement note', () => {
+    const items = SEEDS.concat([2, 3, 4, 5, 6, 8, 9]).map(
+      (seed) => itemsOf(buildLesson({ proverbId: 'prov-15-1', seed, difficulty: 2 }), 'misreading')[0] as MisreadingItem,
+    );
+    const no = items.find((i) => i.claim === 'misreading')!;
+    const yes = items.find((i) => i.claim === 'gist')!;
+    expect(grade(no, 'no')).toEqual({ correct: true, correctAnswer: 'No', explanation: proverb.judgement });
+    expect(grade(no, 'yes').correct).toBe(false);
+    expect(grade(yes, 'yes')).toMatchObject({ correct: true, correctAnswer: 'Yes' });
+    expect(grade(yes, 'yes').explanation).toContain(proverb.judgement);
+    expect(grade(yes, 'no').correct).toBe(false);
+  });
+
+  it('misreading answers vary by seed: both Yes and No occur for every study with one', () => {
+    for (const p of proverbs.filter((x) => x.misreading)) {
+      const answers = new Set(
+        Array.from({ length: 30 }, (_, seed) => itemsOf(buildLesson({ proverbId: p.id, seed, difficulty: 2 }), 'misreading')[0]!.answerId),
+      );
+      expect([...answers].sort(), p.id).toEqual(['no', 'yes']);
+    }
+  });
+
+  it('origin options are shuffled by seed, and the answer follows', () => {
+    const orders = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+      const item = itemsOf(buildLesson({ proverbId: 'prov-15-1', seed, difficulty: 2 }), 'origin')[0] as OriginItem;
+      orders.add(item.options.map((o) => o.text).join('|'));
+      expect(grade(item, item.answerId).correctAnswer).toBe(originFor(15, 1)!.question.options[originFor(15, 1)!.question.answerIndex]);
+    }
+    expect(orders.size).toBeGreaterThan(1);
+  });
+
+  it('complete: an answer with surrounding whitespace is still graded', () => {
+    const item = itemsOf(lesson, 'complete')[0] as CompleteItem;
+    expect(grade(item, `  ${item.answer}\n`).correct).toBe(true);
+    const wrong = item.bank.find((w) => w !== item.answer)!;
+    expect(grade(item, ` ${wrong} `).correct).toBe(false);
+  });
+
+  it('match: rejects proverbs that are not in the item', () => {
+    const item = itemsOf(lesson, 'match')[0] as MatchItem;
+    const right = Object.fromEntries(item.pairs.map((p) => [p.proverbId, p.proverbId]));
+    expect(() => grade(item, { ...right, 'prov-not-here': item.pairs[0]!.proverbId })).toThrow(/Unknown proverb/);
   });
 
   it('match: all pairs right, or wrong with the missed pairs explained', () => {
@@ -305,6 +352,59 @@ describe('grading against real items', () => {
     const item = itemsOf(lesson, 'apply')[0] as ApplyItem;
     for (const option of item.options) {
       expect(grade(item, option.id)).toEqual({ correct: null, correctAnswer: null, explanation: option.feedback });
+    }
+  });
+});
+
+/** Verse wording an item shows before it is answered, by the study it comes from. */
+function verseTextShown(item: ExerciseItem): { proverbId: string; text: string }[] {
+  switch (item.type) {
+    case 'meaning':
+      return item.direction === 'verse-to-gist'
+        ? [{ proverbId: item.proverbId, text: item.stem }]
+        : item.options.map((o) => ({ proverbId: o.id, text: o.text }));
+    case 'match':
+      return item.pairs.map((p) => ({ proverbId: p.proverbId, text: p.opening }));
+    case 'misreading':
+      return [{ proverbId: item.proverbId, text: item.verse }];
+    case 'complete':
+      return [{ proverbId: item.proverbId, text: item.before + item.after }];
+    default:
+      return [];
+  }
+}
+
+const hasWord = (text: string, word: string) =>
+  new RegExp(`(?<![\\p{L}])${word}(?![\\p{L}])`, 'iu').test(text);
+
+describe('no item gives away a missing word', () => {
+  it('openings never show their own keyword', () => {
+    for (const p of proverbs) {
+      expect(hasWord(maskedOpening(p), p.keyword.word), p.id).toBe(false);
+    }
+  });
+
+  const reviews = [['prov-15-1', 'prov-1-7'], ['prov-3-5-6', 'prov-4-23'], ['prov-12-18', 'prov-27-17']];
+  const cases = proverbs.flatMap((p) => DIFFICULTIES.map((d) => [p.id, d] as const));
+  it.each(cases)('%s at difficulty %i, with review items', (id, difficulty) => {
+    for (const seed of SEEDS) {
+      for (const reviewProverbIds of [[], ...reviews]) {
+        const lesson = buildLesson({ proverbId: id, seed, difficulty, reviewProverbIds });
+        lesson.items.forEach((item, index) => {
+          if (item.type !== 'complete') return;
+          const word = byId.get(item.proverbId)!.keyword.word;
+          // Its own gap never shows the word.
+          expect(hasWord(item.before + item.after, word)).toBe(false);
+          for (const earlier of lesson.items.slice(0, index)) {
+            // Reading the lesson's own verse in the understand phase is the point of the lesson.
+            if (!item.review && !earlier.review && earlier.phase === 'understand') continue;
+            for (const shown of verseTextShown(earlier)) {
+              if (shown.proverbId !== item.proverbId) continue;
+              expect(hasWord(shown.text, word), `${earlier.id} shows "${word}" before ${item.id} (seed ${String(seed)})`).toBe(false);
+            }
+          }
+        });
+      }
     }
   });
 });

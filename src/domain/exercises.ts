@@ -122,7 +122,11 @@ export interface MeaningItem extends ItemBase {
 export interface MatchPair {
   proverbId: string;
   reference: string;
-  /** The verse's opening words, e.g. "A gentle answer turns away…". */
+  /**
+   * The verse's opening words, with the study's `complete` keyword masked so
+   * no item gives away a word another item asks for, e.g. "A ___ answer
+   * turns away…".
+   */
   opening: string;
   gist: string;
 }
@@ -160,17 +164,23 @@ export interface OriginItem extends ItemBase {
   explanation: string;
 }
 
-/** "Does the proverb say this?" The answer is always no. */
+/**
+ * "Does the proverb say this?" Seeded: usually the statement is the study's
+ * tempting over-reading (answer No); sometimes it is the study's gist
+ * (answer Yes), so the answer is never predictable.
+ */
 export interface MisreadingItem extends ItemBase {
   type: 'misreading';
   reference: string;
   /** The verse text, so the learner can check the claim against it. */
   verse: string;
-  /** The tempting over-reading. */
+  /** The claim to judge. */
   statement: string;
+  /** Where the statement comes from: the study's `misreading` (No) or its `gist` (Yes). */
+  claim: 'misreading' | 'gist';
   options: ChoiceOption[];
-  answerId: typeof MISREADING_NO;
-  /** The study's judgement note. */
+  answerId: typeof MISREADING_YES | typeof MISREADING_NO;
+  /** Built on the study's judgement note. */
   explanation: string;
 }
 
@@ -317,6 +327,18 @@ export function openingWords(text: string, count = 5): string {
   return `${words.slice(0, count).join(' ').replace(/[\p{P}]+$/u, '')}…`;
 }
 
+/** The blank shown in place of a hidden word. */
+export const BLANK = '___';
+
+/**
+ * The opening words of a study's verse with its keyword masked, so showing
+ * the opening never gives away the answer to a `complete` item.
+ */
+export function maskedOpening(study: Pick<Proverb, 'text' | 'keyword'>, count = 5): string {
+  const { before, after } = blankWord(study.text, study.keyword.word);
+  return openingWords(`${before}${BLANK}${after}`, count);
+}
+
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Split `text` around the single whole-word, case-insensitive match of `word`. */
@@ -371,7 +393,7 @@ function reverseMeaningItem(target: Proverb, ctx: BuildContext): MeaningItem {
   const distractors = pickCompanions(ctx.library, target, ctx.difficulty, ctx.random, { mutuallyDistinct: false });
   const options = shuffle([target, ...distractors], ctx.random).map((s) => ({
     id: s.id,
-    text: openingWords(s.text),
+    text: maskedOpening(s),
     reference: s.reference,
   }));
   return {
@@ -396,7 +418,7 @@ function matchItem(target: Proverb, ctx: BuildContext, learned: ReadonlySet<stri
   const pairs = shuffle(all, ctx.random).map((s) => ({
     proverbId: s.id,
     reference: s.reference,
-    opening: openingWords(s.text),
+    opening: maskedOpening(s),
     gist: s.gist,
   }));
   const options = shuffle(all, ctx.random).map((s) => ({ id: s.id, text: s.gist }));
@@ -440,6 +462,7 @@ function originItem(target: Proverb, ctx: BuildContext): OriginItem {
   const section = ctx.library.originFor(target.chapter, target.verseStart);
   if (!section) throw new Error(`No origin section for ${target.id}`);
   const { question } = section;
+  const order = shuffle([0, 1, 2], ctx.random);
   return {
     id: `origin:${target.id}`,
     type: 'origin',
@@ -450,15 +473,17 @@ function originItem(target: Proverb, ctx: BuildContext): OriginItem {
     reference: target.reference,
     sectionId: section.id,
     sectionTitle: section.title,
-    // Kept in their curated order: the right answer's position is already varied by hand.
-    options: question.options.map((text, i) => ({ id: ORIGIN_OPTION_IDS[i] as string, text })),
-    answerId: ORIGIN_OPTION_IDS[question.answerIndex],
+    // Shuffled by seed; ids follow display order (a, b, c).
+    options: order.map((i, position) => ({ id: ORIGIN_OPTION_IDS[position] as string, text: question.options[i] as string })),
+    answerId: ORIGIN_OPTION_IDS[order.indexOf(question.answerIndex)] as string,
     explanation: question.explanation,
   };
 }
 
 function misreadingItem(target: Proverb, ctx: BuildContext): MisreadingItem | null {
   if (!target.misreading || !target.judgement) return null;
+  // One in three asks about the gist, so "No" is not a safe guess.
+  const truthful = ctx.random() < 1 / 3;
   return {
     id: `misreading:${target.id}`,
     type: 'misreading',
@@ -468,13 +493,14 @@ function misreadingItem(target: Proverb, ctx: BuildContext): MisreadingItem | nu
     prompt: PROMPTS.misreading,
     reference: target.reference,
     verse: target.text,
-    statement: target.misreading,
+    statement: truthful ? target.gist : target.misreading,
+    claim: truthful ? 'gist' : 'misreading',
     options: [
       { id: MISREADING_YES, text: 'Yes' },
       { id: MISREADING_NO, text: 'No' },
     ],
-    answerId: MISREADING_NO,
-    explanation: target.judgement,
+    answerId: truthful ? MISREADING_YES : MISREADING_NO,
+    explanation: truthful ? `Yes: that is the heart of ${target.reference}. ${target.judgement}` : target.judgement,
   };
 }
 
@@ -595,7 +621,10 @@ export function grade(item: ExerciseItem, answer: ExerciseAnswer): GradeResult {
     }
     case 'match': {
       if (typeof answer === 'string') throw new Error('Expected proverb → meaning pairs');
-      for (const id of Object.values(answer)) optionText(item.options, id);
+      for (const [proverbId, id] of Object.entries(answer)) {
+        if (!item.pairs.some((p) => p.proverbId === proverbId)) throw new Error(`Unknown proverb ${proverbId}`);
+        optionText(item.options, id);
+      }
       const missed = item.pairs.filter((p) => answer[p.proverbId] !== p.proverbId);
       const line = (p: MatchPair) => `${p.reference}: ${p.gist}`;
       const target = item.pairs.find((p) => p.proverbId === item.proverbId) as MatchPair;
@@ -628,7 +657,24 @@ export const ATTEMPT_KIND: Readonly<Record<ExerciseType, ExerciseKind>> = {
   apply: 'apply',
 };
 
-/** The attempt to record for a graded item, ready for `learningStore.record`. */
+/**
+ * What `learningStore.record` needs for a graded item (it adds the id and
+ * timestamps itself).
+ */
+export function attemptInput(
+  item: ExerciseItem,
+  result: GradeResult,
+  lessonId?: string,
+): { proverbId: string; kind: ExerciseKind; correct: boolean | null; lessonId?: string } {
+  return {
+    proverbId: item.proverbId,
+    kind: ATTEMPT_KIND[item.type],
+    correct: item.type === 'apply' ? null : result.correct,
+    ...(lessonId === undefined ? {} : { lessonId }),
+  };
+}
+
+/** The full attempt for a graded item, for callers that assign ids and times themselves. */
 export function attemptFor(
   item: ExerciseItem,
   result: GradeResult,

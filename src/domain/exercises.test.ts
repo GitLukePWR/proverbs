@@ -184,15 +184,18 @@ describe('grade', () => {
   it('origin uses the curated options and explanation', () => {
     const origin = find(lesson.items, 'origin');
     expect(origin.options.map((o) => o.id)).toEqual(['a', 'b', 'c']);
-    expect(grade(origin, 'c')).toEqual({ correct: true, correctAnswer: 'Three', explanation: 'Because three.' });
-    expect(grade(origin, 'a').correct).toBe(false);
+    expect(origin.options.map((o) => o.text).sort()).toEqual(['One', 'Three', 'Two']);
+    expect(origin.options.find((o) => o.id === origin.answerId)!.text).toBe('Three');
+    expect(grade(origin, origin.answerId)).toEqual({ correct: true, correctAnswer: 'Three', explanation: 'Because three.' });
+    expect(grade(origin, origin.options.find((o) => o.id !== origin.answerId)!.id).correct).toBe(false);
   });
 
   it('a reverse meaning item names the proverb in its answer', () => {
     const reverse = build('p-5', 1).items.find((i) => i.type === 'meaning' && i.direction === 'gist-to-verse') as MeaningItem;
     const result = grade(reverse, reverse.answerId);
     expect(result.correct).toBe(true);
-    expect(result.correctAnswer).toMatch(/^Proverbs 10:5: The river 5/);
+    // The opening masks the keyword ("river"), so it never gives a fill-the-word answer away.
+    expect(result.correctAnswer).toMatch(/^Proverbs 10:5: The ___ 5/);
     expect(result.explanation).toContain(studies[4]!.text);
   });
 

@@ -193,7 +193,7 @@ export const STUDIES: ProverbStudy[] = [
       'Proverbs typically states general truths. Elsewhere the book recognises that poverty can result from injustice rather than laziness (13:23), and that a little gained honestly is better than great wealth gained unjustly (16:8).',
     judgement:
       'Read this as a mirror for your own effort, not a verdict on other people\'s poverty. Many people who are struggling work very hard. Using the proverb to explain away someone else\'s hardship turns a call to diligence into an excuse not to care.',
-    misreading: 'People who are poor have usually brought it on themselves by not working hard enough.',
+    misreading: 'If someone is poor, it proves they have not worked hard enough.',
   },
   {
     id: 'prov-10-9',
@@ -382,7 +382,7 @@ export const STUDIES: ProverbStudy[] = [
     },
     judgement:
       'More voices are not always better. Advisers who share your blind spots add numbers, not counsel. Look for people who know the matter and will tell you the truth, and remember that taking advice is different from handing over the decision.',
-    misreading: 'The more advisers you gather, the better your plans will be, whoever they happen to be.',
+    misreading: 'Sheer numbers make a plan succeed, even if none of your advisers knows the matter.',
   },
   {
     id: 'prov-16-3',
@@ -958,7 +958,7 @@ export const STUDIES: ProverbStudy[] = [
       'The same link between the poor and their Maker appears in 17:5 and 22:2 ("Yahweh is the maker of them all"). Proverbs grounds care for the poor in creation, not in pity alone.',
     judgement:
       'Generosity in one place does not make up for exploiting people in another; the proverb ties both to how you treat their Maker. Help that treats people as projects, or takes away their choices, falls short of honouring them.',
-    misreading: 'Being generous in one area makes up for treating people unfairly in another.',
+    misreading: 'Helping the poor is just kindness; it has nothing to do with God.',
   },
   {
     id: 'prov-21-3',
@@ -1119,7 +1119,7 @@ export const STUDIES: ProverbStudy[] = [
       'Interpreters disagree about the coals image; suggestions include burning shame that leads to repentance and an ancient gesture of contrition. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
     judgement:
       'Kindness meant to humiliate an enemy is revenge by another route. Whatever the coals mean, they are not the goal; the proverb asks for the food and water, given for the other person\'s sake.',
-    misreading: 'Being kind to an enemy is a clever way to shame them and get your own back.',
+    misreading: 'Being kind to an enemy is a clever way to humiliate them and get your own back.',
   },
   {
     id: 'prov-14-12',

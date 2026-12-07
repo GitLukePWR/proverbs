@@ -28,6 +28,8 @@ describe('confusable gists', () => {
     ['prov-10-4', 'prov-14-23'],
     ['prov-10-4', 'prov-21-5'],
     ['prov-14-23', 'prov-21-5'],
+    ['prov-12-18', 'prov-15-1'],
+    ['prov-13-20', 'prov-27-17'],
   ])('keeps %s and %s apart', (a, b) => {
     expect(confusableWith(a)).toContain(b);
     expect(confusableWith(b)).toContain(a);
