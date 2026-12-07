@@ -1,5 +1,12 @@
 # Wize release notes
 
+## Lessons are taking shape
+
+- Behind the scenes: Wize can now put together a short lesson for any proverb, ready for the lesson screens that are coming soon. A lesson starts with what the proverb means and where it comes from, moves on to remembering it (filling in a missing word, matching proverbs to their meanings) and ends by putting it into practice with a Wisdom in Action scenario.
+- Every answer comes with a short explanation. Wisdom in Action choices are never marked right or wrong, just as now.
+- Many proverbs now come with a common misreading to watch for, such as reading a proverb about hard work as a verdict on people who are struggling. Lessons will ask whether the proverb really says it, and explain why not.
+- Nothing changes on screen yet, and your journal, saved proverbs and progress are untouched.
+
 ## Your progress is kept
 
 - Wize now keeps a private record of what you've learned, ready for the short lessons and reviews that are coming soon. It remembers which proverbs you've practised, how well each one has stuck, and when it's worth bringing back.
