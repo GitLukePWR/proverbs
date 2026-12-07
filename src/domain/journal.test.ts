@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryPreview, filterEntries, isEntryEmpty, sortEntries } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, isEntryEmpty, sortEntries } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -60,5 +60,18 @@ describe('share text', () => {
     expect(plain).toContain('Proverbs 15:1 (WEB)');
     expect(plain).not.toContain(proverb.meaning);
     expect(buildShareText(proverb, { includeMeaning: true })).toContain(proverb.meaning);
+  });
+});
+
+describe('entryExcerpt', () => {
+  const e = { answers: { understand: ' U. ', reflect: '', act: 'A.' }, notes: 'N.' };
+  it('returns the first non-empty part in the given order, trimmed', () => {
+    expect(entryExcerpt(e, ['reflect', 'understand', 'act'])).toEqual({ part: 'understand', text: 'U.' });
+    expect(entryExcerpt(e, ['act', 'understand'])).toEqual({ part: 'act', text: 'A.' });
+    expect(entryExcerpt(e, ['reflect', 'notes'])).toEqual({ part: 'notes', text: 'N.' });
+  });
+  it('returns null when every listed part is empty', () => {
+    expect(entryExcerpt(e, ['reflect'])).toBeNull();
+    expect(entryExcerpt({ answers: { understand: '', reflect: '  ', act: '' }, notes: '\n' }, ['understand', 'reflect', 'act', 'notes'])).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { addDays, compareDateKeys, dayNumber, isValidDateKey } from './dates';
-import { entryDay, isEntryEmpty } from './journal';
-import type { DateKey, JournalEntry, PromptKey } from './types';
+import { entryDay, entryExcerpt, isEntryEmpty, type EntryPart } from './journal';
+import type { DateKey, JournalEntry } from './types';
 
 /**
  * "Looking back": one of the user's own past reflections, brought back so the
@@ -20,7 +20,7 @@ import type { DateKey, JournalEntry, PromptKey } from './types';
 export const LOOK_BACK_MIN_AGE_DAYS = 7;
 const MAX_YEARS = 10;
 
-export type LookBackPart = PromptKey | 'notes';
+export type LookBackPart = EntryPart;
 
 export interface LookBack {
   entry: JournalEntry;
@@ -36,13 +36,7 @@ export interface LookBack {
 /** Reflect first (where it touched their life), then Act, Understand and notes. */
 const PART_ORDER: readonly LookBackPart[] = ['reflect', 'act', 'understand', 'notes'];
 
-function excerpt(entry: JournalEntry): { part: LookBackPart; text: string } | null {
-  for (const part of PART_ORDER) {
-    const text = (part === 'notes' ? entry.notes : entry.answers[part]).trim();
-    if (text) return { part, text };
-  }
-  return null;
-}
+const excerpt = (entry: JournalEntry) => entryExcerpt(entry, PART_ORDER);
 
 /** The same day of the month, `months` earlier, or null when it doesn't exist (31 Mar → 31 Feb). */
 function monthsBefore(today: DateKey, months: number): DateKey | null {
