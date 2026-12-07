@@ -52,4 +52,4 @@ Resumed: 1
 - [x] Tests pass: typecheck pass; 223 tests pass; build pass.
 - [x] Visual check: Playwright screenshots of `#/proverb/prov-20-5` and `#/proverb/prov-31-8-9` (longest note) at 375px light and dark and 1366px light; no horizontal overflow, no console errors.
 - [x] Review done
-- [ ] PR opened
+- [x] PR opened (#17)
