@@ -1349,7 +1349,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 9,
     verseStart: 8,
     gist: 'Correction lands well with the teachable and badly with those who mock it.',
-    keyword: { word: 'scoffer', distractors: ['stranger', 'ruler', 'servant'] },
+    keyword: { word: 'scoffer', distractors: ['brother', 'servant', 'neighbour'] },
     topics: ['wisdom', 'humility', 'relationships'],
     meaning:
       'How someone receives correction says a lot about them. A scoffer, someone who mocks wisdom and anyone offering it, tends to resent being corrected; a wise person tends to value both the honesty and the one who offered it. The proverb is practical: think before spending effort correcting someone who has shown they will only throw it back. It is also a mirror. Which of the two do you sound like when someone corrects you?',
@@ -1436,7 +1436,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 17,
     verseStart: 28,
     gist: 'Even a fool can seem wise by staying quiet; restraint in speech is rarely wasted.',
-    keyword: { word: 'silent', distractors: ['busy', 'sober', 'warm'] },
+    keyword: { word: 'silent', distractors: ['busy', 'sober', 'awake'] },
     topics: ['speech', 'wisdom', 'humility'],
     meaning:
       'There is gentle humour here: even a fool can be taken for wise, as long as he stops talking. Silence buys time to think, and it hides ignorance that speech would show. The proverb is not praising pretending; it is pointing to the value of restraint. In a meeting or a heated family discussion, the person who listens and speaks briefly is often trusted more than the one who fills every pause.',
