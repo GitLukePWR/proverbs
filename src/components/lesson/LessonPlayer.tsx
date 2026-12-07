@@ -98,8 +98,11 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
     return () => observer.disconnect();
   }, [feedback]);
 
+  // Set as soon as an answer is checked, so a double click can't check (or play a sound) twice.
+  const checking = useRef(false);
   const check = () => {
-    if (!item || result || !isAnswerReady(item, answer)) return;
+    if (checking.current || !item || result || !isAnswerReady(item, answer)) return;
+    checking.current = true;
     const graded = grade(item, answer);
     const shown = feedbackFor(item, graded);
     setResult(graded);
@@ -113,6 +116,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
     if (!result) return;
     // The next unanswered item (answers from another tab are skipped too).
     const next = lessonProgress(lesson, attempts, local).nextIndex;
+    checking.current = false;
     setResult(null);
     setAnswer(null);
     setAnnouncement('');

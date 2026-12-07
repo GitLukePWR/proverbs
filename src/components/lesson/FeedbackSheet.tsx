@@ -1,5 +1,5 @@
-import { ArrowRight, CircleCheck, Lightbulb, Signpost } from 'lucide-react';
-import { forwardRef, useId } from 'react';
+import { ArrowRight, ChevronDown, CircleCheck, Lightbulb, Signpost } from 'lucide-react';
+import { forwardRef, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Feedback } from '../../domain/lessonRun';
 
@@ -23,6 +23,8 @@ const TONE = {
  */
 export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function FeedbackSheet({ feedback, continueLabel, onContinue }, ref) {
   const titleId = useId();
+  // On a phone the "wiser way through" starts folded, so the sheet leaves the question and your choice in view.
+  const [asideOpen] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches);
   const tone = TONE[feedback.tone];
   const Icon = tone.icon;
   // In <body>, so no animated ancestor (whose transform would trap a fixed element) can hold it.
@@ -33,7 +35,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
       aria-labelledby={titleId}
       tabIndex={-1}
       data-tone={feedback.tone}
-      className={`animate-sheet-up fixed inset-x-0 bottom-0 z-40 max-h-[min(80dvh,40rem)] overflow-y-auto rounded-t-3xl border-t shadow-[0_-12px_40px_-18px_rgb(0_0_0/0.35)] outline-none ${tone.panel}`}
+      className={`animate-sheet-up fixed inset-x-0 bottom-0 z-40 max-h-[60dvh] md:max-h-[min(80dvh,40rem)] overflow-y-auto rounded-t-3xl border-t shadow-[0_-12px_40px_-18px_rgb(0_0_0/0.35)] outline-none ${tone.panel}`}
     >
       <div className="mx-auto max-w-[44rem] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-7 md:pt-6">
         <div className="flex items-center gap-2.5">
@@ -77,10 +79,13 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
         )}
 
         {feedback.aside && (
-          <div className="mt-4 rounded-2xl bg-panel px-5 py-4 text-panel-ink">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-panel-accent">{feedback.aside.label}</p>
-            <p className="mt-2 text-[0.98rem] leading-relaxed text-panel-ink/95 text-pretty">{feedback.aside.text}</p>
-          </div>
+          <details className="group mt-4 rounded-2xl bg-panel text-panel-ink" open={asideOpen || undefined}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-panel-accent [&::-webkit-details-marker]:hidden">
+              {feedback.aside.label}
+              <ChevronDown size={16} className="shrink-0 transition-transform duration-[var(--motion-base)] group-open:rotate-180" aria-hidden />
+            </summary>
+            <p className="px-5 pb-4 text-[0.98rem] leading-relaxed text-panel-ink/95 text-pretty">{feedback.aside.text}</p>
+          </details>
         )}
 
         <div className="mt-5 flex justify-end">

@@ -1,5 +1,6 @@
 import type { Attempt } from './learning';
 import type { Difficulty, ExerciseAnswer, ExerciseItem, GradeResult, Lesson, LessonPhase, LessonRequest } from './exercises';
+import { compareDateKeys, isValidDateKey } from './dates';
 import type { DateKey } from './types';
 
 /**
@@ -25,6 +26,17 @@ export const DAILY_LESSON_DIFFICULTY: Difficulty = 2;
  */
 export function dailyLessonRequest(date: DateKey, proverbId: string): LessonRequest {
   return { proverbId, seed: `daily:${date}`, difficulty: DAILY_LESSON_DIFFICULTY };
+}
+
+/**
+ * The date an open lesson belongs to, from the `lesson` URL value: a date
+ * (not in the future), or the older `open`, which means the day on screen.
+ * Undefined when no lesson is open.
+ */
+export function openLessonDate(value: string | null, shown: DateKey, today: DateKey): DateKey | undefined {
+  if (value === 'open') return shown;
+  if (value !== null && isValidDateKey(value) && compareDateKeys(value, today) <= 0) return value;
+  return undefined;
 }
 
 /** The attempt id for an item in a lesson. Stable, so the same answer is never recorded twice. */
@@ -220,6 +232,9 @@ export function feedbackFor(item: ExerciseItem, result: GradeResult): Feedback {
         }
       } else if (!right) {
         answer = { label: 'What it means', lines: [result.correctAnswer ?? ''] };
+        body = [];
+      } else {
+        // The explanation is the line just chosen; saying it again adds nothing.
         body = [];
       }
       break;

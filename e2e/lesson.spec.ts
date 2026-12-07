@@ -29,7 +29,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(card).toBeVisible();
       expect(await seriousViolations(page)).toEqual([]);
       await card.getByRole('button', { name: 'Start the lesson' }).click();
-      await expect(page).toHaveURL(/lesson=open/);
+      await expect(page).toHaveURL(/lesson=\d{4}-\d{2}-\d{2}/);
 
       const progress = page.getByRole('progressbar', { name: 'Lesson progress' });
       await expect(progress).toHaveAttribute('aria-valuenow', '0');
@@ -67,7 +67,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await page.getByRole('button', { name: 'Next: Reflect' }).click();
       await expect(page.getByRole('region', { name: 'Step 3 of 3: Reflect' })).toBeVisible();
-      await expect(page).not.toHaveURL(/lesson=open/);
+      await expect(page).not.toHaveURL(/lesson=/);
 
       // Back on Practise, the lesson is summed up and Wisdom in Action is there to go deeper.
       await page.getByRole('navigation', { name: 'Session steps' }).getByRole('button', { name: /Practise/ }).click();
@@ -77,6 +77,34 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('Back closes the lesson and returns to its card, keeping the answers', async ({ page }) => {
+  const errors = watchForErrors(page);
+  await page.goto('#/journal');
+  await settle(page);
+  await page.goto('#/?step=practise');
+  await settle(page);
+  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await expect(page.locator('[data-item-type] h2')).toBeFocused();
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-tone]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-tone]')).toHaveCount(0);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/step=practise/);
+  await expect(page).not.toHaveURL(/lesson=/);
+  await expect(page.getByRole('button', { name: /Continue the lesson\W+1 of/ })).toBeVisible();
+
+  // The close button does the same, and Back after that leaves Today as before.
+  await page.getByRole('button', { name: /Continue the lesson/ }).click();
+  await page.getByRole('button', { name: 'Leave the lesson for now' }).click();
+  await expect(page.getByRole('button', { name: /Continue the lesson/ })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/journal/);
+  expect(errors).toEqual([]);
+});
 
 test('lesson sounds are off by default and can be turned on in Settings', async ({ page }) => {
   const errors = watchForErrors(page);

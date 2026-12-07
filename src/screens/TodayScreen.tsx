@@ -1,12 +1,12 @@
 import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
 import { DailyLesson } from '../components/lesson/DailyLesson';
 import { PracticeSection } from '../components/StudySections';
 import { buildLesson } from '../content/lessons';
-import { dailyLessonRequest, lessonProgress } from '../domain/lessonRun';
+import { dailyLessonRequest, lessonProgress, openLessonDate } from '../domain/lessonRun';
 import { ProverbStudyView } from '../components/ProverbStudyView';
 import { ReviewRecall } from '../components/ReviewRecall';
 import type { JournalPrefill } from '../components/ReflectionJournal';
@@ -35,8 +35,11 @@ interface ViewPatch {
   full?: boolean;
   /** Forget the chosen step, so the session resumes from progress. */
   resume?: boolean;
-  /** Open (true) or close (false) today's lesson on Practise. */
-  lesson?: boolean;
+  /**
+   * Open the lesson for a date (the date is held in the URL, so the lesson
+   * stays put if midnight passes while it is open), or close it (false).
+   */
+  lesson?: DateKey | false;
 }
 
 function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
@@ -46,7 +49,7 @@ function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
   if (patch.full === true) next.set('view', 'full');
   if (patch.full === false) next.delete('view');
   // Any other change of step or view leaves the lesson; its answers are already saved.
-  if (patch.lesson === true) next.set('lesson', 'open');
+  if (patch.lesson) next.set('lesson', patch.lesson);
   else if (patch.lesson === false || patch.step || patch.full !== undefined || patch.resume) next.delete('lesson');
   return next;
 }
@@ -70,6 +73,7 @@ export function TodayScreen() {
   const prefs = usePreferences();
   const entries = useJournalEntries();
   const navigate = useNavigate();
+  const location = useLocation();
   const scenarioProgress = useScenarioProgress();
   const learning = useLearning();
   // Prefill requests are tied to the editor they were made for, so moving to
@@ -92,7 +96,10 @@ export function TodayScreen() {
   }
   if (requested === today) return <Navigate to="/" replace />;
 
-  const date = requested ?? today;
+  // An open lesson holds its date: if midnight passes mid-lesson, the lesson
+  // (and the day around it) stays until it is closed.
+  const heldDate = searchParams.get('step') === 'practise' ? openLessonDate(searchParams.get('lesson'), requested ?? today, today) : undefined;
+  const date = requested ?? heldDate ?? today;
   const isToday = date === today;
 
   // An existing entry pins the proverb for that date, so history stays intact
@@ -260,7 +267,7 @@ export function TodayScreen() {
     if (s !== 'reflect') setPrefill(null);
     setView({ step: s });
   };
-  const lessonOpen = step === 'practise' && searchParams.get('lesson') === 'open';
+  const lessonOpen = step === 'practise' && heldDate !== undefined;
 
   if (!fullPage) {
     return (
@@ -282,9 +289,16 @@ export function TodayScreen() {
             open={lessonOpen}
             onOpen={() => {
               if (welcomeOpen) closeWelcome();
-              setView({ step: 'practise', lesson: true });
+              // Pushed, not replaced, so Back closes the lesson and returns to its card.
+              setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {
+                preventScrollReset: true,
+                state: { lessonPushed: true },
+              });
             }}
-            onClose={() => setView({ lesson: false })}
+            onClose={() => {
+              if ((location.state as { lessonPushed?: boolean } | null)?.lessonPushed) navigate(-1);
+              else setView({ lesson: false });
+            }}
             onFinish={() => changeStep('reflect')}
             finishLabel="Next: Reflect"
             takeaway={<PracticeSection proverb={proverb} />}

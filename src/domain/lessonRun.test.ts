@@ -16,6 +16,7 @@ import {
   lessonProgress,
   lessonSummary,
   numberKeyOptions,
+  openLessonDate,
   pairMatch,
   unpairMatch,
 } from './lessonRun';
@@ -75,6 +76,18 @@ describe('the daily lesson request', () => {
   it('never brings in review items, so answering cannot change the lesson mid-way', () => {
     expect(dailyLessonRequest(DATE, 'prov-15-1')).not.toHaveProperty('reviewProverbIds');
     expect(dailyLessonRequest(DATE, 'prov-15-1')).not.toHaveProperty('learnedProverbIds');
+  });
+});
+
+describe('the date an open lesson holds', () => {
+  it('keeps a lesson opened before midnight on its own day', () => {
+    expect(openLessonDate('2026-12-06', '2026-12-07', '2026-12-07')).toBe('2026-12-06');
+  });
+  it('reads the older "open" as the day on screen, and ignores no lesson, nonsense and future dates', () => {
+    expect(openLessonDate('open', '2026-12-05', '2026-12-07')).toBe('2026-12-05');
+    expect(openLessonDate(null, '2026-12-07', '2026-12-07')).toBeUndefined();
+    expect(openLessonDate('soon', '2026-12-07', '2026-12-07')).toBeUndefined();
+    expect(openLessonDate('2026-12-08', '2026-12-07', '2026-12-07')).toBeUndefined();
   });
 });
 
@@ -191,7 +204,9 @@ describe('feedback', () => {
       expect(f.tone).toBe('right');
       expect(f.title).toMatch(/^(That’s it|Right: it doesn’t say that|That’s it: it does say that)$/);
       expect(f.answer).toBeNull();
-      expect(f.body.length).toBeGreaterThan(0);
+      // A right "which line" answer adds nothing that repeats the chosen line.
+      if (item.type === 'meaning' && item.direction === 'verse-to-gist') expect(f.body).toEqual([]);
+      else expect(f.body.length).toBeGreaterThan(0);
     }
   });
 

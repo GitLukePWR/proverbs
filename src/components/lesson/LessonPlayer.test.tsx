@@ -197,6 +197,14 @@ describe('LessonPlayer', () => {
     expect(proverb()).toHaveAccessibleName(expect.stringContaining('not matched yet'));
   });
 
+  it('checks once, however fast the clicks', async () => {
+    const { user, onRecord, onSound } = setup();
+    await answer(user, lesson.items[0]!, true);
+    await user.dblClick(screen.getByRole('button', { name: 'Check' }));
+    expect(onRecord).toHaveBeenCalledTimes(1);
+    expect(onSound).toHaveBeenCalledTimes(1);
+  });
+
   it('can be left and picked up later', async () => {
     const { user, onClose } = setup();
     await user.click(screen.getByRole('button', { name: 'Leave the lesson for now' }));

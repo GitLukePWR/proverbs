@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../../app/services';
 import { buildLesson } from '../../content/lessons';
 import { dailyLessonRequest, lessonAttemptId } from '../../domain/lessonRun';
+import type { ScenarioOptionId, ScenarioProgress } from '../../domain/types';
 import * as sound from '../../platform/sound';
 import { ToastProvider } from '../Toast';
 import { DailyLesson } from './DailyLesson';
@@ -107,6 +108,34 @@ describe('DailyLesson', () => {
     await user.click(screen.getByRole('button', { name: /Next: Reflect/ }));
     expect(onFinish).toHaveBeenCalledOnce();
     play.mockRestore();
+  });
+
+  it('never replaces an earlier Wisdom in Action choice; the lesson answer only joins those seen', async () => {
+    const apply = lesson.items.find((i) => i.type === 'apply');
+    if (apply?.type !== 'apply') throw new Error('expected a scenario item');
+    const earlier = apply.options[1]!.id as ScenarioOptionId;
+    const prior: ScenarioProgress = {
+      scenarioId: apply.scenarioId,
+      proverbId: apply.proverbId,
+      selectedOptionId: earlier,
+      viewedOptionIds: [earlier],
+      completed: true,
+      completedOn: '2026-11-20',
+      completedAt: '2026-11-20T09:00:00.000Z',
+      updatedAt: '2026-11-20T09:00:00.000Z',
+      journalPrompted: true,
+    };
+    services.scenarioProgress.save(prior);
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole('button', { name: 'Start the lesson' }));
+    for (let i = 0; i < lesson.items.length; i++) {
+      await answerFirst(user);
+      await user.keyboard('{Enter}');
+    }
+    const saved = services.scenarioProgress.repository.getSnapshot()[apply.scenarioId];
+    expect(saved).toMatchObject({ selectedOptionId: earlier, completedOn: '2026-11-20', journalPrompted: true });
+    expect(saved?.viewedOptionIds).toEqual([earlier, apply.options[0]!.id]);
   });
 
   it('plays sounds only when they are turned on', async () => {

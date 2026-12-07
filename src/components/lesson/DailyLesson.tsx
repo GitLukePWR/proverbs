@@ -5,7 +5,7 @@ import { getScenario } from '../../content/scenarioLibrary';
 import { toDateKey } from '../../domain/dates';
 import { attemptInput, type ExerciseAnswer, type ExerciseItem, type GradeResult, type Lesson } from '../../domain/exercises';
 import { lessonAttemptId, lessonMinutes, lessonPhases, lessonProgress, lessonSummary, PHASE_LABELS } from '../../domain/lessonRun';
-import { isOptionId, recordSelection } from '../../domain/scenarios';
+import { isOptionId, recordSelection, recordViewed } from '../../domain/scenarios';
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { useToast } from '../Toast';
@@ -32,8 +32,9 @@ interface Props {
  * Today's lesson inside the Practise step. Closed, it is a card that starts,
  * resumes or sums up the lesson; open, it is the lesson itself. Answers go
  * into the learning record as they are checked, so progress survives a
- * reload. A scenario choice is also saved as Wisdom in Action progress, so
- * the scenario shows as explored everywhere else.
+ * reload. A first scenario choice is also saved as Wisdom in Action
+ * progress, so the scenario shows as explored everywhere else; an earlier
+ * choice there is never replaced.
  */
 export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish, finishLabel, takeaway, extras }: Props) {
   const record = useLearning();
@@ -52,9 +53,19 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
     if (item.type === 'apply' && typeof answer === 'string') {
       const scenario = getScenario(item.scenarioId);
       const existing = services.scenarioProgress.repository.getSnapshot()[item.scenarioId];
-      if (scenario && isOptionId(scenario, answer) && existing?.selectedOptionId !== answer) {
+      // A first choice is saved as Wisdom in Action progress. An earlier choice
+      // is never replaced: the lesson's answer only joins the responses seen.
+      const next =
+        scenario && isOptionId(scenario, answer)
+          ? !existing
+            ? recordSelection(undefined, scenario, answer, now, toDateKey(now))
+            : existing.viewedOptionIds.includes(answer)
+              ? null
+              : recordViewed(existing, answer, now)
+          : null;
+      if (next) {
         try {
-          services.scenarioProgress.save(recordSelection(existing, scenario, answer, now, toDateKey(now)));
+          services.scenarioProgress.save(next);
         } catch {
           // Already reported above if storage is unavailable; the lesson is unaffected.
         }
