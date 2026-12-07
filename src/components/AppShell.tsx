@@ -3,6 +3,7 @@ import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigation } from '
 import { useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabitSync } from '../hooks/useHabit';
+import { useReminderScheduler } from '../hooks/useReminders';
 import { isEntryEmpty } from '../domain/journal';
 import { HabitMenu } from './HabitMenu';
 import { Wordmark } from './Wordmark';
@@ -49,6 +50,7 @@ export function AppShell() {
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
   useHabitSync();
+  useReminderScheduler();
 
   return (
     <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">

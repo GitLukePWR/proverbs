@@ -20,6 +20,7 @@ import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '.
 import { IntentionCheckIn } from './IntentionCheckIn';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
 import { ProverbCard } from './ProverbCard';
+import { ReminderOffer } from './ReminderOffer';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
 import { MeaningSection, PracticeSection } from './StudySections';
 
@@ -292,6 +293,7 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
           <NotebookPen size={16} aria-hidden /> Your journal
         </Link>
       </div>
+      {isToday && complete && <ReminderOffer />}
       {dailyTime === 'deep' && (
         <p className="mt-5 border-t border-line pt-5 text-sm text-muted">
           Going deeper?{' '}

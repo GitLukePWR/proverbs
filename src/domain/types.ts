@@ -1,3 +1,4 @@
+import type { ReminderPreferences } from './reminders';
 /**
  * Core content and user-data models for Wize.
  *
@@ -163,6 +164,10 @@ export interface Preferences {
   dailyTime: DailyTime;
   /** How much practice (in XP) makes a full day. Shown as the ring in the header. */
   dailyGoal: DailyGoal;
+  /** Daily reminders: on or off, and the time (see domain/reminders.ts). */
+  reminders: ReminderPreferences;
+  /** The offer of a reminder after a finished day was answered or closed. Device UI state, like welcomeDismissed. */
+  reminderOfferClosed: boolean;
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';

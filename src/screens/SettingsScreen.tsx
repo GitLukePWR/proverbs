@@ -1,4 +1,4 @@
-import { BellOff, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
+import { Bell, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
@@ -8,14 +8,15 @@ import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
 import { DataSettings } from '../components/DataSettings';
+import { ReminderSettings } from '../components/ReminderSettings';
 import { DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
 import { PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import { scrollToElement } from '../platform/scroll';
 import { usePreferences, useScenarioProgress } from '../hooks/useStores';
 
-function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+function Section({ title, icon, children, id }: { title: string; icon: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section className="card px-5 py-5 md:px-7 md:py-6">
+    <section id={id} className="card scroll-mt-24 px-5 py-5 md:px-7 md:py-6">
       <h2 className="flex items-center gap-2 font-serif text-xl text-forest">
         <span className="text-sage-deep">{icon}</span>
         {title}
@@ -36,6 +37,8 @@ export function SettingsScreen() {
   // "Change daily goal" from the header's progress panel lands on the goal.
   useEffect(() => {
     if (hash === '#daily-goal') scrollToElement('daily-goal', { focus: true });
+    // "Change the time in Settings" from the reminder offer lands on Reminders.
+    if (hash === '#reminders') scrollToElement('reminders');
   }, [hash]);
 
   const updatePrefs = (patch: Parameters<typeof services.preferences.update>[0]) => {
@@ -84,6 +87,10 @@ export function SettingsScreen() {
             The ring at the top of the page fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
             practice earn a streak freeze, which covers a missed day for you automatically.
           </p>
+        </Section>
+
+        <Section title="Reminders" icon={<Bell size={18} aria-hidden />} id="reminders">
+          <ReminderSettings />
         </Section>
 
         <Section title="Reading & appearance" icon={<BookOpen size={18} aria-hidden />}>
@@ -175,13 +182,6 @@ export function SettingsScreen() {
             <li>Sharing a proverb only ever shares the Scripture (and, if you choose, the explanation) — never your journal.</li>
             <li>Anyone with access to this browser profile could open Wize and read your journal.</li>
           </ul>
-        </Section>
-
-        <Section title="Reminders" icon={<BellOff size={18} aria-hidden />}>
-          <p>
-            Daily reminders aren’t available yet. A website can’t reliably send notifications while it’s closed without extra infrastructure, so rather than offer
-            something that might not work, reminders are planned for the iOS app.
-          </p>
         </Section>
 
         <Section title="About Wize" icon={<Info size={18} aria-hidden />}>

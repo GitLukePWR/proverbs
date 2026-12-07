@@ -547,4 +547,36 @@ describe('backup: the habit record (XP and streak)', () => {
     expect(withGoal.noDailyGoal).toBeUndefined();
     expect(planRestore(here, withGoal, TODAY).preferences?.dailyGoal).toBe('gentle');
   });
+  it('carries reminder settings, and keeps this device’s when the file was made before reminders existed', () => {
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '07:15' } } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
+    delete raw.preferences.reminders;
+    delete raw.preferences.reminderOfferClosed;
+    const old = parsed(JSON.stringify(raw));
+    expect(old.noReminders).toBe(true);
+    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', reminders: { enabled: true, time: '07:15' } });
+
+    const withReminders = parsed(
+      createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '21:00' } }, scenarioProgress: [], learning: null }),
+    );
+    expect(withReminders.noReminders).toBeUndefined();
+    expect(withReminders.preferences?.reminders).toEqual({ enabled: true, time: '21:00' });
+    const plan = planRestore(current(), withReminders, TODAY);
+    expect(plan.summary.preferencesChanged).toBe(true);
+    expect(plan.preferences?.reminders).toEqual({ enabled: true, time: '21:00' });
+  });
+
+  it('compares reminders by value, and never counts or reopens the reminder offer flag', () => {
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' }, reminderOfferClosed: true } };
+    const same = parsed(
+      createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' } }, scenarioProgress: [], learning: null }),
+    );
+    const plan = planRestore(here, same, TODAY);
+    expect(plan.summary.preferencesChanged).toBe(false);
+    expect(isEmptyPlan(plan)).toBe(true);
+    const changed = parsed(
+      createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark', reminders: { enabled: true, time: '08:00' } }, scenarioProgress: [], learning: null }),
+    );
+    expect(planRestore(here, changed, TODAY).preferences?.reminderOfferClosed).toBe(true);
+  });
 });

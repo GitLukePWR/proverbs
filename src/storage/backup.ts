@@ -2,6 +2,7 @@ import { emptyHabitRecord, type HabitRecord, mergeHabit } from '../domain/habit'
 import { isEntryEmpty, sortEntries } from '../domain/journal';
 import { type LearningRecord, mergeLearning, seedMastery } from '../domain/learning';
 import { sameFocusTopics } from '../domain/personalise';
+import { sameReminders, sanitizeReminders } from '../domain/reminders';
 import type { Bookmark, DateKey, JournalEntry, Preferences, ScenarioProgress, TopicId } from '../domain/types';
 import type { BookmarkStore } from './bookmarkStore';
 import { sanitizeHabit, type HabitStore } from './habitStore';
@@ -61,6 +62,8 @@ export interface ParsedBackup extends BackupContents {
   skippedEntries: number;
   /** The file's settings were saved before the daily goal existed, so this device's goal is kept. */
   noDailyGoal?: boolean;
+  /** The file's settings were saved before reminders existed, so this device's reminder choice is kept. */
+  noReminders?: boolean;
 }
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
@@ -138,6 +141,7 @@ export function parseBackup(text: string): ParseResult {
         habit: isObject(raw.habit) ? { ...sanitizeHabit(raw.habit), welcomeBackSeenOn: null } : null,
         skippedEntries: entries.length - journal.length,
         ...(isObject(raw.preferences) && !('dailyGoal' in raw.preferences) ? { noDailyGoal: true } : {}),
+        ...(isObject(raw.preferences) && !('reminders' in raw.preferences) ? { noReminders: true } : {}),
       },
     };
   }
@@ -256,8 +260,13 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
       : { ...merged.record, mastery: { ...merged.record.mastery, ...Object.fromEntries(unseeded.map((s) => [s.proverbId, s])) } };
 
   // Focus topics are a list: the same topics in another order are no change.
+  // Reminders are a small object: the same choice is no change.
   const samePreference = (a: unknown, b: unknown) =>
-    Array.isArray(a) && Array.isArray(b) ? sameFocusTopics(a as TopicId[], b as TopicId[]) : a === b;
+    Array.isArray(a) && Array.isArray(b)
+      ? sameFocusTopics(a as TopicId[], b as TopicId[])
+      : isObject(a) && isObject(b)
+        ? sameReminders(sanitizeReminders(a), sanitizeReminders(b))
+        : a === b;
 
   // Once the welcome is closed on either side it stays closed: an older backup
   // (which lacks the flag) must never bring it back. The flag alone is not a
@@ -269,10 +278,14 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
     welcomeDismissed: backup.preferences.welcomeDismissed || current.preferences.welcomeDismissed,
     // A file from before the daily goal only has the default, not a choice: keep this device's.
     dailyGoal: backup.noDailyGoal ? current.preferences.dailyGoal : backup.preferences.dailyGoal,
+    // Likewise a file from before reminders: keep this device's reminder choice.
+    reminders: backup.noReminders ? current.preferences.reminders : backup.preferences.reminders,
+    // Like the welcome, a reminder offer answered on either side stays answered.
+    reminderOfferClosed: backup.preferences.reminderOfferClosed || current.preferences.reminderOfferClosed,
   };
   const preferencesChanged =
     incoming !== null &&
-    (Object.keys(incoming) as (keyof Preferences)[]).some((key) => key !== 'welcomeDismissed' && !samePreference(incoming[key], current.preferences[key]));
+    (Object.keys(incoming) as (keyof Preferences)[]).some((key) => !DEVICE_FLAGS.has(key) && !samePreference(incoming[key], current.preferences[key]));
 
   // XP history: the higher value per day, and every covered streak day. A
   // file without it adds nothing here; what it brings in is counted again.
@@ -302,6 +315,9 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
     },
   };
 }
+
+/** Device UI state carried with preferences that the user wouldn't recognise as a setting. */
+const DEVICE_FLAGS = new Set<keyof Preferences>(['welcomeDismissed', 'reminderOfferClosed']);
 
 /** True when restoring would change nothing on this device. */
 export function isEmptyPlan({ summary: s }: RestorePlan): boolean {
