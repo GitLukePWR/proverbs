@@ -19,8 +19,22 @@ const CACHE = `${PREFIX}${BUILD_ID}`;
 const SHELL = './index.html';
 const precached = new Set(PRECACHE.map((path) => new URL(path, self.location.href).href));
 
+// The first Wize worker (cache 'wize-v1', before builds were versioned) has
+// no update notice and could serve a new page whose files it never cached.
+// Replacing that one takes over at once instead of waiting; later updates wait.
+const LEGACY_CACHE = 'wize-v1';
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(() => caches.keys())
+      .then((keys) => {
+        const older = keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE);
+        if (older.length > 0 && older.every((key) => key === LEGACY_CACHE)) return self.skipWaiting();
+      }),
+  );
 });
 
 // The page asks a waiting worker to take over when the person chooses Refresh.

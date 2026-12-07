@@ -9,6 +9,14 @@ type UpdateListener = (apply: () => void) => void;
 
 let pendingUpdate: (() => void) | null = null;
 const listeners = new Set<UpdateListener>();
+let reloading = false;
+
+/** Reload at most once, however many signals arrive. */
+function reloadOnce() {
+  if (reloading) return;
+  reloading = true;
+  window.location.reload();
+}
 
 function announce(apply: () => void) {
   pendingUpdate = apply;
@@ -35,7 +43,12 @@ export function registerServiceWorker(): void {
     container
       .register(`${import.meta.env.BASE_URL}sw.js`)
       .then((registration) => {
-        watchForUpdates(registration, container, (worker) => announce(() => applyUpdate(worker, container)));
+        watchForUpdates(registration, container, (worker) => {
+          announce(() => applyUpdate(worker, container, reloadOnce));
+          // Refresh in another tab switches every tab to the new version, so
+          // follow it here too rather than keep running old code.
+          container.addEventListener('controllerchange', reloadOnce);
+        });
         // An installed app can stay open for days: check again whenever it comes back to the foreground.
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') registration.update().catch(() => {});
@@ -70,8 +83,15 @@ export function watchForUpdates(registration: RegistrationLike, container: Conta
   });
 }
 
-/** Ask the waiting worker to take over, then reload once (only once) it has. */
+/**
+ * Ask the waiting worker to take over, then reload once (only once) it has.
+ * If it already has (Refresh was chosen in another tab), reload straight away.
+ */
 export function applyUpdate(worker: WorkerLike, container: ContainerLike, reload: () => void = () => window.location.reload()): void {
+  if (worker.state === 'activated' || container.controller === worker) {
+    reload();
+    return;
+  }
   let reloaded = false;
   container.addEventListener('controllerchange', () => {
     if (reloaded) return;

@@ -18,7 +18,7 @@ export interface BuiltFile {
 
 /**
  * The files every visit needs, so the app opens offline straight after the
- * first visit: the page, all scripts and styles, the Latin font subsets and
+ * first visit: the page (./index.html), all scripts and styles, the Latin font subsets and
  * the app icons and manifest. Other font subsets (Vietnamese, extended
  * Latin) load only if a page uses them, and are cached then. Source maps and
  * the worker itself are never precached.
@@ -28,10 +28,9 @@ export function selectPrecache(fileNames: readonly string[]): string[] {
   for (const name of fileNames) {
     const base = name.split('/').pop() ?? name;
     if (name === 'sw.js' || name.endsWith('.map')) continue;
-    if (name === 'index.html') {
-      selected.add('./');
-      selected.add('./index.html');
-    } else if (/\.(js|css)$/.test(name)) selected.add(`./${name}`);
+    // Pages are always answered with ./index.html, so './' is not stored separately.
+    if (name === 'index.html') selected.add('./index.html');
+    else if (/\.(js|css)$/.test(name)) selected.add(`./${name}`);
     else if (/\.woff2$/.test(name) && /-latin-/.test(base) && !/-latin-ext-/.test(base)) selected.add(`./${name}`);
     else if (!name.includes('/') && /\.(webmanifest|svg|png)$/.test(name)) selected.add(`./${name}`);
   }

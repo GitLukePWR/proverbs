@@ -25,23 +25,32 @@ const ToastContext = createContext<ShowToast>(() => {});
 
 /**
  * One calm notification at a time, announced politely to screen readers.
- * An optional action (e.g. Undo) keeps the toast up a little longer; a
- * persistent one stays until acted on or dismissed.
+ * An optional action (e.g. Undo) keeps the toast up a little longer. A
+ * persistent one (the update notice) has its own slot: it stays until acted
+ * on or dismissed, and comes back after any brief toast shown over it.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<ToastState | null>(null);
+  const [brief, setBrief] = useState<ToastState | null>(null);
+  const [pinned, setPinned] = useState<ToastState | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const nextId = useRef(0);
 
   const show = useCallback<ShowToast>((message, action, options = {}) => {
-    window.clearTimeout(timer.current);
     nextId.current += 1;
-    setToast({ id: nextId.current, message, action, ...options });
-    if (!options.persistent) timer.current = window.setTimeout(() => setToast(null), action ? 6000 : 2800);
+    const next = { id: nextId.current, message, action, ...options };
+    if (options.persistent) {
+      setPinned(next);
+      return;
+    }
+    window.clearTimeout(timer.current);
+    setBrief(next);
+    timer.current = window.setTimeout(() => setBrief(null), action ? 6000 : 2800);
   }, []);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  const toast = brief ?? pinned;
+  const close = (shown: ToastState) => (shown.persistent ? setPinned(null) : setBrief(null));
   const Icon = toast?.icon === 'update' ? RefreshCw : Check;
 
   return (
@@ -64,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => {
                   toast.action?.onClick();
-                  setToast(null);
+                  close(toast);
                 }}
                 className="min-h-11 shrink-0 rounded-full px-3 font-semibold text-sage-wash underline decoration-1 underline-offset-4 hover:bg-cream/10"
               >
@@ -75,7 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 aria-label="Dismiss"
-                onClick={() => setToast(null)}
+                onClick={() => close(toast)}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cream/80 hover:bg-cream/10 hover:text-cream"
               >
                 <X size={16} aria-hidden />

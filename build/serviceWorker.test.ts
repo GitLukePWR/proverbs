@@ -21,7 +21,6 @@ const BUILD = [
 describe('selectPrecache', () => {
   it('keeps the page, scripts, styles, Latin fonts, icons and manifest', () => {
     expect(selectPrecache(BUILD)).toEqual([
-      './',
       './assets/index-123.css',
       './assets/index-abc.js',
       './assets/instrument-sans-latin-wght-normal-x4.woff2',
@@ -43,7 +42,7 @@ describe('selectPrecache', () => {
 
   it('lists each file once, in a stable order', () => {
     expect(selectPrecache([...BUILD].reverse())).toEqual(selectPrecache(BUILD));
-    expect(selectPrecache(['index.html', 'index.html'])).toEqual(['./', './index.html']);
+    expect(selectPrecache(['index.html', 'index.html'])).toEqual(['./index.html']);
   });
 });
 
@@ -88,8 +87,8 @@ describe('renderServiceWorker', () => {
 
   it('matches the placeholders in the real worker source', () => {
     const template = readFileSync(new URL('../src/platform/sw.js', import.meta.url), 'utf8');
-    const out = renderServiceWorker(template, { buildId: 'b1', precache: ['./'] });
+    const out = renderServiceWorker(template, { buildId: 'b1', precache: ['./index.html'] });
     expect(out).toContain("const BUILD_ID = \"b1\";");
-    expect(out).toContain('const PRECACHE = [\n  "./"\n];');
+    expect(out).toContain('const PRECACHE = [\n  "./index.html"\n];');
   });
 });

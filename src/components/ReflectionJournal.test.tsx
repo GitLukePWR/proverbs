@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act as actOn, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getProverb } from '../content/library';
 import { STUDIES } from '../content/studies';
 import type { JournalEntry } from '../domain/types';
@@ -59,11 +59,28 @@ describe('ReflectionJournal', () => {
       expect(moreButton()).toBeInTheDocument();
     });
 
-    it('autosaves what is typed on this device', async () => {
-      const { user } = setup(<ReflectionJournal proverb={proverbAt(4)} entry={undefined} dailyDate="2026-11-04" compact />);
-      expect(screen.getByText('Autosaves as you write')).toBeInTheDocument();
-      await user.type(reflect()!, 'A line');
-      await waitFor(() => expect(screen.getByText(/Saved on this device/)).toBeInTheDocument(), { timeout: 2000 });
+    it('autosaves what is typed on this device, shortly after typing stops', async () => {
+      // jsdom's window keeps its own timers, so point them at the fake ones.
+      const { setTimeout: realSet, clearTimeout: realClear } = window;
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      window.setTimeout = globalThis.setTimeout as typeof window.setTimeout;
+      window.clearTimeout = globalThis.clearTimeout;
+      try {
+        render(
+          <ToastProvider>
+            <ReflectionJournal proverb={proverbAt(4)} entry={undefined} dailyDate="2026-11-04" compact />
+          </ToastProvider>,
+        );
+        expect(screen.getByText('Autosaves as you write')).toBeInTheDocument();
+        fireEvent.change(reflect()!, { target: { value: 'A line' } });
+        expect(screen.queryByText(/Saved on this device/)).not.toBeInTheDocument();
+        actOn(() => vi.advanceTimersByTime(1000));
+        expect(screen.getByText(/Saved on this device/)).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+        window.setTimeout = realSet;
+        window.clearTimeout = realClear;
+      }
     });
 
     it('"More questions and notes" shows everything and moves focus to the first new field', async () => {

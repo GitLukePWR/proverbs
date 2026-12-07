@@ -16,9 +16,13 @@ export function watchForErrors(page: Page): string[] {
   return errors;
 }
 
-/** Wait until the screen has rendered and any entry animation has finished. */
+/**
+ * Wait until the screen has rendered (page loaded, fonts ready, no screen
+ * still loading) and any entry animation has finished.
+ */
 export async function settle(page: Page): Promise<void> {
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('load');
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page.locator('main')).toBeVisible();
   await expect(page.locator('main')).not.toHaveAttribute('aria-busy', 'true');
   await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));

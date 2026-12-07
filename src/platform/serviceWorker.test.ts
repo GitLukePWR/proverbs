@@ -71,4 +71,21 @@ describe('applyUpdate', () => {
     container.dispatchEvent(new Event('controllerchange'));
     expect(reload).toHaveBeenCalledOnce();
   });
+
+  it('reloads straight away if another tab already switched to the new version', () => {
+    const worker = new FakeWorker();
+    worker.state = 'activated';
+    const reload = vi.fn();
+    applyUpdate(worker, new FakeContainer({}), reload);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(worker.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('reloads straight away if the worker already controls the page', () => {
+    const worker = new FakeWorker();
+    worker.state = 'activating';
+    const reload = vi.fn();
+    applyUpdate(worker, new FakeContainer(worker), reload);
+    expect(reload).toHaveBeenCalledOnce();
+  });
 });
