@@ -36,13 +36,13 @@ The journey map (`#/journey/:id`) now shows the user's own words for each step t
 
 ## Proposed vision.md updates
 
-- §10 Product: "**Journey recap** (PR #<n>): the journey map shows one line of the user's own words per reflected step; on completion it becomes the ending, 'What you took from it'. Derived from the journal; nothing stored. Known limitations: no written takeaway yet; disclosure state is not remembered."
+- §10 Product: "**Journey recap** (PR #18): the journey map shows one line of the user's own words per reflected step; on completion it becomes the ending, 'What you took from it'. Derived from the journal; nothing stored. Known limitations: no written takeaway yet; disclosure state is not remembered."
 - §7.2 G5 (review/continuity): note partial progress: Looking back (Journal), Act follow-through (Today), journey recap (journey map).
 - Next recommended task: a written journey takeaway (needs a small storage decision), or a committed browser journey test for journeys (T6).
 
 ## Progress
 
-Status: ready for PR
+Status: PR opened
 Resumed: 0
 
 - [x] Baseline tests: typecheck pass, 164 tests pass, build pass
@@ -50,4 +50,4 @@ Resumed: 0
 - [x] Tests added (9 in journeyRecap.test.ts, 2 for entryExcerpt)
 - [x] Tests pass: 175, typecheck and build pass
 - [x] Review done (independent subagent; findings addressed, see PR)
-- [ ] PR opened
+- [x] PR opened (#18)
