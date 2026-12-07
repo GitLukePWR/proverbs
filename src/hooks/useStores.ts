@@ -25,3 +25,8 @@ export function useBookmarks() {
 export function useScenarioProgress() {
   return useRepository(services.scenarioProgress.repository);
 }
+
+/** The learning record: exercise attempts and mastery per proverb. */
+export function useLearning() {
+  return useRepository(services.learning.repository);
+}

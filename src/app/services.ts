@@ -1,6 +1,7 @@
 import { createBookmarkStore } from '../storage/bookmarkStore';
 import { createJournalStore } from '../storage/journalStore';
 import { createWebStorageStore } from '../storage/kv';
+import { createLearningStore } from '../storage/learningStore';
 import { createPreferencesStore } from '../storage/preferencesStore';
 import { createScenarioProgressStore } from '../storage/scenarioProgressStore';
 
@@ -16,16 +17,24 @@ export const services = {
   bookmarks: createBookmarkStore(kv),
   preferences: createPreferencesStore(kv),
   scenarioProgress: createScenarioProgressStore(kv),
+  learning: createLearningStore(kv),
 };
 
-export const storageRecoveredFromError = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress].some(
-  (s) => s.repository.readStatus === 'recovered',
-);
+const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning];
+
+export const storageRecoveredFromError = stores.some((s) => s.repository.readStatus === 'recovered');
+
+// The first time the learning record exists, seed it from the journal and
+// Wisdom in Action, so progress made before it existed is kept. Runs once.
+services.learning.seedIfNeeded(() => ({
+  journal: services.journal.list(),
+  scenarioProgress: Object.values(services.scenarioProgress.repository.getSnapshot()),
+}));
 
 // Keep multiple open tabs in step.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    for (const store of [services.journal, services.bookmarks, services.preferences, services.scenarioProgress]) {
+    for (const store of stores) {
       if (event.key === null || event.key === store.repository.key) store.repository.reload();
     }
   });
