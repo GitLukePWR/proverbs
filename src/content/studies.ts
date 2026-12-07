@@ -353,6 +353,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'What work are you carrying as though everything depends on you?',
       act: 'What would it look like to "roll" one specific burden onto God this week?',
     },
+    judgement:
+      'When plans fail, this is not a verdict on how sincerely you trusted. Proverbs also expects careful planning and good advice, so committing your work to Yahweh is not a substitute for doing it well. It changes who carries the weight, not whether you do the work.',
   },
   {
     id: 'prov-16-9',
@@ -385,6 +387,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Where in your life does your "spirit" currently rule you, rather than the other way round?',
       act: 'What is one small act of self-mastery you could practise daily this week?',
     },
+    judgement:
+      'Slow to anger is not never angry. Anger at injustice can be right, and pushing every feeling down is not the same as ruling your spirit. The strength here is choosing what you do with anger, including when and how you speak, rather than letting it choose for you.',
   },
   {
     id: 'prov-17-17',
@@ -435,6 +439,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'With whom do you most often start forming your reply before they have finished?',
       act: 'What would help you listen fully in your conversations this week?',
     },
+    judgement:
+      'Hearing someone out does not mean agreeing with them, or sitting silently through cruelty. It means not deciding what they meant before they have finished. Interrupting to stop harm is different from interrupting to win.',
   },
   {
     id: 'prov-19-11',
@@ -507,6 +513,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Readers should not treat this verse as blame for parents of children who later go their own way; proverbs express typical outcomes, not guarantees.',
+    judgement:
+      'This is about a child\'s early years, not a ruling on who someone becomes. People from loving homes sometimes wander, and people from hard starts can find their way. It is not too late for an adult, including you, to grow and change.',
   },
   {
     id: 'prov-22-7',
@@ -594,6 +602,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'What future plans are you treating as certain?',
       act: 'How could you live more fully in today while still preparing for tomorrow?',
     },
+    judgement:
+      'This is not a call to dread what a day may bring, or a reason to stop making promises. Holding a plan lightly is different from holding your word lightly: if you said you would, do it, or say so early when you cannot.',
   },
   {
     id: 'prov-27-6',
@@ -628,6 +638,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Is there anything in your life you are currently concealing?',
       act: 'Who could you trust with an honest confession, and what would turning away from it look like?',
     },
+    judgement:
+      'Confessing does not mean telling everyone everything. Choose the person it is owed to, and a setting that is safe for them as well as you. The mercy it promises does not oblige someone you have wronged to trust you again at once; rebuilding trust takes time.',
   },
   {
     id: 'prov-29-25',
@@ -754,6 +766,8 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Is there someone you want to see "pay back" for something they did?',
       act: 'What would it look like to release the desire for revenge this week?',
     },
+    judgement:
+      'Refusing revenge is not refusing justice. Reporting a crime, using a proper complaints process or protecting yourself and others is not saying "I will pay back evil". The proverb rules out taking punishment into your own hands, not seeking help or safety.',
   },
   {
     id: 'prov-23-4-5',
@@ -823,6 +837,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'The same link between the poor and their Maker appears in 17:5 and 22:2 ("Yahweh is the maker of them all"). Proverbs grounds care for the poor in creation, not in pity alone.',
+    judgement:
+      'Generosity in one place does not make up for exploiting people in another; the proverb ties both to how you treat their Maker. Help that treats people as projects, or takes away their choices, falls short of honouring them.',
   },
   {
     id: 'prov-21-3',
@@ -841,6 +857,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'The prophets make the same point in Hosea 6:6 and Micah 6:6–8, and 1 Samuel 15:22 makes a related one about obedience. Jesus quotes Hosea 6:6 in Matthew 9:13 and 12:7.',
+    judgement:
+      'Righteousness and justice reach beyond private kindness. Proverbs applies the same concern to honest weights (11:1), fair courts (18:5) and paying what is due (3:27): how you use whatever power you hold.',
   },
   {
     id: 'prov-11-24-25',
@@ -860,6 +878,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       '"The liberal soul shall be made fat" is older English. "Liberal" means generous, and being "made fat" pictured wellbeing and plenty in a world where food was often scarce.',
+    judgement:
+      'The verse faults withholding "more than is appropriate", which assumes some keeping back is right. Bills, people who depend on you and saving for hard times are not stinginess. Generosity is an open hand, not giving beyond your means to whoever asks. Nor does it mean that people who are poor must have been tight-fisted.',
   },
   {
     id: 'prov-22-29',
@@ -878,6 +898,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'The Hebrew word translated "skilled" also describes Ezra as a skilled scribe in the law of Moses (Ezra 7:6).',
+    judgement:
+      'This observes where skill tends to lead; it does not make excellent work for ordinary people a lesser calling. Nor does skill excuse character: a few verses earlier, 22:1 puts a good name above great riches.',
   },
   {
     id: 'prov-24-16',
@@ -935,6 +957,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Verse 10 leads in: "If you falter in the time of trouble, your strength is small." The phrase "he who weighs the hearts" echoes 21:2, "Yahweh weighs the hearts."',
+    judgement:
+      'This is about harm you can see, or could easily find out about, not a demand to carry every tragedy in the world. Speaking up can carry real risk, and choosing a safe route to help is not cowardice.',
   },
   {
     id: 'prov-25-21-22',
@@ -954,6 +978,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Interpreters disagree about the coals image; suggestions include burning shame that leads to repentance and an ancient gesture of contrition. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
+    judgement:
+      'Kindness meant to humiliate an enemy is revenge by another route. Whatever the coals mean, they are not the goal; the proverb asks for the food and water, given for the other person\'s sake.',
   },
   {
     id: 'prov-14-12',
@@ -992,6 +1018,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       '"The talk of the lips" is literally "a word of lips": words with nothing behind them. The Hebrew word for "profit" means gain or advantage of any kind, not only money; 21:5 uses the same word.',
+    judgement:
+      'This is not a promise that hard work always pays, or proof that someone who is struggling has not worked hard. The warning is about talk that replaces doing, not about planning or asking for help.',
   },
   {
     id: 'prov-21-5',
@@ -1010,6 +1038,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'Haste is a repeated warning in Proverbs. 19:2 cautions against being "hasty with one\'s feet", and 28:22 observes that "a stingy man hurries after riches, and doesn\'t know that poverty waits for him."',
+    judgement:
+      'Haste is often pushed on people, by an offer that ends today or an empty account that forces a quick choice. Pressure to decide at once is itself a reason to slow down where you can. When you cannot, that is circumstance, not folly.',
   },
   {
     id: 'prov-27-23-24',
@@ -1029,6 +1059,8 @@ export const STUDIES: ProverbStudy[] = [
     },
     context:
       'These verses open a short poem (27:23–27) about looking after a flock. Tended well, it keeps providing clothing, the price of a field and milk for the whole household, year after year. The picture is faithful stewardship, not hoarding.',
+    judgement:
+      'Knowing the state of things means regular, calm attention, not constant checking, which can wear you down. Attention is not a guarantee either: losses can come however carefully you watched. Noticing early is the aim, not blaming yourself later.',
   },
   {
     id: 'prov-24-27',
