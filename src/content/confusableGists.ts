@@ -28,24 +28,27 @@ export const CONFUSABLE_GIST_GROUPS: readonly (readonly string[])[] = [
   ['prov-3-11-12', 'prov-12-1'],
   // Letting offences go.
   ['prov-10-12', 'prov-19-11'],
+  // Quarrels die down when wrongs are not passed on.
+  ['prov-10-12', 'prov-26-20'],
   // Loyal friends and family.
   ['prov-18-24', 'prov-17-17'],
   // Kindness to the poor is kindness to God.
-  ['prov-19-17', 'prov-14-31'],
+  ['prov-19-17', 'prov-14-31', 'prov-11-24-25'],
   // Alcohol and clouded judgement.
   ['prov-20-1', 'prov-31-4-5'],
   // No gloating or getting even.
   ['prov-24-17-18', 'prov-20-22', 'prov-25-21-22'],
   // Neglect leads to want.
-  ['prov-24-33-34', 'prov-10-4'],
+  ['prov-24-33-34', 'prov-10-4', 'prov-27-23-24', 'prov-6-6-8'],
   // Kind words restore.
   ['prov-16-24', 'prov-12-25', 'prov-12-18'],
+  ['prov-16-24', 'prov-25-11'],
   // A crushed or heartsick spirit.
   ['prov-13-12', 'prov-17-22'],
   // Hear the whole story before answering.
   ['prov-18-17', 'prov-18-13'],
   // Integrity brings security.
-  ['prov-28-1', 'prov-10-9'],
+  ['prov-28-1', 'prov-10-9', 'prov-28-13'],
   // Trusting God and his word.
   ['prov-30-5', 'prov-3-5-6', 'prov-29-25'],
 ];

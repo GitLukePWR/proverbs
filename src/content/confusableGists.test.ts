@@ -37,13 +37,21 @@ describe('confusable gists', () => {
     ['prov-20-1', 'prov-31-4-5'],
     ['prov-24-17-18', 'prov-20-22'],
     ['prov-30-5', 'prov-3-5-6'],
+    ['prov-24-33-34', 'prov-10-4'],
+    ['prov-24-33-34', 'prov-27-23-24'],
+    ['prov-24-33-34', 'prov-6-6-8'],
+    ['prov-28-1', 'prov-10-9'],
+    ['prov-28-1', 'prov-28-13'],
+    ['prov-19-17', 'prov-11-24-25'],
+    ['prov-10-12', 'prov-26-20'],
+    ['prov-16-24', 'prov-25-11'],
   ])('keeps %s and %s apart', (a, b) => {
     expect(confusableWith(a)).toContain(b);
     expect(confusableWith(b)).toContain(a);
   });
 
   it('returns nothing for a study with a distinctive gist or an unknown ID', () => {
-    expect(confusableWith('prov-6-6-8')).toEqual([]);
+    expect(confusableWith('prov-22-29')).toEqual([]);
     expect(confusableWith('no-such-study')).toEqual([]);
   });
 });

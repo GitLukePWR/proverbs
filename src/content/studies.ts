@@ -1340,7 +1340,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The letter to the Hebrews quotes these verses (Hebrews 12:5–6) to encourage readers facing hardship, adding that discipline is painful at the time but bears good fruit later.',
     judgement:
-      'This does not mean every illness, loss or setback is God punishing you; Proverbs itself knows that innocent people suffer. Nor does the picture of a father excuse harsh treatment of children. The correction it describes comes from love and leads to life.',
+      'This does not mean every illness, loss or setback is God punishing you; Proverbs itself knows that people suffer through no fault of their own (13:23). Nor does the picture of a father excuse harsh treatment of children. The correction it describes comes from love and leads to life.',
     misreading: 'Every illness or setback in your life is God punishing you for something you did wrong.',
   },
   {
@@ -1401,7 +1401,7 @@ export const STUDIES: ProverbStudy[] = [
     practice:
       'If you are waiting on something that matters to you, tell one trusted person how the wait is really affecting you. If someone you know is waiting, ask them how they are holding up, and listen.',
     prompts: {
-      understand: 'Why might delayed hope weigh on the heart more than having no hope at all?',
+      understand: 'Why might hope that keeps being put off weigh so heavily on the heart?',
       reflect: 'What are you waiting for at the moment, and how is the waiting affecting you?',
       act: 'How could you support someone this week who is in a long season of waiting?',
     },
@@ -1435,7 +1435,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 17,
     verseStart: 28,
-    gist: 'Even a fool can seem wise by staying quiet; restraint in speech is rarely wasted.',
+    gist: 'Even a fool can seem wise by staying quiet; holding your tongue can hide what you lack.',
     keyword: { word: 'silent', distractors: ['busy', 'sober', 'awake'] },
     topics: ['speech', 'wisdom', 'humility'],
     meaning:
@@ -1477,7 +1477,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 18,
     verseStart: 24,
-    gist: 'Many casual companions can leave you exposed; one loyal friend can be closer than family.',
+    gist: 'Many casual companions can leave you exposed; one loyal friend can be closer than kin.',
     keyword: { word: 'brother', distractors: ['shadow', 'servant', 'neighbour'] },
     topics: ['relationships'],
     meaning:
@@ -1544,7 +1544,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 22,
     verseStart: 24,
     verseEnd: 25,
-    gist: 'Close company with hot-tempered people tends to teach you their ways and trap you.',
+    gist: 'Close company with hot-tempered people tends to teach you their ways and harm you.',
     keyword: { word: 'ensnare', distractors: ['enrich', 'protect', 'comfort'] },
     topics: ['relationships', 'emotions', 'decisions'],
     meaning:
@@ -1668,8 +1668,8 @@ export const STUDIES: ProverbStudy[] = [
       'If something you have hidden is making you jumpy, take one step today towards putting it right: owning it to someone, returning something or making a call you have been avoiding.',
     prompts: {
       understand: 'Why might wrongdoing make someone afraid even when no one is chasing them?',
-      reflect: 'Is there anything that makes you uneasy whenever certain topics come up?',
-      act: 'What could you bring into the open this week to live with a clearer conscience?',
+      reflect: 'Is there anything you have kept hidden that makes you uneasy when it comes up?',
+      act: 'If something needs bringing into the open, what is one step you could take this week?',
     },
     judgement:
       'Feeling anxious or easily startled is not proof that you have done something wrong. Anxiety has many causes, and many fearful people have nothing to hide. The proverb describes what guilt does, not what every fear means.',
@@ -1731,7 +1731,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'pervert', distractors: ['defend', 'uphold', 'honour'] },
     topics: ['justice', 'discipline', 'integrity'],
     meaning:
-      'King Lemuel\'s mother warns him that drink and power are a dangerous mix. A ruler who drinks heavily forgets the law and twists justice, and those who suffer most are the "afflicted", who have no one else to stand up for them. The principle reaches anyone with power over others: managers, judges, parents, carers. The more people depend on your judgement, the more it matters to keep a clear head.',
+      'King Lemuel\'s mother warns him that drink and power are a dangerous mix. A ruler clouded by drink forgets the law and twists justice, and those who suffer most are the "afflicted", who have no one else to stand up for them. The principle reaches anyone with power over others: managers, judges, parents, carers. The more people depend on your judgement, the more it matters to keep a clear head.',
     practice:
       'Think of a role where others depend on your decisions. Name one thing that clouds your judgement in it, whether drink, tiredness or anger, and set one limit on it today.',
     prompts: {
