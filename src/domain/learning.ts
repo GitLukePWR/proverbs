@@ -192,12 +192,14 @@ export function masteryLevel(state: Pick<MasteryState, 'box'>): MasteryLevel {
 /**
  * Proverbs due for review on `today`: the most overdue first (most likely to
  * have faded), then the lowest box (least secure), then by proverb ID so the
- * order is stable. At most `limit` items.
+ * order is stable. At most `limit` items: a negative limit gives none, a
+ * fractional one is rounded down, and NaN is ignored (no limit).
  */
 export function dueItems(states: Iterable<MasteryState>, today: DateKey, limit = Infinity): MasteryState[] {
   const due = [...states].filter((s) => isDue(s, today));
   due.sort((a, b) => compareDateKeys(a.due, b.due) || a.box - b.box || (a.proverbId < b.proverbId ? -1 : a.proverbId > b.proverbId ? 1 : 0));
-  return limit < due.length ? due.slice(0, Math.max(0, limit)) : due;
+  if (Number.isNaN(limit) || limit >= due.length) return due;
+  return due.slice(0, Math.max(0, Math.floor(limit)));
 }
 
 /* ------------------------------------------------------------------ */
@@ -255,7 +257,8 @@ export interface SeedSources {
  * recall review: the next day on that schedule (REVIEW_INTERVALS after the
  * last time the user engaged with it) that is today or later. Past that
  * schedule's last step it is due today. So nothing arrives already overdue,
- * and a proverb that was coming back on Friday still comes back on Friday.
+ * and a proverb that was coming back on Friday still comes back on Friday
+ * (or a day or two later, if more than SEED_DUE_PER_DAY fall on that day).
  *
  * Proverbs no longer in the library are kept: content may return, and the
  * record is the user's history.
@@ -273,14 +276,26 @@ export function seedMastery({ journal, scenarioProgress }: SeedSources, today: D
   for (const entry of journal) if (!isEntryEmpty(entry)) engage(entry.proverbId, entryDay(entry), entry.updatedAt);
   for (const progress of scenarioProgress) if (progress.completed) engage(progress.proverbId, progress.completedOn, progress.updatedAt);
 
-  const out: Record<string, MasteryState> = {};
-  for (const [proverbId, { day, at }] of last) {
+  // Spread due dates so no day gets more than SEED_DUE_PER_DAY: someone with
+  // a long history isn't met by a pile of reviews on the first day. The
+  // longest-unpractised go first; the rest move to the following days.
+  const planned = [...last].map(([proverbId, { day, at }]) => {
     // A date in the future (a clock that was wrong) counts as today.
     const engagedOn = compareDateKeys(day, today) > 0 ? today : day;
+    return { proverbId, at, engagedOn, due: seedDueDate(engagedOn, today) };
+  });
+  planned.sort((a, b) => compareDateKeys(a.due, b.due) || compareDateKeys(a.engagedOn, b.engagedOn) || (a.proverbId < b.proverbId ? -1 : 1));
+  const perDay = new Map<DateKey, number>();
+
+  const out: Record<string, MasteryState> = {};
+  for (const { proverbId, at, engagedOn, due: plannedDue } of planned) {
+    let due = plannedDue;
+    while ((perDay.get(due) ?? 0) >= SEED_DUE_PER_DAY) due = addDays(due, 1);
+    perDay.set(due, (perDay.get(due) ?? 0) + 1);
     out[proverbId] = {
       proverbId,
       box: 1,
-      due: seedDueDate(engagedOn, today),
+      due,
       lastPractisedOn: engagedOn,
       correctCount: 0,
       missedCount: 0,
@@ -290,6 +305,9 @@ export function seedMastery({ journal, scenarioProgress }: SeedSources, today: D
   }
   return out;
 }
+
+/** The most seeded proverbs that fall due on any one day. */
+export const SEED_DUE_PER_DAY = 5;
 
 /** The next day on the old recall schedule that is not in the past. */
 export function seedDueDate(engagedOn: DateKey, today: DateKey): DateKey {
@@ -302,9 +320,22 @@ export function seedDueDate(engagedOn: DateKey, today: DateKey): DateKey {
 /* Merging (restore)                                                   */
 /* ------------------------------------------------------------------ */
 
-/** Real answers beat a seed; otherwise the more recently updated copy wins. */
+/**
+ * Which of two copies of a proverb's state to keep. Real answers beat a
+ * seed, except a real state still in box 0 (only judgement answers, nothing
+ * learned yet), which a seeded box 1 beats. Otherwise the more recently
+ * updated copy wins.
+ *
+ * The winner is kept whole: its counts are its own, not added to the other
+ * copy's, because the two copies usually share history (a backup of this
+ * same device), and adding would count those answers twice. Attempts are
+ * merged separately, so the full answer history is never lost.
+ */
 export function preferMastery(current: MasteryState, incoming: MasteryState): MasteryState {
-  if (!!current.seeded !== !!incoming.seeded) return current.seeded ? incoming : current;
+  if (!!current.seeded !== !!incoming.seeded) {
+    const [seed, real] = current.seeded ? [current, incoming] : [incoming, current];
+    return real.box === 0 && seed.box > 0 ? seed : real;
+  }
   return Date.parse(incoming.updatedAt) > Date.parse(current.updatedAt) ? incoming : current;
 }
 

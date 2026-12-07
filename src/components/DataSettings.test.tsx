@@ -91,7 +91,7 @@ describe('DataSettings: learning record', () => {
     await user.click(screen.getByRole('button', { name: 'Delete all journal entries' }));
     const box = screen.getByRole('checkbox', { name: /Also clear my learning progress/ });
     expect(box).not.toBeChecked();
-    await user.click(screen.getByRole('button', { name: 'Delete everything' }));
+    await user.click(screen.getByRole('button', { name: 'Delete entries' }));
     expect(services.journal.list()).toHaveLength(0);
     expect(Object.keys(services.learning.repository.getSnapshot().mastery)).toEqual(['prov-15-1']);
   });
@@ -103,7 +103,7 @@ describe('DataSettings: learning record', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete all journal entries' }));
     await user.click(screen.getByRole('checkbox', { name: /Also clear my learning progress/ }));
-    await user.click(screen.getByRole('button', { name: 'Delete everything' }));
+    await user.click(screen.getByRole('button', { name: 'Delete entries' }));
     expect(services.journal.list()).toHaveLength(0);
     expect(services.learning.repository.getSnapshot().mastery).toEqual({});
     expect(screen.getByRole('status')).toHaveTextContent('All journal entries and learning progress deleted');
@@ -132,7 +132,7 @@ describe('DataSettings: learning record', () => {
         JSON.stringify({
           app: 'wize',
           kind: 'wize-backup',
-          version: 2,
+          version: 1,
           journal: [],
           learning: {
             attempts: [{ id: 'at_x', proverbId: 'prov-15-1', kind: 'meaning', correct: true, answeredAt, dateKey: '2026-12-01' }],
@@ -149,9 +149,12 @@ describe('DataSettings: learning record', () => {
     const preview = await screen.findByRole('alertdialog', { name: 'Restore this backup?' });
     expect(within(preview).getByText('2 proverbs added to your learning record')).toBeInTheDocument();
     expect(within(preview).getByText('1 answer from past practice')).toBeInTheDocument();
+    // An answer recorded while the preview is open (here, or in another tab) is kept.
+    practise('prov-1-7');
     await user.click(within(preview).getByRole('button', { name: 'Restore' }));
-    expect(Object.keys(services.learning.repository.getSnapshot().mastery).sort()).toEqual(['prov-15-1', 'prov-3-5-6']);
-    expect(screen.getByText(/in your learning record/)).toHaveTextContent('2 proverbs in your learning record, from 1 answer.');
+    expect(Object.keys(services.learning.repository.getSnapshot().mastery).sort()).toEqual(['prov-1-7', 'prov-15-1', 'prov-3-5-6']);
+    expect(screen.getByText(/in your learning record/)).toHaveTextContent('3 proverbs in your learning record, from 2 answers.');
+    expect(screen.getByRole('status')).toHaveTextContent('Backup restored: learning progress for 2 proverbs');
   });
 
   it('allows a backup when learning progress is the only data', () => {

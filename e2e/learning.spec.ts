@@ -86,7 +86,7 @@ test('an existing journal seeds the learning record, which goes into the backup'
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download backup' }).click()]);
   const backup = JSON.parse(await readFile((await download.path())!, 'utf8'));
-  expect(backup).toMatchObject({ app: 'wize', kind: 'wize-backup', version: 2 });
+  expect(backup).toMatchObject({ app: 'wize', kind: 'wize-backup', version: 1 });
   expect(Object.keys(backup.learning.mastery).sort()).toEqual(['prov-15-1', 'prov-3-5-6']);
   expect(backup.journal).toHaveLength(1);
 

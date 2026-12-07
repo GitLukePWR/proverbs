@@ -18,7 +18,15 @@ export interface DocumentSpec<T> {
   migrations?: Record<number, (data: unknown) => unknown>;
 }
 
-export type ReadStatus = 'ok' | 'empty' | 'recovered';
+/**
+ * - `ok`: read (and migrated) normally.
+ * - `empty`: nothing stored yet.
+ * - `recovered`: unreadable; a copy was set aside and the default is in use.
+ * - `newer`: written by a newer version of Wize than this one. A copy was set
+ *   aside as for `recovered`, and the default is in use; a repository can
+ *   refuse to write over it (see `createRepository`'s `protectNewer`).
+ */
+export type ReadStatus = 'ok' | 'empty' | 'recovered' | 'newer';
 
 export interface ReadResult<T> {
   value: T;
@@ -28,7 +36,11 @@ export interface ReadResult<T> {
 export const NAMESPACE = 'wize';
 
 export function readDocument<T>(kv: KeyValueStore, spec: DocumentSpec<T>): ReadResult<T> {
-  const raw = kv.get(spec.key);
+  return parseDocument(kv, spec, kv.get(spec.key));
+}
+
+/** Like `readDocument`, for a raw value already read from `kv`. */
+export function parseDocument<T>(kv: KeyValueStore, spec: DocumentSpec<T>, raw: string | null): ReadResult<T> {
   if (raw === null) return { value: spec.defaultValue(), status: 'empty' };
 
   try {
@@ -37,7 +49,10 @@ export function readDocument<T>(kv: KeyValueStore, spec: DocumentSpec<T>): ReadR
     const envelope = parsed as { version?: unknown; data: unknown };
     let version = typeof envelope.version === 'number' ? envelope.version : 1;
     let data = envelope.data;
-    if (version > spec.version) throw new Error(`Stored version ${version} is newer than supported ${spec.version}`);
+    if (version > spec.version) {
+      backupCorrupt(kv, spec.key, raw);
+      return { value: spec.defaultValue(), status: 'newer' };
+    }
     while (version < spec.version) {
       const migrate = spec.migrations?.[version];
       if (!migrate) throw new Error(`No migration from version ${version}`);
@@ -57,6 +72,8 @@ export function writeDocument<T>(kv: KeyValueStore, spec: DocumentSpec<T>, value
 
 function backupCorrupt(kv: KeyValueStore, key: string, raw: string) {
   try {
+    // A value left in place (a newer version's, kept read-only) is set aside only once.
+    if (kv.keys().some((k) => k.startsWith(`${key}.unreadable-`) && kv.get(k) === raw)) return;
     kv.set(`${key}.unreadable-${Date.now()}`, raw);
   } catch {
     // Storage full or unavailable: nothing more we can safely do.

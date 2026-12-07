@@ -6,6 +6,7 @@ import type { ScenarioProgress } from '../domain/types';
 import { createJournalStore } from './journalStore';
 import { createMemoryStore, type KeyValueStore } from './kv';
 import { createLearningStore, learningSpec, sanitizeLearning } from './learningStore';
+import { NewerVersionError } from './repository';
 
 const NOW = new Date(2026, 10, 10, 9, 30); // 10 November 2026, local time
 const proverb = getProverb('prov-15-1')!;
@@ -22,7 +23,6 @@ const validState = {
   updatedAt: '2026-11-01T09:00:00.000Z',
 };
 
-const stored = (data: unknown, version = 1) => createMemoryStore({ [learningSpec.key]: JSON.stringify({ version, data }) });
 
 describe('learning document: sanitising', () => {
   it('keeps valid attempts and states, including proverbs no longer in the library', () => {
@@ -79,8 +79,19 @@ describe('learning document: sanitising', () => {
     expect(kv.keys().some((k) => k.startsWith(`${learningSpec.key}.unreadable-`))).toBe(true);
   });
 
-  it('refuses a newer schema version rather than misreading it', () => {
-    expect(createLearningStore(stored({ attempts: [validAttempt] }, 2)).repository.readStatus).toBe('recovered');
+  it('never writes over a record saved by a newer version: no seed, no answers, no clear', () => {
+    const raw = JSON.stringify({ version: 2, data: { future: true } });
+    const kv = createMemoryStore({ [learningSpec.key]: raw });
+    const store = createLearningStore(kv);
+    expect(store.repository.readStatus).toBe('newer');
+    expect(store.seedIfNeeded(() => ({ journal: [], scenarioProgress: [] }), NOW)).toBe(false);
+    expect(() => store.record({ proverbId: 'prov-15-1', kind: 'meaning', correct: true }, NOW)).toThrow(NewerVersionError);
+    expect(() => store.clear()).toThrow(NewerVersionError);
+    expect(kv.get(learningSpec.key)).toBe(raw);
+    // Loading again (a stale tab reopened) still leaves it alone, and sets it aside only once.
+    createLearningStore(kv).seedIfNeeded(noSources, NOW);
+    expect(kv.get(learningSpec.key)).toBe(raw);
+    expect(kv.keys().filter((k) => k.includes('.unreadable-'))).toHaveLength(1);
   });
 });
 
@@ -113,6 +124,25 @@ describe('learning store', () => {
     full = true;
     expect(() => store.record({ proverbId: 'prov-15-1', kind: 'meaning', correct: false }, NOW)).toThrow();
     expect(store.repository.getSnapshot()).toBe(before);
+  });
+
+  it('two tabs never undo each other: each write starts from what is stored', () => {
+    const kv = createMemoryStore();
+    const tabA = createLearningStore(kv);
+    const tabB = createLearningStore(kv);
+    tabA.record({ proverbId: 'prov-15-1', kind: 'meaning', correct: true }, NOW);
+    tabB.record({ proverbId: 'prov-3-5-6', kind: 'meaning', correct: true }, NOW);
+    let stored = createLearningStore(kv).repository.getSnapshot();
+    expect(stored.attempts).toHaveLength(2);
+    expect(Object.keys(stored.mastery).sort()).toEqual(['prov-15-1', 'prov-3-5-6']);
+
+    // A clear in one tab is not undone by an answer in the other.
+    tabA.clear();
+    tabB.record({ proverbId: 'prov-1-7', kind: 'recall', correct: false }, NOW);
+    stored = createLearningStore(kv).repository.getSnapshot();
+    expect(Object.keys(stored.mastery)).toEqual(['prov-1-7']);
+    expect(stored.attempts).toHaveLength(1);
+    expect(tabB.repository.getSnapshot()).toEqual(stored);
   });
 
   it('notifies subscribers', () => {
@@ -189,11 +219,30 @@ describe('the one-time seed', () => {
     expect(record.attempts).toHaveLength(1);
   });
 
-  it('seeds again after an unreadable record was set aside', () => {
+  it('seeds again after an unreadable record was set aside, keeping the copy', () => {
     const kv = createMemoryStore({ [learningSpec.key]: 'garbage' });
     const store = createLearningStore(kv);
+    expect(store.repository.readStatus).toBe('recovered');
     expect(store.seedIfNeeded(() => ({ journal: [entryOn('2026-11-09')], scenarioProgress: [] }), NOW)).toBe(true);
     expect(Object.keys(store.repository.getSnapshot().mastery)).toEqual(['prov-15-1']);
+    const copies = kv.keys().filter((k) => k.startsWith(`${learningSpec.key}.unreadable-`));
+    expect(copies.map((k) => kv.get(k))).toEqual(['garbage']);
+  });
+
+  it('a seed in another tab is not repeated', () => {
+    const kv = createMemoryStore();
+    const tabA = createLearningStore(kv);
+    const tabB = createLearningStore(kv);
+    expect(tabA.seedIfNeeded(() => ({ journal: [entryOn('2026-11-09')], scenarioProgress: [] }), NOW)).toBe(true);
+    expect(tabB.seedIfNeeded(() => ({ journal: [entryOn('2026-11-09')], scenarioProgress: [] }), NOW)).toBe(false);
+  });
+
+  it('a seeded box 1 beats a recorded state still in box 0 (judgement answers only)', () => {
+    const kv = createMemoryStore();
+    const store = createLearningStore(kv);
+    store.record({ proverbId: 'prov-15-1', kind: 'apply', correct: null }, NOW);
+    createLearningStore(kv).seedIfNeeded(() => ({ journal: [entryOn('2026-11-09')], scenarioProgress: [] }), NOW);
+    expect(createLearningStore(kv).repository.getSnapshot().mastery['prov-15-1']).toMatchObject({ box: 1, seeded: true });
   });
 
   it('leaves the seed for next time when storage is full', () => {
