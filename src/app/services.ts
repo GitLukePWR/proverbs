@@ -3,6 +3,7 @@ import { createJournalStore } from '../storage/journalStore';
 import { createWebStorageStore } from '../storage/kv';
 import { createLearningStore } from '../storage/learningStore';
 import { createPreferencesStore } from '../storage/preferencesStore';
+import { createReviewStore } from '../storage/reviewStore';
 import { createScenarioProgressStore } from '../storage/scenarioProgressStore';
 
 /**
@@ -18,6 +19,7 @@ export const services = {
   preferences: createPreferencesStore(kv),
   scenarioProgress: createScenarioProgressStore(kv),
   learning: createLearningStore(kv),
+  review: createReviewStore(kv),
 };
 
 const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning];
@@ -34,7 +36,8 @@ services.learning.seedIfNeeded(() => ({
 // Keep multiple open tabs in step.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    for (const store of stores) {
+    // The review session is short-lived, so it is kept in step but never reported as recovered.
+    for (const store of [...stores, services.review]) {
       if (event.key === null || event.key === store.repository.key) store.repository.reload();
     }
   });

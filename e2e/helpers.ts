@@ -45,13 +45,18 @@ export async function seriousViolations(page: Page): Promise<string[]> {
  * Answer the lesson on screen to the end, by keyboard where it can be:
  * a number key picks, Enter checks and Enter continues. A match is paired
  * by clicking. `onStep` runs on each exercise and each feedback sheet.
- * Returns how many exercises were answered.
+ * Returns how many exercises were answered. A review passes its own
+ * finish heading.
  */
-export async function finishLesson(page: Page, onStep?: (stage: 'item' | 'feedback', type: string) => Promise<void>): Promise<number> {
+export async function finishLesson(
+  page: Page,
+  onStep?: (stage: 'item' | 'feedback', type: string) => Promise<void>,
+  doneHeading = 'Lesson complete',
+): Promise<number> {
   let answered = 0;
   for (;;) {
     const item = page.locator('[data-item-type]');
-    const done = page.getByRole('heading', { name: 'Lesson complete' });
+    const done = page.getByRole('heading', { name: doneHeading });
     await expect(item.or(done)).toBeVisible();
     if (await done.isVisible()) return answered;
     const type = (await item.getAttribute('data-item-type')) ?? '';

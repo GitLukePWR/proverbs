@@ -24,7 +24,7 @@ interface Props {
   finishLabel: string;
   /** What to take into the day (Live It Today), shown with the lesson. */
   takeaway: ReactNode;
-  /** More practice (Wisdom in Action, a recall card), shown under the lesson card when it is closed. */
+  /** More practice (Wisdom in Action, the review card), shown under the lesson card when it is closed. */
   extras?: ReactNode;
 }
 

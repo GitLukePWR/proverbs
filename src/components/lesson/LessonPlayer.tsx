@@ -11,6 +11,7 @@ import {
   lessonSummary,
   PHASE_LABELS,
   type ItemOutcome,
+  type LessonSummary,
 } from '../../domain/lessonRun';
 import type { SoundName } from '../../platform/sound';
 import { ExerciseView } from './Exercises';
@@ -36,7 +37,30 @@ interface Props {
   takeaway?: ReactNode;
   /** Reserved for S7's XP on the finish screen. */
   reward?: ReactNode;
+  /** Words that name what is being played (a lesson by default; a review passes its own). */
+  labels?: Partial<PlayerLabels>;
 }
+
+export interface PlayerLabels {
+  /** The player's accessible name. */
+  region: string;
+  close: string;
+  progress: string;
+  /** The last Continue. */
+  finishItem: string;
+  /** The finish screen's heading. */
+  completeTitle: string;
+  /** The finish screen's line under the heading. */
+  completeMessage?: (summary: LessonSummary) => string;
+}
+
+const LESSON_LABELS: PlayerLabels = {
+  region: 'Today’s lesson',
+  close: 'Leave the lesson for now',
+  progress: 'Lesson progress',
+  finishItem: 'Finish the lesson',
+  completeTitle: 'Lesson complete',
+};
 
 const isTextField = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
@@ -47,7 +71,8 @@ const isTextField = (el: EventTarget | null) =>
  * an option and Enter checks or continues. Focus follows the lesson: to each
  * new exercise, to the feedback when it opens, and to the finish.
  */
-export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, finishLabel, onSound, takeaway, reward }: Props) {
+export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, finishLabel, onSound, takeaway, reward, labels: labelOverrides }: Props) {
+  const labels = { ...LESSON_LABELS, ...labelOverrides };
   const [local, setLocal] = useState<ReadonlyMap<string, ItemOutcome>>(() => new Map());
   const progress = lessonProgress(lesson, attempts, local);
   // The item on screen. Fixed while its feedback shows, even though it now counts as answered.
@@ -161,9 +186,11 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
 
   if (!item) {
     return (
-      <section ref={rootRef} aria-label="Today’s lesson" className="space-y-5">
+      <section ref={rootRef} aria-label={labels.region} className="space-y-5">
         <LessonComplete
           ref={completeRef}
+          title={labels.completeTitle}
+          message={labels.completeMessage}
           summary={lessonSummary(progress)}
           celebrate={finishedHere}
           reward={reward}
@@ -178,14 +205,14 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
 
   const position = Math.min(progress.answered, progress.total);
   return (
-    <section ref={rootRef} aria-label="Today’s lesson" style={{ paddingBottom: sheetHeight ? sheetHeight + 16 : undefined }}>
+    <section ref={rootRef} aria-label={labels.region} style={{ paddingBottom: sheetHeight ? sheetHeight + 16 : undefined }}>
       <div className="flex items-center gap-3">
-        <button type="button" className="icon-btn -ml-2.5 shrink-0 text-muted hover:text-forest" onClick={onClose} aria-label="Leave the lesson for now">
+        <button type="button" className="icon-btn -ml-2.5 shrink-0 text-muted hover:text-forest" onClick={onClose} aria-label={labels.close}>
           <X size={20} aria-hidden />
         </button>
         <div
           role="progressbar"
-          aria-label="Lesson progress"
+          aria-label={labels.progress}
           aria-valuemin={0}
           aria-valuemax={progress.total}
           aria-valuenow={position}
@@ -235,7 +262,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
         <FeedbackSheet
           ref={sheetRef}
           feedback={feedback}
-          continueLabel={progress.complete ? 'Finish the lesson' : 'Continue'}
+          continueLabel={progress.complete ? labels.finishItem : 'Continue'}
           onContinue={advance}
         />
       )}

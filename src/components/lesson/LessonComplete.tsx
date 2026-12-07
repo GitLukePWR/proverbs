@@ -4,6 +4,10 @@ import { completeMessage, type LessonSummary } from '../../domain/lessonRun';
 
 interface Props {
   summary: LessonSummary;
+  /** The heading (default "Lesson complete"). */
+  title?: string;
+  /** The line under the heading, chosen from how it went (default `completeMessage`). */
+  message?: (summary: LessonSummary) => string;
   /** Play the celebration (when the lesson has just been finished, not on a later look). */
   celebrate: boolean;
   /**
@@ -25,7 +29,7 @@ const SPARKS = 10;
  * next. With reduced motion everything is simply there.
  */
 export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function LessonComplete(
-  { summary, celebrate, reward, children, finishLabel, onFinish },
+  { summary, title = 'Lesson complete', message = completeMessage, celebrate, reward, children, finishLabel, onFinish },
   headingRef,
 ) {
   const headingId = useId();
@@ -47,9 +51,9 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
       </div>
 
       <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-5 font-serif text-[1.8rem] leading-tight text-forest outline-none md:text-[2.1rem]">
-        Lesson complete
+        {title}
       </h2>
-      <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted text-pretty">{completeMessage(summary)}</p>
+      <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted text-pretty">{message(summary)}</p>
 
       <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2.5">
         <Stat label="Practised" value={String(summary.practised)} />
