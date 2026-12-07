@@ -18,7 +18,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['public/sw.js'],
+    files: ['src/platform/sw.js'],
     languageOptions: { globals: globals.serviceworker },
   },
   {
