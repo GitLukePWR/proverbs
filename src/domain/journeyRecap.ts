@@ -1,6 +1,6 @@
-import { entryDay, isEntryEmpty } from './journal';
+import { entryDay, entryExcerpt, isEntryEmpty, type EntryPart } from './journal';
 import type { Journey } from './journeys';
-import type { DateKey, JournalEntry, PromptKey } from './types';
+import type { DateKey, JournalEntry } from './types';
 
 /**
  * "In your own words": for each step of a journey, one line the user wrote
@@ -9,7 +9,7 @@ import type { DateKey, JournalEntry, PromptKey } from './types';
  * and nothing is inferred from the text.
  */
 
-export type RecapPart = PromptKey | 'notes';
+export type RecapPart = EntryPart;
 
 export interface StepReflection {
   /** The entry the line comes from, so the screen can link to it. */
@@ -26,14 +26,6 @@ export interface StepReflection {
  * planned to try. Then Reflect, Understand and free notes.
  */
 export const RECAP_PART_ORDER: readonly RecapPart[] = ['act', 'reflect', 'understand', 'notes'];
-
-function firstAnswer(entry: JournalEntry): { part: RecapPart; text: string } | null {
-  for (const part of RECAP_PART_ORDER) {
-    const text = (part === 'notes' ? entry.notes : entry.answers[part]).trim();
-    if (text) return { part, text };
-  }
-  return null;
-}
 
 /** Latest day first, then latest edit, so a revisited proverb shows the newest thinking. */
 function latestFirst(a: JournalEntry, b: JournalEntry): number {
@@ -63,7 +55,7 @@ export function journeyReflections(journey: Journey, entries: readonly JournalEn
     const list = byProverb.get(step.proverbId);
     if (!list) return null;
     const entry = [...list].sort(latestFirst)[0] as JournalEntry;
-    const answer = firstAnswer(entry);
+    const answer = entryExcerpt(entry, RECAP_PART_ORDER);
     if (!answer) return null;
     return { entryId: entry.id, day: entryDay(entry), ...answer, entryCount: list.length };
   });

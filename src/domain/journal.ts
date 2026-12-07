@@ -1,6 +1,6 @@
 import { formatLongDate, formatDateTime } from './dates';
 import { getTranslationName } from './translationNames';
-import type { DateKey, JournalEntry, Proverb, ReflectionAnswers } from './types';
+import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionAnswers } from './types';
 import { PROMPT_KEYS } from './types';
 
 export const EMPTY_ANSWERS: ReflectionAnswers = { understand: '', reflect: '', act: '' };
@@ -46,6 +46,22 @@ export function createEntry({ proverb, dailyDate, writtenOn, now, answers, notes
 
 export function isEntryEmpty(entry: Pick<JournalEntry, 'answers' | 'notes'>): boolean {
   return PROMPT_KEYS.every((k) => !entry.answers[k].trim()) && !entry.notes.trim();
+}
+
+/** One part of an entry: an answer to a prompt, or the free notes. */
+export type EntryPart = PromptKey | 'notes';
+
+/**
+ * The first non-empty part of an entry in the given order, trimmed, or null
+ * when every part in the order is empty. Used to quote the user's own words
+ * back to them (Looking back, journey recaps).
+ */
+export function entryExcerpt(entry: Pick<JournalEntry, 'answers' | 'notes'>, order: readonly EntryPart[]): { part: EntryPart; text: string } | null {
+  for (const part of order) {
+    const text = (part === 'notes' ? entry.notes : entry.answers[part]).trim();
+    if (text) return { part, text };
+  }
+  return null;
 }
 
 export function entryPreview(entry: JournalEntry, maxLength = 160): string {
