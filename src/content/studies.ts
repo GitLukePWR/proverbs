@@ -150,7 +150,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Verses 6–8 are a short wisdom poem built on observing nature, a common technique in Proverbs and in ancient Near Eastern wisdom writing.',
     judgement:
-      'The ant is a picture of foresight, not a command never to rest. Tiredness, illness and hard seasons are not laziness. The "sluggard" is someone who could act and keeps choosing not to, and the proverb answers with small, steady steps, not shame.',
+      'The ant is a picture of foresight, not a command never to rest. Tiredness, illness and hard seasons are not laziness. The "sluggard" is someone who could act and keeps choosing not to, and the remedy the proverb offers is small, steady preparation.',
   },
   {
     id: 'prov-10-4',
@@ -418,7 +418,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one source of healthy joy you could make more room for this week?',
     },
     judgement:
-      'Do not use this to tell someone who is struggling to cheer up. A crushed spirit is not a choice or a failure of attitude, and laughter is not a treatment for illness. The proverb notices that joy and sorrow affect the whole person. It does not blame anyone for their sorrow.',
+      '"Good medicine" is a picture, not a prescription: joy helps, but it is no substitute for care when someone is unwell. A crushed spirit is not a choice or a failure of attitude, so this is not a verse to hand someone who is struggling. The proverb notices; it does not blame.',
   },
   {
     id: 'prov-18-13',
@@ -488,7 +488,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'Is there a decision ahead where you might be tempted to trade character for gain?',
     },
     judgement:
-      'A good name is not the same as being liked by everyone. Doing right can cost you favour with some people, and chasing approval for its own sake leads somewhere else. The proverb means the trust that character earns over time, not managing an image.',
+      'A good name is not the same as being liked by everyone. Doing right can cost you favour with some people, and chasing approval for its own sake bends your choices towards whoever is watching. The proverb means the trust that character earns over time, not managing an image.',
   },
   {
     id: 'prov-22-6',
@@ -524,7 +524,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one step you could take toward greater financial freedom this month?',
     },
     judgement:
-      'It does not say all borrowing is wrong. A mortgage or a loan for study can be a sensible choice. It describes the power a lender gains. If debt already feels overwhelming, free, independent debt advice can help you see your options.',
+      'It does not say all borrowing is wrong; borrowing can be a considered choice. It describes the power a lender gains, which is worth weighing before you borrow. If debt already feels overwhelming, it is worth seeking free, independent advice rather than facing it alone.',
   },
   {
     id: 'prov-25-11',
@@ -683,7 +683,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Proverbs 31:1–9 records advice that King Lemuel\'s mother gave him about ruling well. The closing quotation mark in verse 9 ends her words.',
     judgement:
-      'Speaking up for others works best alongside listening to them. Where people can speak for themselves, the task is often to make room for their voice rather than replace it. In context, "the mute" are people who cannot plead their own case, rather than a comment on anyone\'s speech.',
+      'Speaking for someone is not the same as speaking over them. Verse 9 ties the duty to judging fairly, so it serves their real case and needs, not a cause of your own carried in their name. Where people can speak for themselves, the task is often to make room for their voice.',
   },
   {
     id: 'prov-3-27',
@@ -701,7 +701,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is within your power to do for someone this week?',
     },
     judgement:
-      'The proverb has limits built in: "those to whom it is due" and "in the power of your hand". It does not ask you to meet every need you see, or to give what you do not have. It is about the good you already owe, or could easily do, and keep putting off.',
+      'This is not a call to meet every need you see, or to give what you do not have; read that way, it leads to guilt or burnout. Its focus is narrower and harder: the good you already owe, or could easily do, and keep putting off.',
   },
   {
     id: 'prov-13-11',
@@ -719,7 +719,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one small, steady habit you could begin that would compound over time?',
     },
     judgement:
-      'This describes a tendency, not a law. Some dishonest fortunes last a lifetime, and some honest savings are lost through no fault of their own. The proverb ranks two ways of gaining, rather than promising how each will turn out. And slow is not automatically honest: gradual gain can still be crooked.',
+      'Some dishonest fortunes last a lifetime, and some honest savings are lost through no fault of their own. The proverb describes how each way of gaining tends to turn out, not a guarantee. And slow is not automatically honest: gradual gain can still be crooked.',
   },
   {
     id: 'prov-19-2',
@@ -973,7 +973,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The same saying appears word for word in 16:25. Repeating it may be the book\'s way of underlining it.',
     judgement:
-      'This is not a reason to distrust every conviction or to freeze before decisions. Feeling unsure does not make a path wise either. The warning is against certainty that refuses to be tested. "Death" is the starkest picture of where a self-deceived path can end; many wrong turns can still be put right.',
+      'This is not a reason to distrust every conviction or to freeze before decisions. Feeling unsure does not make a path wise either. The warning is against certainty that refuses to be tested. Death is where the proverb says such a path ends; many wrong turns can still be put right before then.',
   },
   {
     id: 'prov-14-23',

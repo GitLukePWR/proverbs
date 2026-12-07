@@ -20,7 +20,7 @@ export function MeaningSection({ proverb, openBackground = false }: { proverb: P
             <Scale size={14} className="text-sage-deep" aria-hidden />
             <h3 className="eyebrow">Where it needs judgement</h3>
           </div>
-          <p className="mt-2 text-[0.95rem] leading-relaxed text-ink/85 text-pretty">{proverb.judgement}</p>
+          <p className="mt-2 text-[calc(0.95rem*var(--reading-scale,1))] leading-relaxed text-ink/85 text-pretty">{proverb.judgement}</p>
         </div>
       )}
       <p className="mt-3 text-xs text-faint">

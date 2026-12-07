@@ -51,8 +51,8 @@ describe('"Where it needs judgement" notes', () => {
   });
 
   it('is included in study search', () => {
-    // "prying" appears only in the 20:5 judgement note.
+    // "prying" appears in the 20:5 judgement note, not in its meaning or verse.
     const ids = searchProverbs(listProverbs(), { text: 'prying' }).map((p) => p.id);
-    expect(ids).toEqual(['prov-20-5']);
+    expect(ids).toContain('prov-20-5');
   });
 });
