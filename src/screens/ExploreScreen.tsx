@@ -1,4 +1,4 @@
-import { Bookmark, BookOpen, ChevronRight, CircleCheck, Grid3x3, Route, Search, Signpost, X } from 'lucide-react';
+import { Bookmark, BookOpen, ChevronRight, CircleCheck, Grid3x3, RotateCcw, Route, Search, Signpost, X } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { services } from '../app/services';
@@ -18,7 +18,9 @@ import { journeyProgress, reflectedProverbIds } from '../domain/journeys';
 import { parseReference } from '../domain/reference';
 import { searchProverbs, searchVerses } from '../domain/search';
 import type { TopicId } from '../domain/types';
-import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { practisedLevel } from '../domain/review';
+import { isKnownProverb, useReview } from '../hooks/useReview';
+import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 const isTopic = (v: string | null): v is TopicId => !!v && TOPICS.some((t) => t.id === v);
 
@@ -84,6 +86,7 @@ export function ExploreScreen() {
 function StudiesPanel() {
   const [params, setParams] = useSearchParams();
   const prefs = usePreferences();
+  const learning = useLearning();
   const q = params.get('q') ?? '';
   const topicParam = params.get('topic');
   const topic = isTopic(topicParam) ? topicParam : null;
@@ -111,6 +114,7 @@ function StudiesPanel() {
   return (
     <>
       {/* Always shown, above search, so typing never shifts the field. */}
+      <ReviewLink />
       <JourneysSection />
 
       <SearchField value={q} onChange={(v) => update({ q: v })} label="Search studies by reference or keyword" placeholder="Try “3:5”, “anger” or “friend”" />
@@ -166,7 +170,7 @@ function StudiesPanel() {
         <ul className="grid gap-3 md:grid-cols-2">
           {results.map((p) => (
             <li key={p.id}>
-              <ProverbListItem proverb={p} />
+              <ProverbListItem proverb={p} mastery={practisedLevel(learning.mastery, p.id)} />
             </li>
           ))}
         </ul>
@@ -192,6 +196,35 @@ function StudiesPanel() {
         </section>
       )}
     </>
+  );
+}
+
+/**
+ * The way into Review from Explore, with a one-line summary of your
+ * proverbs. Shown once anything has been practised.
+ */
+function ReviewLink() {
+  const learning = useLearning();
+  const { status } = useReview();
+  const learned = Object.values(learning.mastery).filter((s) => s.box > 0 && isKnownProverb(s.proverbId)).length;
+  if (learned === 0 && status.kind === 'empty') return null;
+  const due = status.kind === 'ready' ? `${status.count} to review` : status.kind === 'in-progress' ? 'Review under way' : 'Nothing due';
+  return (
+    <Link
+      to="/review"
+      className="mb-6 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40 md:px-5"
+    >
+      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+        <RotateCcw size={17} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-forest">Review · {due}</span>
+        <span className="block text-sm text-muted">
+          {learned} {learned === 1 ? 'proverb' : 'proverbs'} learned, and how well each is known
+        </span>
+      </span>
+      <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden />
+    </Link>
   );
 }
 
@@ -320,6 +353,7 @@ function WisdomPanel({ explored }: { explored: number }) {
 function SavedPanel({ onBrowse }: { onBrowse: () => void }) {
   const { list } = useBookmarks();
   const prefs = usePreferences();
+  const learning = useLearning();
   const toast = useToast();
   const saved = list.flatMap((b) => {
     const p = getProverb(b.proverbId, prefs.translationId);
@@ -352,6 +386,7 @@ function SavedPanel({ onBrowse }: { onBrowse: () => void }) {
           <li key={p.id}>
             <ProverbListItem
               proverb={p}
+              mastery={practisedLevel(learning.mastery, p.id)}
               trailing={
                 <button
                   type="button"

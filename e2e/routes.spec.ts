@@ -22,6 +22,7 @@ const ROUTES: { name: string; path: string }[] = [
   { name: 'proverb', path: '#/proverb/prov-15-1' },
   { name: 'wisdom', path: '#/wisdom/sc-unfair-criticism' },
   { name: 'journey', path: '#/journey/jr-words' },
+  { name: 'review', path: '#/review' },
   { name: 'settings', path: '#/settings' },
   { name: 'not found', path: '#/no-such-page' },
 ];

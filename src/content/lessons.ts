@@ -1,4 +1,4 @@
-import { buildLessonFrom, type ExerciseLibrary, type Lesson, type LessonRequest } from '../domain/exercises';
+import { buildLessonFrom, buildReviewFrom, type ExerciseLibrary, type Lesson, type LessonRequest, type ReviewRequest } from '../domain/exercises';
 import { confusableWith } from './confusableGists';
 import { listProverbs } from './library';
 import { originFor } from './origins';
@@ -26,4 +26,9 @@ export function lessonLibrary(): ExerciseLibrary {
 /** Build a lesson of 5–8 items for a proverb. Deterministic for the same request. */
 export function buildLesson(request: LessonRequest): Lesson {
   return buildLessonFrom(lessonLibrary(), request);
+}
+
+/** Build a review of one item per proverb (see `buildReviewFrom`). Deterministic for the same request. */
+export function buildReview(request: ReviewRequest): Lesson {
+  return buildReviewFrom(lessonLibrary(), request);
 }

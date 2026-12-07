@@ -64,6 +64,8 @@ interface Props {
   journey?: JourneyNudge | null;
   /** What tomorrow brings, shown once today is done (today only). */
   tomorrow?: TomorrowPreview | null;
+  /** A review to do, shown after the Done panel (today only). */
+  review?: ReactNode;
   translationId: TranslationId;
 }
 
@@ -152,6 +154,7 @@ export function DailySession(props: Props) {
         )}
 
         {step === 'done' && <DonePanel {...props} />}
+        {step === 'done' && props.review}
 
         {step !== 'done' && !(step === 'practise' && lessonOpen) && (
           <nav aria-label="Session" className="flex items-center justify-between gap-3 border-t border-line pt-5">

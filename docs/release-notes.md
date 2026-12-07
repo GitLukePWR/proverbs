@@ -1,5 +1,14 @@
 # Wize release notes
 
+## Review and mastery
+
+- **Review what you've learned.** Proverbs you've practised now come back for a quick review just as they start to fade: one short question each, in the same style as the daily lesson. Get one right and it comes back later, further apart; if it slips, it comes back tomorrow for another look.
+- **Find it on Today.** When something is due, a "3 to review" card appears after today's lesson and on the Done step. When nothing is due, it stays out of the way. There's also a Review page, reached from the card or from Explore.
+- **Up to five a day, free.** You can review up to five proverbs each day. If more are waiting, Wize says so calmly ("5 reviewed today. More will come round tomorrow.") and keeps them for the next day.
+- **See how well you know each proverb.** Every proverb now shows how well it has settled: New, Learning, Familiar, Growing, Strong or Mastered. You'll see it on each study page, on study cards in Explore and Saved, and in "Your proverbs" on the Review page.
+- **Pick up where you left off.** Reviews save as you answer, so closing or reloading the page carries on from the next question with the same set of proverbs.
+- The old "Remember this one?" card on Today has been replaced by the review. Your journal, saved proverbs and progress are untouched.
+
 ## Today's lesson
 
 - **Practise is now a short lesson.** Each day's proverb comes with five to eight quick exercises, one at a time: choose the line that sums it up, where it comes from in the Book of Proverbs, whether it really says something, fill in a missing word, match proverbs to their meanings, and a real-life scenario to finish. It takes about three minutes.

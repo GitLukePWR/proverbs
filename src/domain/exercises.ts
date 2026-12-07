@@ -574,6 +574,60 @@ export function buildLessonFrom(library: ExerciseLibrary, request: LessonRequest
   return { id: `lesson:${proverbId}:${difficulty}:${String(seed)}`, proverbId, difficulty, items };
 }
 
+/**
+ * A review: one item for each proverb, in the order given (the most in need
+ * of review first, so leaving early still covers the most important). The
+ * item type follows how well the proverb is known, chosen by seed among the
+ * types that suit it:
+ *
+ * | Box | Item types |
+ * | --- | --- |
+ * | 0–1 (learning, or just missed) | choose the line that captures it |
+ * | 2–3 | that, or fill the missing word |
+ * | 4–6 | fill the missing word, or which proverb says this? |
+ *
+ * One item a proverb means a right answer moves it up one box and a miss
+ * sends it back to box 1, exactly as the scheduler intends. Unknown and
+ * repeated proverbs are left out, so a review built after content changes
+ * still works. Pure and seeded: the same request always gives the same review.
+ */
+export interface ReviewRequest {
+  /** The review's id; it becomes the lesson id, so answers are recorded against it. */
+  id: string;
+  /** In order, each with its current box. */
+  proverbs: readonly { proverbId: string; box: number }[];
+  seed: number | string;
+  difficulty: Difficulty;
+}
+
+export function buildReviewFrom(library: ExerciseLibrary, request: ReviewRequest): Lesson {
+  const { id, seed, difficulty } = request;
+  if (!DIFFICULTIES.includes(difficulty)) throw new Error(`Unknown difficulty ${String(difficulty)}`);
+  const byId = new Map(library.studies.map((s) => [s.id, s]));
+  const random = seededRandom(hashText(`${String(seed)}|review|${difficulty}`));
+  const ctx: BuildContext = { library, difficulty, random, review: true };
+  const seen = new Set<string>();
+  const items: ExerciseItem[] = [];
+  for (const { proverbId, box } of request.proverbs) {
+    const study = byId.get(proverbId);
+    if (!study || seen.has(proverbId)) continue;
+    seen.add(proverbId);
+    const harder = random() < 0.5;
+    const item =
+      box <= 1
+        ? meaningItem(study, ctx)
+        : box <= 3
+          ? harder
+            ? completeItem(study, ctx)
+            : meaningItem(study, ctx)
+          : harder
+            ? reverseMeaningItem(study, ctx)
+            : completeItem(study, ctx);
+    items.push({ ...item, phase: 'recall' });
+  }
+  return { id, proverbId: items[0]?.proverbId ?? '', difficulty, items };
+}
+
 /* ------------------------------------------------------------------ */
 /* Grading                                                             */
 /* ------------------------------------------------------------------ */

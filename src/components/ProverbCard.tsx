@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { getTranslation } from '../content/translations';
 import type { Proverb } from '../domain/types';
 import { BookmarkButton } from './BookmarkButton';
@@ -8,9 +9,11 @@ interface Props {
   /** Small label above the reference, e.g. the formatted date. */
   label?: string;
   headingLevel?: 'h1' | 'h2';
+  /** A quiet line under the reference, such as how well it is known. */
+  meta?: ReactNode;
 }
 
-export function ProverbCard({ proverb, label, headingLevel = 'h2' }: Props) {
+export function ProverbCard({ proverb, label, headingLevel = 'h2', meta }: Props) {
   const translation = getTranslation(proverb.translationId);
   const Heading = headingLevel;
   const showVerseNumbers = proverb.verses.length > 1;
@@ -23,6 +26,7 @@ export function ProverbCard({ proverb, label, headingLevel = 'h2' }: Props) {
           <Heading id={`ref-${proverb.id}`} className="font-serif text-xl font-medium tracking-[-0.01em] text-forest md:text-2xl">
             {proverb.reference}
           </Heading>
+          {meta && <div className="mt-2">{meta}</div>}
         </div>
         <div className="-mr-2 -mt-1 flex items-center">
           <BookmarkButton proverbId={proverb.id} reference={proverb.reference} />

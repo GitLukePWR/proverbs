@@ -97,6 +97,7 @@ export function DataSettings() {
       try {
         services.learning.clear();
         learningCleared = true;
+        clearReviewSession();
       } catch {
         // The journal is already gone; say plainly that progress was kept.
       }
@@ -257,6 +258,7 @@ function LearningRecordSettings() {
   const clear = () => {
     try {
       services.learning.clear();
+      clearReviewSession();
       setConfirming(false);
       toast('Learning progress cleared');
     } catch {
@@ -408,4 +410,13 @@ function StorageProtection() {
       </button>
     </div>
   );
+}
+
+/** A review session holds no progress of its own; once its answers are cleared, it goes too. */
+function clearReviewSession() {
+  try {
+    services.review.clear();
+  } catch {
+    // Harmless: with its answers cleared, the session is simply chosen afresh.
+  }
 }

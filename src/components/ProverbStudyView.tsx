@@ -20,6 +20,8 @@ interface Props {
   prefill?: JournalPrefill | null;
   /** The proverb reference is the page's h1 when nothing else is. */
   cardHeading?: 'h1' | 'h2';
+  /** Shown under the proverb's reference (how well it is known). */
+  cardMeta?: ReactNode;
   /** id for the journal section, so shortcuts can jump to it. */
   journalAnchorId?: string;
   /** Shown after the journal, e.g. the next step of a journey. */
@@ -32,7 +34,7 @@ interface Props {
  * practice → activity (Wisdom in Action) → journal. Wide screens get more
  * whitespace rather than wider lines.
  */
-export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, intro, activity, prefill, cardHeading = 'h2', journalAnchorId, footer }: Props) {
+export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, intro, activity, prefill, cardHeading = 'h2', cardMeta, journalAnchorId, footer }: Props) {
   const entries = useJournalEntries();
   const history = entries.filter((e) => e.proverbId === proverb.id && e.id !== entry?.id && !isEntryEmpty(e));
 
@@ -40,7 +42,7 @@ export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, 
     <div className="animate-rise mx-auto max-w-[44rem]">
       {intro}
       <div className="space-y-6 md:space-y-8">
-        <ProverbCard proverb={proverb} label={label} headingLevel={cardHeading} />
+        <ProverbCard proverb={proverb} label={label} headingLevel={cardHeading} meta={cardMeta} />
         <MeaningSection proverb={proverb} />
         <PracticeSection proverb={proverb} />
         <TopicLinks proverb={proverb} />

@@ -1,9 +1,15 @@
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { topicLabel } from '../content/topics';
+import type { MasteryLevel } from '../domain/learning';
 import type { Proverb } from '../domain/types';
+import { MasteryIndicator } from './MasteryIndicator';
 
-export function ProverbListItem({ proverb, trailing }: { proverb: Proverb; trailing?: React.ReactNode }) {
+/**
+ * A study in a list. `mastery` shows how well it is known (only pass it for
+ * proverbs the learner has practised, so a list isn't a wall of "New").
+ */
+export function ProverbListItem({ proverb, trailing, mastery }: { proverb: Proverb; trailing?: React.ReactNode; mastery?: MasteryLevel }) {
   return (
     <div className="card group flex items-stretch transition-colors hover:border-line-strong">
       <Link to={`/proverb/${proverb.id}`} className="flex min-w-0 flex-1 items-start gap-4 rounded-2xl px-5 py-4 md:px-6">
@@ -13,6 +19,7 @@ export function ProverbListItem({ proverb, trailing }: { proverb: Proverb; trail
             <span className="text-xs text-faint">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
           </div>
           <p className="mt-1.5 line-clamp-2 font-serif text-[1.02rem] leading-relaxed text-ink/85">{proverb.text}</p>
+          {mastery !== undefined && <MasteryIndicator level={mastery} className="mt-2.5" />}
         </div>
         <ChevronRight size={18} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
       </Link>
