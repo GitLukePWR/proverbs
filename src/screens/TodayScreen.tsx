@@ -19,11 +19,12 @@ import { isEntryEmpty } from '../domain/journal';
 import { journeyNudge } from '../domain/journeys';
 import { pickReview } from '../domain/review';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
+import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
-import type { TopicId } from '../domain/types';
+import type { DateKey, JournalEntry, TopicId, TranslationId } from '../domain/types';
 
 interface ViewPatch {
   step?: SessionStep;
@@ -260,6 +261,7 @@ export function TodayScreen() {
         onShowFull={() => setView({ full: true })}
         intention={checkIn}
         journey={step === 'done' && reflected ? journeyNudge(JOURNEYS, entries, proverb.id, prefs.focusTopics) : null}
+        tomorrow={isToday && step === 'done' && reflected ? tomorrowPreviewFor(today, prefs.focusTopics, entries, prefs.translationId) : null}
         translationId={prefs.translationId}
         onFollowUp={() => {
           if (checkIn) setPrefill({ key: 'notes', text: followUpStarter(checkIn.dayName), nonce: Date.now(), editorKey });
@@ -281,6 +283,12 @@ export function TodayScreen() {
       intro={intro}
     />
   );
+}
+
+/** What tomorrow brings, for the Done panel (see tomorrowPreview). */
+function tomorrowPreviewFor(today: DateKey, focusTopics: readonly TopicId[], entries: readonly JournalEntry[], translationId: TranslationId) {
+  const tomorrowStudy = getProverb(getDailyProverbId(addDays(today, 1), focusTopics), translationId);
+  return tomorrowStudy ? tomorrowPreview({ today, tomorrowStudy, focusTopics, entries }) : null;
 }
 
 /** Jump link to a section further down the page, showing whether it's done. */
