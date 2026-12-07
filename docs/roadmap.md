@@ -162,5 +162,7 @@ Two honest caveats:
 
 | Slice | Status |
 | --- | --- |
-| S1. Quality gates | done in this branch (`feat/s1-quality-gates`). Font scaling at 200% (part of X6) is left to S13 as planned. |
-| S2–S14 | approved, not started |
+| S1. Quality gates | done in `feat/s1-quality-gates`. Font scaling at 200% (part of X6) is left to S13 as planned. |
+| S3. Exercise content | done in `feat/s3-exercise-content` (PR #21) |
+| S2. Learning data model | done in this branch (`feat/s2-learning-model`). Nothing writes attempts yet: lessons (S4/S5) and review (S6) will. The existing recall card still does not record answers, as S6 replaces it. |
+| S4–S14 | approved, not started |

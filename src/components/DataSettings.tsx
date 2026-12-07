@@ -1,19 +1,21 @@
-import { Download, FileUp, ShieldCheck, ShieldAlert, Trash2 } from 'lucide-react';
+import { Download, FileUp, RotateCcw, ShieldCheck, ShieldAlert, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { services } from '../app/services';
 import { formatDateTime, toDateKey } from '../domain/dates';
 import { entriesToMarkdown, isEntryEmpty } from '../domain/journal';
-import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { hasLearningProgress } from '../domain/learning';
+import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { downloadFile } from '../platform/download';
 import { getPersistenceState, requestPersistence, type PersistenceState } from '../platform/persistence';
-import { applyRestore, createBackup, isEmptyPlan, MAX_BACKUP_BYTES, parseBackup, planRestore, type RestorePlan } from '../storage/backup';
+import { applyRestore, createBackup, isEmptyPlan, MAX_BACKUP_BYTES, parseBackup, type ParsedBackup, planRestore, type RestorePlan } from '../storage/backup';
+import { NewerVersionError } from '../storage/repository';
 import { useToast } from './Toast';
 
 type RestoreState =
   | { step: 'idle' }
   | { step: 'reading' }
   | { step: 'error'; message: string }
-  | { step: 'preview'; fileName: string; exportedAt: string | null; plan: RestorePlan };
+  | { step: 'preview'; fileName: string; backup: ParsedBackup; plan: RestorePlan };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -23,15 +25,18 @@ export function DataSettings() {
   const { list: bookmarks } = useBookmarks();
   const preferences = usePreferences();
   const progress = useScenarioProgress();
+  const learning = useLearning();
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [restore, setRestore] = useState<RestoreState>({ step: 'idle' });
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [alsoClearLearning, setAlsoClearLearning] = useState(false);
   const written = entries.filter((e) => !isEntryEmpty(e));
-  const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0;
+  const hasLearning = hasLearningProgress(learning);
+  const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0 && !hasLearning;
 
   const downloadBackup = () => {
-    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress) });
+    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning });
     downloadFile(`wize-backup-${toDateKey(new Date())}.json`, json, 'application/json');
     toast(`Backup downloaded: ${plural(written.length, 'entry', 'entries')}`);
   };
@@ -56,40 +61,59 @@ export function DataSettings() {
         setRestore({ step: 'error', message: result.error });
         return;
       }
-      const plan = planRestore(
-        {
-          journal: services.journal.repository.getSnapshot(),
-          bookmarks: services.bookmarks.repository.getSnapshot(),
-          preferences: services.preferences.repository.getSnapshot(),
-          scenarioProgress: services.scenarioProgress.repository.getSnapshot(),
-        },
-        result.backup,
-      );
-      setRestore({ step: 'preview', fileName: file.name, exportedAt: result.backup.exportedAt, plan });
+      setRestore({ step: 'preview', fileName: file.name, backup: result.backup, plan: planAgainstStored(result.backup) });
     } catch {
       setRestore({ step: 'error', message: 'This file couldn’t be read. Try choosing it again.' });
     }
   };
 
-  const confirmRestore = (plan: RestorePlan) => {
+  const confirmRestore = (backup: ParsedBackup) => {
     try {
+      // Plan again from what is stored now: anything written since the preview (in this tab or another) is kept.
+      const plan = planAgainstStored(backup);
       applyRestore(services, plan);
-      const { entriesAdded, entriesUpdated } = plan.summary;
-      toast(`Backup restored: ${plural(entriesAdded, 'new entry', 'new entries')}${entriesUpdated ? `, ${entriesUpdated} updated` : ''}`);
+      toast(restoredMessage(plan));
       setRestore({ step: 'idle' });
-    } catch {
-      setRestore({ step: 'error', message: 'Nothing was restored: this browser’s storage is full or unavailable. Your existing data is unchanged.' });
+    } catch (error) {
+      setRestore({
+        step: 'error',
+        message:
+          error instanceof NewerVersionError
+            ? 'Nothing was restored: your learning progress was saved by a newer version of Wize. Reload the page to update, then try again.'
+            : 'Nothing was restored: this browser’s storage is full or unavailable. Your existing data is unchanged.',
+      });
     }
   };
 
   const deleteAll = () => {
     try {
       services.journal.clear();
-      setConfirmDelete(false);
-      toast('All journal entries deleted');
     } catch {
       toast('Could not delete — browser storage is unavailable');
+      return;
     }
+    let learningCleared = false;
+    if (alsoClearLearning) {
+      try {
+        services.learning.clear();
+        learningCleared = true;
+      } catch {
+        // The journal is already gone; say plainly that progress was kept.
+      }
+    }
+    closeDelete();
+    toast(
+      !alsoClearLearning
+        ? 'All journal entries deleted'
+        : learningCleared
+          ? 'All journal entries and learning progress deleted'
+          : 'Journal entries deleted. Learning progress couldn’t be cleared.',
+    );
+  };
+
+  const closeDelete = () => {
+    setConfirmDelete(false);
+    setAlsoClearLearning(false);
   };
 
   return (
@@ -119,7 +143,7 @@ export function DataSettings() {
         <input ref={fileInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden onChange={onFileChosen} />
       </div>
       <p className="text-xs">
-        A backup holds your journal, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
+        A backup holds your journal, learning progress, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
         device. Markdown is easy to read or print, but can’t be restored.
       </p>
 
@@ -139,12 +163,14 @@ export function DataSettings() {
       {restore.step === 'preview' && (
         <RestorePreview
           fileName={restore.fileName}
-          exportedAt={restore.exportedAt}
+          exportedAt={restore.backup.exportedAt}
           plan={restore.plan}
           onCancel={() => setRestore({ step: 'idle' })}
-          onConfirm={() => confirmRestore(restore.plan)}
+          onConfirm={() => confirmRestore(restore.backup)}
         />
       )}
+
+      <LearningRecordSettings />
 
       <div className="border-t border-line pt-4">
         {confirmDelete ? (
@@ -152,12 +178,26 @@ export function DataSettings() {
             <p id="delete-all" className="text-ink">
               Permanently delete all {written.length} journal entries from this device? Consider downloading a backup first. This can’t be undone.
             </p>
+            {hasLearning && (
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
+                  checked={alsoClearLearning}
+                  onChange={(e) => setAlsoClearLearning(e.target.checked)}
+                />
+                <span>
+                  Also clear my learning progress
+                  <span className="block text-xs text-muted">Leave this unticked to keep what you’ve learned and when each proverb comes back for review.</span>
+                </span>
+              </label>
+            )}
             <div className="flex gap-2">
-              <button type="button" className="btn-quiet" onClick={() => setConfirmDelete(false)} autoFocus>
+              <button type="button" className="btn-quiet" onClick={closeDelete} autoFocus>
                 Cancel
               </button>
               <button type="button" className="btn-danger" onClick={deleteAll}>
-                Delete everything
+                Delete entries
               </button>
             </div>
           </div>
@@ -173,6 +213,97 @@ export function DataSettings() {
         )}
       </div>
     </>
+  );
+}
+
+/** Merge a backup into what is stored right now (re-read, in case another tab wrote since). */
+function planAgainstStored(backup: ParsedBackup): RestorePlan {
+  return planRestore(
+    {
+      journal: services.journal.repository.sync(),
+      bookmarks: services.bookmarks.repository.sync(),
+      preferences: services.preferences.repository.sync(),
+      scenarioProgress: services.scenarioProgress.repository.sync(),
+      learning: services.learning.repository.sync(),
+    },
+    backup,
+    toDateKey(new Date()),
+  );
+}
+
+/** The toast after a restore: journal changes first, then learning, else a plain confirmation. */
+function restoredMessage({ summary: s }: RestorePlan): string {
+  const parts: string[] = [];
+  if (s.entriesAdded > 0) parts.push(plural(s.entriesAdded, 'new entry', 'new entries'));
+  if (s.entriesUpdated > 0) parts.push(`${plural(s.entriesUpdated, 'entry', 'entries')} updated`);
+  const learned = s.learningAdded + s.learningUpdated;
+  if (learned > 0) parts.push(`learning progress for ${plural(learned, 'proverb', 'proverbs')}`);
+  else if (s.attemptsAdded > 0) parts.push(plural(s.attemptsAdded, 'past answer', 'past answers'));
+  return parts.length ? `Backup restored: ${parts.join(', ')}` : 'Backup restored';
+}
+
+/** One plain line about the learning record, and a separate, confirmed way to clear it. */
+function LearningRecordSettings() {
+  const learning = useLearning();
+  const toast = useToast();
+  const [confirming, setConfirming] = useState(false);
+  const titleId = useId();
+  const proverbs = Object.keys(learning.mastery).length;
+  const answers = learning.attempts.length;
+  const empty = !hasLearningProgress(learning);
+  // Saved by a newer version of Wize: shown as read-only until the page reloads into that version.
+  const newer = services.learning.repository.readStatus === 'newer';
+
+  const clear = () => {
+    try {
+      services.learning.clear();
+      setConfirming(false);
+      toast('Learning progress cleared');
+    } catch {
+      toast('Could not clear — browser storage is unavailable');
+    }
+  };
+
+  return (
+    <div className="space-y-3 border-t border-line pt-4">
+      <p>
+        {newer ? (
+          'Your learning progress was saved by a newer version of Wize, so it can’t be shown here. Reload the page to update Wize; nothing has been changed.'
+        ) : empty ? (
+          'Your learning record is empty. It fills in as you practise.'
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">{plural(proverbs, 'proverb', 'proverbs')}</strong> in your learning record
+            {answers > 0 && <>, from {plural(answers, 'answer', 'answers')}</>}.
+          </>
+        )}
+      </p>
+      {confirming ? (
+        <div role="alertdialog" aria-labelledby={titleId} className="space-y-3">
+          <p id={titleId} className="text-ink">
+            Clear your learning progress on this device? Every proverb starts again as new. Your journal, saved proverbs and Wisdom in Action
+            choices stay as they are. This can’t be undone.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-quiet" onClick={() => setConfirming(false)} autoFocus>
+              Cancel
+            </button>
+            <button type="button" className="btn-danger" onClick={clear}>
+              Clear progress
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
+          onClick={() => setConfirming(true)}
+          disabled={empty || newer}
+        >
+          <RotateCcw size={15} aria-hidden /> Clear learning progress
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -197,6 +328,9 @@ function RestorePreview({
     s.entriesUpdated > 0 && `${plural(s.entriesUpdated, 'entry', 'entries')} replaced by a more recently edited version`,
     s.bookmarksAdded > 0 && plural(s.bookmarksAdded, 'saved proverb', 'saved proverbs'),
     s.scenariosAdded + s.scenariosUpdated > 0 && plural(s.scenariosAdded + s.scenariosUpdated, 'Wisdom in Action choice', 'Wisdom in Action choices'),
+    s.learningAdded > 0 && `${plural(s.learningAdded, 'proverb', 'proverbs')} added to your learning record`,
+    s.learningUpdated > 0 && `More recent learning progress for ${plural(s.learningUpdated, 'proverb', 'proverbs')}`,
+    s.attemptsAdded > 0 && `${plural(s.attemptsAdded, 'answer', 'answers')} from past practice`,
     s.preferencesChanged && 'Your appearance, text size and translation settings from the backup',
   ].filter((line): line is string => !!line);
 

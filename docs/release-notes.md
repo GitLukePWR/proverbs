@@ -1,5 +1,18 @@
 # Wize release notes
 
+## Your progress is kept
+
+- Wize now keeps a private record of what you've learned, ready for the short lessons and reviews that are coming soon. It remembers which proverbs you've practised, how well each one has stuck, and when it's worth bringing back.
+- Nothing you've already done is lost. Every proverb you've reflected on, and every Wisdom in Action scenario you've explored, is carried into the record, and comes back for review on the same kind of schedule as before.
+- Your learning progress is now included in backups, so it moves with you to a new browser or device. Older backups still restore as before.
+- Settings › Your data shows how many proverbs are in your learning record, and has a separate **Clear learning progress** that never touches your journal. When you delete all journal entries, you can choose whether to clear your learning progress too; it's kept unless you tick the box.
+
+## Groundwork for lessons
+
+- Behind the scenes: every study now has a one-line summary of what the proverb means, and a key word from the verse with a few look-alike alternatives. You will meet these in short lessons that are coming soon: choosing the line that best captures a proverb, matching proverbs to their meanings, and filling in a missing word.
+- Wize also now knows where each proverb sits in the Book of Proverbs, from the opening chapters of a parent's teaching to the words of Agur and King Lemuel and the closing poem. Lessons will use this to show where a saying comes from, with a short question about each part of the book.
+- Nothing changes on screen yet, and your journal, saved proverbs and settings are untouched.
+
 ## Quality and updates (S1)
 
 - **Updates arrive straight away.** When a new version of Wize has downloaded in the background, a small note says "A new version of Wize is ready", with a Refresh button. Nothing reloads on its own, so you never lose your place mid-sentence. The note stays until you choose, even if another message appears for a moment, and choosing Refresh in one tab brings any other open Wize tabs up to date too. Before, a new version only appeared on your second visit.

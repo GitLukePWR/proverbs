@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
 import { createEntry } from '../domain/journal';
 import type { JournalEntry, ScenarioProgress } from '../domain/types';
-import { applyRestore, createBackup, isEmptyPlan, parseBackup, planRestore, type ParsedBackup } from './backup';
-import { createBookmarkStore } from './bookmarkStore';
-import { createJournalStore } from './journalStore';
+import { applyRestore, BACKUP_VERSION, createBackup, isEmptyPlan, parseBackup, planRestore, type ParsedBackup } from './backup';
+import { bookmarksSpec, createBookmarkStore } from './bookmarkStore';
+import { isObject } from './document';
+import { createJournalStore, journalSpec } from './journalStore';
+import { createLearningStore } from './learningStore';
+import { type Attempt, emptyLearningRecord, type LearningRecord, type MasteryState } from '../domain/learning';
 import { createMemoryStore, type KeyValueStore } from './kv';
-import { createPreferencesStore, DEFAULT_PREFERENCES } from './preferencesStore';
-import { createScenarioProgressStore } from './scenarioProgressStore';
+import { createPreferencesStore, DEFAULT_PREFERENCES, preferencesSpec } from './preferencesStore';
+import { createScenarioProgressStore, scenarioProgressSpec } from './scenarioProgressStore';
 
 const proverb = getProverb('prov-15-1')!;
 const at = (iso: string) => new Date(iso);
@@ -31,7 +34,11 @@ const storesFor = (kv: KeyValueStore) => ({
   bookmarks: createBookmarkStore(kv),
   preferences: createPreferencesStore(kv),
   scenarioProgress: createScenarioProgressStore(kv),
+  learning: createLearningStore(kv),
 });
+
+const TODAY = '2026-11-10';
+const AT_ISO = '2026-11-01T09:00:00.000Z';
 
 const parsed = (text: string): ParsedBackup => {
   const result = parseBackup(text);
@@ -49,6 +56,7 @@ describe('backup format', () => {
         bookmarks: [{ proverbId: 'prov-3-5-6', createdAt: '2026-10-01T00:00:00.000Z' }],
         preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' },
         scenarioProgress: [progress('sc-one')],
+        learning: null,
       },
       at('2026-11-02T00:00:00Z'),
     );
@@ -92,7 +100,7 @@ describe('backup format', () => {
   });
 
   it('rejects backups from a newer version with an explanation', () => {
-    const result = parseBackup(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 2, journal: [] }));
+    const result = parseBackup(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: BACKUP_VERSION + 1, journal: [] }));
     expect(result).toEqual({ ok: false, error: expect.stringContaining('newer version') });
   });
 });
@@ -112,6 +120,7 @@ describe('restore planning', () => {
         bookmarks: [{ proverbId: 'prov-1-7', createdAt: '2026-11-02T00:00:00.000Z' }],
         preferences: DEFAULT_PREFERENCES,
         scenarioProgress: { 'sc-a': progress('sc-a', '2026-11-05T00:00:00.000Z') },
+        learning: emptyLearningRecord(),
       },
       {
         kind: 'wize-backup',
@@ -124,7 +133,9 @@ describe('restore planning', () => {
         ],
         preferences: null,
         scenarioProgress: [progress('sc-a', '2026-11-01T00:00:00.000Z'), progress('sc-b')],
+        learning: null,
       },
+      TODAY,
     );
 
     expect(plan.journal[onlyHere.id]).toEqual(onlyHere);
@@ -145,6 +156,10 @@ describe('restore planning', () => {
       bookmarksAdded: 1,
       scenariosAdded: 1,
       scenariosUpdated: 0,
+      // A backup without a learning record: what it brings in is seeded (all three records are on prov-15-1).
+      learningAdded: 1,
+      learningUpdated: 0,
+      attemptsAdded: 0,
       preferencesChanged: false,
       skippedEntries: 0,
     });
@@ -152,40 +167,41 @@ describe('restore planning', () => {
   });
 
   it('only counts settings that differ from this device', () => {
-    const current = { journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {} };
-    const base = { kind: 'wize-backup' as const, exportedAt: null, skippedEntries: 0, journal: [], bookmarks: [], scenarioProgress: [] };
-    const same = planRestore(current, { ...base, preferences: { ...DEFAULT_PREFERENCES } });
+    const current = { journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord() };
+    const base = { kind: 'wize-backup' as const, exportedAt: null, skippedEntries: 0, journal: [], bookmarks: [], scenarioProgress: [], learning: null };
+    const same = planRestore(current, { ...base, preferences: { ...DEFAULT_PREFERENCES } }, TODAY);
     expect(same.preferences).toBeNull();
     expect(isEmptyPlan(same)).toBe(true);
-    const different = planRestore(current, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } });
+    const different = planRestore(current, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } }, TODAY);
     expect(different.preferences?.theme).toBe('dark');
     expect(different.summary.preferencesChanged).toBe(true);
     // Focus topics compare by value, not by identity.
     const withFocus = { ...current, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['money' as const, 'work' as const] } };
-    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['money', 'work'] } }).preferences).toBeNull();
-    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['work', 'money'] } }).preferences).toBeNull();
-    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['work'] } }).summary.preferencesChanged).toBe(true);
+    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['money', 'work'] } }, TODAY).preferences).toBeNull();
+    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['work', 'money'] } }, TODAY).preferences).toBeNull();
+    expect(planRestore(withFocus, { ...base, preferences: { ...DEFAULT_PREFERENCES, focusTopics: ['work'] } }, TODAY).summary.preferencesChanged).toBe(true);
   });
 
   it('never reopens a closed welcome, and does not count the welcome flag as a settings change', () => {
-    const base = { kind: 'wize-backup' as const, exportedAt: null, skippedEntries: 0, journal: [], bookmarks: [], scenarioProgress: [] };
-    const dismissed = { journal: {}, bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, welcomeDismissed: true }, scenarioProgress: {} };
+    const base = { kind: 'wize-backup' as const, exportedAt: null, skippedEntries: 0, journal: [], bookmarks: [], scenarioProgress: [], learning: null };
+    const dismissed = { journal: {}, bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, welcomeDismissed: true }, scenarioProgress: {}, learning: emptyLearningRecord() };
     // An older backup has no flag, so it parses as not dismissed.
-    const older = planRestore(dismissed, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } });
+    const older = planRestore(dismissed, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } }, TODAY);
     expect(older.preferences).toMatchObject({ theme: 'dark', welcomeDismissed: true });
-    const onlyFlag = planRestore(dismissed, { ...base, preferences: { ...DEFAULT_PREFERENCES } });
+    const onlyFlag = planRestore(dismissed, { ...base, preferences: { ...DEFAULT_PREFERENCES } }, TODAY);
     expect(onlyFlag.summary.preferencesChanged).toBe(false);
     expect(isEmptyPlan(onlyFlag)).toBe(true);
-    const fresh = { journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {} };
-    const fromDismissed = planRestore(fresh, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'light', welcomeDismissed: true } });
+    const fresh = { journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord() };
+    const fromDismissed = planRestore(fresh, { ...base, preferences: { ...DEFAULT_PREFERENCES, theme: 'light', welcomeDismissed: true } }, TODAY);
     expect(fromDismissed.preferences?.welcomeDismissed).toBe(true);
   });
 
   it('recognises a backup that changes nothing', () => {
     const e = entry({ act: 'same' });
     const plan = planRestore(
-      { journal: { [e.id]: e }, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {} },
-      { kind: 'journal-export', exportedAt: null, skippedEntries: 0, journal: [e], bookmarks: [], preferences: null, scenarioProgress: [] },
+      { journal: { [e.id]: e }, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord() },
+      { kind: 'journal-export', exportedAt: null, skippedEntries: 0, journal: [e], bookmarks: [], preferences: null, scenarioProgress: [], learning: null },
+      TODAY,
     );
     expect(isEmptyPlan(plan)).toBe(true);
     expect(plan.summary.entriesUnchanged).toBe(1);
@@ -206,6 +222,7 @@ describe('applying a restore', () => {
       bookmarks: source.bookmarks.repository.getSnapshot(),
       preferences: source.preferences.repository.getSnapshot(),
       scenarioProgress: Object.values(source.scenarioProgress.repository.getSnapshot()),
+      learning: source.learning.repository.getSnapshot(),
     });
 
     const kv = createMemoryStore();
@@ -219,8 +236,10 @@ describe('applying a restore', () => {
         bookmarks: target.bookmarks.repository.getSnapshot(),
         preferences: target.preferences.repository.getSnapshot(),
         scenarioProgress: target.scenarioProgress.repository.getSnapshot(),
+        learning: target.learning.repository.getSnapshot(),
       },
       parsed(file),
+      TODAY,
     );
     applyRestore(target, plan);
 
@@ -248,7 +267,7 @@ describe('applying a restore', () => {
 
     const incoming = entry({ act: 'new' });
     const plan = planRestore(
-      { journal: stores.journal.repository.getSnapshot(), bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {} },
+      { journal: stores.journal.repository.getSnapshot(), bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord() },
       {
         kind: 'wize-backup',
         exportedAt: null,
@@ -257,12 +276,190 @@ describe('applying a restore', () => {
         bookmarks: [{ proverbId: 'prov-1-7', createdAt: '2026-11-01T00:00:00.000Z' }],
         preferences: null,
         scenarioProgress: [],
+        learning: null,
       },
+      TODAY,
     );
 
     failOn = stores.bookmarks.repository.key;
     expect(() => applyRestore(stores, plan)).toThrow('QuotaExceededError');
     expect(Object.keys(storesFor(base).journal.repository.getSnapshot())).toEqual([before.id]);
     expect(stores.journal.get(incoming.id)).toBeUndefined();
+  });
+});
+
+describe('learning in backups', () => {
+  const mastery = (proverbId: string, box: MasteryState['box'], updatedAt: string, seeded = false): MasteryState => ({
+    proverbId,
+    box,
+    due: '2026-11-12',
+    lastPractisedOn: '2026-11-01',
+    correctCount: box,
+    missedCount: 0,
+    updatedAt,
+    ...(seeded ? { seeded: true as const } : {}),
+  });
+  const attempt = (id: string, answeredAt: string): Attempt => ({ id, proverbId: 'prov-15-1', kind: 'meaning', correct: true, answeredAt, dateKey: answeredAt.slice(0, 10) });
+  const current = (learning: LearningRecord, journal: JournalEntry[] = []) => ({
+    journal: Object.fromEntries(journal.map((e) => [e.id, e])),
+    bookmarks: [],
+    preferences: DEFAULT_PREFERENCES,
+    scenarioProgress: {},
+    learning,
+  });
+  const v2 = (learning: unknown, journal: unknown[] = []) => JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal, learning });
+
+  it('adds the learning record as an optional field, leaving out the device-only seed marker', () => {
+    const learning: LearningRecord = { attempts: [attempt('a1', '2026-11-01T09:00:00.000Z')], mastery: { 'prov-15-1': mastery('prov-15-1', 2, AT_ISO) }, seed: { at: AT_ISO, proverbs: 1 } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning }));
+    expect(raw.version).toBe(1);
+    expect(raw.learning).toEqual({ attempts: learning.attempts, mastery: learning.mastery });
+    expect(parsed(JSON.stringify(raw)).learning).toEqual({ ...learning, seed: null });
+  });
+
+  it('reads a backup made before the learning record as having none', () => {
+    const backup = parsed(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [] }));
+    expect(backup.learning).toBeNull();
+    expect(parsed(JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [], learning: 'junk' })).learning).toBeNull();
+  });
+
+  it('a backup with learning still restores in an older install of Wize', () => {
+    // The checks the backup parser made before the learning record existed (S1), unchanged.
+    const olderParse = (text: string) => {
+      const raw: unknown = JSON.parse(text);
+      if (!isObject(raw) || raw.app !== 'wize' || raw.kind !== 'wize-backup') return null;
+      const version = typeof raw.version === 'number' ? raw.version : NaN;
+      if (!(version >= 1) || version > 1) return null;
+      return {
+        journal: Object.values(journalSpec.sanitize(Array.isArray(raw.journal) ? raw.journal : [])),
+        bookmarks: bookmarksSpec.sanitize(raw.bookmarks),
+        preferences: isObject(raw.preferences) ? preferencesSpec.sanitize(raw.preferences) : null,
+        scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
+      };
+    };
+    const e = entry({ reflect: 'made on the new version' });
+    const learning: LearningRecord = { attempts: [attempt('a1', AT_ISO)], mastery: { 'prov-15-1': mastery('prov-15-1', 2, AT_ISO) }, seed: null };
+    const file = createBackup({
+      journal: [e],
+      bookmarks: [{ proverbId: 'prov-3-5-6', createdAt: AT_ISO }],
+      preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' },
+      scenarioProgress: [progress('sc-one')],
+      learning,
+    });
+    const old = olderParse(file);
+    expect(old).not.toBeNull();
+    expect(old?.journal).toEqual([e]);
+    expect(old?.bookmarks).toHaveLength(1);
+    expect(old?.preferences?.theme).toBe('dark');
+    expect(old?.scenarioProgress).toHaveLength(1);
+  });
+
+  it('sanitises the learning record in the file', () => {
+    const backup = parsed(v2({ attempts: [attempt('ok', AT_ISO), { id: 'bad' }], mastery: { good: mastery('good', 2, AT_ISO), bad: { box: 9 } } }));
+    expect(backup.learning?.attempts.map((a) => a.id)).toEqual(['ok']);
+    expect(Object.keys(backup.learning?.mastery ?? {})).toEqual(['good']);
+  });
+
+  it('merges mastery (newer wins, real answers beat a seed) and attempts (union), and counts the changes', () => {
+    const here: LearningRecord = {
+      attempts: [attempt('a1', '2026-11-01T09:00:00.000Z')],
+      mastery: {
+        newerHere: mastery('newerHere', 4, '2026-11-05T00:00:00.000Z'),
+        newerThere: mastery('newerThere', 1, '2026-11-01T00:00:00.000Z'),
+        seededHere: mastery('seededHere', 1, '2026-11-09T00:00:00.000Z', true),
+      },
+      seed: { at: AT_ISO, proverbs: 1 },
+    };
+    const backup = parsed(
+      v2({
+        attempts: [attempt('a1', '2026-11-01T09:00:00.000Z'), attempt('a2', '2026-11-02T09:00:00.000Z'), attempt('a3', '2026-11-03T09:00:00.000Z')],
+        mastery: {
+          newerHere: mastery('newerHere', 2, '2026-11-02T00:00:00.000Z'),
+          newerThere: mastery('newerThere', 5, '2026-11-04T00:00:00.000Z'),
+          seededHere: mastery('seededHere', 3, '2026-11-02T00:00:00.000Z'),
+          onlyThere: mastery('onlyThere', 2, '2026-11-02T00:00:00.000Z'),
+        },
+      }),
+    );
+    const plan = planRestore(current(here), backup, TODAY);
+    expect(Object.fromEntries(Object.values(plan.learning.mastery).map((s) => [s.proverbId, s.box]))).toEqual({ newerHere: 4, newerThere: 5, seededHere: 3, onlyThere: 2 });
+    expect(plan.learning.attempts.map((a) => a.id)).toEqual(['a1', 'a2', 'a3']);
+    expect(plan.learning.seed).toEqual(here.seed);
+    expect(plan.summary).toMatchObject({ learningAdded: 1, learningUpdated: 2, attemptsAdded: 2 });
+    expect(isEmptyPlan(plan)).toBe(false);
+  });
+
+  it('a backup with learning that is already on this device changes nothing', () => {
+    const learning: LearningRecord = { attempts: [attempt('a1', AT_ISO)], mastery: { 'prov-15-1': mastery('prov-15-1', 2, AT_ISO) }, seed: null };
+    const e = entry({ reflect: 'here and there' });
+    const file = createBackup({ journal: [e], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning });
+    const plan = planRestore(current(learning, [e]), parsed(file), TODAY);
+    expect(isEmptyPlan(plan)).toBe(true);
+  });
+
+  it('seeds learning from what an older backup (no learning record) brings in, without touching existing progress', () => {
+    const arriving = entry({ reflect: 'from the old phone' });
+    const other = { ...entry({ reflect: 'another' }), proverbId: 'prov-3-5-6' };
+    const v1 = JSON.stringify({ app: 'wize', kind: 'wize-backup', version: 1, journal: [arriving, other] });
+    const here: LearningRecord = { attempts: [], mastery: { 'prov-3-5-6': mastery('prov-3-5-6', 4, AT_ISO) }, seed: { at: AT_ISO, proverbs: 0 } };
+    const plan = planRestore(current(here), parsed(v1), TODAY);
+    // Written on 1 November; on 10 November the old schedule's next return is the 14-day one.
+    expect(plan.learning.mastery['prov-15-1']).toMatchObject({ box: 1, seeded: true, lastPractisedOn: '2026-11-01', due: '2026-11-15' });
+    expect(plan.learning.mastery['prov-3-5-6']?.box).toBe(4);
+    expect(plan.summary).toMatchObject({ learningAdded: 1, learningUpdated: 0, attemptsAdded: 0 });
+  });
+
+  it('seeds learning from an old journal-only export too, but not from entries already here', () => {
+    const e = entry({ act: 'Lower my voice' });
+    const legacy = JSON.stringify({ app: 'wize', kind: 'journal-export', version: 1, entries: [e] });
+    const fresh = planRestore(current(emptyLearningRecord()), parsed(legacy), TODAY);
+    expect(Object.keys(fresh.learning.mastery)).toEqual(['prov-15-1']);
+    const already = planRestore(current(emptyLearningRecord(), [e]), parsed(legacy), TODAY);
+    expect(already.learning.mastery).toEqual({});
+    expect(isEmptyPlan(already)).toBe(true);
+  });
+
+  it('does not seed from the journal of a backup with its own learning record: it is taken as it is', () => {
+    const e = entry({ reflect: 'cleared on the other device' });
+    const plan = planRestore(current(emptyLearningRecord()), parsed(v2({ attempts: [], mastery: {} }, [e])), TODAY);
+    expect(plan.learning.mastery).toEqual({});
+    expect(plan.summary.learningAdded).toBe(0);
+  });
+
+  it('restores learning with everything else, and rolls it back if a later write fails', () => {
+    const source = storesFor(createMemoryStore());
+    source.learning.record({ proverbId: 'prov-15-1', kind: 'meaning', correct: true }, at('2026-11-01T09:00:00Z'));
+    const file = createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: source.learning.repository.getSnapshot() });
+
+    const kv = createMemoryStore();
+    const target = storesFor(kv);
+    const snapshot = () => ({
+      journal: target.journal.repository.getSnapshot(),
+      bookmarks: target.bookmarks.repository.getSnapshot(),
+      preferences: target.preferences.repository.getSnapshot(),
+      scenarioProgress: target.scenarioProgress.repository.getSnapshot(),
+      learning: target.learning.repository.getSnapshot(),
+    });
+    applyRestore(target, planRestore(snapshot(), parsed(file), TODAY));
+    expect(storesFor(kv).learning.repository.getSnapshot().mastery['prov-15-1']).toMatchObject({ box: 1, correctCount: 1 });
+    expect(storesFor(kv).learning.repository.getSnapshot().attempts).toHaveLength(1);
+
+    // A failing write after learning (preferences) undoes it.
+    const base = createMemoryStore();
+    const failing: KeyValueStore = {
+      ...base,
+      set(k, v) {
+        if (k === 'wize.preferences') throw new Error('QuotaExceededError');
+        base.set(k, v);
+      },
+    };
+    const stores = storesFor(failing);
+    const plan = planRestore(
+      { journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: stores.learning.repository.getSnapshot() },
+      { ...parsed(file), preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } },
+      TODAY,
+    );
+    expect(() => applyRestore(stores, plan)).toThrow('QuotaExceededError');
+    expect(storesFor(base).learning.repository.getSnapshot().mastery).toEqual({});
   });
 });

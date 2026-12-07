@@ -77,7 +77,10 @@ describe('journal persistence', () => {
 
   it('refuses data from a newer schema version rather than misreading it', () => {
     const kv = createMemoryStore({ [journalSpec.key]: JSON.stringify({ version: 99, data: {} }) });
-    expect(readDocument(kv, journalSpec).status).toBe('recovered');
+    expect(readDocument(kv, journalSpec).status).toBe('newer');
+    // A copy is set aside, once however often it is read.
+    readDocument(kv, journalSpec);
+    expect(kv.keys().filter((k) => k.startsWith(`${journalSpec.key}.unreadable-`))).toHaveLength(1);
   });
 
   it('runs migrations from older versions', () => {
