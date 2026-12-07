@@ -117,11 +117,18 @@ export function ReminderSettings() {
               <BellRing size={16} className="text-sage-deep" aria-hidden /> Daily notification
             </h3>
             <p id={hintId} className="mt-1 text-xs">
-              Shown at {time} while Wize is open in a tab, or installed and running. Browsers can’t show it when Wize is closed. If you’ve already practised
-              that day, Wize stays quiet.
+              Shown at {time} while Wize is open in a tab, or installed and running. Browsers can’t show it when Wize is closed. It waits while you’re using
+              Wize, and stays quiet if you’ve already practised that day.
             </p>
           </div>
-          <Switch checked={active} onChange={(next) => void toggle(next)} labelledBy={labelId} describedBy={hintId} disabled={unsupported || denied || asking} />
+          {/* Always possible to turn off; turning on needs a browser that can notify. */}
+          <Switch
+            checked={reminders.enabled}
+            onChange={(next) => void toggle(next)}
+            labelledBy={labelId}
+            describedBy={hintId}
+            disabled={asking || (!reminders.enabled && (unsupported || denied))}
+          />
         </div>
         <div aria-live="polite" id={stateId}>
           {unsupported && <Note>This browser can’t show notifications from Wize. A calendar reminder, below, works instead, even when Wize is closed.</Note>}
@@ -132,10 +139,15 @@ export function ReminderSettings() {
             </Note>
           )}
           {permission === 'default' && reminders.enabled && (
-            <Note>Reminders were on, but this browser hasn’t allowed notifications yet. Turn them on again to allow them.</Note>
+            <Note>
+              Reminders are on, but this browser hasn’t allowed notifications yet.{' '}
+              <button type="button" className="inline-flex min-h-11 items-center font-medium text-forest underline underline-offset-2" onClick={() => void toggle(true)}>
+                Allow notifications
+              </button>
+            </Note>
           )}
-          {active && <p className="text-sm text-ink">On: a reminder at {time} each day.</p>}
         </div>
+        {active && <p className="text-sm text-ink">On: a reminder at {time} each day.</p>}
       </div>
 
       <div className="space-y-3 border-t border-line pt-4">
@@ -146,8 +158,8 @@ export function ReminderSettings() {
           Downloads a small calendar file with an event at {time} every day. Open it to add it to your calendar app (Apple, Google or Outlook). Your calendar then
           reminds you even when Wize is closed. To change the time later, add a new file and remove the old event.
         </p>
-        <button type="button" className="btn-quiet w-full justify-start rounded-xl px-4 text-left sm:w-auto sm:rounded-full" onClick={download}>
-          <CalendarPlus size={16} className="shrink-0" aria-hidden /> Add a daily reminder to your calendar
+        <button type="button" className="btn-quiet" onClick={download}>
+          <CalendarPlus size={16} aria-hidden /> Add to calendar
         </button>
       </div>
     </>

@@ -70,6 +70,11 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   return notificationPermission();
 }
 
+/** Wize is on screen and focused: someone is using it, so a reminder would only interrupt. */
+export function isAppInUse(): boolean {
+  return typeof document !== 'undefined' && document.visibilityState === 'visible' && document.hasFocus();
+}
+
 /** The app's own address (no route), worked out at runtime so any host or sub-path works. */
 export function appUrl(): string {
   return `${location.origin}${location.pathname}`;

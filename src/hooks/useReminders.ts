@@ -5,6 +5,7 @@ import { buildReminderCalendar, msUntilNextCheck, reminderMessage, shouldRemind,
 import {
   appUrl,
   downloadReminderCalendar,
+  isAppInUse,
   notificationPermission,
   type NotificationPermissionState,
   requestNotificationPermission,
@@ -80,7 +81,15 @@ export function useReminderScheduler() {
       practisedToday: practisedToday && shownDay === day,
       lastNotifiedOn: services.reminderLog.repository.sync().lastNotifiedOn,
     });
-    if (due && services.reminderLog.claim(day)) void showReminderNotification(reminderMessage(day, goal));
+    // Someone using Wize right now needs no reminder; the day stays unclaimed, so it can still come once they leave.
+    if (!due || isAppInUse()) return;
+    // The permission may have changed since the last render (browser settings).
+    if (notificationPermission() !== 'granted') return;
+    const previous = services.reminderLog.repository.getSnapshot().lastNotifiedOn;
+    if (!services.reminderLog.claim(day)) return;
+    void showReminderNotification(reminderMessage(day, goal)).then((shown) => {
+      if (!shown) services.reminderLog.release(day, previous);
+    });
   }, [reminders, permission]);
 
   useEffect(() => {

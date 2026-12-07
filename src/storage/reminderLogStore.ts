@@ -32,6 +32,12 @@ export interface ReminderLogStore {
    * quiet than to risk a second reminder).
    */
   claim(today: DateKey): boolean;
+  /**
+   * Undo a claim whose reminder could not be shown, restoring the day
+   * before it, so a later check can try again. Leaves storage alone if
+   * another tab has written since.
+   */
+  release(today: DateKey, previous: DateKey | null): void;
 }
 
 export function createReminderLogStore(kv: KeyValueStore): ReminderLogStore {
@@ -46,6 +52,14 @@ export function createReminderLogStore(kv: KeyValueStore): ReminderLogStore {
         return false;
       }
       return true;
+    },
+    release(today, previous) {
+      if (repository.sync().lastNotifiedOn !== today) return;
+      try {
+        repository.commit({ lastNotifiedOn: previous });
+      } catch {
+        // Stays claimed: at worst, no reminder today.
+      }
     },
   };
 }

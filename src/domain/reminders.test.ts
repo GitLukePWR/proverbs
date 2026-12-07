@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildReminderCalendar,
-  CALENDAR_UID,
+  calendarUid,
   DEFAULT_REMINDERS,
   escapeIcsText,
   foldIcsLine,
@@ -127,7 +127,7 @@ describe('the calendar file', () => {
   it('holds one daily event at the chosen local time, with a stable UID', () => {
     expect(lines).toContain('VERSION:2.0');
     expect(lines.filter((l) => l === 'BEGIN:VEVENT')).toHaveLength(1);
-    expect(lines).toContain(`UID:${CALENDAR_UID}`);
+    expect(lines).toContain('UID:daily-reminder@example.github.io-proverbs');
     expect(lines).toContain('RRULE:FREQ=DAILY');
     // Floating local time: no Z and no TZID, so it follows the device's timezone.
     expect(lines).toContain('DTSTART:20261208T073000');
@@ -137,7 +137,10 @@ describe('the calendar file', () => {
     expect(lines).toContain('BEGIN:VALARM');
     // The same UID for any time or day, so a new download updates rather than duplicates.
     const other = buildReminderCalendar({ startOn: '2027-01-01', time: '21:00', appUrl: 'http://localhost/', now: new Date() });
-    expect(other).toContain(`UID:${CALENDAR_UID}\r\n`);
+    expect(other).toContain('UID:daily-reminder@localhost\r\n');
+    expect(buildReminderCalendar({ startOn: '2027-01-01', time: '21:00', appUrl: 'https://example.github.io/proverbs/', now: new Date() })).toContain(
+      'UID:daily-reminder@example.github.io-proverbs\r\n',
+    );
     expect(other).toContain('DTSTART:20270101T210000\r\n');
   });
 
@@ -152,6 +155,17 @@ describe('the calendar file', () => {
 
   it('contains no journal text or personal data', () => {
     expect(ics).not.toMatch(/reflect|journal|streak|XP/i);
+  });
+});
+
+describe('the calendar UID', () => {
+  it('comes from the host and path, so it is stable for one address and differs between addresses', () => {
+    expect(calendarUid('https://example.github.io/proverbs/')).toBe('daily-reminder@example.github.io-proverbs');
+    expect(calendarUid('https://example.github.io/proverbs/index.html')).toBe('daily-reminder@example.github.io-proverbs-index.html');
+    expect(calendarUid('http://localhost:4211/')).toBe('daily-reminder@localhost-4211');
+    expect(calendarUid('https://Wize.Example/')).toBe('daily-reminder@wize.example');
+    expect(calendarUid('https://example.github.io/other/')).not.toBe(calendarUid('https://example.github.io/proverbs/'));
+    expect(calendarUid('')).toBe('daily-reminder@wize');
   });
 });
 

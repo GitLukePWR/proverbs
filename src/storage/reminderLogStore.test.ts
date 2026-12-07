@@ -30,6 +30,21 @@ describe('reminder log', () => {
     expect(createReminderLogStore(kv).claim('2026-12-07')).toBe(false);
   });
 
+  it('releases a claim whose reminder could not be shown, unless another tab wrote since', () => {
+    const kv = createMemoryStore();
+    const log = createReminderLogStore(kv);
+    log.claim('2026-12-06');
+    expect(log.claim('2026-12-07')).toBe(true);
+    log.release('2026-12-07', '2026-12-06');
+    expect(log.repository.getSnapshot().lastNotifiedOn).toBe('2026-12-06');
+    expect(log.claim('2026-12-07')).toBe(true);
+
+    // Another tab has moved on to a later day: leave it.
+    createReminderLogStore(kv).claim('2026-12-08');
+    log.release('2026-12-07', '2026-12-06');
+    expect(createReminderLogStore(kv).repository.getSnapshot().lastNotifiedOn).toBe('2026-12-08');
+  });
+
   it('ignores unreadable dates', () => {
     const kv = createMemoryStore({ 'wize.reminderLog': JSON.stringify({ version: 1, data: { lastNotifiedOn: 'yesterday' } }) });
     expect(createReminderLogStore(kv).repository.getSnapshot().lastNotifiedOn).toBeNull();

@@ -68,7 +68,7 @@ describe('Settings › Reminders', () => {
     expect(notificationSwitch()).not.toBeChecked();
     expect(screen.getByText(/This browser can’t show notifications from Wize/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Add a daily reminder to your calendar' }));
+    await user.click(screen.getByRole('button', { name: 'Add to calendar' }));
     expect(downloads).toHaveLength(1);
     expect(downloads[0]).toMatchObject({ filename: 'wize-daily-reminder.ics', mimeType: 'text/calendar' });
     expect(downloads[0]!.content).toContain('DTSTART:');
@@ -106,7 +106,7 @@ describe('Settings › Reminders', () => {
     expect(screen.getByText('On: a reminder at 7:30pm each day.')).toBeInTheDocument();
     expect(screen.getByText(/an event at 7:30pm every day/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Add a daily reminder to your calendar' }));
+    await user.click(screen.getByRole('button', { name: 'Add to calendar' }));
     expect(downloads[0]!.content).toMatch(/T193000\r\n/);
 
     await user.click(notificationSwitch());
@@ -129,15 +129,39 @@ describe('Settings › Reminders', () => {
     renderIn(<SettingsScreen />);
     expect(notificationSwitch()).toBeDisabled();
     expect(screen.getByText(/Notifications are turned off for Wize in this browser/)).toHaveTextContent(/allow notifications for this site in your browser’s settings/);
-    expect(screen.getByRole('button', { name: 'Add a daily reminder to your calendar' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Add to calendar' })).toBeEnabled();
   });
 
-  it('on but not yet allowed in this browser (e.g. restored from a backup): says so', () => {
-    mockNotifications('default');
+  it('on but not yet allowed in this browser (e.g. restored from a backup): says so and offers to allow', async () => {
+    const request = mockNotifications('default', 'granted');
     act(() => services.preferences.update({ reminders: { enabled: true, time: '08:00' } }));
-    renderIn(<SettingsScreen />);
-    expect(notificationSwitch()).not.toBeChecked();
+    const { user } = renderIn(<SettingsScreen />);
+    expect(notificationSwitch()).toBeChecked();
     expect(screen.getByText(/hasn’t allowed notifications yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/On: a reminder at/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Allow notifications' }));
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('On: a reminder at 8:00am each day.')).toBeInTheDocument();
+  });
+
+  it('denied while on: can still be turned off, but not back on', async () => {
+    mockNotifications('denied');
+    act(() => services.preferences.update({ reminders: { enabled: true, time: '08:00' } }));
+    const { user } = renderIn(<SettingsScreen />);
+    expect(notificationSwitch()).toBeChecked();
+    expect(notificationSwitch()).toBeEnabled();
+    expect(screen.queryByText(/On: a reminder at/)).not.toBeInTheDocument();
+    await user.click(notificationSwitch());
+    expect(prefs().reminders.enabled).toBe(false);
+    expect(notificationSwitch()).not.toBeChecked();
+    expect(notificationSwitch()).toBeDisabled();
+  });
+
+  it('keeps the “On” line out of the live region', async () => {
+    mockNotifications('granted');
+    const { user } = renderIn(<SettingsScreen />);
+    await user.click(notificationSwitch());
+    expect(screen.getByText('On: a reminder at 8:00am each day.').closest('[aria-live]')).toBeNull();
   });
 
   it('opening #reminders brings the section into view', () => {

@@ -138,8 +138,26 @@ export function formatReminderTime(time: ReminderTime): string {
 /* Calendar file (RFC 5545)                                            */
 /* ------------------------------------------------------------------ */
 
-/** The same for every download, so a calendar that supports it updates the event rather than adding another. */
-export const CALENDAR_UID = 'daily-reminder@wize';
+/**
+ * The event's UID: the same for every download from one Wize address (so a
+ * calendar that supports it updates the event rather than adding another),
+ * and different for Wize at another address. Made from the host and path,
+ * keeping only letters, digits, dots and hyphens.
+ */
+export function calendarUid(appUrl: string): string {
+  let place = appUrl;
+  try {
+    const url = new URL(appUrl);
+    place = `${url.host}${url.pathname}`;
+  } catch {
+    // Not a full URL: use it as it is.
+  }
+  const safe = place
+    .toLowerCase()
+    .replace(/[^a-z0-9.-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `daily-reminder@${safe || 'wize'}`;
+}
 
 export const CALENDAR_FILENAME = 'wize-daily-reminder.ics';
 
@@ -213,7 +231,7 @@ export function buildReminderCalendar({ startOn, time, appUrl, now }: CalendarIn
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${CALENDAR_UID}`,
+    `UID:${calendarUid(appUrl)}`,
     `DTSTAMP:${icsUtcStamp(now)}`,
     `DTSTART:${start}`,
     'DURATION:PT10M',

@@ -24,9 +24,11 @@ export const services = {
   reminderLog: createReminderLogStore(kv),
 };
 
-const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit, services.reminderLog];
+const userStores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
+// Device bookkeeping: kept in step across tabs, but never worth a warning if it had to be reset.
+const stores = [...userStores, services.reminderLog];
 
-export const storageRecoveredFromError = stores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
+export const storageRecoveredFromError = userStores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 
 // The first time the learning record exists, seed it from the journal and
 // Wisdom in Action, so progress made before it existed is kept. Runs once.

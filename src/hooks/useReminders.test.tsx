@@ -7,9 +7,12 @@ import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { useReminderScheduler } from './useReminders';
 
 const shown = vi.hoisted(() => [] as { title: string; body: string; tag: string }[]);
+const platform = vi.hoisted(() => ({ inUse: false, showWorks: true }));
 vi.mock('../platform/reminders', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../platform/reminders')>()),
+  isAppInUse: () => platform.inUse,
   showReminderNotification: async (message: { title: string; body: string; tag: string }) => {
+    if (!platform.showWorks) return false;
     shown.push(message);
     return true;
   },
@@ -31,6 +34,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   vi.setSystemTime(at(7, 50));
   shown.length = 0;
+  platform.inUse = false;
+  platform.showWorks = true;
   Object.defineProperty(window, 'Notification', { configurable: true, writable: true, value: FakeNotification });
   FakeNotification.permission = 'granted';
   act(() => {
@@ -121,5 +126,41 @@ describe('the reminder scheduler', () => {
     expect(shown).toHaveLength(1);
     await act(() => vi.advanceTimersByTimeAsync(24 * 60 * 60_000));
     expect(shown.map((s) => s.tag)).toEqual(['wize-reminder-2026-12-07', 'wize-reminder-2026-12-08']);
+  });
+
+  it('never interrupts someone using Wize, and reminds once they leave', async () => {
+    vi.setSystemTime(at(8, 30));
+    platform.inUse = true;
+    render(<Scheduler />);
+    await act(() => vi.advanceTimersByTimeAsync(15 * 60_000));
+    expect(shown).toHaveLength(0);
+    // The day is not claimed, so the reminder can still come.
+    expect(services.reminderLog.repository.getSnapshot().lastNotifiedOn).toBeNull();
+
+    platform.inUse = false;
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(shown).toHaveLength(1);
+  });
+
+  it('gives the day back if the reminder could not be shown', async () => {
+    act(() => services.reminderLog.repository.commit({ lastNotifiedOn: '2026-12-06' }));
+    platform.showWorks = false;
+    render(<Scheduler />);
+    await act(() => vi.advanceTimersByTimeAsync(10 * 60_000));
+    expect(services.reminderLog.repository.getSnapshot().lastNotifiedOn).toBe('2026-12-06');
+
+    platform.showWorks = true;
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(shown).toHaveLength(1);
+    expect(services.reminderLog.repository.getSnapshot().lastNotifiedOn).toBe('2026-12-07');
+  });
+
+  it('checks the permission again just before claiming the day', async () => {
+    render(<Scheduler />);
+    // Blocked in the browser's settings, with no event to say so.
+    FakeNotification.permission = 'denied';
+    await act(() => vi.advanceTimersByTimeAsync(15 * 60_000));
+    expect(shown).toHaveLength(0);
+    expect(services.reminderLog.repository.getSnapshot().lastNotifiedOn).toBeNull();
   });
 });

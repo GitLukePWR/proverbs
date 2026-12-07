@@ -43,15 +43,21 @@ self.addEventListener('message', (event) => {
 });
 
 // Tapping a daily reminder (shown by the page through this worker, see
-// platform/reminders.ts) brings an open Wize window forward, or opens one.
+// platform/reminders.ts) brings an open Wize window forward on Today, or
+// opens one. Windows are matched by this worker's scope, not just the
+// origin, so another app on the same host (a GitHub Pages user site) is
+// never taken over.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const target = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
-      if (open) return open.focus();
-      return self.clients.openWindow(target);
+      const open = windows.find((client) => client.url.startsWith(self.registration.scope));
+      if (!open) return self.clients.openWindow(target);
+      return open
+        .focus()
+        .then((focused) => (focused || open).navigate(target))
+        .catch(() => undefined);
     }),
   );
 });

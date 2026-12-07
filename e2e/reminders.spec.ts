@@ -86,14 +86,15 @@ test('turning reminders on asks once, and the calendar file holds a daily event 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
   expect(prefs.data.reminders).toEqual({ enabled: true, time: '07:45' });
 
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Add a daily reminder to your calendar' }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Add to calendar' }).click()]);
   expect(download.suggestedFilename()).toBe('wize-daily-reminder.ics');
   const ics = await readFile(await download.path(), 'utf8');
   expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
   expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   expect(ics).toContain('RRULE:FREQ=DAILY\r\n');
   expect(ics).toMatch(/\r\nDTSTART:\d{8}T074500\r\n/);
-  expect(ics).toContain('UID:daily-reminder@wize\r\n');
+  // The UID comes from the app's own host and path, e.g. localhost:4211/ → localhost-4211.
+  expect(ics).toContain(`UID:daily-reminder@${new URL(baseURL!).host.replace(/[^a-z0-9.-]+/g, '-')}\r\n`);
   expect(ics).toContain('SUMMARY:Wize: today’s proverb\r\n');
   expect(ics).toContain(`URL:${baseURL}\r\n`);
   expect(ics).not.toContain('private line');
@@ -112,7 +113,7 @@ test('a refused permission leaves reminders off and points to the calendar', asy
   await page.getByRole('switch', { name: 'Daily notification' }).click();
   await expect(page.getByText(/Notifications weren’t allowed, and that’s fine/)).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Daily notification' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Add a daily reminder to your calendar' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Add to calendar' })).toBeEnabled();
   await settle(page);
   expect(await seriousViolations(page)).toEqual([]);
 });
@@ -120,6 +121,8 @@ test('a refused permission leaves reminders off and points to the calendar', asy
 test('one reminder a day, however many tabs are open', async ({ context }) => {
   await fakeNotifications(context, 'granted');
   await context.addInitScript(() => {
+    // Wize is open but not in front (another app has focus), so a reminder is welcome.
+    Document.prototype.hasFocus = () => false;
     if (localStorage.getItem('wize.preferences') !== null) return;
     localStorage.setItem(
       'wize.preferences',
@@ -144,6 +147,22 @@ test('one reminder a day, however many tabs are open', async ({ context }) => {
   await second.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   expect(await shown(second)).toHaveLength(0);
   expect(await shown(first)).toHaveLength(1);
+});
+
+test('no reminder while someone is using Wize', async ({ page, context }) => {
+  await fakeNotifications(context, 'granted');
+  await context.addInitScript(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+    Document.prototype.hasFocus = () => true;
+    if (localStorage.getItem('wize.preferences') === null)
+      localStorage.setItem('wize.preferences', JSON.stringify({ version: 1, data: { welcomeDismissed: true, reminders: { enabled: true, time: '08:00' } } }));
+  });
+  await page.clock.install({ time: new Date(2026, 11, 7, 8, 30) });
+  await page.goto('./');
+  await settle(page);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  expect(await page.evaluate(() => (window as unknown as { __shown: unknown[] }).__shown)).toHaveLength(0);
+  expect(await page.evaluate(() => localStorage.getItem('wize.reminderLog'))).toBeNull();
 });
 
 test('the offer after a finished day asks for permission only when chosen, once', async ({ page, context }) => {
