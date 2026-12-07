@@ -1,4 +1,4 @@
-import { BellOff, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert } from 'lucide-react';
+import { BellOff, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { services, storageRecoveredFromError } from '../app/services';
 import { STUDY_COUNT } from '../content/library';
@@ -9,6 +9,7 @@ import type { ReadingSize, ThemePreference, TranslationId } from '../domain/type
 import { DataSettings } from '../components/DataSettings';
 import { DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
 import { usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { playSound, soundSupported } from '../platform/sound';
 
 function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
@@ -99,6 +100,36 @@ export function SettingsScreen() {
                 </button>
               ))}
             </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-ink">Lesson sounds</legend>
+            <div className="flex gap-2">
+              {(
+                [
+                  [false, 'Off', VolumeX],
+                  [true, 'On', Volume2],
+                ] as [boolean, string, typeof Sun][]
+              ).map(([value, label, Icon]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className="chip gap-1.5"
+                  aria-pressed={prefs.sounds === value}
+                  onClick={() => {
+                    updatePrefs({ sounds: value });
+                    // A soft sample, so you know what you turned on.
+                    if (value && !prefs.sounds) playSound('correct');
+                  }}
+                >
+                  <Icon size={15} aria-hidden /> {label}
+                </button>
+              ))}
+            </div>
+            <span className="mt-2 block text-xs">
+              {soundSupported()
+                ? 'Soft tones when you check an answer and when you finish a lesson. Off unless you turn them on.'
+                : 'This browser can’t play Wize’s sounds, so lessons stay silent.'}
+            </span>
           </fieldset>
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-ink">Bible translation</span>

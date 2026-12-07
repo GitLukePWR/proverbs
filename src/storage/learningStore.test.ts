@@ -145,6 +145,31 @@ describe('learning store', () => {
     expect(tabB.repository.getSnapshot()).toEqual(stored);
   });
 
+  it('records an answer with a stable id once, even from another tab', () => {
+    const kv = createMemoryStore();
+    const store = createLearningStore(kv);
+    const id = 'lesson:prov-15-1:2:daily:2026-11-10#meaning:prov-15-1';
+    const first = store.record({ id, proverbId: 'prov-15-1', kind: 'meaning', correct: true, lessonId: 'l-1' }, NOW);
+    expect(first.id).toBe(id);
+    expect(store.record({ id, proverbId: 'prov-15-1', kind: 'meaning', correct: false }, NOW)).toEqual(first);
+    expect(createLearningStore(kv).record({ id, proverbId: 'prov-15-1', kind: 'meaning', correct: false }, NOW)).toEqual(first);
+    const stored = createLearningStore(kv).repository.getSnapshot();
+    expect(stored.attempts).toEqual([first]);
+    expect(stored.mastery['prov-15-1']).toMatchObject({ box: 1, correctCount: 1, missedCount: 0 });
+  });
+
+  it('trims a given id, and refuses one that is empty, not text or too long, changing nothing', () => {
+    const store = createLearningStore(createMemoryStore());
+    const base = { proverbId: 'prov-15-1', kind: 'meaning' as const, correct: true };
+    expect(store.record({ ...base, id: '  lesson#item  ' }, NOW).id).toBe('lesson#item');
+    const before = store.repository.getSnapshot();
+    expect(() => store.record({ ...base, id: '   ' }, NOW)).toThrow();
+    expect(() => store.record({ ...base, id: 42 as unknown as string }, NOW)).toThrow();
+    expect(() => store.record({ ...base, id: 'x'.repeat(201) }, NOW)).toThrow();
+    expect(store.record({ ...base, id: 'x'.repeat(200) }, NOW).id).toHaveLength(200);
+    expect(store.repository.getSnapshot().attempts).toHaveLength(before.attempts.length + 1);
+  });
+
   it('notifies subscribers', () => {
     const store = createLearningStore(createMemoryStore());
     let calls = 0;

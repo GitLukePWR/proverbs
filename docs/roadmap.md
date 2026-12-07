@@ -166,4 +166,5 @@ Two honest caveats:
 | S3. Exercise content | done in `feat/s3-exercise-content` (PR #21) |
 | S2. Learning data model | done in this branch (`feat/s2-learning-model`). Nothing writes attempts yet: lessons (S4/S5) and review (S6) will. The existing recall card still does not record answers, as S6 replaces it. |
 | S4. Exercise engine | done in this branch (`feat/s4-exercise-engine`): `domain/exercises.ts`, `content/lessons.ts` and a `misreading` for all 35 studies with a judgement note. Item types follow the plan; one addition is a "which proverb says this?" variant of `meaning` that pads short lessons to five items and is always included at difficulty 3. Nothing on screen yet: S5 builds the lesson UI. |
-| S5–S14 | approved, not started |
+| S5. Lesson UI and feel | done in this branch (`feat/s5-lesson-ui`): lesson screen on Today › Practise (every item type, feedback sheet, Continue rhythm, finish with a slot for S7's XP), motion tokens and transitions, synthesised sounds with a Settings toggle (off by default). Deferred: review items in the daily lesson (S6 must fix them when the lesson starts, so it never changes mid-way) and difficulty above standard (S10). The one-page view keeps Wisdom in Action and does not include the lesson. |
+| S6–S14 | approved, not started |

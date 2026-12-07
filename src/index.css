@@ -22,7 +22,23 @@
   --color-panel-ink: #f6f2e9;
   --color-panel-accent: #a9b894;
 
-  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /*
+   * Motion tokens (vision.md §6.1). Easings are Tailwind theme values, so
+   * `ease-calm`, `ease-settle` and `ease-exit` work as utilities. Durations
+   * live on :root below and are used as var(--motion-*) everywhere.
+   */
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1); /* the default: gentle ease-out */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); /* arrives quickly, settles softly (sheets, progress) */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leaving the screen */
+}
+
+:root {
+  --motion-instant: 100ms; /* pressed states */
+  --motion-quick: 160ms; /* hover, selection, small confirmations */
+  --motion-base: 240ms; /* most UI changes: an exercise arriving, colour changes */
+  --motion-slow: 360ms; /* sheets and progress */
+  --motion-gentle: 450ms; /* larger moments: a screen rising, the lesson finishing */
+  --motion-celebrate: 900ms; /* the one celebration moment, played once */
 }
 
 /*
@@ -166,9 +182,86 @@
   }
 }
 .animate-rise {
-  animation: rise 420ms var(--ease-calm) both;
+  animation: rise var(--motion-gentle) var(--ease-calm) both;
 }
 
+/* An exercise arriving from the right, as the lesson moves forward. */
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-step-in {
+  animation: step-in var(--motion-base) var(--ease-calm) both;
+}
+
+/* The feedback sheet sliding up from the bottom edge. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up var(--motion-slow) var(--ease-settle) both;
+}
+
+/* A choice or tick confirming itself. */
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+.animate-pop {
+  animation: pop var(--motion-base) var(--ease-settle) both;
+}
+
+/* Lesson complete: the badge settles in while a ring of light spreads and fades, once. */
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-badge-in {
+  animation: badge-in var(--motion-gentle) var(--ease-settle) both;
+}
+@keyframes glow-out {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(0) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--reach, 52px))) scale(1);
+  }
+}
+.animate-glow-out {
+  animation: glow-out var(--motion-celebrate) var(--ease-settle) both;
+  animation-delay: 120ms;
+}
+
+/* With reduced motion, every animation ends at once (decorative sparks included, which end invisible). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

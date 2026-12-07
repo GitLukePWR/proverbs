@@ -1,5 +1,16 @@
 # Wize release notes
 
+## Today's lesson
+
+- **Practise is now a short lesson.** Each day's proverb comes with five to eight quick exercises, one at a time: choose the line that sums it up, where it comes from in the Book of Proverbs, whether it really says something, fill in a missing word, match proverbs to their meanings, and a real-life scenario to finish. It takes about three minutes.
+- **Instant, friendly feedback.** After each answer a panel slides up to say "That's it" or "Not quite", with the answer and a short explanation. Nothing is ever called wrong, and scenario choices are never marked: you see how your choice might play out and a wiser way through.
+- **A calm finish.** The end of the lesson shows how many exercises you practised and how many you answered well, then today's "Live It Today" and on to Reflect.
+- **Pick up where you left off.** Your answers are saved as you go, so if you close the lesson or reload the page, you carry on from the next question. Today's lesson stays the same all day.
+- **Quicker with a keyboard.** Number keys choose an answer and Enter checks and continues. Screen readers hear each result.
+- **Optional sounds.** Soft tones for answers and finishing a lesson. They're off unless you turn them on in Settings › Lesson sounds.
+- **Smoother movement.** Exercises glide in, the feedback slides up, and finishing gets a brief celebration. If your device is set to reduce motion, everything simply appears.
+- Wisdom in Action is still there: once the lesson is done, the full scenario (compare the responses, read the Scripture, take it to your journal) follows it. Your journal, saved proverbs and progress are untouched.
+
 ## Lessons are taking shape
 
 - Behind the scenes: Wize can now put together a short lesson for any proverb, ready for the lesson screens that are coming soon. A lesson starts with what the proverb means and where it comes from, moves on to remembering it (filling in a missing word, matching proverbs to their meanings) and ends by putting it into practice with a Wisdom in Action scenario.

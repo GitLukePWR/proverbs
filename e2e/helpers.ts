@@ -40,3 +40,40 @@ export async function seriousViolations(page: Page): Promise<string[]> {
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
+
+/**
+ * Answer the lesson on screen to the end, by keyboard where it can be:
+ * a number key picks, Enter checks and Enter continues. A match is paired
+ * by clicking. `onStep` runs on each exercise and each feedback sheet.
+ * Returns how many exercises were answered.
+ */
+export async function finishLesson(page: Page, onStep?: (stage: 'item' | 'feedback', type: string) => Promise<void>): Promise<number> {
+  let answered = 0;
+  for (;;) {
+    const item = page.locator('[data-item-type]');
+    const done = page.getByRole('heading', { name: 'Lesson complete' });
+    await expect(item.or(done)).toBeVisible();
+    if (await done.isVisible()) return answered;
+    const type = (await item.getAttribute('data-item-type')) ?? '';
+    await onStep?.('item', type);
+    if (type === 'match') {
+      const lists = item.getByRole('list');
+      const proverbs = lists.nth(0).getByRole('button');
+      const count = await proverbs.count();
+      for (let i = 0; i < count; i++) {
+        await proverbs.nth(i).click();
+        await lists.nth(1).getByRole('button').nth(i).click();
+      }
+      await page.getByRole('button', { name: 'Check' }).click();
+    } else {
+      await page.keyboard.press('1');
+      await page.keyboard.press('Enter');
+    }
+    const sheet = page.locator('[data-tone]');
+    await expect(sheet).toBeFocused();
+    await onStep?.('feedback', type);
+    await page.keyboard.press('Enter');
+    await expect(sheet).toHaveCount(0);
+    answered++;
+  }
+}

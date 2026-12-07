@@ -9,6 +9,7 @@ import { VIEWPORTS, horizontalOverflow, seriousViolations, settle, watchForError
 const ROUTES: { name: string; path: string }[] = [
   { name: 'today: read', path: '#/?step=read' },
   { name: 'today: practise', path: '#/?step=practise' },
+  { name: 'today: lesson', path: '#/?step=practise&lesson=open' },
   { name: 'today: reflect', path: '#/?step=reflect' },
   { name: 'today: done', path: '#/?step=done' },
   { name: 'today: one page', path: '#/?view=full' },
