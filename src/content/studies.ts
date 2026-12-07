@@ -41,7 +41,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 1,
     verseStart: 7,
     gist: 'Reverence for God is where real knowledge starts; fools refuse to be taught.',
-    keyword: { word: 'beginning', distractors: ['end', 'enemy', 'opposite'] },
+    keyword: { word: 'beginning', distractors: ['ruin', 'enemy', 'opposite'] },
     topics: ['wisdom', 'faith', 'humility'],
     meaning:
       'This is the thesis statement of the whole book. "The fear of Yahweh" is not terror; it is the deep respect that comes from recognising God is God and you are not. That posture is where real knowledge starts, because it makes you teachable. The contrast is the fool, who is not unintelligent but unwilling — someone who refuses instruction because they have already decided they know enough.',
@@ -135,7 +135,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 18,
     verseStart: 21,
     gist: 'Words can build up or destroy, and what you say comes back to you.',
-    keyword: { word: 'tongue', distractors: ['sword', 'king', 'crowd'] },
+    keyword: { word: 'tongue', distractors: ['sword', 'stars', 'crowd'] },
     topics: ['speech'],
     meaning:
       'Words carry enormous power — they can build someone up or break them down. The second line adds a twist: those who "love" the tongue, people who talk a lot, will live with the results of their words, good or bad. Speech is like planting: what you say comes back as a harvest. A habit of encouragement grows trust; a habit of sarcasm or gossip grows something else.',
@@ -175,7 +175,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 10,
     verseStart: 4,
-    gist: 'Careless work tends toward poverty; steady effort tends to build wealth.',
+    gist: 'Careless work tends towards poverty; steady effort tends to build wealth.',
     keyword: { word: 'diligent', distractors: ['idle', 'careless', 'greedy'] },
     topics: ['work', 'money', 'discipline'],
     meaning:
@@ -215,8 +215,8 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 11,
     verseStart: 2,
-    gist: 'Self-importance ends in disgrace, but humble people grow wise.',
-    keyword: { word: 'humility', distractors: ['wealth', 'anger', 'comfort'] },
+    gist: 'Pride leads to disgrace, but humility is the way to wisdom.',
+    keyword: { word: 'shame', distractors: ['honour', 'wealth', 'peace'] },
     topics: ['humility', 'wisdom'],
     meaning:
       'Pride and shame travel together: the person who inflates themselves is setting up their own embarrassment. Humility, on the other hand, keeps company with wisdom. Humble people ask questions, admit what they do not know and learn from others, so they end up wiser. It is the colleague who says "I\'m not sure, let me check" who rarely ends up publicly wrong.',
@@ -269,7 +269,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 12,
     verseStart: 18,
-    gist: 'Rash words wound like a blade, but thoughtful words can heal.',
+    gist: 'Rash words cut like a blade, but thoughtful words can mend what was hurt.',
     keyword: { word: 'heals', distractors: ['wounds', 'boasts', 'flatters'] },
     topics: ['speech', 'relationships'],
     meaning:
@@ -308,7 +308,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 13,
     verseStart: 20,
     gist: 'You become like the people you spend your time with.',
-    keyword: { word: 'companion', distractors: ['critic', 'judge', 'teacher'] },
+    keyword: { word: 'companion', distractors: ['rival', 'judge', 'ruler'] },
     topics: ['relationships', 'wisdom', 'decisions'],
     meaning:
       'You become like the people you spend time with. Walk with wise people and their wisdom rubs off; keep company with fools and you share in the damage. This is not about snobbery or abandoning people who struggle. It is a realistic observation about influence: our habits, attitudes and choices are shaped by the people we let closest.',
@@ -364,7 +364,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 15,
     verseStart: 22,
     gist: 'Plans made alone often fail; plans tested by good advisers tend to stand.',
-    keyword: { word: 'counsel', distractors: ['money', 'time', 'luck'] },
+    keyword: { word: 'established', distractors: ['forgotten', 'delayed', 'divided'] },
     topics: ['decisions', 'wisdom', 'work'],
     meaning:
       'Plans made alone often fail, but plans that have been tested by several wise advisers tend to succeed. Other people notice risks you missed and options you did not consider. This is not about decision-by-committee; you still decide. It is about humility in the planning stage. Big decisions — a move, a job, a purchase — benefit from more than one perspective.',
@@ -519,7 +519,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 20,
     verseStart: 5,
-    gist: 'People\'s deepest thoughts lie hidden; an understanding person helps bring them out.',
+    gist: 'People\'s real thoughts often lie hidden; an understanding person helps bring them out.',
     keyword: { word: 'deep', distractors: ['shallow', 'bitter', 'frozen'] },
     topics: ['relationships', 'wisdom', 'speech'],
     meaning:
@@ -782,8 +782,8 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 3,
     verseStart: 27,
-    gist: 'Do the good you owe others whenever it is within your reach to do it.',
-    keyword: { word: 'withhold', distractors: ['announce', 'promise', 'explain'] },
+    gist: 'Do the good you owe others as soon as you are able to do it.',
+    keyword: { word: 'withhold', distractors: ['announce', 'demand', 'explain'] },
     topics: ['justice', 'integrity', 'relationships'],
     meaning:
       'If you are able to do good for someone who deserves it, do it — don\'t hold back. This covers paying what you owe, but also kindness, help and recognition that people are due. The phrase "when it is in the power of your hand" is key: the question is not whether you could do something huge, but whether you will do what is within reach right now.',
@@ -802,7 +802,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 13,
     verseStart: 11,
-    gist: 'Wealth gained by cheating slips away; wealth built slowly by honest work grows.',
+    gist: 'Wealth gained by cheating slips away; wealth gathered bit by bit through work grows.',
     keyword: { word: 'dishonestly', distractors: ['slowly', 'honestly', 'patiently'] },
     topics: ['money', 'work', 'integrity'],
     meaning:
@@ -823,7 +823,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 19,
     verseStart: 2,
     gist: 'Enthusiasm without understanding, and rushing ahead, lead you astray.',
-    keyword: { word: 'knowledge', distractors: ['money', 'friends', 'rest'] },
+    keyword: { word: 'knowledge', distractors: ['money', 'friends', 'noise'] },
     topics: ['decisions', 'wisdom'],
     meaning:
       'Enthusiasm without knowledge is not a good thing, and rushing ahead means missing the way. Passion is valuable, but on its own it can lead you confidently in the wrong direction. The proverb pairs zeal with understanding and haste with error. Taking time to learn before acting is not a lack of commitment; it is wisdom.',
@@ -842,7 +842,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 20,
     verseStart: 22,
-    gist: 'Refuse to make revenge your mission; trust God to bring rescue and justice.',
+    gist: 'Refuse to make revenge your mission; trust God to rescue you.',
     keyword: { word: 'Wait', distractors: ['Fight', 'Plot', 'Strive'] },
     topics: ['justice', 'faith', 'emotions'],
     meaning:
@@ -920,7 +920,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 14,
     verseStart: 31,
     gist: 'How you treat the poor is how you treat the God who made them.',
-    keyword: { word: 'Maker', distractors: ['Teacher', 'Family', 'Elders'] },
+    keyword: { word: 'Maker', distractors: ['Teacher', 'Family', 'Master'] },
     topics: ['justice', 'money', 'faith'],
     meaning:
       'How you treat people with little money or power is how you treat the God who made them. Oppressing the poor shows contempt for their Maker; kindness to the needy honours him. Oppression need not be dramatic. It can look like exploiting someone\'s weak bargaining position, paying late because you can, or building systems that are easy for the comfortable and hard for everyone else.',
@@ -986,7 +986,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 22,
     verseStart: 29,
-    gist: 'Real skill in your work tends to open doors to important places.',
+    gist: 'Doing your work really well tends to open doors to important places.',
     keyword: { word: 'skilled', distractors: ['lazy', 'famous', 'wealthy'] },
     topics: ['work', 'discipline'],
     meaning:
@@ -1075,7 +1075,7 @@ export const STUDIES: ProverbStudy[] = [
     verseStart: 21,
     verseEnd: 22,
     gist: 'Help someone hostile to you in real need; don\'t let their hostility set the terms.',
-    keyword: { word: 'enemy', distractors: ['friend', 'brother', 'guest'] },
+    keyword: { word: 'enemy', distractors: ['master', 'servant', 'guest'] },
     topics: ['relationships', 'emotions'],
     meaning:
       'If your enemy is hungry or thirsty, meet the need. Kindness to an opponent is not weakness; it refuses to let their hostility decide how you behave. It never means staying in harm\'s way. "Heaping coals of fire on his head" is a puzzling image, often read as the shame that undeserved kindness can stir. However it is read, the proverb ends with Yahweh rewarding this costly kindness.',
@@ -1140,7 +1140,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 21,
     verseStart: 5,
-    gist: 'Careful planning tends to pay off, while rushing tends to cost you.',
+    gist: 'Thinking a plan through tends to pay off, while rushing tends to cost you.',
     keyword: { word: 'hasty', distractors: ['patient', 'careful', 'humble'] },
     topics: ['work', 'money', 'decisions'],
     meaning:
@@ -1164,7 +1164,7 @@ export const STUDIES: ProverbStudy[] = [
     verseStart: 23,
     verseEnd: 24,
     gist: 'Pay steady attention to what you\'re responsible for; nothing lasts by itself.',
-    keyword: { word: 'riches', distractors: ['troubles', 'sorrows', 'debts'] },
+    keyword: { word: 'riches', distractors: ['walls', 'sorrows', 'debts'] },
     topics: ['work', 'money', 'discipline'],
     meaning:
       'A shepherd\'s wealth walked around on four legs, so knowing the condition of each animal was how you knew where you stood. The reason given is sobering: riches do not last, and even a crown is not secure for ever. Nothing looks after itself. Today it means paying regular attention to whatever you are responsible for — your money, your team, your home — rather than assuming it will hold.',
@@ -1205,7 +1205,7 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 16,
     verseStart: 8,
-    gist: 'A little gained fairly beats a fortune that someone else quietly pays for.',
+    gist: 'A little gained fairly beats a fortune made at others\' expense.',
     keyword: { word: 'righteousness', distractors: ['pride', 'worry', 'haste'] },
     topics: ['money', 'justice', 'integrity'],
     meaning:
@@ -1229,7 +1229,7 @@ export const STUDIES: ProverbStudy[] = [
     verseStart: 16,
     verseEnd: 17,
     gist: 'A simple life with reverence and warmth beats wealth that comes with strife.',
-    keyword: { word: 'love', distractors: ['silence', 'music', 'plenty'] },
+    keyword: { word: 'love', distractors: ['wine', 'music', 'plenty'] },
     topics: ['money', 'relationships', 'faith'],
     meaning:
       'Two "better than" sayings sit side by side. A little, held with reverence for God, beats great treasure that comes with turmoil; a plain dinner of vegetables shared with love beats a feast eaten with hatred. The point is not that less is holier, but that more can cost too much. Both ask what wealth costs when it brings anxiety or broken relationships with it. A simple meal at a peaceful table can be the richer one.',

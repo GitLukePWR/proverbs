@@ -13,6 +13,9 @@ const words = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Typographic quote marks made plain; nothing else changes. */
+const marks = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+
 const CHAPTERS = Array.from({ length: 31 }, (_, i) => i + 1);
 const verseCount = (chapter: number) => getChapterVerses(DEFAULT_TRANSLATION_ID, chapter).length;
 
@@ -82,12 +85,15 @@ describe('origins: sections of the Book of Proverbs', () => {
       }
     }
     const haystack = ` ${words(sectionText.join(' '))} `;
+    const exact = marks(sectionText.join(' '));
     const texts = [s.summary, s.title, s.question.prompt, s.question.explanation, ...s.question.options];
     for (const text of texts) {
       for (const [, quoted] of text.matchAll(/["“]([^"”]+)["”]/g)) {
         const needle = words(quoted ?? '');
         expect(needle.length).toBeGreaterThan(0);
         expect(haystack.includes(` ${needle} `), `"${quoted}" is not in ${originRange(s)}`).toBe(true);
+        // And character for character, once only quote marks are made plain.
+        expect(exact.includes(marks(quoted ?? '')), `"${quoted}" is not verbatim in ${originRange(s)}`).toBe(true);
       }
     }
   });

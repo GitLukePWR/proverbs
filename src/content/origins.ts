@@ -47,12 +47,12 @@ export const ORIGINS: readonly OriginSection[] = [
     end: { chapter: 24, verse: 22 },
     title: 'The words of the wise',
     summary:
-      'This section starts with a fresh invitation: "Turn your ear, and listen to the words of the wise." It speaks of "thirty excellent things of counsel and knowledge", and many scholars note close parallels with an Egyptian teaching text, the Instruction of Amenemope, which is also set out in thirty chapters. How the two are related is debated, but many take the likeness as a sign that Israel’s teachers knew the wisdom of neighbouring peoples.',
+      'This section starts with a fresh invitation: "Turn your ear, and listen to the words of the wise." Many scholars note close parallels with an Egyptian teaching text, the Instruction of Amenemope, especially in 22:17–23:11, and some link the "thirty excellent things" of 22:20 to its thirty chapters, though that reading of the Hebrew word is debated. How the two texts are related is also debated, but many take the likeness as a sign that Israel’s teachers knew the wisdom of neighbouring peoples.',
     question: {
       prompt: 'Which ancient text do many scholars compare with Proverbs 22:17–24:22?',
       options: ['The Epic of Gilgamesh, from Babylon', 'The Iliad, from Greece', 'The Instruction of Amenemope, from Egypt'],
       answerIndex: 2,
-      explanation: 'Many scholars note close parallels with this Egyptian teaching text, though how the two are related is debated.',
+      explanation: 'Many scholars note close parallels with this Egyptian teaching text, especially in 22:17–23:11, though how the two are related is debated.',
     },
   },
   {
@@ -103,7 +103,7 @@ export const ORIGINS: readonly OriginSection[] = [
     end: { chapter: 31, verse: 9 },
     title: 'The words of King Lemuel',
     summary:
-      'These verses are introduced as "The words of King Lemuel—the revelation which his mother taught him." Lemuel is not mentioned anywhere else in the Bible, and this is teaching passed from a mother to her son, a king. She warns him against excess and urges him to use his power to speak up for the poor and needy.',
+      'These verses are introduced as "The words of King Lemuel—the revelation which his mother taught him". Lemuel is not mentioned anywhere else in the Bible, and this is teaching passed from a mother to her son, a king. She warns him against excess and urges him to use his power to speak up for the poor and needy.',
     question: {
       prompt: 'Who taught King Lemuel the words in Proverbs 31:1–9?',
       options: ['His mother', 'His father, King David', 'The men of Hezekiah'],
@@ -117,7 +117,7 @@ export const ORIGINS: readonly OriginSection[] = [
     end: { chapter: 31, verse: 31 },
     title: 'The woman of strength',
     summary:
-      'The book closes with a poem that begins, "Who can find a worthy woman?" In Hebrew it is an acrostic: each of its 22 verses starts with the next letter of the alphabet. It praises a capable, hard-working woman whose strength and wisdom bless her household and community, and it ends by honouring her reverence for Yahweh.',
+      'The book closes with a poem that begins, "Who can find a worthy woman?" In Hebrew it is an acrostic: each of its 22 verses starts with the next letter of the alphabet. It praises a capable, hard-working woman whose strength and wisdom bless her household and community, and near its end it honours her reverence for Yahweh.',
     question: {
       prompt: 'What is special about this poem’s form in Hebrew?',
       options: ['Every line rhymes with the one before', 'Each verse begins with the next letter of the alphabet', 'It is a conversation between two speakers'],

@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { listProverbs } from './library';
-import { STUDIES } from './studies';
 
 /** Every whole-word, case-insensitive occurrence of `word` in `text`. */
 const occurrences = (text: string, word: string) => {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Letters (and straight or curly apostrophes inside words) count as word characters.
   return text.match(new RegExp(`(?<![\\p{L}])${escaped}(?![\\p{L}])`, 'giu'))?.length ?? 0;
+};
+
+/** The words of `text`, lower-cased. */
+const wordsOf = (text: string) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
+
+/** Words in `text` that start with the first `n` letters of `word` (or all of it, if shorter). */
+const sharingStem = (text: string, word: string, n: number) => {
+  const stem = word.toLowerCase().slice(0, n);
+  return wordsOf(text).filter((w) => w.startsWith(stem));
 };
 
 const firstWords = (s: string, n: number) =>
@@ -51,8 +59,9 @@ describe('study gists', () => {
     }
   });
 
-  it.each(proverbs.map((p) => [p.id, p] as const))('%s gist does not give away its keyword', (_id, p) => {
-    expect(occurrences(p.gist, p.keyword.word)).toBe(0);
+  it.each(proverbs.map((p) => [p.id, p] as const))('%s gist does not give away its keyword, in any form', (_id, p) => {
+    // A four-letter stem catches heal/heals, deep/deepest and skill/skilled.
+    expect(sharingStem(p.gist, p.keyword.word, 4), p.gist).toEqual([]);
   });
 });
 
@@ -62,6 +71,8 @@ describe('study keywords', () => {
     expect(word).toMatch(/^\p{L}+$/u);
     expect(FUNCTION_WORDS.has(word.toLowerCase()), `"${word}" is a function word`).toBe(false);
     expect(occurrences(p.text, word), `"${word}" in ${p.reference}`).toBe(1);
+    // No other form of the word (counsel/counselors) may give the blank away.
+    expect(sharingStem(p.text, word, 5), `forms of "${word}" in ${p.reference}`).toEqual([word.toLowerCase()]);
   });
 
   it.each(proverbs.map((p) => [p.id, p] as const))('%s has three distinct distractors not in its verses', (_id, p) => {
@@ -81,9 +92,5 @@ describe('study keywords', () => {
     const capitalised = (w: string) => w[0] === w[0]!.toUpperCase();
     const { word, distractors } = p.keyword;
     for (const d of distractors) expect(capitalised(d)).toBe(capitalised(word));
-  });
-
-  it('exist for every study in the library', () => {
-    expect(STUDIES.every((s) => s.gist.length > 0 && s.keyword.word.length > 0)).toBe(true);
   });
 });
