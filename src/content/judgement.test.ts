@@ -20,8 +20,8 @@ const sentences = (s: string) =>
 const withJudgement = listProverbs().filter((p) => p.judgement !== undefined);
 
 describe('"Where it needs judgement" notes', () => {
-  it('exist for at least the first slice of studies', () => {
-    expect(withJudgement.length).toBeGreaterThanOrEqual(19);
+  it('exist for at least the first two slices of studies', () => {
+    expect(withJudgement.length).toBeGreaterThanOrEqual(35);
   });
 
   it.each(withJudgement.map((p) => [p.id, p] as const))('%s is short, complete prose', (_id, p) => {

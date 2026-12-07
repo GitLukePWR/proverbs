@@ -20,8 +20,8 @@ Status: in progress
 Resumed: 0
 
 - [x] Baseline tests: typecheck pass, 260 tests pass, build pass
-- [ ] Change made
-- [ ] Tests added
-- [ ] Tests pass
+- [x] Change made (16 notes, 229–267 characters each)
+- [x] Tests added (floor raised 19 → 35; each note gets the 3 existing per-note guards)
+- [x] Tests pass: typecheck pass, 308 tests pass, build pass
 - [ ] Review done
 - [ ] PR opened
