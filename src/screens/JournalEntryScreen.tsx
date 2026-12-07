@@ -44,6 +44,9 @@ export function JournalEntryScreen() {
         verses: [{ number: 0, text: entry.snapshot.text }],
         text: entry.snapshot.text,
         meaning: '',
+        // A study no longer in the library has no exercise content; nothing here shows these.
+        gist: '',
+        keyword: { word: '', distractors: ['', '', ''] },
         practice: '',
         prompts: entry.snapshot.prompts,
         topics: [],

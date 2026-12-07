@@ -162,4 +162,5 @@ Two honest caveats:
 
 | Slice | Status |
 | --- | --- |
-| S1–S14 | proposed |
+| S1–S14 | proposed (except S3, below) |
+| S3 | done in this branch |

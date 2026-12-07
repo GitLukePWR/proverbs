@@ -53,6 +53,24 @@ export type PromptKey = keyof ReflectionPrompts;
 export const PROMPT_KEYS: readonly PromptKey[] = ['understand', 'reflect', 'act'] as const;
 
 /**
+ * A word to blank out of a study's verses, with a curated word bank.
+ */
+export interface StudyKeyword {
+  /**
+   * A single meaning-carrying word (never a function word) that appears
+   * exactly once, as a whole word, in the study's WEB text. Matching is
+   * case-insensitive; it is written as it appears in the verse.
+   */
+  word: string;
+  /**
+   * Three plausible words of the same part of speech that do not appear in
+   * the verse and would clearly change or break its meaning. Never
+   * near-synonyms that would also be right.
+   */
+  distractors: [string, string, string];
+}
+
+/**
  * Curated study material for a proverb. This is the editorial record; it does
  * not contain Scripture text, which is resolved from a translation at runtime
  * so that translations can be swapped without touching commentary.
@@ -62,6 +80,16 @@ export interface ProverbStudy extends ScriptureReference {
   id: string;
   /** Plain-language explanation ("In Today's Words"). Original wording, not Scripture. */
   meaning: string;
+  /**
+   * The proverb's core meaning in one plain line (ideally 40–90 characters,
+   * at most 100). Original Wize writing: it never quotes the verse, adds
+   * nothing the `meaning` does not say, and is distinct enough from every
+   * other study's gist that a learner can tell which one fits. Used by
+   * lesson exercises ("which line best captures the meaning?").
+   */
+  gist: string;
+  /** The word that carries the proverb, for "complete the proverb" exercises. */
+  keyword: StudyKeyword;
   /** One concrete action for today ("Live It Today"). */
   practice: string;
   prompts: ReflectionPrompts;
