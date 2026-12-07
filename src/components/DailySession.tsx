@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, History, NotebookPen, PenLine, ScrollText, Sunrise } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { fromDateKey } from '../domain/dates';
@@ -14,6 +14,8 @@ import {
   type SessionStep,
 } from '../domain/session';
 import type { JourneyNudge } from '../domain/journeys';
+import type { TomorrowPreview } from '../domain/tomorrow';
+import { topicLabel } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
 import { IntentionCheckIn } from './IntentionCheckIn';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
@@ -51,6 +53,8 @@ interface Props {
   onFollowUp?: () => void;
   /** The journey to point to once the day is done (see journeyNudge). */
   journey?: JourneyNudge | null;
+  /** What tomorrow brings, shown once today is done (today only). */
+  tomorrow?: TomorrowPreview | null;
   translationId: TranslationId;
 }
 
@@ -215,7 +219,7 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
 
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange, journey, translationId }: Props) {
+function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange, journey, tomorrow, translationId }: Props) {
   const complete = isSessionComplete(progress);
   const week = weekRhythm(activeDays, date, today);
   const reflectedThisWeek = week.filter((d) => d.reflected).length;
@@ -267,8 +271,9 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
         </ol>
         <p className="mt-3 text-sm text-muted">
           {reflectedThisWeek === 0 ? 'Every day is a fresh start.' : `${reflectedThisWeek} ${reflectedThisWeek === 1 ? 'day' : 'days'} of reflection this week.`}
-          {isToday && complete && (journey ? ' A new proverb arrives tomorrow.' : ' Come back tomorrow for the next proverb.')}
+          {isToday && complete && !tomorrow && (journey ? ' A new proverb arrives tomorrow.' : ' Come back tomorrow for the next proverb.')}
         </p>
+        {isToday && complete && tomorrow && <TomorrowNote preview={tomorrow} />}
       </div>
 
       {complete && journey && <JourneyNudgeCard nudge={journey} translationId={translationId} isToday={isToday} />}
@@ -296,6 +301,30 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
         </p>
       )}
     </section>
+  );
+}
+
+/** A calm look ahead: tomorrow's theme, and the check-in on today's plan. */
+function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
+  return (
+    <div className="mx-auto mt-5 max-w-xs text-left">
+      <h3 className="eyebrow text-center">Tomorrow</h3>
+      <ul className="mt-2.5 space-y-2 text-sm text-muted">
+        <li className="flex items-start gap-2.5">
+          <Sunrise size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+          <span>
+            A proverb on <span className="font-medium text-ink">{topicLabel(preview.topic)}</span>
+            {preview.fromFocus && ', one of your focus areas'}
+          </span>
+        </li>
+        {preview.planCheckIn && (
+          <li className="flex items-start gap-2.5">
+            <History size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+            <span>A check-in on the plan you wrote today</span>
+          </li>
+        )}
+      </ul>
+    </div>
   );
 }
 
