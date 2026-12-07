@@ -1,6 +1,7 @@
 import { Navigate, RouterProvider, createHashRouter } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { ToastProvider } from './components/Toast';
+import { UpdateNotice } from './components/UpdateNotice';
 import { warmUp, withRetry } from './platform/chunkLoad';
 import { NotFoundScreen } from './screens/NotFoundScreen';
 import { RouteErrorScreen } from './screens/RouteErrorScreen';
@@ -80,6 +81,7 @@ function AppShellFallback() {
 export function App() {
   return (
     <ToastProvider>
+      <UpdateNotice />
       <RouterProvider router={router} />
     </ToastProvider>
   );

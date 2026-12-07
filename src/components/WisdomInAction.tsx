@@ -134,40 +134,43 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
             Pick the response closest to what you’d really do. You’ll then see how it — and the alternatives — might play out.
           </p>
         )}
-        <ul role="group" aria-labelledby={`${baseId}-question`} aria-describedby={selectedOption ? undefined : `${baseId}-hint`} className="space-y-2.5">
-          {options.map((option, index) => {
-            const isSelected = option.id === selected;
-            return (
-              <li key={option.id}>
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => choose(option.id)}
-                  className={`group flex w-full items-start gap-4 rounded-2xl border px-4 py-4 text-left transition-colors duration-200 md:px-5 ${
-                    isSelected
-                      ? 'border-forest bg-paper shadow-[inset_0_0_0_1px_var(--color-forest)]'
-                      : 'border-line bg-paper hover:border-line-strong hover:bg-cream/50'
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-serif text-[0.95rem] transition-colors ${
-                      isSelected ? 'border-forest bg-forest text-cream' : 'border-line-strong text-forest group-hover:border-forest'
+        {/* The group carries the question and hint; the list inside keeps its list semantics. */}
+        <div role="group" aria-labelledby={`${baseId}-question`} aria-describedby={selectedOption ? undefined : `${baseId}-hint`}>
+          <ul className="space-y-2.5">
+            {options.map((option, index) => {
+              const isSelected = option.id === selected;
+              return (
+                <li key={option.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => choose(option.id)}
+                    className={`group flex w-full items-start gap-4 rounded-2xl border px-4 py-4 text-left transition-colors duration-200 md:px-5 ${
+                      isSelected
+                        ? 'border-forest bg-paper shadow-[inset_0_0_0_1px_var(--color-forest)]'
+                        : 'border-line bg-paper hover:border-line-strong hover:bg-cream/50'
                     }`}
                   >
-                    {isSelected ? <Check size={15} strokeWidth={2.5} /> : optionLetter(index)}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="sr-only">Option {optionLetter(index)}: </span>
-                    <span className="block font-medium leading-snug text-ink">{option.label}</span>
-                    <span className="mt-1 block text-[0.93rem] leading-relaxed text-muted">{option.detail}</span>
-                    {isSelected && <span className="mt-2 inline-block text-xs font-medium text-sage-deep">Your choice</span>}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                    <span
+                      aria-hidden
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-serif text-[0.95rem] transition-colors ${
+                        isSelected ? 'border-forest bg-forest text-cream' : 'border-line-strong text-forest group-hover:border-forest'
+                      }`}
+                    >
+                      {isSelected ? <Check size={15} strokeWidth={2.5} /> : optionLetter(index)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="sr-only">Option {optionLetter(index)}: </span>
+                      <span className="block font-medium leading-snug text-ink">{option.label}</span>
+                      <span className="mt-1 block text-[0.93rem] leading-relaxed text-muted">{option.detail}</span>
+                      {isSelected && <span className="mt-2 inline-block text-xs font-medium text-sage-deep">Your choice</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
         {!selectedOption && <p className="px-2 pb-6 pt-3 text-xs text-faint">You can change your answer at any time.</p>}
       </div>
 

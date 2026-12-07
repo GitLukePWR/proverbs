@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { serviceWorkerPlugin } from './build/serviceWorkerPlugin.ts';
 
 // A relative base ('./') lets the same build run from a GitHub Pages project
 // sub-path (https://<user>.github.io/<repo>/), from the domain root, and later
@@ -9,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite';
 // rewrites are needed. Override with BASE_PATH if you ever need an absolute base.
 export default defineConfig({
   base: process.env.BASE_PATH ?? './',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorkerPlugin({ source: 'src/platform/sw.js' })],
   build: {
     rolldownOptions: {
       output: {
@@ -22,7 +23,14 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'node',
-    include: ['src/**/*.test.ts'],
+    projects: [
+      // Pure logic and build helpers run in Node.
+      { extends: true, test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts', 'build/**/*.test.ts'] } },
+      // Components run in a simulated browser with Testing Library.
+      {
+        extends: true,
+        test: { name: 'component', environment: 'jsdom', include: ['src/**/*.test.tsx'], setupFiles: ['./src/test/setup.ts'] },
+      },
+    ],
   },
 });

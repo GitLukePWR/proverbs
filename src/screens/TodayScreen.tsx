@@ -124,7 +124,7 @@ export function TodayScreen() {
           navigate(`/proverb/${scenario.proverbId}`, { state: { reflectOnScenario: scenario.id } });
           return;
         }
-        setPrefill({ key: 'reflect', text: journalStarter(scenario), nonce: Date.now(), editorKey });
+        setPrefill((prev) => ({ key: 'reflect', text: journalStarter(scenario), nonce: (prev?.nonce ?? 0) + 1, editorKey }));
         if (!fullPage) setView({ step: 'reflect' });
       }}
     />
@@ -264,7 +264,7 @@ export function TodayScreen() {
         tomorrow={isToday && step === 'done' && reflected ? tomorrowPreviewFor(today, prefs.focusTopics, entries, prefs.translationId) : null}
         translationId={prefs.translationId}
         onFollowUp={() => {
-          if (checkIn) setPrefill({ key: 'notes', text: followUpStarter(checkIn.dayName), nonce: Date.now(), editorKey });
+          if (checkIn) setPrefill((prev) => ({ key: 'notes', text: followUpStarter(checkIn.dayName), nonce: (prev?.nonce ?? 0) + 1, editorKey }));
         }}
       />
     );

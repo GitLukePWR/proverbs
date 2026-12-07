@@ -19,7 +19,7 @@ It is a static React app: no backend, no accounts, no analytics, no environment 
 - **Backup & restore**: download one backup file (journal, saved proverbs, Wisdom in Action progress and settings) and restore it in any browser. Restoring shows a preview, merges by ID (the most recently edited copy wins) and never deletes anything. Older journal-only JSON exports can also be restored. The journal can also be exported as Markdown to read or print.
 - **Storage protection**: after the first reflection, Wize asks the browser to keep its data (`navigator.storage.persist()`). Settings shows the result and can ask again.
 - **Dark mode**: Automatic (follows the device's light/dark setting, the default), Light or Dark, chosen in Settings. A saved choice is applied before first paint, so there's no flash.
-- **Offline**: all content is bundled, and a small service worker caches the app after the first visit.
+- **Offline and updates**: all content is bundled, and a service worker caches the app after the first visit. Each build has its own cache (named after a build id, filled with the built files) and old caches are deleted. When a new version has downloaded, the app says "A new version of Wize is ready" with a Refresh button; nothing reloads by itself.
 - Accessible: semantic HTML, keyboard navigation, visible focus, labelled icon buttons, reduced-motion support, mobile-first layout.
 
 ## Local development
@@ -29,14 +29,23 @@ Requires Node 20+ (CI uses 22).
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # unit tests (Vitest)
+npm run lint       # ESLint (typescript-eslint, react-hooks)
+npm run typecheck  # tsc -b
+npm test           # unit tests (node) and component tests (jsdom, Testing Library)
 npm run build      # type-check + production build into dist/
 npm run preview    # serve the production build
+npm run e2e        # Playwright end-to-end and axe accessibility tests (builds first)
 ```
+
+Tests:
+
+- **Unit** (`src/**/*.test.ts`, `build/**/*.test.ts`) run in Node.
+- **Component** (`src/**/*.test.tsx`) run in jsdom with Testing Library and jest-dom matchers; `src/test/setup.ts` stubs `matchMedia` and scrolling.
+- **End-to-end** (`e2e/`) run in Chromium against `vite preview`: every route at 375px and 1366px in light and dark (no console errors, no sideways scroll, no serious or critical axe WCAG 2 A/AA violations), a first-day journey, offline use and the update notice. Locally, set `PW_CHROMIUM_PATH` to an installed Chromium (for example `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e`); otherwise run `npx playwright install chromium` once.
 
 ## Deploying to GitHub Pages
 
-The workflow in `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. `.github/workflows/ci.yml` runs typecheck, tests and build on every other branch and on pull requests.
+The workflow in `.github/workflows/deploy.yml` tests, builds and deploys on every push to `main`. `.github/workflows/ci.yml` runs lint, typecheck, unit and component tests, build and the end-to-end suite on every other branch and on pull requests; the deploy workflow runs the same checks before publishing.
 
 One-time setup: in the repository go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Then push to `main` (or run the workflow manually). The site will be at `https://<user>.github.io/<repo>/`.
 
@@ -52,11 +61,13 @@ src/
   domain/        Pure TypeScript: types, dates, daily selection, search, journal, streak, share text
   content/       Curated studies, topics, translation registry + WEB Proverbs text (JSON)
   storage/       Key–value abstraction, versioned documents, journal/bookmark/preference stores
-  platform/      Browser adapters: share, download, service worker registration
+  platform/      Browser adapters: share, download, service worker (sw.js template + registration and updates)
   app/           Composition root (wires storage to the stores)
   hooks/         React bindings (useSyncExternalStore over the stores, autosave draft)
   components/    UI building blocks
   screens/       Routed pages
+build/           Vite plugin that writes sw.js with the build id and precache list
+e2e/             Playwright end-to-end tests
 scripts/         extract-usfm.py: regenerates the Scripture JSON from eBible.org USFM
 ```
 

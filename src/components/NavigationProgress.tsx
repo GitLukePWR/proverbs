@@ -13,14 +13,14 @@ export function NavigationProgress() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!loading) {
-      setVisible(false);
-      return;
-    }
+    if (!loading) return;
     const timer = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      setVisible(false);
+    };
   }, [loading]);
 
-  if (!visible) return null;
+  if (!loading || !visible) return null;
   return <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-sage-deep" />;
 }
