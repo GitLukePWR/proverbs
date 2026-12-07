@@ -1,4 +1,4 @@
-import { ChevronDown, Footprints, Lightbulb } from 'lucide-react';
+import { ChevronDown, Footprints, Lightbulb, Scale } from 'lucide-react';
 import { Link } from 'react-router';
 import { topicLabel } from '../content/topics';
 import type { Proverb } from '../domain/types';
@@ -14,7 +14,19 @@ export function MeaningSection({ proverb, openBackground = false }: { proverb: P
         </h2>
       </div>
       <p className="prose-body mt-3 text-ink/90 text-pretty">{proverb.meaning}</p>
-      <p className="mt-3 text-xs text-faint">A modern explanation written for Wize — interpretation, not Scripture.</p>
+      {proverb.judgement && (
+        <div className="mt-5 border-l-2 border-sage pl-4">
+          <div className="flex items-center gap-2">
+            <Scale size={14} className="text-sage-deep" aria-hidden />
+            <h3 className="eyebrow">Where it needs judgement</h3>
+          </div>
+          <p className="mt-2 text-[calc(0.95rem*var(--reading-scale,1))] leading-relaxed text-ink/85 text-pretty">{proverb.judgement}</p>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-faint">
+        {proverb.judgement ? 'Modern explanations written for Wize' : 'A modern explanation written for Wize'} — interpretation, not
+        Scripture.
+      </p>
       {proverb.context && (
         <details className="group mt-4 border-t border-line pt-1" open={openBackground || undefined}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-forest [&::-webkit-details-marker]:hidden">

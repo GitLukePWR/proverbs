@@ -68,6 +68,12 @@ export interface ProverbStudy extends ScriptureReference {
   topics: TopicId[];
   /** Optional historical, cultural or literary context. */
   context?: string;
+  /**
+   * Optional "Where it needs judgement" note: a common misreading, or the
+   * limits of the proverb. Original Wize writing. Any text it puts in double
+   * quotes must come from this study's own verses.
+   */
+  judgement?: string;
 }
 
 export interface Verse {
