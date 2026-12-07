@@ -162,5 +162,6 @@ Two honest caveats:
 
 | Slice | Status |
 | --- | --- |
-| S1. Quality gates | done in this branch (`feat/s1-quality-gates`). Font scaling at 200% (part of X6) is left to S13 as planned. |
-| S2–S14 | approved, not started |
+| S1. Quality gates | done in `feat/s1-quality-gates`. Font scaling at 200% (part of X6) is left to S13 as planned. |
+| S3. Exercise content | done in `feat/s3-exercise-content` (PR #21) |
+| S2, S4–S14 | approved, not started |
