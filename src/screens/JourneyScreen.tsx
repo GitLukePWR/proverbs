@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, Route, SearchX } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, GraduationCap, Route, SearchX } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
@@ -132,6 +132,19 @@ export function JourneyScreen() {
           Take the steps in any order, one a day or all at once. A step is ticked once you write anything about that proverb in your
           journal, including entries you wrote before starting this journey.
         </p>
+        <Link
+          to={`/learn?unit=${journey.id}`}
+          className="mt-4 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40 md:px-5"
+        >
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+            <GraduationCap size={17} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium text-forest">Practise these proverbs in Learn</span>
+            <span className="block text-sm text-muted">A short lesson on each step, with how well you know it</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden />
+        </Link>
       </section>
 
       {!progress.complete && <JourneyRecap journey={journey} reflections={reflections} complete={false} />}

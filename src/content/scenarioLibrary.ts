@@ -2,6 +2,7 @@ import { selectDailyScenario, type DailyScenario } from '../domain/scenarios';
 import type { DateKey, Scenario, TopicId } from '../domain/types';
 import { getDailyProverbId } from './library';
 import { SCENARIOS } from './scenarios';
+import { TOPICS } from './topics';
 
 const byId = new Map(SCENARIOS.map((s) => [s.id, s]));
 
@@ -20,3 +21,6 @@ export const scenariosForProverb = (proverbId: string): Scenario[] => SCENARIOS.
 export function getDailyScenario(date: DateKey, shownProverbId: string, focusTopics: readonly TopicId[] = []): DailyScenario {
   return selectDailyScenario(SCENARIOS, date, (d) => (d === date ? shownProverbId : getDailyProverbId(d, focusTopics)));
 }
+
+/** Every topic at least one Wisdom in Action scenario covers, in topic order. */
+export const SCENARIO_THEMES: readonly TopicId[] = TOPICS.map((t) => t.id).filter((id) => SCENARIOS.some((s) => s.topics.includes(id)));

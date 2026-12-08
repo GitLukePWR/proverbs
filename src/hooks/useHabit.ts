@@ -11,7 +11,7 @@ import { useToday } from './useToday';
 export const MAX_FREEZES = maxStreakFreezes(false);
 
 /** What XP is worked out from: the journal, the learning record and Wisdom in Action. */
-function useXpSources(): XpSources {
+export function useXpSources(): XpSources {
   const journal = useRepository(services.journal.repository);
   const learning = useLearning();
   const scenarios = useScenarioProgress();

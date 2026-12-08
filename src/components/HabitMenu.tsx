@@ -1,4 +1,4 @@
-import { Milestone, Snowflake, Sprout } from 'lucide-react';
+import { BarChart3, Milestone, Snowflake, Sprout } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { DAILY_GOAL_LABELS, PRACTICE_DAYS_PER_FREEZE, XP } from '../domain/habit';
@@ -173,9 +173,14 @@ export function HabitMenu() {
             XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed) and {XP.scenario} for a Wisdom
             in Action scenario.
           </p>
-          <Link to="/settings#daily-goal" className="btn-quiet mt-3 w-full">
-            Change daily goal
-          </Link>
+          <div className="mt-3 grid gap-2">
+            <Link to="/progress" className="btn-primary">
+              <BarChart3 size={16} aria-hidden /> Your progress
+            </Link>
+            <Link to="/settings#daily-goal" className="btn-quiet">
+              Change daily goal
+            </Link>
+          </div>
         </section>
       )}
     </div>

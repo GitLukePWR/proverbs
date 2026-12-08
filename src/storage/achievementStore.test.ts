@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { createAchievementStore } from './achievementStore';
+import { createMemoryStore } from './kv';
+
+describe('achievement log', () => {
+  it('starts empty and not started', () => {
+    const store = createAchievementStore(createMemoryStore());
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+  });
+
+  it('the first look notes what is already reached, quietly, once', () => {
+    const store = createAchievementStore(createMemoryStore());
+    store.start(['first-reflection'], '2026-12-08');
+    expect(store.repository.getSnapshot()).toEqual({ seen: { 'first-reflection': '2026-12-08' }, started: true });
+    store.start(['first-lesson'], '2026-12-09');
+    expect(store.repository.getSnapshot().seen['first-lesson']).toBeUndefined();
+  });
+
+  it('a first look with nothing reached still counts as started', () => {
+    const store = createAchievementStore(createMemoryStore());
+    store.start([], '2026-12-08');
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: true });
+  });
+
+  it('claims each achievement once, keeping the first day', () => {
+    const store = createAchievementStore(createMemoryStore());
+    expect(store.claim(['first-lesson'], '2026-12-08')).toEqual(['first-lesson']);
+    expect(store.claim(['first-lesson', 'first-review'], '2026-12-09')).toEqual(['first-review']);
+    expect(store.repository.getSnapshot().seen).toEqual({ 'first-lesson': '2026-12-08', 'first-review': '2026-12-09' });
+    expect(store.claim(['first-lesson'], '2026-12-10')).toEqual([]);
+  });
+
+  it('only one tab celebrates, even with a stale cache', () => {
+    const kv = createMemoryStore();
+    const tabA = createAchievementStore(kv);
+    const tabB = createAchievementStore(kv);
+    expect(tabA.claim(['full-week'], '2026-12-08')).toEqual(['full-week']);
+    expect(tabB.claim(['full-week'], '2026-12-08')).toEqual([]);
+  });
+
+  it('celebrates nothing when the claim can’t be saved', () => {
+    const kv = createMemoryStore();
+    kv.set = () => {
+      throw new Error('quota');
+    };
+    expect(createAchievementStore(kv).claim(['first-lesson'], '2026-12-08')).toEqual([]);
+  });
+
+  it('reset forgets everything, so the next look starts quietly again', () => {
+    const store = createAchievementStore(createMemoryStore());
+    store.claim(['first-lesson'], '2026-12-08');
+    store.reset();
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+  });
+
+  it('drops unknown ids and unreadable days, and recovers from junk', () => {
+    const kv = createMemoryStore({
+      'wize.achievements': JSON.stringify({ version: 1, data: { seen: { 'first-lesson': '2026-12-08', 'gold-medal': '2026-12-08', 'first-review': 'yesterday' }, started: 'yes' } }),
+    });
+    expect(createAchievementStore(kv).repository.getSnapshot()).toEqual({ seen: { 'first-lesson': '2026-12-08' }, started: false });
+    const junk = createMemoryStore({ 'wize.achievements': '{not json' });
+    const store = createAchievementStore(junk);
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    expect(store.repository.readStatus).toBe('recovered');
+  });
+
+  it('a log written by a newer version of Wize reads as empty, celebrates nothing and is never overwritten', () => {
+    const newer = JSON.stringify({ version: 99, data: { seen: { 'first-lesson': '2030-01-01' }, started: true, future: 'field' } });
+    const kv = createMemoryStore({ 'wize.achievements': newer });
+    const store = createAchievementStore(kv);
+    expect(store.repository.readStatus).toBe('newer');
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    store.start(['first-reflection'], '2026-12-08');
+    expect(store.claim(['first-reflection'], '2026-12-08')).toEqual([]);
+    store.reset();
+    expect(kv.get('wize.achievements')).toBe(newer);
+  });
+
+  it('holds no journal text', () => {
+    const kv = createMemoryStore();
+    createAchievementStore(kv).claim(['first-reflection'], '2026-12-08');
+    expect(kv.get('wize.achievements')).toBe(JSON.stringify({ version: 1, data: { seen: { 'first-reflection': '2026-12-08' }, started: true } }));
+  });
+});

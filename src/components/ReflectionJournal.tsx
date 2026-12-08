@@ -6,6 +6,7 @@ import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionPrompts } fro
 import { PROMPT_KEYS } from '../domain/types';
 import { useReflectionDraft } from '../hooks/useReflectionDraft';
 import { AutoTextarea } from './AutoTextarea';
+import { useFocusCelebrationHold } from '../hooks/useProgress';
 import { SaveIndicator } from './SaveIndicator';
 import { useToast } from './Toast';
 
@@ -46,6 +47,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const baseId = useId();
   const toast = useToast();
   const sectionRef = useRef<HTMLElement>(null);
+  // An achievement reached by writing waits until the writer leaves the editor.
+  const focusHold = useFocusCelebrationHold();
   const { setAnswer, setNotes } = draft;
   const [expanded, setExpanded] = useState(false);
   // Worked out once, so clearing an answer never removes the field you're typing in.
@@ -99,7 +102,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   }, [prefillNonce]);
 
   return (
-    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <div className="flex items-center gap-2">

@@ -17,6 +17,7 @@ import type { SoundName } from '../../platform/sound';
 import { ExerciseView } from './Exercises';
 import { FeedbackSheet } from './FeedbackSheet';
 import { LessonComplete } from './LessonComplete';
+import { useCelebrationHold } from '../../hooks/useProgress';
 
 interface Props {
   lesson: Lesson;
@@ -92,6 +93,8 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
   const promptId = useId();
 
   const item = index >= 0 ? lesson.items[index] : undefined;
+  // Achievement toasts wait while an exercise is on screen; the finish shows them itself.
+  useCelebrationHold(item !== undefined);
   const feedback = useMemo(() => (item && result ? feedbackFor(item, result) : null), [item, result]);
   const ready = item ? isAnswerReady(item, answer) : false;
 

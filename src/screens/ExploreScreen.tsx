@@ -240,7 +240,12 @@ function JourneysSection() {
           Journeys
         </h2>
       </div>
-      <p className="mt-1.5 px-1 text-sm text-muted">A few studies on one theme, in an order that builds.</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 px-1">
+        <p className="text-sm text-muted">A few studies on one theme, in an order that builds.</p>
+        <Link to="/learn" className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium text-forest hover:underline">
+          Practise them in Learn <ChevronRight size={15} aria-hidden />
+        </Link>
+      </div>
       <ul className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
         {JOURNEYS.map((j) => {
           const p = journeyProgress(j, reflected);

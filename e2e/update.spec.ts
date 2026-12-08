@@ -123,6 +123,11 @@ test('Refresh in one tab brings every open tab to the new version', async ({ pag
 });
 
 test('a reflection typed just before Refresh is kept', async ({ page }) => {
+  // A first reflection would also bring an achievement toast over the notice; this test is about the notice alone.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('wize.achievements') === null)
+      localStorage.setItem('wize.achievements', JSON.stringify({ version: 1, data: { seen: { 'first-reflection': '2026-01-01' }, started: true } }));
+  });
   await openInstalled(page, '#/?step=reflect');
   await publishAndCheck(page);
   await expect(notice(page)).toBeVisible();

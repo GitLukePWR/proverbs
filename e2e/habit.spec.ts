@@ -76,8 +76,12 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
   expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });
   await expect(page.getByRole('button', { name: 'Today: 0 of 30 XP.' })).toBeVisible();
 
-  // Settings shows and changes the same goal.
+  // Settings shows and changes the same goal. A hash-only goto is a same-document
+  // navigation that resolves before the router starts loading the lazy Settings
+  // screen, so settle() alone can return while Today is still on screen: wait
+  // for Settings itself before looking inside it.
   await page.goto('./#/settings');
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings & privacy' })).toBeVisible({ timeout: 15_000 });
   await settle(page);
   const goal = page.getByRole('group', { name: 'Daily goal' });
   await expect(goal.getByRole('radio', { name: /Full/ })).toBeChecked();

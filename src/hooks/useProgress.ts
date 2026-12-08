@@ -1,0 +1,202 @@
+import { type FocusEvent, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { services } from '../app/services';
+import { JOURNEYS } from '../content/journeys';
+import { lessonSizeFromId } from '../content/lessons';
+import { getScenario, SCENARIO_THEMES } from '../content/scenarioLibrary';
+import { STUDIES } from '../content/studies';
+import { achievementFacts, type AchievementStatus, achievementToast, evaluateAchievements, unseenAchievements } from '../domain/achievements';
+import { combinedDailyXp, type DailyXp, practiceDaysOf, withPractice } from '../domain/habit';
+import type { DateKey } from '../domain/types';
+import { useHabit, useXpSources } from './useHabit';
+import { isKnownProverb } from './useReview';
+import { useJournalEntries, useLearning, useRepository, useReviewState, useScenarioProgress } from './useStores';
+import { useToday } from './useToday';
+
+const studyTopics = new Map(STUDIES.map((s) => [s.id, s.topics]));
+export const topicsOfProverb = (proverbId: string) => studyTopics.get(proverbId);
+const scenarioTopics = (scenarioId: string) => getScenario(scenarioId)?.topics;
+
+/**
+ * Each day's XP, exactly as the header ring counts it (the stored ledger
+ * brought up to date with what is stored now), and the days a streak
+ * freeze covered.
+ */
+export function useDailyXp(): { daily: DailyXp; covered: ReadonlySet<DateKey> } {
+  const sources = useXpSources();
+  const record = useRepository(services.habit.repository);
+  const { frozenDays } = useHabit();
+  const daily = useMemo(() => combinedDailyXp(withPractice(record, sources)), [record, sources]);
+  return { daily, covered: frozenDays };
+}
+
+/** Every achievement, reached or not, kept current as the user practises. */
+export function useAchievements(): { statuses: AchievementStatus[]; started: boolean; today: DateKey } {
+  const learning = useLearning();
+  const journal = useJournalEntries();
+  const scenarios = useScenarioProgress();
+  const review = useReviewState();
+  const habit = useRepository(services.habit.repository);
+  const log = useRepository(services.achievements.repository);
+  const { daily, covered } = useDailyXp();
+  const today = useToday();
+
+  const facts = useMemo(
+    () =>
+      achievementFacts({
+        attempts: learning.attempts,
+        mastery: learning.mastery,
+        journal,
+        entryXp: habit.entryXp,
+        scenarioProgress: Object.values(scenarios),
+        practiceDays: practiceDaysOf(daily),
+        coveredDays: [...covered],
+        reviewSession: review.session,
+        journeys: JOURNEYS,
+        scenarioTopics,
+        scenarioThemes: SCENARIO_THEMES,
+        lessonSize: lessonSizeFromId,
+        isKnown: isKnownProverb,
+        today,
+      }),
+    [learning, journal, habit.entryXp, scenarios, daily, covered, review.session, today],
+  );
+  const statuses = useMemo(() => evaluateAchievements(facts, log.seen), [facts, log.seen]);
+  return { statuses, started: log.started, today };
+}
+
+/* ------------------------------------------------------------------ */
+/* Celebrating once                                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * While a lesson or review is being answered, celebrations wait, so a toast
+ * never covers an exercise or its feedback. The finish screen then shows
+ * what was reached itself (AchievementMoment), and anything else waits
+ * until the player is closed.
+ */
+let holds = 0;
+const holdListeners = new Set<() => void>();
+const holdStore = {
+  subscribe(listener: () => void) {
+    holdListeners.add(listener);
+    return () => holdListeners.delete(listener);
+  },
+  get: () => holds,
+};
+function changeHolds(delta: number) {
+  holds = Math.max(0, holds + delta);
+  holdListeners.forEach((l) => l());
+}
+
+/** Hold celebrations while `active` (a lesson or review under way, or a finish screen showing them itself). */
+export function useCelebrationHold(active = true) {
+  useLayoutEffect(() => {
+    if (!active) return;
+    changeHolds(1);
+    return () => changeHolds(-1);
+  }, [active]);
+}
+
+/**
+ * Hold celebrations while focus is inside an element (the reflection editor
+ * while someone is writing, Wisdom in Action while they choose), so a toast
+ * never lands mid-sentence. Spread the returned handlers on the element; the
+ * toast comes once focus leaves it (Next, or a tap elsewhere).
+ */
+export function useFocusCelebrationHold(): { onFocus: () => void; onBlur: (event: FocusEvent<HTMLElement>) => void } {
+  const [focused, setFocused] = useState(false);
+  useCelebrationHold(focused);
+  return {
+    onFocus: () => setFocused(true),
+    onBlur: (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+    },
+  };
+}
+
+/*
+ * After a restore, achievements the restored data reaches are noted
+ * quietly: the restore's own confirmation is the message that matters, and
+ * a burst of "reached" toasts for old milestones would hide it.
+ */
+let quietToken = 0;
+const quietListeners = new Set<() => void>();
+const quietStore = {
+  subscribe(listener: () => void) {
+    quietListeners.add(listener);
+    return () => quietListeners.delete(listener);
+  },
+  get: () => quietToken,
+};
+
+/** Note whatever is newly reached by the next change (a restore) without a toast. Call alongside the change. */
+export function noteAchievementsQuietly() {
+  quietToken++;
+  quietListeners.forEach((l) => l());
+}
+
+/**
+ * Mounted once, in the app shell: when an achievement is newly reached,
+ * note it (once across tabs) and show a calm toast with a way to see it.
+ * The first look on a device notes what is already reached, quietly.
+ */
+export function useAchievementCelebration(show: (message: string, onSee: () => void) => void, onSee: () => void) {
+  const { statuses, started, today } = useAchievements();
+  const held = useSyncExternalStore(holdStore.subscribe, holdStore.get, holdStore.get);
+  const quiet = useSyncExternalStore(quietStore.subscribe, quietStore.get, quietStore.get);
+  const quietDone = useRef(quiet);
+  const unseen = useMemo(() => unseenAchievements(statuses), [statuses]);
+
+  useEffect(() => {
+    if (quiet !== quietDone.current) {
+      quietDone.current = quiet;
+      const reached = statuses.filter((a) => a.earned).map((a) => a.id);
+      if (!started) services.achievements.start(reached, today);
+      else services.achievements.claim(reached, today);
+      return;
+    }
+    if (!started) {
+      services.achievements.start(
+        statuses.filter((a) => a.earned).map((a) => a.id),
+        today,
+      );
+      return;
+    }
+    if (held > 0 || holdStore.get() > 0 || unseen.length === 0) return;
+    const claimed = services.achievements.claim(
+      unseen.map((a) => a.id),
+      today,
+    );
+    if (claimed.length === 0) return;
+    show(achievementToast(unseen.filter((a) => claimed.includes(a.id))), onSee);
+  }, [started, held, quiet, unseen, statuses, today, show, onSee]);
+}
+
+/**
+ * For a finish screen: the achievements reached and not yet celebrated when
+ * it first appears, noted as seen so the toast doesn't repeat them. Holds
+ * other celebrations while it is on screen.
+ */
+export function useClaimAchievements(): AchievementStatus[] {
+  useCelebrationHold(true);
+  const { statuses, started, today } = useAchievements();
+  const claimable = useMemo(() => (started ? unseenAchievements(statuses) : []), [started, statuses]);
+  const ids = claimable.map((a) => a.id).join(',');
+  // Remember what this screen showed: claiming them makes them "seen", which must not hide them here.
+  const [shown, setShown] = useState<AchievementStatus[]>([]);
+  const missing = claimable.filter((a) => !shown.some((s) => s.id === a.id));
+  if (missing.length) setShown([...shown, ...missing]);
+  useEffect(() => {
+    if (!ids) return;
+    services.achievements.claim(ids.split(',') as AchievementStatus['id'][], today);
+  }, [ids, today]);
+  return missing.length ? [...shown, ...missing] : shown;
+}
+
+/**
+ * Whether this user has Premium. TODO(S11): read the entitlement here.
+ * Until then everyone is on the free plan.
+ */
+export function usePremium(): boolean {
+  return false;
+}

@@ -10,6 +10,25 @@
 - **Adjust it any time.** Settings › Your level shows where lessons are now. Choose Gentle, Standard or Stretching, or take the three-question check again.
 - If you've used Wize before, nothing changes until you want it to: you won't see the welcome again, and your lessons start at Standard and adjust from your past answers. Your answers and level are kept in backups; older backups keep the ones you have now.
 
+## See your progress, and milestones worth marking
+
+- **A new Progress page.** Open it from the ring at the top of the page (**Your progress**) or from Settings › Your daily practice. It shows your level and XP, how many days in a row you've practised, the streak freezes you hold, how many proverbs you've practised and mastered, and this week from Monday to Sunday.
+- **Achievements, all free.** Eleven milestones of real practice: your first lesson, your first reflection, your first Wisdom in Action scenario, your first review, seven days running, a full week from Monday to Sunday, your first journey, a scenario in every theme, and 10, 30 and 83 proverbs mastered. Ones still ahead show how to reach them and, where it helps, how far along you are. There are no leaderboards and nothing compares you with anyone.
+- **Celebrated once, calmly.** When you reach one, Wize marks it on the lesson's finish screen, or with a short message at the bottom of the screen with a link to see it. Nothing interrupts an exercise. Achievements you'd already reached before this update are simply there, without a burst of messages. Once reached, an achievement stays, even if you later delete an entry.
+- **Detailed stats with Wize Premium.** XP over the last 30 days, a calendar of your practice days, mastery in each topic, accuracy week by week, and the themes your reflections return to. Premium isn't available to buy yet, so for now this section shows what it will include. Your summary and every achievement stay free.
+- **Private by design.** Everything on the page is worked out on your device from what's already there. Reflection themes come from the topics of the proverbs you reflected on: Wize never reads or analyses what you write. If you're new, the page starts with a warm welcome and one step to take.
+
+## Learn: a path through every proverb
+
+- **A new Learn tab.** Next to Today, Learn lays out every proverb in Wize as a path, unit by unit. Each unit is a journey or a theme, and each step on it is a short lesson on one proverb, in the same style as today's lesson.
+- **See how well you know each one.** Every lesson on the path shows its level (New, Learning, Familiar, Growing, Strong or Mastered), and each unit shows how many of its lessons you've practised.
+- **Always know what's next.** An "Up next" card at the top, and a highlighted step on the path, show the lesson to do next. Learn opens on the unit you're working through, and when you finish a lesson you come straight back to it on the path.
+- **Pick up where you left off.** Lessons save as you answer, so closing or reloading carries on from the next question. You can practise any lesson again for a fresh set of questions, and every lesson shows the XP it earned toward your daily goal. Once practice XP is full for the day, it says so, and the lesson still counts towards mastery.
+- **A new theme, Self-control and discipline,** gathers what Proverbs says about drink, raising children and living by what God has said.
+- **Seven new journeys.** There are now 12: Friends worth keeping, Nothing to hide, Deciding well, Leaning on God, Speaking up, Guarding your heart and Making peace join the original five. You'll find them in Learn and in Explore.
+- **What's free.** The first unit, the unit that holds today's proverb and today's proverb itself are always open. The other units are shown so you can see what's in them, marked "Included with Wize Premium", which is coming soon. Free users can also do 2 extra lessons on the path each day, besides today's lesson; one you've started can always be finished.
+- Explore still has everything to browse, with a link to Learn. Your journal, saved proverbs and progress are untouched.
+
 ## Lessons, reviews and your daily goal, together
 
 - **See what a lesson earned.** When you finish today's lesson, Wize shows the XP it earned and how close you are to your daily goal, with the same ring as the top of the page. Reviews show theirs too.

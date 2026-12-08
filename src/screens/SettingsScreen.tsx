@@ -94,6 +94,11 @@ export function SettingsScreen() {
             The ring at the top of the page fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
             practice earn a streak freeze, which covers a missed day for you automatically.
           </p>
+          <p className="text-sm">
+            <Link to="/progress" className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
+              See your progress and achievements
+            </Link>
+          </p>
         </Section>
 
         <Section title="Your level" icon={<Gauge size={18} aria-hidden />} id="level">

@@ -1,0 +1,88 @@
+import { Award, Circle } from 'lucide-react';
+import { Link } from 'react-router';
+import type { AchievementStatus } from '../../domain/achievements';
+import { useClaimAchievements } from '../../hooks/useProgress';
+import { shortDay } from './ChartCard';
+
+/**
+ * Every achievement: reached ones with a filled badge and the word
+ * "Reached", the rest with an outline badge, how to reach them and, for
+ * counted ones, how far along. All free; nothing compares you with anyone.
+ */
+export function AchievementList({ statuses }: { statuses: readonly AchievementStatus[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {statuses.map((a) => (
+        <li
+          key={a.id}
+          data-achievement={a.id}
+          data-earned={a.earned}
+          className={`flex gap-3.5 rounded-2xl border px-4 py-4 ${a.earned ? 'border-line bg-paper' : 'border-dashed border-line-strong'}`}
+        >
+          <span
+            aria-hidden
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${a.earned ? 'chart-mark text-cream' : 'border border-line-strong text-faint'}`}
+            style={a.earned ? { backgroundColor: 'var(--color-chart-strong)', color: 'var(--color-paper)' } : undefined}
+          >
+            {a.earned ? <Award size={20} strokeWidth={2} /> : <Circle size={18} strokeWidth={1.5} />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className={`text-[0.98rem] font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h3>
+            <p className="mt-0.5 text-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
+            {a.earned ? (
+              <p className="mt-1.5 text-xs font-medium text-sage-deep">{a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}</p>
+            ) : (
+              a.progress && (
+                <div className="mt-2">
+                  <span aria-hidden className="block h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-chart-track)' }}>
+                    <span
+                      className="chart-mark block h-full rounded-full"
+                      style={{ width: `${(a.progress.current / a.progress.target) * 100}%`, backgroundColor: 'var(--color-chart-soft)' }}
+                    />
+                  </span>
+                  <p className="mt-1 text-xs tabular-nums text-muted">
+                    {a.progress.current} of {a.progress.target}
+                  </p>
+                </div>
+              )
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * On a lesson's or review's finish screen: any achievement just reached,
+ * celebrated here instead of with a toast (and noted, so the toast doesn't
+ * repeat it). Nothing at all when none was reached.
+ */
+export function AchievementMoment() {
+  const reached = useClaimAchievements();
+  if (reached.length === 0) return null;
+  return (
+    <section aria-label="Achievement reached" className="animate-rise mx-auto mt-3 max-w-md rounded-2xl border border-line px-4 py-3.5 text-left">
+      <ul className="space-y-3">
+        {reached.map((a) => (
+          <li key={a.id} className="flex items-center gap-3.5">
+            <span
+              aria-hidden
+              className="chart-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+              style={{ backgroundColor: 'var(--color-chart-strong)', color: 'var(--color-paper)' }}
+            >
+              <Award size={19} />
+            </span>
+            <p className="min-w-0 text-sm leading-relaxed">
+              <span className="block font-semibold text-ink">Achievement reached: {a.title}</span>
+              <span className="block text-muted">{a.description}</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <Link to="/progress?tab=achievements" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-forest underline decoration-1 underline-offset-4">
+        See your achievements
+      </Link>
+    </section>
+  );
+}
