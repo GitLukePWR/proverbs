@@ -76,7 +76,7 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
   // itself: a goto started while that navigation is still pending can be undone
   // by it, leaving Today on screen under a Settings URL.
   await expect(page).not.toHaveURL(/welcome/);
-  await expect(page.getByRole('heading', { level: 1, name: /\d{4}$/ })).toBeFocused();
+  await expect(page.locator('#day-heading')).toBeFocused();
 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
   expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });

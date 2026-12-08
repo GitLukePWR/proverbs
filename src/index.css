@@ -148,6 +148,31 @@
   select:focus-visible {
     outline-offset: 0;
   }
+  /*
+   * Press feedback (vision.md §6.1, "instant response"). A touch screen has
+   * no hover, so every control answers the moment it is pressed: it sinks
+   * slightly. Small controls (buttons, chips, tabs) by 3%; large surfaces
+   * (cards and rows, recognised by their large radius) by 1.5%, so a wide
+   * row never lurches. The `scale` property composes with any translate or
+   * transform a control already has. The browser's grey tap flash is
+   * replaced by this. With reduced motion, a press dims instead of moving.
+   */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(button, a[href], summary, [role='button']):not(:disabled, [aria-disabled='true']):active {
+    scale: 0.97;
+    transition-duration: var(--motion-instant);
+  }
+  :is(button, a[href], summary, [role='button']):is(.card, .rounded-xl, .rounded-2xl, .rounded-3xl):not(:disabled, [aria-disabled='true']):active {
+    scale: 0.985;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(button, a[href], summary, [role='button']):not(:disabled, [aria-disabled='true']):active {
+      scale: none;
+      opacity: 0.78;
+    }
+  }
   [data-reading='large'] {
     --reading-scale: 1.12;
   }
@@ -155,7 +180,7 @@
 
 /* Base button, declared as a utility so component classes can @apply it. */
 @utility btn {
-  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-medium transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-medium transition-[color,background-color,border-color,scale] duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
@@ -191,13 +216,13 @@
     @apply btn bg-clay text-cream hover:bg-clay/85;
   }
   .icon-btn {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors duration-200 hover:bg-sage-wash;
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-full text-forest transition-[color,background-color,scale] duration-200 ease-calm hover:bg-sage-wash;
   }
   .field {
     @apply w-full rounded-xl border border-line bg-paper px-4 py-3 text-ink placeholder:text-faint transition-colors focus:border-sage-deep focus:outline-none;
   }
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-sm text-muted transition-colors hover:border-line-strong hover:text-forest;
+    @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-sm text-muted transition-[color,background-color,border-color,scale] duration-200 ease-calm hover:border-line-strong hover:text-forest;
   }
   .chip[aria-pressed='true'] {
     @apply border-forest bg-forest text-cream;
@@ -244,6 +269,20 @@
 }
 .animate-step-in {
   animation: step-in var(--motion-base) var(--ease-calm) both;
+}
+/* Going back a step (Today's session): the earlier step returns from the left. */
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-step-back {
+  animation: step-back var(--motion-base) var(--ease-calm) both;
 }
 
 /* The feedback sheet sliding up from the bottom edge. */
@@ -344,6 +383,20 @@
     transform: translateY(calc(env(safe-area-inset-top) - var(--header-h, calc(4rem + env(safe-area-inset-top)))));
     transition-timing-function: var(--ease-exit);
   }
+}
+
+/*
+ * The phone tab bar steps aside during focused practice (a lesson or a
+ * review, AppShell): it slides down out of view and returns when the
+ * practice closes. Transform only, so nothing on the page moves.
+ */
+.tab-bar {
+  transition: transform var(--motion-slow) var(--ease-settle);
+}
+.tab-bar[data-hidden='true'] {
+  transform: translateY(100%);
+  transition-timing-function: var(--ease-exit);
+  transition-duration: var(--motion-base);
 }
 
 /* A full page (Profile, Settings, Progress) arriving: a short slide from the side and a fade. */

@@ -20,7 +20,7 @@ import { JOURNEYS } from '../content/journeys';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
-import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
+import { addDays, compareDateKeys, formatDayHeading, formatLongDate, isValidDateKey } from '../domain/dates';
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
 import { welcomeBackFor } from '../domain/habit';
 import { isEntryEmpty } from '../domain/journal';
@@ -253,9 +253,19 @@ export function TodayScreen() {
 
   const intro = (
     <div className="mb-6 md:mb-8">
-      <div className="flex items-center justify-between gap-3">
-        <p className="eyebrow">{isToday ? 'Today' : 'Looking back'}</p>
-        <nav aria-label="Change day" className="-mr-1 flex items-center gap-1">
+      {/* The day and its arrows share one row, so the proverb starts higher on a phone. */}
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0">
+          <p className="eyebrow">{isToday ? 'Today' : 'Looking back'}</p>
+          <h1
+            id="day-heading"
+            tabIndex={-1}
+            className="mt-1 font-serif text-display-sm leading-tight tracking-[-0.015em] text-forest outline-none text-balance md:text-display-lg"
+          >
+            <time dateTime={date}>{formatDayHeading(date, today)}</time>
+          </h1>
+        </div>
+        <nav aria-label="Change day" className="-mr-2 ml-auto flex shrink-0 items-center gap-1">
           <Link to={`/day/${previous}${keepView}`} className="icon-btn" aria-label={`Previous day, ${formatLongDate(previous)}`}>
             <ChevronLeft size={20} aria-hidden />
           </Link>
@@ -275,9 +285,6 @@ export function TodayScreen() {
           )}
         </nav>
       </div>
-      <h1 id="day-heading" tabIndex={-1} className="font-serif text-display leading-tight tracking-[-0.015em] text-forest outline-none md:text-display-lg">
-        <time dateTime={date}>{formatLongDate(date)}</time>
-      </h1>
       {/* Shortcuts double as the day's completion status. Only the one-page view needs them. */}
       {fullPage && (
         <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-2">
@@ -384,6 +391,7 @@ export function TodayScreen() {
           />
         }
         lessonOpen={lessonOpen}
+        lessonHeading={isToday ? 'Today’s lesson' : 'Lesson'}
         lessonDone={lessonDone}
         prefill={prefill?.editorKey === editorKey ? prefill : null}
         step={step}

@@ -122,7 +122,7 @@ Every text size is now a named token in `src/index.css` (`text-micro` to `text-d
 
   Two fixes came out of it: a review in progress, and the skeleton, had no `h1`. Both now have a visually hidden one.
 - **The header at md and up** stays sticky at every height, because it holds the only navigation there. Checked at 932×430. Since 2026-12-08 it slides away while you scroll down and returns on any scroll up (and whenever focus moves into it), so it is always one small scroll away.
-- **Today during a lesson on a wide screen** keeps its two-column layout, with "Hidden while you practise" in place of the proverb, so nothing jumps when the lesson opens or ends.
+- **Today during a lesson** (updated 2026-12-08, UI/UX sprint): the lesson takes the whole screen at every width, like a Learn lesson or a review, and the phone tab bar slides away during any lesson or review. On a 375px phone the question and every answer now fit without scrolling.
 - **After you delete a journal entry**, the list keeps its filters and focus moves to the list.
 - **`text-micro`** is now 0.75rem (from 0.7rem). The tab bar and charts still fit at 320 CSS px.
 - **The splash colours** in `index.html` are now checked against the `index.css` tokens by a unit test.

@@ -143,11 +143,21 @@ describe('Today on a wide screen', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('hides the proverb during an open lesson, whose exercises ask you to recall the words, but keeps the layout', () => {
+  it('on a phone, keeps the proverb’s words in view while reflecting', () => {
+    setWide(false);
+    renderToday('/?step=reflect');
+    expect(screen.getByRole('figure', { name: /the words you are reflecting on/ })).toBeInTheDocument();
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('gives an open lesson the whole screen: no proverb, day heading or steps, and still one page heading', () => {
     setWide(true);
     renderToday('/?step=practise&lesson=open');
     expect(screen.queryByRole('complementary')).toBeNull();
-    expect(screen.getByText('Hidden while you practise')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Session steps' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Change day' })).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1, name: /^Today’s lesson, / })).toBeInTheDocument();
   });
 });
 

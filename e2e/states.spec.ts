@@ -277,11 +277,17 @@ test('on a short wide window (a phone on its side) the header comes back in reac
   await expect(header.getByRole('link', { name: 'Journal' })).toBeInViewport();
 });
 
-test('Today on a wide screen keeps its layout during a lesson, with the proverb hidden', async ({ page }) => {
-  await page.setViewportSize(VIEWPORTS.desktop);
-  await page.goto('#/?step=practise&lesson=open');
-  await settle(page);
-  await expect(page.locator('[data-item-type]')).toBeVisible();
-  await expect(page.locator('aside')).toHaveCount(0);
-  await expect(page.getByText('Hidden while you practise')).toBeVisible();
+test('Today gives an open lesson the whole screen, at every width', async ({ page }) => {
+  for (const viewport of [VIEWPORTS.phone, VIEWPORTS.desktop]) {
+    await page.setViewportSize(viewport);
+    await page.goto('#/?step=practise&lesson=open');
+    await settle(page);
+    await expect(page.locator('[data-item-type]')).toBeVisible();
+    await expect(page.locator('aside')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Session steps' })).toHaveCount(0);
+    // The first answer and Check fit on a phone screen without scrolling.
+    if (viewport === VIEWPORTS.phone) {
+      await expect(page.locator('[data-item-type] button, [data-item-type] [role=radio]').first()).toBeInViewport();
+    }
+  }
 });

@@ -344,6 +344,12 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Content: 108 studies (from 63), 50 scenarios (from 44), and a misreading for every study with a judgement note.
 - Known limitations: payments are a demo; reminders work only while Wize is open or installed; very large text on the narrowest phones overflows slightly; nothing has been tested on a real iPhone. The full deferred list is in `docs/roadmap.md`.
 
+**UI/UX sprint** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08)
+- Focused practice: an open lesson on Today takes the whole screen at every width (no day heading, steps or proverb), and the phone tab bar slides away during any lesson or review (`isFocusedPractice` in `domain/navigation.ts`). On a 375px phone the question and all four answers now fit without scrolling (before: one answer).
+- Today session: the day heading fits one line on a phone (year left out within the current year, arrows on the same row), steps slide in from the side they come from, and Reflect on a phone keeps the proverb's words above the questions.
+- Press feedback everywhere: every button, link and card sinks slightly when pressed (dims instead with reduced motion); the grey tap flash is gone.
+- Known limitations: the toast still sits at tab-bar height during a lesson; press feedback has no ease on controls whose own classes set a colour-only transition (it snaps); not tested on a real iPhone.
+
 **Product**
 - **Guided daily session** (`d3a78cd`): Read → Practise → Reflect → Done, with a step indicator, a Done panel and a Monday–Sunday rhythm. Progress is derived from existing data, the step is kept in the URL, and a one-page view is available.
   - Known limitations: the tomorrow teaser is generic; focus moves to the step region, not a heading; there is no committed browser journey test; it has not been tested on a real iPhone.
