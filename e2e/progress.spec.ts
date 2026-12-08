@@ -130,6 +130,10 @@ test('earning first achievements: a moment on the lesson’s finish, then a toas
   await page.getByRole('button', { name: 'Next: Reflect' }).click();
   await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently when I am criticised at work.');
   const toast = page.getByRole('status').filter({ hasText: 'Achievement reached: First reflection' });
+  // Never while writing: it waits until the editor is left.
+  await page.waitForTimeout(1200);
+  await expect(toast).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Session', exact: true }).getByRole('button', { name: /Finish|Next: Done/ }).click();
   await expect(toast).toBeVisible();
   await settle(page);
   expect(await seriousViolations(page)).toEqual([]);

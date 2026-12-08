@@ -2,7 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { services } from '../app/services';
 import { AccuracyChart } from '../components/progress/AccuracyChart';
 import { AchievementMoment } from '../components/progress/AchievementList';
@@ -16,7 +16,7 @@ import { emptyHabitRecord } from '../domain/habit';
 import { createEntry } from '../domain/journal';
 import { emptyLearningRecord, type MasteryState } from '../domain/learning';
 import { historyCalendar, xpSeries } from '../domain/progress';
-import { useAchievementCelebration, useCelebrationHold } from '../hooks/useProgress';
+import { noteAchievementsQuietly, useAchievementCelebration, useCelebrationHold, useFocusCelebrationHold } from '../hooks/useProgress';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { ProgressScreen } from './ProgressScreen';
 
@@ -55,11 +55,11 @@ function seedActive() {
   reflect();
 }
 
-function renderAt(path = '/progress') {
+function renderAt(path = '/progress', premium = false) {
   const user = userEvent.setup();
   const router = createMemoryRouter(
     [
-      { path: '/progress', element: <ProgressScreen /> },
+      { path: '/progress', element: <ProgressScreen premium={premium} /> },
       { path: '/', element: <p>Today page</p> },
     ],
     { initialEntries: [path] },
@@ -69,7 +69,6 @@ function renderAt(path = '/progress') {
 }
 
 beforeEach(reset);
-afterEach(() => vi.unstubAllEnvs());
 
 describe('Progress screen', () => {
   it('greets a brand-new user warmly, with one clear next step and nothing shaming', () => {
@@ -109,9 +108,8 @@ describe('Progress screen', () => {
   });
 
   it('shows every detailed chart with Premium', () => {
-    vi.stubEnv('VITE_PREVIEW_PREMIUM', '1');
     seedActive();
-    renderAt();
+    renderAt('/progress', true);
     for (const name of ['XP over the last 30 days', 'Practice calendar', 'Mastery by topic', 'Accuracy by week', 'Reflection themes']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
     }
@@ -234,6 +232,64 @@ describe('celebrating an achievement once', () => {
     delete document.body.dataset.lastToast;
     rerender(<Shell hold={false} />);
     expect(document.body.dataset.lastToast).toBeUndefined();
+  });
+
+  it('waits while someone is writing, and celebrates once they leave the editor', () => {
+    act(() => services.achievements.start([], today()));
+    delete document.body.dataset.lastToast;
+    function Editor() {
+      const hold = useFocusCelebrationHold();
+      return (
+        <section {...hold}>
+          <label>
+            Reflect <textarea />
+          </label>
+          <button type="button">Inside</button>
+        </section>
+      );
+    }
+    render(
+      <>
+        <Shell hold={false} />
+        <Editor />
+        <button type="button">Next: Done</button>
+      </>,
+    );
+    act(() => screen.getByRole('textbox', { name: 'Reflect' }).focus());
+    reflect();
+    expect(document.body.dataset.lastToast).toBeUndefined();
+    // Moving within the editor still holds.
+    act(() => screen.getByRole('button', { name: 'Inside' }).focus());
+    expect(document.body.dataset.lastToast).toBeUndefined();
+    act(() => screen.getByRole('button', { name: 'Next: Done' }).focus());
+    expect(document.body.dataset.lastToast).toBe('Achievement reached: First reflection');
+  });
+
+  it('notes what a restore reaches quietly, so the restore’s own message stays', () => {
+    act(() => services.achievements.start([], today()));
+    delete document.body.dataset.lastToast;
+    render(<Shell hold={false} />);
+    act(() => {
+      services.journal.save(createEntry({ proverb, dailyDate: today(), writtenOn: today(), now: new Date(), answers: { reflect: 'From a backup.' } }));
+      noteAchievementsQuietly();
+    });
+    expect(document.body.dataset.lastToast).toBeUndefined();
+    expect(services.achievements.repository.getSnapshot().seen['first-reflection']).toBe(today());
+    // Later practice is celebrated as usual.
+    act(() =>
+      services.scenarioProgress.save({
+        scenarioId: 'sc-unfair-criticism',
+        proverbId: 'prov-15-1',
+        selectedOptionId: 'a',
+        viewedOptionIds: ['a'],
+        completed: true,
+        completedOn: today(),
+        completedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        journalPrompted: false,
+      }),
+    );
+    expect(document.body.dataset.lastToast).toBe('Achievement reached: Wisdom in action');
   });
 
   it('waits while a lesson holds celebrations', () => {

@@ -41,7 +41,8 @@ const TOPIC_IDS = TOPICS.map((t) => t.id);
  * achievement are free; the detailed stats are premium (`progressAccess`).
  * Everything is worked out from what is already stored on this device.
  */
-export function ProgressScreen() {
+export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean } = {}) {
+  const premium = usePremium() || premiumOverride === true;
   const [params, setParams] = useSearchParams();
   const tab = parseProgressTab(params.get('tab'));
   const { statuses } = useAchievements();
@@ -82,19 +83,19 @@ export function ProgressScreen() {
       </div>
 
       <div role="tabpanel" id={`progress-panel-${tab}`} aria-labelledby={`progress-tab-${tab}`} tabIndex={-1} className="outline-none">
-        {tab === 'overview' ? <Overview statuses={statuses} onAchievements={() => choose('achievements')} /> : <Achievements statuses={statuses} />}
+        {tab === 'overview' ? <Overview statuses={statuses} premium={premium} onAchievements={() => choose('achievements')} /> : <Achievements statuses={statuses} />}
       </div>
     </div>
   );
 }
 
-function Overview({ statuses, onAchievements }: { statuses: readonly AchievementStatus[]; onAchievements: () => void }) {
+function Overview({ statuses, premium, onAchievements }: { statuses: readonly AchievementStatus[]; premium: boolean; onAchievements: () => void }) {
   const habit = useHabit();
   const learning = useLearning();
   const journal = useJournalEntries();
   const { dailyGoal } = usePreferences();
   const { daily, covered } = useDailyXp();
-  const access = progressAccess(usePremium());
+  const access = progressAccess(premium);
   const today = habit.today;
 
   const counts = useMemo(() => proverbCounts(learning.mastery, isKnownProverb), [learning.mastery]);

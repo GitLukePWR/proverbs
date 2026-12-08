@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { type FocusEvent, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { services } from '../app/services';
 import { JOURNEYS } from '../content/journeys';
 import { lessonSizeFromId } from '../content/lessons';
@@ -56,8 +56,9 @@ export function useAchievements(): { statuses: AchievementStatus[]; started: boo
         scenarioThemes: SCENARIO_THEMES,
         lessonSize: lessonSizeFromId,
         isKnown: isKnownProverb,
+        today,
       }),
-    [learning, journal, habit.entryXp, scenarios, daily, covered, review.session],
+    [learning, journal, habit.entryXp, scenarios, daily, covered, review.session, today],
   );
   const statuses = useMemo(() => evaluateAchievements(facts, log.seen), [facts, log.seen]);
   return { statuses, started: log.started, today };
@@ -97,6 +98,44 @@ export function useCelebrationHold(active = true) {
 }
 
 /**
+ * Hold celebrations while focus is inside an element (the reflection editor
+ * while someone is writing, Wisdom in Action while they choose), so a toast
+ * never lands mid-sentence. Spread the returned handlers on the element; the
+ * toast comes once focus leaves it (Next, or a tap elsewhere).
+ */
+export function useFocusCelebrationHold(): { onFocus: () => void; onBlur: (event: FocusEvent<HTMLElement>) => void } {
+  const [focused, setFocused] = useState(false);
+  useCelebrationHold(focused);
+  return {
+    onFocus: () => setFocused(true),
+    onBlur: (event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+    },
+  };
+}
+
+/*
+ * After a restore, achievements the restored data reaches are noted
+ * quietly: the restore's own confirmation is the message that matters, and
+ * a burst of "reached" toasts for old milestones would hide it.
+ */
+let quietToken = 0;
+const quietListeners = new Set<() => void>();
+const quietStore = {
+  subscribe(listener: () => void) {
+    quietListeners.add(listener);
+    return () => quietListeners.delete(listener);
+  },
+  get: () => quietToken,
+};
+
+/** Note whatever is newly reached by the next change (a restore) without a toast. Call alongside the change. */
+export function noteAchievementsQuietly() {
+  quietToken++;
+  quietListeners.forEach((l) => l());
+}
+
+/**
  * Mounted once, in the app shell: when an achievement is newly reached,
  * note it (once across tabs) and show a calm toast with a way to see it.
  * The first look on a device notes what is already reached, quietly.
@@ -104,9 +143,18 @@ export function useCelebrationHold(active = true) {
 export function useAchievementCelebration(show: (message: string, onSee: () => void) => void, onSee: () => void) {
   const { statuses, started, today } = useAchievements();
   const held = useSyncExternalStore(holdStore.subscribe, holdStore.get, holdStore.get);
+  const quiet = useSyncExternalStore(quietStore.subscribe, quietStore.get, quietStore.get);
+  const quietDone = useRef(quiet);
   const unseen = useMemo(() => unseenAchievements(statuses), [statuses]);
 
   useEffect(() => {
+    if (quiet !== quietDone.current) {
+      quietDone.current = quiet;
+      const reached = statuses.filter((a) => a.earned).map((a) => a.id);
+      if (!started) services.achievements.start(reached, today);
+      else services.achievements.claim(reached, today);
+      return;
+    }
     if (!started) {
       services.achievements.start(
         statuses.filter((a) => a.earned).map((a) => a.id),
@@ -121,7 +169,7 @@ export function useAchievementCelebration(show: (message: string, onSee: () => v
     );
     if (claimed.length === 0) return;
     show(achievementToast(unseen.filter((a) => claimed.includes(a.id))), onSee);
-  }, [started, held, unseen, statuses, today, show, onSee]);
+  }, [started, held, quiet, unseen, statuses, today, show, onSee]);
 }
 
 /**
@@ -147,10 +195,8 @@ export function useClaimAchievements(): AchievementStatus[] {
 
 /**
  * Whether this user has Premium. TODO(S11): read the entitlement here.
- * Until then everyone is on the free plan; a preview build
- * (`VITE_PREVIEW_PREMIUM=1`, for screenshots and tests only, never set for
- * a release) shows the detailed stats.
+ * Until then everyone is on the free plan.
  */
 export function usePremium(): boolean {
-  return import.meta.env.VITE_PREVIEW_PREMIUM === '1';
+  return false;
 }

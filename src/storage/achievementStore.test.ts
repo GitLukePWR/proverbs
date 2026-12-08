@@ -64,6 +64,18 @@ describe('achievement log', () => {
     expect(store.repository.readStatus).toBe('recovered');
   });
 
+  it('a log written by a newer version of Wize reads as empty, celebrates nothing and is never overwritten', () => {
+    const newer = JSON.stringify({ version: 99, data: { seen: { 'first-lesson': '2030-01-01' }, started: true, future: 'field' } });
+    const kv = createMemoryStore({ 'wize.achievements': newer });
+    const store = createAchievementStore(kv);
+    expect(store.repository.readStatus).toBe('newer');
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    store.start(['first-reflection'], '2026-12-08');
+    expect(store.claim(['first-reflection'], '2026-12-08')).toEqual([]);
+    store.reset();
+    expect(kv.get('wize.achievements')).toBe(newer);
+  });
+
   it('holds no journal text', () => {
     const kv = createMemoryStore();
     createAchievementStore(kv).claim(['first-reflection'], '2026-12-08');

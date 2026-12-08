@@ -12,7 +12,7 @@ import {
 } from './achievements';
 import type { Journey } from './journeys';
 import type { Attempt, MasteryState } from './learning';
-import type { ReviewSession } from './review';
+import { createReviewSession, type ReviewSession } from './review';
 import type { JournalEntry, ScenarioProgress, TopicId } from './types';
 
 const TODAY = '2026-12-08';
@@ -92,6 +92,7 @@ function sources(over: Partial<AchievementSources> = {}): AchievementSources {
     scenarioTopics: (id) => SCENARIO_TOPICS[id],
     scenarioThemes: ['speech', 'work', 'money'],
     lessonSize: (id) => (id.startsWith('lesson:p1:') ? 3 : null),
+    today: TODAY,
     ...over,
   };
 }
@@ -195,6 +196,24 @@ describe('first review', () => {
     ],
   };
 
+  it('counts an older session that a newer one replaced, once every proverb in it was answered', () => {
+    const old = createReviewSession('2026-12-05', [{ proverbId: 'p3', box: 1 }, { proverbId: 'p4', box: 2 }], '2026-12-05T09:00:00.000Z');
+    const at = (n: number) => `2026-12-05T09:0${n}:00.000Z`;
+    const answer = (proverbId: string, n: number, correct: boolean | null = true): Attempt => ({ ...attempt(`${old.id}#${proverbId}`, old.id, correct, proverbId), answeredAt: at(n), dateKey: '2026-12-05' });
+    // The current session is a newer one, not yet started.
+    const current = createReviewSession(TODAY, [{ proverbId: 'p1', box: 1 }], '2026-12-08T09:00:00.000Z');
+    expect(earned({ reviewSession: current, attempts: [answer('p3', 1)] })).not.toContain('first-review');
+    expect(earned({ reviewSession: current, attempts: [answer('p3', 1), answer('p4', 2, false)] })).toContain('first-review');
+    expect(earned({ reviewSession: null, attempts: [answer('p3', 1), answer('p4', 2)] })).toContain('first-review');
+  });
+
+  it('never counts review answers that are not a whole session', () => {
+    const old = createReviewSession('2026-12-05', [{ proverbId: 'p3', box: 1 }, { proverbId: 'p4', box: 2 }], '2026-12-05T09:00:00.000Z');
+    // Answers to a different set under the same id (or a forged id) don't match its hash.
+    expect(earned({ attempts: [attempt('x', old.id, true, 'p3'), attempt('y', old.id, true, 'p5')] })).not.toContain('first-review');
+    expect(earned({ attempts: [attempt('z', 'review:2026-12-05:nothash', true, 'p3')] })).not.toContain('first-review');
+  });
+
   it('needs every proverb in the session answered', () => {
     const one = [attempt('r1', session.id, true, 'p1')];
     expect(earned({ reviewSession: session, attempts: one })).not.toContain('first-review');
@@ -213,6 +232,11 @@ describe('practice days', () => {
     expect(status.progress).toEqual({ current: 4, target: 7 });
   });
 
+  it('never counts practice days after today', () => {
+    const ahead = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'];
+    expect(earned({ practiceDays: ahead })).toEqual([]);
+  });
+
   it('a full week needs Monday to Sunday', () => {
     expect(earned({ practiceDays: week })).toEqual(expect.arrayContaining(['full-week', 'week-in-a-row']));
     expect(earned({ practiceDays: week.slice(1) })).not.toContain('full-week');
@@ -228,6 +252,11 @@ describe('journeys', () => {
 
 describe('mastered proverbs', () => {
   const many = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`m${i}`, mastered(`m${i}`)]));
+
+  it('keeps 83 as a fixed target, whatever the library holds', () => {
+    const at = evaluateAchievements(achievementFacts(sources({ mastery: many(1) })));
+    expect(at.find((a) => a.id === 'mastered-83')!.progress).toEqual({ current: 1, target: 83 });
+  });
 
   it('reach 10, 30 and 83 in turn, with progress toward each', () => {
     expect(earned({ mastery: many(9) })).not.toContain('mastered-10');

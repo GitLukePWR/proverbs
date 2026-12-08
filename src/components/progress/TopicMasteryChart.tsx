@@ -7,9 +7,9 @@ function Swatch({ kind }: { kind: 'strong' | 'learning' | 'notYet' }) {
     kind === 'strong'
       ? { backgroundColor: 'var(--color-chart-strong)' }
       : kind === 'learning'
-        ? { backgroundColor: 'var(--color-chart-soft)' }
+        ? undefined
         : { backgroundColor: 'var(--color-chart-track)' };
-  return <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-[3px]" style={style} />;
+  return <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[3px] ${kind === 'learning' ? 'chart-learning' : ''}`} style={style} />;
 }
 
 export function topicSummary(rows: readonly TopicMastery[]): string {
@@ -56,7 +56,7 @@ export function TopicMasteryChart({ rows }: { rows: readonly TopicMastery[] }) {
             <span className="truncate text-sm text-ink">{topicLabel(r.topic)}</span>
             <span aria-hidden className="flex h-2.5 gap-[2px] overflow-hidden rounded-[4px]" style={{ backgroundColor: 'var(--color-chart-track)' }}>
               {r.strong > 0 && <span className="chart-mark h-full" style={{ width: `${(r.strong / r.total) * 100}%`, backgroundColor: 'var(--color-chart-strong)' }} />}
-              {r.learning > 0 && <span className="h-full" style={{ width: `${(r.learning / r.total) * 100}%`, backgroundColor: 'var(--color-chart-soft)' }} />}
+              {r.learning > 0 && <span className="chart-learning h-full" style={{ width: `${(r.learning / r.total) * 100}%` }} />}
             </span>
             <span className="col-start-2 text-xs tabular-nums text-muted sm:col-start-3 sm:text-right">
               {r.strong} strong · {r.learning} learning of {r.total}

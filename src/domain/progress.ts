@@ -105,13 +105,17 @@ export function niceMax(max: number): number {
 /* Practice days                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Readable days up to and including today: a day after today (a clock that was wrong) never counts. */
+const upTo = (days: Iterable<DateKey>, today: DateKey) => new Set([...days].filter((d) => isValidDateKey(d) && compareDateKeys(d, today) <= 0));
+
 /**
  * The longest run of practice days ever, in the same terms as the streak:
  * days covered by a streak freeze keep a run going but don't add to it.
+ * Days after `today` are ignored.
  */
-export function longestRun(practiceDays: Iterable<DateKey>, coveredDays: Iterable<DateKey>): number {
-  const practised = new Set([...practiceDays].filter(isValidDateKey));
-  const covered = new Set([...coveredDays].filter(isValidDateKey));
+export function longestRun(practiceDays: Iterable<DateKey>, coveredDays: Iterable<DateKey>, today: DateKey): number {
+  const practised = upTo(practiceDays, today);
+  const covered = upTo(coveredDays, today);
   const days = [...practised].sort(compareDateKeys);
   let best = 0;
   let run = 0;
@@ -135,9 +139,9 @@ export function longestRun(practiceDays: Iterable<DateKey>, coveredDays: Iterabl
   return best;
 }
 
-/** Whether some whole week, Monday to Sunday, had practice every day (freezes don't count here). */
-export function hasFullWeek(practiceDays: Iterable<DateKey>): boolean {
-  const practised = new Set([...practiceDays].filter(isValidDateKey));
+/** Whether some whole week, Monday to Sunday, had practice every day (freezes don't count here, nor days after `today`). */
+export function hasFullWeek(practiceDays: Iterable<DateKey>, today: DateKey): boolean {
+  const practised = upTo(practiceDays, today);
   const mondays = new Set([...practised].map(weekStart));
   for (const monday of mondays) {
     let all = true;

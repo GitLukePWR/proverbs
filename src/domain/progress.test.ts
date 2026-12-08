@@ -117,30 +117,43 @@ describe('xpSeries', () => {
 
 describe('longestRun', () => {
   it('counts the longest run of practice days', () => {
-    expect(longestRun([], [])).toBe(0);
-    expect(longestRun(['2026-12-01'], [])).toBe(1);
-    expect(longestRun(['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05', '2026-12-06'], [])).toBe(3);
+    expect(longestRun([], [], TODAY)).toBe(0);
+    expect(longestRun(['2026-12-01'], [], TODAY)).toBe(1);
+    expect(longestRun(['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05', '2026-12-06'], [], TODAY)).toBe(3);
   });
 
   it('keeps a run going over a day a freeze covered, without counting it', () => {
     const days = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'];
-    expect(longestRun(days, [])).toBe(4);
-    expect(longestRun(days, ['2026-12-04'])).toBe(7);
+    expect(longestRun(days, [], TODAY)).toBe(4);
+    expect(longestRun(days, ['2026-12-04'], TODAY)).toBe(7);
+  });
+
+  it('never counts days after today (a clock that was wrong)', () => {
+    expect(longestRun(['2026-12-07', TODAY, '2026-12-09', '2026-12-10', '2026-12-11'], [], TODAY)).toBe(2);
+    expect(longestRun(['2026-12-07', TODAY], ['2026-12-09'], TODAY)).toBe(2);
+    expect(longestRun(['2027-01-01', '2027-01-02'], [], TODAY)).toBe(0);
   });
 
   it('ignores duplicates and unreadable days', () => {
-    expect(longestRun(['2026-12-01', '2026-12-01', 'not a day', '2026-12-02'], [])).toBe(2);
+    expect(longestRun(['2026-12-01', '2026-12-01', 'not a day', '2026-12-02'], [], TODAY)).toBe(2);
   });
 });
 
 describe('hasFullWeek', () => {
   it('needs every day of one Monday-to-Sunday week', () => {
     const monToSun = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
-    expect(hasFullWeek(monToSun)).toBe(true);
-    expect(hasFullWeek(monToSun.slice(0, 6))).toBe(false);
+    expect(hasFullWeek(monToSun, TODAY)).toBe(true);
+    expect(hasFullWeek(monToSun.slice(0, 6), TODAY)).toBe(false);
     // Seven days in a row, but Wednesday to Tuesday: not one calendar week.
-    expect(hasFullWeek(['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'])).toBe(false);
-    expect(hasFullWeek([])).toBe(false);
+    expect(hasFullWeek(['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'], TODAY)).toBe(false);
+    expect(hasFullWeek([], TODAY)).toBe(false);
+  });
+
+  it('never counts a week that is still to come', () => {
+    // Monday 14 to Sunday 20 December, after today.
+    const future = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'];
+    expect(hasFullWeek(future, TODAY)).toBe(false);
+    expect(hasFullWeek(future, '2026-12-20')).toBe(true);
   });
 });
 

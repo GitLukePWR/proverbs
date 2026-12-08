@@ -6,6 +6,7 @@ import { formatShortDate, toDateKey } from '../domain/dates';
 import { displayOptions, optionLetter, recordJournalPrompted, recordSelection, recordViewed } from '../domain/scenarios';
 import type { Proverb, Scenario, ScenarioOptionId } from '../domain/types';
 import { useScenarioProgress } from '../hooks/useStores';
+import { useFocusCelebrationHold } from '../hooks/useProgress';
 import { useToast } from './Toast';
 
 export type ScenarioContext =
@@ -40,6 +41,8 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
   const Title = headingLevel;
   const Sub = headingLevel === 'h1' ? 'h2' : 'h3';
   const progressMap = useScenarioProgress();
+  // An achievement reached here waits until the user moves on from the scenario.
+  const focusHold = useFocusCelebrationHold();
   const progress = progressMap[scenario.id];
   const toast = useToast();
   const baseId = useId();
@@ -90,7 +93,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
         : `Explore how ${isToday ? 'today’s' : 'this day’s'} wisdom applies to real-life decisions.`;
 
   return (
-    <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 overflow-hidden">
+    <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 overflow-hidden">
       <header className="px-5 pt-6 md:px-8 md:pt-7">
         <div className="flex items-center gap-2">
           <Signpost size={16} className="text-sage-deep" aria-hidden />

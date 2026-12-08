@@ -55,7 +55,8 @@ export interface AchievementStore {
 }
 
 export function createAchievementStore(kv: KeyValueStore): AchievementStore {
-  const repository = createRepository(kv, achievementSpec);
+  // A log written by a newer version of Wize is left alone: read as empty here, never overwritten.
+  const repository = createRepository(kv, achievementSpec, { protectNewer: true });
 
   const note = (ids: readonly AchievementId[], today: DateKey, started: boolean): AchievementId[] => {
     const current = repository.sync();
@@ -79,6 +80,7 @@ export function createAchievementStore(kv: KeyValueStore): AchievementStore {
       note(ids, today, true);
     },
     reset() {
+      if (repository.readStatus === 'newer') return;
       try {
         repository.commit({ seen: {}, started: false });
       } catch {

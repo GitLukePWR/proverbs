@@ -2,7 +2,7 @@ import { isEntryEmpty } from './journal';
 import { journeyProgress, reflectedProverbIds, type Journey } from './journeys';
 import type { Attempt, MasteryState } from './learning';
 import { hasFullWeek, longestRun, proverbCounts } from './progress';
-import { isReviewId, sessionAnswered, type ReviewSession } from './review';
+import { isReviewId, reviewSessionId, sessionAnswered, type ReviewSession } from './review';
 import type { DateKey, JournalEntry, ScenarioProgress, TopicId } from './types';
 
 /**
@@ -53,6 +53,9 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   { id: 'every-theme', title: 'Every theme explored', description: 'You explored a Wisdom in Action scenario in every theme they cover.', hint: 'Explore a Wisdom in Action scenario in each theme.' },
   { id: 'mastered-10', title: '10 proverbs mastered', description: 'Ten proverbs have settled in for the long term.', hint: 'Keep reviewing until ten proverbs reach Mastered.' },
   { id: 'mastered-30', title: '30 proverbs mastered', description: 'Thirty proverbs have settled in for the long term.', hint: 'Keep reviewing until thirty proverbs reach Mastered.' },
+  // 83 is fixed on purpose: the library held 83 studies when this milestone
+  // was set. It stays 83 as the library grows, so a milestone once reached
+  // is never moved; the id must never change either.
   { id: 'mastered-83', title: '83 proverbs mastered', description: 'Eighty-three proverbs have settled in for the long term.', hint: 'Keep reviewing until eighty-three proverbs reach Mastered.' },
 ];
 
@@ -91,6 +94,8 @@ export interface AchievementSources {
   lessonSize: (lessonId: string) => number | null;
   /** Whether a proverb is still in the library. */
   isKnown?: (proverbId: string) => boolean;
+  /** Today: practice days after it (a clock that was wrong) never count. */
+  today: DateKey;
 }
 
 /** Lessons whose every item has an answer (reviews are counted separately). */
@@ -110,6 +115,36 @@ export function completedLessons(attempts: readonly Attempt[], lessonSize: (less
   return done;
 }
 
+/**
+ * Review sessions finished, from the answers kept: a session's id is its day
+ * and a hash of its proverbs in order, and its items are answered in that
+ * order, so a review whose answered proverbs (in the order first answered)
+ * give back its id had every proverb answered. Old sessions count as well as
+ * the current one, even after a newer session replaced them.
+ */
+export function completedReviews(attempts: readonly Attempt[], current: ReviewSession | null): number {
+  const byReview = new Map<string, Attempt[]>();
+  for (const a of attempts) {
+    if (!isReviewId(a.lessonId)) continue;
+    let list = byReview.get(a.lessonId!);
+    if (!list) byReview.set(a.lessonId!, (list = []));
+    list.push(a);
+  }
+  let done = 0;
+  for (const [id, list] of byReview) {
+    if (current && current.id === id) {
+      if (current.proverbs.length > 0 && sessionAnswered(current, attempts) >= current.proverbs.length) done++;
+      continue;
+    }
+    const date = id.split(':')[1] ?? '';
+    const ordered = [...list].sort((a, b) => (a.answeredAt < b.answeredAt ? -1 : a.answeredAt > b.answeredAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const proverbs: string[] = [];
+    for (const a of ordered) if (!proverbs.includes(a.proverbId)) proverbs.push(a.proverbId);
+    if (reviewSessionId(date, proverbs) === id) done++;
+  }
+  return done;
+}
+
 export function achievementFacts(s: AchievementSources): AchievementFacts {
   const reflected = new Set<string>();
   for (const e of s.journal) if (!isEntryEmpty(e)) reflected.add(e.id);
@@ -120,17 +155,14 @@ export function achievementFacts(s: AchievementSources): AchievementFacts {
   const explored = new Set<TopicId>();
   for (const p of completed) for (const t of s.scenarioTopics(p.scenarioId) ?? []) if (available.has(t)) explored.add(t);
 
-  const session = s.reviewSession;
-  const reviewDone = session !== null && session.proverbs.length > 0 && sessionAnswered(session, s.attempts) >= session.proverbs.length;
-
   const reflectedProverbs = reflectedProverbIds(s.journal);
   return {
     lessonsCompleted: completedLessons(s.attempts, s.lessonSize),
     reflections: reflected.size,
     scenariosCompleted: completed.length,
-    reviewsCompleted: reviewDone ? 1 : 0,
-    longestRun: longestRun(s.practiceDays, s.coveredDays),
-    fullWeek: hasFullWeek(s.practiceDays),
+    reviewsCompleted: completedReviews(s.attempts, s.reviewSession),
+    longestRun: longestRun(s.practiceDays, s.coveredDays, s.today),
+    fullWeek: hasFullWeek(s.practiceDays, s.today),
     journeysCompleted: s.journeys.filter((j) => journeyProgress(j, reflectedProverbs).complete).length,
     themesExplored: explored.size,
     themesAvailable: available.size,
@@ -162,6 +194,7 @@ function measure(id: AchievementId, f: AchievementFacts): { current: number; tar
     case 'mastered-30':
       return { current: f.mastered, target: 30 };
     case 'mastered-83':
+      // Fixed on purpose, not the library's size (see ACHIEVEMENTS).
       return { current: f.mastered, target: 83 };
   }
 }
