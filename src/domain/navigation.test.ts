@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { SHOWN_AT_TOP, isActiveTabTap, isFullPage, nextHeaderScroll, profileLabel, type HeaderScroll } from './navigation';
+
+const MAX = 5000;
+/** Run a series of scroll positions through the decision, from the top. */
+const run = (ys: number[], start: HeaderScroll = SHOWN_AT_TOP) => ys.reduce((s, y) => nextHeaderScroll(s, y, MAX), start);
+
+describe('nextHeaderScroll', () => {
+  it('hides on scrolling down and shows again on any scroll up', () => {
+    expect(run([40]).hidden).toBe(true);
+    expect(run([40, 200]).hidden).toBe(true);
+    expect(run([40, 200, 190]).hidden).toBe(false);
+    expect(run([40, 200, 190, 260]).hidden).toBe(true);
+  });
+
+  it('is always shown near the top', () => {
+    expect(run([300, 400, 8]).hidden).toBe(false);
+    expect(run([300, 400, 0]).hidden).toBe(false);
+    // Moving down within the top zone does not hide it.
+    expect(run([2, 5, 8]).hidden).toBe(false);
+  });
+
+  it('ignores jitter smaller than the threshold', () => {
+    const hidden = run([400]);
+    expect(hidden.hidden).toBe(true);
+    // Up by a few pixels, then back: still hidden, and the anchor has not moved.
+    const jittered = run([397, 399, 396], hidden);
+    expect(jittered).toEqual(hidden);
+    const shown = run([300, 200]);
+    expect(run([203, 201, 204], { ...shown, hidden: false }).hidden).toBe(false);
+  });
+
+  it('adds up slow, steady scrolling from where the run started', () => {
+    const shown = { hidden: false, anchor: 500 };
+    expect(run([502, 504, 506], shown).hidden).toBe(true);
+    const hidden = { hidden: true, anchor: 500 };
+    expect(run([498, 496, 494], hidden).hidden).toBe(false);
+  });
+
+  it('clamps a rubber-band bounce at either end', () => {
+    const atBottom = run([MAX - 100, MAX]);
+    expect(atBottom.hidden).toBe(true);
+    // Overscrolling past the end and settling back is not a scroll up.
+    expect(run([MAX + 60, MAX + 20, MAX], atBottom).hidden).toBe(true);
+    expect(run([-40]).hidden).toBe(false);
+  });
+
+  it('honours custom thresholds and survives odd input', () => {
+    expect(nextHeaderScroll(SHOWN_AT_TOP, 30, MAX, { topZone: 50 }).hidden).toBe(false);
+    expect(nextHeaderScroll({ hidden: false, anchor: 100 }, 110, MAX, { threshold: 20 }).hidden).toBe(false);
+    expect(nextHeaderScroll({ hidden: true, anchor: 100 }, Number.NaN, MAX)).toEqual(SHOWN_AT_TOP);
+    expect(nextHeaderScroll({ hidden: true, anchor: 100 }, 300, Number.NaN)).toEqual(SHOWN_AT_TOP);
+  });
+
+  it('returns the same object when nothing changes', () => {
+    expect(nextHeaderScroll(SHOWN_AT_TOP, 0, MAX)).toBe(SHOWN_AT_TOP);
+    const s = { hidden: true, anchor: 300 };
+    expect(nextHeaderScroll(s, 302, MAX)).toBe(s);
+  });
+});
+
+describe('isActiveTabTap', () => {
+  it('is the tab whose screen is open, whatever its query', () => {
+    expect(isActiveTabTap('/', '/')).toBe(true);
+    expect(isActiveTabTap('/learn', '/learn')).toBe(true);
+    expect(isActiveTabTap('/learn/', '/learn')).toBe(true);
+    expect(isActiveTabTap('/explore', '/explore')).toBe(true);
+  });
+
+  it('is not a screen inside the tab or another tab', () => {
+    expect(isActiveTabTap('/journal/je_1', '/journal')).toBe(false);
+    expect(isActiveTabTap('/day/2026-01-05', '/')).toBe(false);
+    expect(isActiveTabTap('/learn', '/')).toBe(false);
+    expect(isActiveTabTap('/', '/learn')).toBe(false);
+  });
+});
+
+describe('isFullPage', () => {
+  it('covers Profile, Settings and Progress only', () => {
+    expect(isFullPage('/profile')).toBe(true);
+    expect(isFullPage('/settings')).toBe(true);
+    expect(isFullPage('/progress')).toBe(true);
+    expect(isFullPage('/')).toBe(false);
+    expect(isFullPage('/premium')).toBe(false);
+    expect(isFullPage('/profiles')).toBe(false);
+    expect(isFullPage('/learn')).toBe(false);
+  });
+});
+
+describe('profileLabel', () => {
+  it('reads as one sentence', () => {
+    expect(profileLabel(0, 20, false, 0)).toBe('Profile: 0 of 20 XP today');
+    expect(profileLabel(16, 20, false, 2)).toBe('Profile: 16 of 20 XP today, 2-day streak');
+    expect(profileLabel(25, 20, true, 1)).toBe('Profile: daily goal reached, 25 XP today, 1-day streak');
+  });
+});

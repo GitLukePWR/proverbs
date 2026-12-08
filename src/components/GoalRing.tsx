@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 /**
  * A ring that fills with today's progress toward the daily goal. Decorative
@@ -18,6 +19,7 @@ export function GoalRing({
   value,
   max,
   className = '',
+  children,
 }: {
   fraction: number;
   met: boolean;
@@ -29,6 +31,8 @@ export function GoalRing({
   value?: number;
   max?: number;
   className?: string;
+  /** Shown in the middle (the profile's avatar). Replaces the tick, so the full ring alone says the goal is met. */
+  children?: ReactNode;
 }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -53,7 +57,7 @@ export function GoalRing({
           data-testid="goal-ring-fill"
         />
       </svg>
-      {met && <Check size={Math.round(size * 0.5)} strokeWidth={2.5} className="absolute text-forest" aria-hidden />}
+      {children ?? (met && <Check size={Math.round(size * 0.5)} strokeWidth={2.5} className="absolute text-forest" aria-hidden />)}
     </span>
   );
 }

@@ -10,7 +10,7 @@ import { VIEWPORTS, finishLesson, horizontalOverflow, seriousViolations, settle,
  * chosen in Settings (data-theme="dark"), with axe (WCAG 2 A and AA): no
  * serious or critical problems, one main heading, no sideways scrolling and
  * no console errors. Also: what happens when Wize's script cannot load, the
- * header on a short wide window, and Today's wide layout during a lesson.
+ * header on a short wide window (it hides on scroll down and returns on scroll up), and Today's wide layout during a lesson.
  */
 
 // Screen chunks are held back with page.route; a service worker would serve them first.
@@ -250,17 +250,28 @@ test('if Wize’s script cannot load, the splash says so and offers a reload', a
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('on a short wide window (a phone on its side) the header stays in reach', async ({ page }) => {
+test('on a short wide window (a phone on its side) the header comes back in reach', async ({ page }) => {
   await page.setViewportSize({ width: 932, height: 430 });
   await page.goto('#/explore');
   await settle(page);
   // No tab bar at this width: the header is the only navigation.
   await expect(page.locator('nav[aria-label="Primary"]').last()).toBeHidden();
+  const header = page.locator('header[data-app-header]');
   await page.mouse.wheel(0, 1500);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
-  const header = page.locator('header').first();
-  await expect(header).toBeInViewport();
+  // Scrolling down slides it away; any scroll up brings it straight back, pinned to the top.
+  await expect(header).toHaveAttribute('data-hidden', 'true');
+  await page.mouse.wheel(0, -40);
+  await expect(header).toHaveAttribute('data-hidden', 'false');
+  await untilStill(page);
   expect((await header.boundingBox())?.y).toBe(0);
+  await expect(header.getByRole('link', { name: 'Journal' })).toBeInViewport();
+  // A keyboard user reaches it too: focus inside keeps it in view.
+  await page.mouse.wheel(0, 400);
+  await expect(header).toHaveAttribute('data-hidden', 'true');
+  await header.getByRole('link', { name: 'Journal' }).focus();
+  await expect(header).toHaveAttribute('data-hidden', 'false');
+  await untilStill(page);
   await expect(header.getByRole('link', { name: 'Journal' })).toBeInViewport();
 });
 

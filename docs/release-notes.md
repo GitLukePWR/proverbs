@@ -1,5 +1,13 @@
 # Wize release notes
 
+## A cleaner header and your profile
+
+- **More room to read.** The bar at the top of the screen now slides out of the way as you scroll down, and comes straight back as soon as you scroll up a little. It is always there at the top of a page.
+- **Back to the top in one tap.** Tapping the tab you are already on, such as Today or Learn, now glides back to the top of the page instead of jumping. If you are part-way through today's steps or a lesson, you stay where you are.
+- **Your profile, top right.** The settings cog has gone. In its place is your profile: a small picture inside today's goal ring, with your streak beside it. Tap it to open your profile as a full page, with today's progress, your streak and streak freezes, your level, how XP is earned, your progress, your plan and a reminder that everything stays on your device.
+- **Settings, from your profile.** Settings now opens from the top right of your profile, as a full page with a Back button that takes you back to your profile. Your progress opens the same way.
+- With reduced motion turned on, the header and pages appear and disappear at once.
+
 ## Polish: bigger screens, bigger text, and proverbs to read alongside
 
 - **Made for bigger screens.** On a desktop or a tablet held sideways, Today keeps the day's proverb beside you as you practise and reflect. The Journal shows your list and a reflection side by side, Progress lays your stats out in a grid, and study pages have a column of related reading. Phones keep the layout you know.

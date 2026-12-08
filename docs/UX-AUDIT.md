@@ -71,7 +71,7 @@ Audit of the full app (Today, Wisdom in Action, Journal, Explore, chapters, prov
 
 ## S13 polish pass: every screen and state (2026-12-08)
 
-Every route below was opened at 375×812 (phone), 768×1024 (tablet) and 1366×900 (desktop), in light and dark, in each state it can be in, and scanned with axe (WCAG 2 A and AA). `e2e/routes.spec.ts` repeats the whole table on every CI run (41 routes and states × 3 widths × 2 themes = 246 checks): one `h1`, no sideways scrolling, no console errors and no serious or critical axe findings. `e2e/text-scaling.spec.ts` repeats 23 screens at a 32px default text size (phone, tablet, desktop), at 200% zoom and at 320 CSS px.
+Every route below was opened at 375×812 (phone), 768×1024 (tablet) and 1366×900 (desktop), in light and dark, in each state it can be in, and scanned with axe (WCAG 2 A and AA). `e2e/routes.spec.ts` repeats the whole table on every CI run (43 routes and states × 3 widths × 2 themes = 258 checks): one `h1`, no sideways scrolling, no console errors and no serious or critical axe findings. `e2e/text-scaling.spec.ts` repeats 24 screens at a 32px default text size (phone, tablet, desktop), at 200% zoom and at 320 CSS px.
 
 **Loading** is the same everywhere: Today is in the main bundle and never waits. Every other screen is loaded on demand; a cold deep link shows the branded splash, and an in-app visit to a screen that takes more than 300 ms (slow network, not yet cached) shows a skeleton in that screen's shape, with a status for screen readers. **Errors** are the same everywhere too: a screen that fails to load or render shows "This page couldn't load" or "Something went wrong" inside the shell, with Reload and Go to today, and never touches saved data.
 
@@ -97,10 +97,11 @@ Every route below was opened at 375×812 (phone), 768×1024 (tablet) and 1366×9
 | Scenario (`/wisdom/:id`) | n/a | Scenario and choices | "Scenario not found" | — | Not-found now has an `h1` |
 | Journey (`/journey/:id`) | Not started | Steps and progress | "Journey not found" | — | — |
 | Review (`/review`) | "Nothing due", with a way to today’s lesson | Due count, mastery levels, your proverbs | Free limit reached explains when more come; start errors say what to do | — | Clearer start-error copy; mastery labels wrap |
-| Progress (`/progress`) | "Your progress starts here" | Summary, week, achievements, stats or locked stats | — | Summary and week side by side, charts in a grid | Grid layout; week strip reflows |
+| Profile (`/profile`, full page) | Warm first-steps line, empty ring, "Your streak starts with any practice" | Today's goal, streak, freezes, level, XP, progress, plan | — | Centred column (42rem) | Added 2026-12-08 |
+| Progress (`/progress`, full page) | "Your progress starts here" | Summary, week, achievements, stats or locked stats | — | Summary and week side by side, charts in a grid | Grid layout; week strip reflows |
 | Progress › Achievements | All to reach | Reached first | — | Three per row | — |
 | Premium (`/premium`) | Plans, what stays free | Premium active | Purchase failure explains and keeps the plan | — | — |
-| Settings (`/settings`) | Defaults | Every section, backup, export | Restore errors explain; storage errors toast | — | Option rows and reminder time wrap |
+| Settings (`/settings`, full page) | Defaults | Every section, backup, export | Restore errors explain; storage errors toast | — | Option rows and reminder time wrap |
 | Onboarding (`/welcome`, `/level`) | Step 1 | Each step, placement | — | — | — |
 | Not found (`*`) | "This page doesn't exist" | — | — | Contained width | — |
 
@@ -120,7 +121,7 @@ Every text size is now a named token in `src/index.css` (`text-micro` to `text-d
   - the loading skeleton and the splash
 
   Two fixes came out of it: a review in progress, and the skeleton, had no `h1`. Both now have a visually hidden one.
-- **The header at md and up** stays sticky at every height, because it holds the only navigation there. Checked at 932×430.
+- **The header at md and up** stays sticky at every height, because it holds the only navigation there. Checked at 932×430. Since 2026-12-08 it slides away while you scroll down and returns on any scroll up (and whenever focus moves into it), so it is always one small scroll away.
 - **Today during a lesson on a wide screen** keeps its two-column layout, with "Hidden while you practise" in place of the proverb, so nothing jumps when the lesson opens or ends.
 - **After you delete a journal entry**, the list keeps its filters and focus moves to the list.
 - **`text-micro`** is now 0.75rem (from 0.7rem). The tab bar and charts still fit at 320 CSS px.

@@ -1,6 +1,7 @@
 import { Award, BarChart3, BookOpen, Milestone, Snowflake, Sprout, Star } from 'lucide-react';
 import { useId, useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { FullPage } from '../components/FullPage';
 import { SegmentedTabs } from '../components/SegmentedTabs';
 import { AccuracyChart } from '../components/progress/AccuracyChart';
 import { AchievementList } from '../components/progress/AchievementList';
@@ -63,7 +64,8 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
     );
 
   return (
-    <div className="animate-rise mx-auto max-w-[48rem] lg:max-w-6xl">
+    // A full page, reached from Profile (or an achievement's "See it"). Opened directly, Back goes to Profile.
+    <FullPage fallback="/profile" wide>
       <header className="mb-6 md:mb-8">
         <p className="eyebrow mb-2">Progress</p>
         <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your progress</h1>
@@ -88,7 +90,7 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
       <div role="tabpanel" id={`progress-panel-${tab}`} aria-labelledby={`progress-tab-${tab}`} tabIndex={-1} className="outline-none">
         {tab === 'overview' ? <Overview statuses={statuses} premium={premium} onAchievements={() => choose('achievements')} /> : <Achievements statuses={statuses} />}
       </div>
-    </div>
+    </FullPage>
   );
 }
 
