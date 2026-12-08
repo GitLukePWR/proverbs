@@ -125,7 +125,7 @@ export function HabitMenu() {
               valueText={`${goal.xp} of ${goal.target} XP`}
             />
             <div className="min-w-0">
-              <p className="text-[0.95rem] font-semibold text-ink">
+              <p className="text-body-sm font-semibold text-ink">
                 {goal.xp} of {goal.target} XP today
               </p>
               <p className="text-sm text-muted">{goal.met ? 'Daily goal reached. Well done.' : `${goal.remaining} XP to your daily goal.`}</p>

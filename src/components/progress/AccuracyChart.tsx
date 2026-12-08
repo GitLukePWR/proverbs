@@ -40,13 +40,13 @@ export function AccuracyChart({ weeks }: { weeks: readonly WeekAccuracy[] }) {
         <div className="relative ml-9 h-36 border-b border-line-strong">
           {[1, 0.5].map((f) => (
             <div key={f} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${f * FULL * 100}%` }}>
-              <span className="absolute -left-9 -top-2 w-7 text-right text-[0.68rem] leading-none tabular-nums text-muted">{f * 100}%</span>
+              <span className="absolute -left-9 -top-2 w-7 text-right text-micro leading-none tabular-nums text-muted">{f * 100}%</span>
             </div>
           ))}
           <div className="absolute inset-0 flex items-end justify-around gap-2">
             {weeks.map((w) => (
               <div key={w.week} className="flex h-full w-full max-w-12 flex-col items-center justify-end">
-                <span className="mb-1 text-[0.72rem] font-semibold tabular-nums text-ink">{w.accuracy === null ? '–' : `${w.accuracy}%`}</span>
+                <span className="mb-1 text-micro font-semibold tabular-nums text-ink">{w.accuracy === null ? '–' : `${w.accuracy}%`}</span>
                 {w.accuracy !== null && w.accuracy > 0 && (
                   <div className="chart-mark w-full max-w-6 rounded-t-[4px]" style={{ height: `${w.accuracy * FULL}%`, backgroundColor: 'var(--color-chart-strong)' }} />
                 )}
@@ -54,7 +54,7 @@ export function AccuracyChart({ weeks }: { weeks: readonly WeekAccuracy[] }) {
             ))}
           </div>
         </div>
-        <div className="ml-9 mt-1.5 flex justify-around gap-2 text-[0.68rem] text-muted">
+        <div className="ml-9 mt-1.5 flex justify-around gap-2 text-micro text-muted">
           {weeks.map((w, i) => (
             <span key={w.week} className="w-full max-w-12 whitespace-nowrap text-center">
               {i === weeks.length - 1 ? 'This week' : shortDay(w.week)}

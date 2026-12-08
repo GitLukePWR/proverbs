@@ -113,7 +113,7 @@ export function PremiumSettings() {
             <p id="end-demo" className="text-ink">
               End demo Premium on this device? Nothing you’ve done is deleted; the free limits apply again.
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-quiet" onClick={() => setConfirmEnd(false)} autoFocus>
                 Keep Premium
               </button>

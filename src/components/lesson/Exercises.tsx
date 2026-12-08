@@ -209,7 +209,7 @@ function MeaningView({ item, answer, onAnswer, result, promptId }: ExerciseViewP
             ? (o) => (
                 <>
                   <span className="block text-xs font-medium text-sage-deep">{o.reference}</span>
-                  <span className="mt-0.5 block font-serif text-[1.08rem] leading-snug">
+                  <span className="mt-0.5 block font-serif text-lead leading-snug">
                     <WithBlanks text={o.text} />
                   </span>
                 </>
@@ -224,7 +224,7 @@ function MeaningView({ item, answer, onAnswer, result, promptId }: ExerciseViewP
 function OriginView({ item, answer, onAnswer, result, promptId }: ExerciseViewProps<OriginItem>) {
   return (
     <div className="space-y-5">
-      <p className="rounded-2xl border border-line bg-paper px-5 py-4 text-[0.95rem] leading-relaxed text-muted">
+      <p className="rounded-2xl border border-line bg-paper px-5 py-4 text-body-sm leading-relaxed text-muted">
         <span className="font-medium text-forest">{item.reference}</span> is part of <span className="font-medium text-forest">{item.sectionTitle}</span>.
       </p>
       <ChoiceList options={item.options} selected={asChoice(answer)} onSelect={onAnswer} result={result} answerId={item.answerId} labelledBy={promptId} />
@@ -238,7 +238,7 @@ function MisreadingView({ item, answer, onAnswer, result, promptId }: ExerciseVi
       <VerseCard text={item.verse} reference={item.reference} />
       <figure className="rounded-2xl border border-dashed border-line-strong px-5 py-4">
         <figcaption className="text-xs font-medium text-muted">Someone reads it like this</figcaption>
-        <blockquote className="mt-1.5 text-[1.02rem] leading-relaxed text-ink text-pretty">“{item.statement}”</blockquote>
+        <blockquote className="mt-1.5 text-lead leading-relaxed text-ink text-pretty">“{item.statement}”</blockquote>
       </figure>
       <ChoiceList options={item.options} selected={asChoice(answer)} onSelect={onAnswer} result={result} answerId={item.answerId} labelledBy={promptId} inline />
     </div>
@@ -284,7 +284,7 @@ function CompleteView({ item, answer, onAnswer, result, promptId }: ExerciseView
                   aria-pressed={word === chosen}
                   aria-disabled={result ? true : undefined}
                   onClick={() => !result && onAnswer(word)}
-                  className={`group inline-flex min-h-12 items-center gap-2.5 rounded-full border py-2 pl-2 pr-4 font-serif text-[1.1rem] transition-[background-color,border-color,box-shadow,opacity,transform] duration-[var(--motion-quick)] ease-calm ${OPTION_STYLES[state]}`}
+                  className={`group inline-flex min-h-12 items-center gap-2.5 rounded-full border py-2 pl-2 pr-4 font-serif text-title-sm transition-[background-color,border-color,box-shadow,opacity,transform] duration-[var(--motion-quick)] ease-calm ${OPTION_STYLES[state]}`}
                 >
                   <span
                     aria-hidden
@@ -389,7 +389,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
                     {badge(paired ? pairNumber(p.proverbId) : null, mark)}
                     <span className="min-w-0 flex-1">
                       <span className="block text-xs font-medium text-sage-deep">{p.reference}</span>
-                      <span className="mt-0.5 block font-serif text-[1.05rem] leading-snug text-ink">
+                      <span className="mt-0.5 block font-serif text-lead leading-snug text-ink">
                         <WithBlanks text={p.opening} />
                       </span>
                       <span className="sr-only">
@@ -419,7 +419,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
                     className={cell(pending?.side === 'meaning' && pending.id === o.id, !!owner, mark)}
                   >
                     {badge(owner ? pairNumber(owner) : null, mark)}
-                    <span className="min-w-0 flex-1 pt-0.5 text-[0.95rem] leading-snug text-ink">
+                    <span className="min-w-0 flex-1 pt-0.5 text-body-sm leading-snug text-ink">
                       {o.text}
                       <span className="sr-only">{owner ? `, matched with ${refOf(owner)}` : ', not matched yet'}</span>
                     </span>
@@ -442,7 +442,7 @@ function ApplyView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
     <div className="space-y-5">
       <div className="rounded-2xl bg-sage-wash/70 px-5 py-5 md:px-6">
         <p className="text-xs font-medium text-sage-deep">The situation · {item.reference}</p>
-        <h3 className="mt-1.5 font-serif text-[1.35rem] leading-tight text-forest">{item.title}</h3>
+        <h3 className="mt-1.5 font-serif text-title leading-tight text-forest">{item.title}</h3>
         <p className="prose-body mt-2.5 text-ink/90 text-pretty">{item.situation}</p>
       </div>
       <p className="px-1 text-sm text-muted">Pick the response closest to what you’d really do. There’s no single right answer.</p>
@@ -458,7 +458,7 @@ function ApplyView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
           return (
             <>
               <span className="block font-medium">{o.text}</span>
-              {detail && <span className="mt-1 block text-[0.93rem] leading-relaxed text-muted">{detail}</span>}
+              {detail && <span className="mt-1 block text-body-sm leading-relaxed text-muted">{detail}</span>}
             </>
           );
         }}

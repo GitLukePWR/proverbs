@@ -46,7 +46,7 @@ export function XpChart({ series, goal }: { series: readonly DayXp[]; goal: numb
           {/* Recessive gridlines at the top of the scale and at half. */}
           {[1, 0.5].map((f) => (
             <div key={f} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${f * 100}%` }}>
-              <span className="absolute -left-7 -top-2 w-6 text-right text-[0.68rem] leading-none tabular-nums text-muted">{Math.round(top * f)}</span>
+              <span className="absolute -left-7 -top-2 w-6 text-right text-micro leading-none tabular-nums text-muted">{Math.round(top * f)}</span>
             </div>
           ))}
           {/* The daily goal, for reference. */}
@@ -69,7 +69,7 @@ export function XpChart({ series, goal }: { series: readonly DayXp[]; goal: numb
             ))}
           </div>
         </div>
-        <div className="ml-7 mt-1.5 flex justify-between text-[0.7rem] text-muted">
+        <div className="ml-7 mt-1.5 flex justify-between text-micro text-muted">
           <span>{shortDay(series[0]!.day)}</span>
           <span>Today</span>
         </div>

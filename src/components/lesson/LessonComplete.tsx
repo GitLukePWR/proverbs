@@ -52,10 +52,10 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
         </span>
       </div>
 
-      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-5 font-serif text-[1.8rem] leading-tight text-forest outline-none md:text-[2.1rem]">
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-5 font-serif text-display leading-tight text-forest outline-none md:text-display">
         {title}
       </h2>
-      <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted text-pretty">{message(summary)}</p>
+      <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted text-pretty">{message(summary)}</p>
 
       {stats && (
         <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2.5">
@@ -88,8 +88,8 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col-reverse rounded-2xl bg-sage-wash/70 px-2 py-3.5">
-      <dt className="mt-1 text-[0.72rem] font-medium leading-tight text-muted">{label}</dt>
-      <dd className="font-serif text-[1.5rem] leading-none text-forest tabular-nums">{value}</dd>
+      <dt className="mt-1 text-micro font-medium leading-tight text-muted">{label}</dt>
+      <dd className="font-serif text-title-lg leading-none text-forest tabular-nums">{value}</dd>
     </div>
   );
 }

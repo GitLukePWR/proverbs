@@ -123,10 +123,10 @@ export function PremiumScreen() {
             ) : (
               <p className="eyebrow">Wize Premium</p>
             )}
-            <h1 id={headingId} className="mt-4 font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest text-balance md:text-[2.6rem]">
+            <h1 id={headingId} className="mt-4 font-serif text-display leading-tight tracking-[-0.015em] text-forest text-balance md:text-display-lg">
               Go deeper with Proverbs
             </h1>
-            <p className="mt-2 max-w-prose text-[1rem] leading-relaxed text-muted text-pretty">
+            <p className="mt-2 max-w-prose text-base leading-relaxed text-muted text-pretty">
               More practice, more review and a clearer view of how you’re growing. Everything you have now stays free.
             </p>
           </header>
@@ -147,7 +147,7 @@ export function PremiumScreen() {
                       </span>
                       <span className="min-w-0">
                         <span className="block font-medium text-ink">{b.title}</span>
-                        <span className="block text-[0.95rem] leading-relaxed text-muted">{b.detail}</span>
+                        <span className="block text-body-sm leading-relaxed text-muted">{b.detail}</span>
                       </span>
                     </li>
                   );
@@ -158,7 +158,7 @@ export function PremiumScreen() {
             <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
               {demo && <DemoNotice />}
               <section aria-labelledby={planLegendId} className="card mt-4 px-5 py-6 md:px-7 lg:px-6">
-                <h2 id={planLegendId} className="font-serif text-[1.4rem] leading-tight text-forest">
+                <h2 id={planLegendId} className="font-serif text-title leading-tight text-forest">
                   Choose a plan
                 </h2>
                 <div role="radiogroup" aria-labelledby={planLegendId} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -209,7 +209,7 @@ export function PremiumScreen() {
                 <h2 id="free-forever" className="eyebrow">
                   Free, always
                 </h2>
-                <ul className="mt-3 space-y-2 text-[0.95rem] text-ink">
+                <ul className="mt-3 space-y-2 text-body-sm text-ink">
                   {FREE_FOREVER.map((item) => (
                     <li key={item} className="flex gap-2.5">
                       <Check size={16} className="mt-1 shrink-0 text-sage-deep" aria-hidden />
@@ -268,7 +268,7 @@ export function PremiumScreen() {
 function DemoNotice() {
   return (
     <div className="mt-8 flex gap-3 rounded-2xl border border-dashed lg:mt-0 border-line-strong bg-cream/60 px-4 py-3.5 text-sm leading-relaxed text-ink" data-demo-notice>
-      <span className="mt-0.5 h-fit shrink-0 rounded-full bg-forest px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-cream">Demo</span>
+      <span className="mt-0.5 h-fit shrink-0 rounded-full bg-forest px-2 py-0.5 text-micro font-semibold uppercase tracking-wide text-cream">Demo</span>
       <p>
         Payments aren’t set up yet. Choosing a plan turns on Premium on this device for free, so you can try it. Nothing is charged and no card is asked for.
       </p>
@@ -313,7 +313,7 @@ function PlanOption({ plan, selected, onSelect, note }: { plan: Plan; selected: 
           {selected && <Check size={12} strokeWidth={3} />}
         </span>
       </span>
-      <span className="font-serif text-[1.35rem] leading-tight text-forest">{planPrice(plan)}</span>
+      <span className="font-serif text-title leading-tight text-forest">{planPrice(plan)}</span>
       <span className="text-sm leading-snug text-muted">{note}</span>
     </button>
   );
@@ -337,10 +337,10 @@ function PremiumOn({
       <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-wash text-sage-deep animate-pop">
         <CircleCheck size={28} />
       </span>
-      <h1 id="premium-on" ref={headingRef} tabIndex={-1} className="mt-5 pr-12 font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest outline-none md:text-[2.6rem]">
+      <h1 id="premium-on" ref={headingRef} tabIndex={-1} className="mt-5 pr-12 font-serif text-display leading-tight tracking-[-0.015em] text-forest outline-none md:text-display-lg">
         {justUnlocked ? 'Premium is on' : 'You have Premium'}
       </h1>
-      <p className="mt-2 max-w-prose text-[1rem] leading-relaxed text-muted">
+      <p className="mt-2 max-w-prose text-base leading-relaxed text-muted">
         {plan ? `${PLAN_LABELS[plan]} plan` : 'Premium'}
         {demo ? ', as a demo on this device. Nothing was charged.' : '.'} Everything below is open now.
       </p>

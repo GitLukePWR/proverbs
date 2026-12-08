@@ -84,7 +84,7 @@ export function ShareMenu({ proverb }: { proverb: Proverb }) {
             Share with meaning
             <span className="block text-xs text-muted">Adds the “In Today’s Words” summary</span>
           </button>
-          <p className="px-3 pb-1.5 pt-1 text-[0.7rem] leading-snug text-faint">Your journal is never included.</p>
+          <p className="px-3 pb-1.5 pt-1 text-micro leading-snug text-faint">Your journal is never included.</p>
         </div>
       )}
     </div>

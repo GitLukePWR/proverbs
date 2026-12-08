@@ -206,7 +206,7 @@ describe('ReviewScreen', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderReview();
     await user.click(screen.getByRole('button', { name: 'Start review' }));
-    expect(screen.getByText('Wize was updated in another tab. Reload to review.')).toBeInTheDocument();
+    expect(screen.getByText('Wize was updated in another tab. Reload this page to review.')).toBeInTheDocument();
     expect(screen.queryByText(/browser storage is unavailable/)).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(JSON.parse(window.localStorage.getItem('wize.review')!).version).toBe(2);

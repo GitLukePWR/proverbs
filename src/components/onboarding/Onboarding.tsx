@@ -204,10 +204,10 @@ function Step({
 }) {
   return (
     <section aria-labelledby={titleId} className="card px-5 py-6 md:px-8 md:py-7">
-      <h1 ref={headingRef} id={titleId} tabIndex={-1} className="font-serif text-[1.6rem] leading-tight text-forest outline-none text-balance md:text-[1.9rem]">
+      <h1 ref={headingRef} id={titleId} tabIndex={-1} className="font-serif text-display-sm leading-tight text-forest outline-none text-balance md:text-display">
         {title}
       </h1>
-      <p className="mb-5 mt-2 text-[0.95rem] leading-relaxed text-muted text-pretty">{intro}</p>
+      <p className="mb-5 mt-2 text-body-sm leading-relaxed text-muted text-pretty">{intro}</p>
       {children}
     </section>
   );

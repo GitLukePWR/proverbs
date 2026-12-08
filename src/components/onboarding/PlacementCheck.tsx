@@ -112,10 +112,10 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
   return (
     <section aria-labelledby={headingId} className="card px-5 py-6 md:px-8 md:py-7">
       <p className="eyebrow">{eyebrow}</p>
-      <Heading ref={headingRef} id={headingId} tabIndex={-1} className="mt-1 font-serif text-[1.6rem] leading-tight text-forest outline-none text-balance md:text-[1.9rem]">
+      <Heading ref={headingRef} id={headingId} tabIndex={-1} className="mt-1 font-serif text-display-sm leading-tight text-forest outline-none text-balance md:text-display">
         Find your level
       </Heading>
-      <p className="mt-3 text-[0.98rem] leading-relaxed text-muted text-pretty">
+      <p className="mt-3 text-ui leading-relaxed text-muted text-pretty">
         Three quick questions, from easy to harder, set where your lessons start. They aren’t saved as practice, and there’s nothing to lose.
       </p>
       {children}

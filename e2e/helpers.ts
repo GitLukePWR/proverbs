@@ -6,6 +6,54 @@ export const VIEWPORTS = {
   desktop: { width: 1366, height: 900 },
 } as const;
 
+/** The widths every screen is checked at (routes.spec.ts): phone, portrait tablet and desktop. */
+export const SCREEN_WIDTHS = {
+  phone: VIEWPORTS.phone,
+  tablet: { width: 768, height: 1024 },
+  desktop: VIEWPORTS.desktop,
+} as const;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/**
+ * Storage for a returning user: one reflection (id `je_e2e-<n>`) on each of
+ * the given days ago, and the first-run welcome already dismissed.
+ */
+export function storedJournal(daysBack: number[]): Record<string, string> {
+  const data: Record<string, unknown> = {};
+  for (const n of daysBack) {
+    const when = new Date();
+    when.setDate(when.getDate() - n);
+    when.setHours(9, 0, 0, 0);
+    const day = dayKey(when);
+    const id = `je_e2e-${n}`;
+    data[id] = {
+      id,
+      proverbId: 'prov-15-1',
+      proverbReference: 'Proverbs 15:1',
+      snapshot: { text: 'A gentle answer turns away wrath, but a harsh word stirs up anger.', translationId: 'web', prompts: { understand: 'u', reflect: 'r', act: 'a' } },
+      dailyDate: day,
+      writtenOn: day,
+      createdAt: when.toISOString(),
+      updatedAt: when.toISOString(),
+      answers: { understand: 'Soft words calm things down.', reflect: `Day ${n}: kept my voice low.`, act: 'Pause before answering.' },
+      notes: '',
+    };
+  }
+  return {
+    'wize.journal': JSON.stringify({ version: 1, data }),
+    'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: true } }),
+  };
+}
+
+/** Seed storage before the very first load only; later loads see what the app wrote. */
+export async function seedStorage(page: Page, data: Record<string, string>): Promise<void> {
+  await page.addInitScript((d) => {
+    if (localStorage.getItem('wize.journal') === null) for (const [k, v] of Object.entries(d)) localStorage.setItem(k, v);
+  }, data);
+}
+
 /** Collects console errors and uncaught exceptions for the life of the page. */
 export function watchForErrors(page: Page): string[] {
   const errors: string[] = [];

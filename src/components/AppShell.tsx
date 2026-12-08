@@ -10,7 +10,8 @@ import { useToast } from './Toast';
 import { isEntryEmpty } from '../domain/journal';
 import { HabitMenu } from './HabitMenu';
 import { Wordmark } from './Wordmark';
-import { NavigationProgress } from './NavigationProgress';
+import { NavigationProgress, useSlowNavigation } from './NavigationProgress';
+import { ScreenSkeleton, skeletonFor } from './Skeleton';
 import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
 
@@ -59,6 +60,8 @@ export function AppShell() {
   const prefs = usePreferences();
   const hasWritten = useHasWritten();
   const navigating = useNavigation().state === 'loading';
+  // A screen still on its way after a moment (slow network, not yet cached): its skeleton stands in.
+  const slowTarget = useSlowNavigation();
 
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
@@ -77,7 +80,7 @@ export function AppShell() {
       </a>
 
       <header className="sticky top-0 z-30 border-b border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">
           <Wordmark />
 
           <nav aria-label="Primary" className="hidden md:block">
@@ -102,7 +105,7 @@ export function AppShell() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
             <HabitMenu />
             <NavLink
               to="/settings"
@@ -113,14 +116,14 @@ export function AppShell() {
             </NavLink>
           </div>
         </div>
-        <NavigationProgress />
+        <NavigationProgress visible={slowTarget !== null} />
       </header>
 
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
       <main id="main" aria-busy={navigating || undefined} className="mx-auto max-w-6xl px-5 pb-32 pt-6 md:px-8 md:pb-20 md:pt-10">
-        <Outlet />
+        {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
       </main>
 
       <nav
@@ -135,7 +138,7 @@ export function AppShell() {
                 end={end}
                 className={({ isActive }) => {
                   const active = isActive || (to === '/' && isTodayPath(pathname));
-                  return `flex flex-col items-center gap-1 py-2.5 text-[0.7rem] font-medium tracking-wide transition-colors ${
+                  return `flex flex-col items-center gap-1 px-0.5 py-2.5 text-center text-micro font-medium leading-tight tracking-wide transition-colors ${
                     active ? 'text-forest' : 'text-faint hover:text-muted'
                   }`;
                 }}
@@ -145,7 +148,7 @@ export function AppShell() {
                   return (
                     <>
                       <span
-                        className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-wash' : ''}`}
+                        className={`flex h-7 w-full max-w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-wash' : ''}`}
                       >
                         <Icon size={19} strokeWidth={active ? 2 : 1.6} aria-hidden />
                       </span>

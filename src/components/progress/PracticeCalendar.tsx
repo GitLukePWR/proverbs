@@ -60,7 +60,7 @@ export function PracticeCalendar({ weeks }: { weeks: readonly DayCell[][] }) {
     >
       <div
         aria-hidden
-        className="grid max-w-[25rem] items-center gap-[3px] text-[0.68rem] leading-none text-muted"
+        className="grid max-w-[25rem] items-center gap-[3px] text-micro leading-none text-muted"
         style={{ gridTemplateColumns: `2rem repeat(${weeks.length}, minmax(0, 1fr))` }}
       >
         <span />
@@ -101,12 +101,12 @@ export function WeekStrip({ days }: { days: readonly DayCell[] }) {
         const weekday = WEEKDAYS[(fromDateKey(d.day).getDay() + 6) % 7]!;
         return (
           <li key={d.day} className="flex flex-col items-center gap-1.5">
-            <span className="text-[0.7rem] font-medium text-muted" aria-hidden>
+            <span className="text-micro font-medium text-muted" aria-hidden>
               {weekday.slice(0, 1)}
             </span>
             <span
               aria-hidden
-              className={`flex h-9 w-9 items-center justify-center rounded-full ${
+              className={`flex aspect-square w-full max-w-9 items-center justify-center rounded-full ${
                 d.state === 'practised'
                   ? 'chart-mark text-cream'
                   : d.state === 'covered'
@@ -124,7 +124,7 @@ export function WeekStrip({ days }: { days: readonly DayCell[] }) {
               {dayLabel(d.day)}: {STATE_WORDS[d.state]}
               {d.state === 'practised' ? `, ${d.xp} XP` : ''}
             </span>
-            <span aria-hidden className="h-4 text-[0.68rem] tabular-nums text-muted">
+            <span aria-hidden className="h-4 text-micro tabular-nums text-muted">
               {d.state === 'practised' ? d.xp : ''}
             </span>
           </li>

@@ -239,8 +239,8 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
 
       <div>
         <header className="mb-6 px-1 md:mb-8">
-          <h1 className="font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.6rem]">Learn</h1>
-          <p className="mt-1 max-w-prose text-[0.98rem] leading-relaxed text-muted text-pretty">
+          <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Learn</h1>
+          <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted text-pretty">
             Every proverb in Wize, theme by theme. Each lesson takes about three minutes, and what you practise comes back in Review.
           </p>
           <OverallProgress practised={state.practised} total={state.total} />
@@ -301,10 +301,10 @@ function UpNext({
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Sparkles size={13} aria-hidden /> Up next
         </p>
-        <h2 id={headingId} className="mt-2 font-serif text-[1.45rem] leading-tight text-forest">
+        <h2 id={headingId} className="mt-2 font-serif text-title-lg leading-tight text-forest">
           {premium || locked === 0 ? 'Every lesson practised' : 'Every open lesson practised'}
         </h2>
-        <p className="mt-1.5 text-[0.98rem] leading-relaxed text-muted text-pretty">
+        <p className="mt-1.5 text-ui leading-relaxed text-muted text-pretty">
           {premium || locked === 0
             ? 'Lessons come back in Review as they start to fade, and you can practise any of them again below.'
             : 'Each day’s proverb opens its unit for that day, and every unit is included with Wize Premium. You can practise any open lesson again below.'}
@@ -325,17 +325,17 @@ function UpNext({
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Sparkles size={13} aria-hidden /> {node.inProgress ? 'Pick up where you left off' : 'Up next'}
         </p>
-        <h2 id={headingId} className="mt-2 font-serif text-[1.5rem] leading-tight text-forest text-balance">
+        <h2 id={headingId} className="mt-2 font-serif text-title-lg leading-tight text-forest text-balance">
           {nodeTitle(node)}
         </h2>
-        <p className="mt-1 text-[0.98rem] text-muted">
+        <p className="mt-1 text-ui text-muted">
           {nodeReference(node.proverbId)} · Unit {unit.number}, {unit.unit.title}
         </p>
       </div>
       <div className="flex flex-col gap-3 border-t border-line bg-cream/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-7">
         {atLimit ? (
           <div className="flex flex-col gap-1">
-            <p className="text-[0.95rem] leading-relaxed text-muted text-pretty">{PATH_LIMIT_MESSAGE}</p>
+            <p className="text-body-sm leading-relaxed text-muted text-pretty">{PATH_LIMIT_MESSAGE}</p>
             <PremiumLink from="unlimitedLessons">See what Premium includes</PremiumLink>
           </div>
         ) : (
@@ -390,7 +390,7 @@ function UnitIndex({ state, onGo }: { state: PathState; onGo: (unitId: string) =
                   }`}
                 >
                   <span className="w-5 shrink-0 text-xs tabular-nums text-faint">{u.number}</span>
-                  <span className="min-w-0 flex-1 truncate font-medium">{u.unit.title}</span>
+                  <span className="min-w-0 flex-1 font-medium leading-snug">{u.unit.title}</span>
                   {u.open ? (
                     <span className="shrink-0 text-xs tabular-nums">
                       {u.practised}/{u.total}

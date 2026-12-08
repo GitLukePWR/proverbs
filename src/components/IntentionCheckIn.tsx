@@ -32,10 +32,10 @@ export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onHide
         <X size={18} aria-hidden />
       </button>
       <blockquote className="mt-3 border-l-2 border-sage pl-4">
-        <p className="line-clamp-4 whitespace-pre-line font-serif text-[1.08rem] leading-snug text-forest text-pretty">{intention.text}</p>
+        <p className="line-clamp-4 whitespace-pre-line font-serif text-lead leading-snug text-forest text-pretty">{intention.text}</p>
         <footer className="mt-1.5 text-xs text-faint">Your Act answer for {intention.proverbReference}</footer>
       </blockquote>
-      <p className="mt-3 text-[0.95rem] text-muted">Did you get to try it? However it went, it’s worth a line.</p>
+      <p className="mt-3 text-body-sm text-muted">Did you get to try it? However it went, it’s worth a line.</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4">
         {/* Focus moves to the notes field, which announces the new line itself. */}
         {added ? (

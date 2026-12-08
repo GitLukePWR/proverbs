@@ -241,7 +241,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
             {PHASE_LABELS[item.phase]}
             {item.review && <span className="ml-1.5 normal-case tracking-normal text-muted">· a proverb from before</span>}
           </p>
-          <h2 ref={promptRef} id={promptId} tabIndex={-1} className="mt-1.5 font-serif text-[1.45rem] leading-tight text-forest outline-none text-balance md:text-[1.6rem]">
+          <h2 ref={promptRef} id={promptId} tabIndex={-1} className="mt-1.5 font-serif text-title-lg leading-tight text-forest outline-none text-balance md:text-display-sm">
             {item.prompt}
           </h2>
         </div>

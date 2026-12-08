@@ -26,7 +26,7 @@ function Section({ title, icon, children, id }: { title: string; icon: ReactNode
         <span className="text-sage-deep">{icon}</span>
         {title}
       </h2>
-      <div className="mt-4 space-y-4 text-[0.95rem] leading-relaxed text-muted">{children}</div>
+      <div className="mt-4 space-y-4 text-body-sm leading-relaxed text-muted">{children}</div>
     </section>
   );
 }
@@ -157,7 +157,7 @@ export function SettingsScreen() {
           </fieldset>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink">Text size</legend>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(['standard', 'large'] as ReadingSize[]).map((size) => (
                 <button key={size} type="button" className="chip" aria-pressed={prefs.readingSize === size} onClick={() => updatePrefs({ readingSize: size })}>
                   {size === 'standard' ? 'Standard' : 'Large'}
@@ -167,7 +167,7 @@ export function SettingsScreen() {
           </fieldset>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink">Lesson sounds</legend>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(
                 [
                   [false, 'Off', VolumeX],
@@ -229,7 +229,7 @@ export function SettingsScreen() {
               <p id="reset-wia" className="text-ink">
                 Clear your choices for every scenario? Your journal entries will not be affected.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-quiet" onClick={() => setConfirmReset(false)} autoFocus>
                   Cancel
                 </button>

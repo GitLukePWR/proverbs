@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { JournalPrefill } from '../components/ReflectionJournal';
+import { RelatedProverbs } from '../components/RelatedProverbs';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { getScenario, scenariosForProverb } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
@@ -105,6 +106,7 @@ export function ProverbScreen() {
         </>
       }
       footer={journey && position && <JourneyStepNav journey={journey} step={position.step} />}
+      aside={<RelatedProverbs proverbId={proverb.id} translationId={prefs.translationId} />}
       cardHeading="h1"
       cardMeta={
         <span className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-4">

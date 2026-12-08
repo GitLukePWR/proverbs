@@ -1,0 +1,82 @@
+import { NotebookPen } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { isEntryEmpty } from '../../domain/journal';
+import { pickLookBack } from '../../domain/lookBack';
+import { useJournalEntries } from '../../hooks/useStores';
+import { useToday } from '../../hooks/useToday';
+import { useWideLayout } from '../../hooks/useWideLayout';
+import { LookingBack } from '../LookingBack';
+import { PageHeader } from '../PageHeader';
+import { JournalBrowser, useJournalFilters } from './JournalBrowser';
+import { JournalEntryDetail } from './JournalEntryDetail';
+
+/** The day "Looking back" was put away with "Not now"; it returns the next day. Session only. */
+let lookBackDismissedOn = '';
+
+/**
+ * The journal with at least one entry. On a phone: the list. On a wide
+ * screen: the list and an entry side by side, like a mail app. The entry is
+ * the one in the address (`selectedId`) or, on /journal, the newest match.
+ */
+export function JournalHome({ selectedId }: { selectedId?: string }) {
+  const all = useJournalEntries();
+  const today = useToday();
+  const wide = useWideLayout();
+  const entries = useMemo(() => all.filter((e) => !isEntryEmpty(e)), [all]);
+  const filters = useJournalFilters(entries);
+
+  const lookBack = useMemo(() => pickLookBack(entries, today), [entries, today]);
+  const [lookBackHiddenOn, setLookBackHiddenOn] = useState(lookBackDismissedOn);
+  const dismissLookBack = () => {
+    lookBackDismissedOn = today;
+    setLookBackHiddenOn(today);
+    // The card held focus. Move it to the next heading, not the search box, so no keyboard pops up.
+    requestAnimationFrame(() => document.getElementById('journal-entries-heading')?.focus());
+  };
+
+  const header = (
+    <PageHeader eyebrow="Journal" title="Your reflections">
+      {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, stored privately on this device.
+    </PageHeader>
+  );
+  // Above the search and not hidden while searching, so typing never shifts the field.
+  const looking = lookBack && lookBackHiddenOn !== today ? <LookingBack lookBack={lookBack} onDismiss={dismissLookBack} /> : null;
+
+  if (!wide) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        {header}
+        {looking}
+        <JournalBrowser filters={filters} />
+      </div>
+    );
+  }
+
+  const open = (selectedId ? all.find((e) => e.id === selectedId) : undefined) ?? filters.results[0];
+  return (
+    <div className="mx-auto max-w-6xl">
+      {header}
+      <div className="grid grid-cols-[minmax(0,25rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14">
+        <div className="min-w-0">
+          {looking}
+          <JournalBrowser filters={filters} selectedId={open?.id} split />
+        </div>
+        <section aria-label="Open reflection" className="min-w-0">
+          {open ? (
+            <div key={open.id} className="animate-rise">
+              <JournalEntryDetail entry={open} titleLevel={2} />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">
+                <NotebookPen size={22} aria-hidden />
+              </div>
+              <p className="mt-4 font-serif text-xl text-forest">Nothing to show here</p>
+              <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">No reflection matches those filters. Clear them to see every entry.</p>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

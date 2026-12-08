@@ -111,7 +111,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-xl text-forest md:text-[1.4rem]">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
+          <p className="mt-2 font-serif text-xl text-forest md:text-title">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
@@ -126,9 +126,9 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
                   <span className="font-serif text-sm italic text-sage-deep" aria-hidden>
                     {index + 1}.
                   </span>
-                  <span className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">{PROMPT_LABELS[key]}</span>
+                  <span className="text-micro font-semibold uppercase tracking-[0.14em] text-muted">{PROMPT_LABELS[key]}</span>
                 </span>
-                <span className="mt-1.5 block text-[1.02rem] leading-snug text-ink text-pretty">{prompts[key]}</span>
+                <span className="mt-1.5 block text-lead leading-snug text-ink text-pretty">{prompts[key]}</span>
               </label>
               <AutoTextarea
                 id={fieldId}
@@ -145,8 +145,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         {showNotes && (
           <li>
             <label htmlFor={`${baseId}-notes`} className="block">
-              <span className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">Anything else</span>
-              <span className="mt-1.5 block text-[0.95rem] text-muted">A prayer, a reminder, or whatever is on your mind. Optional.</span>
+              <span className="text-micro font-semibold uppercase tracking-[0.14em] text-muted">Anything else</span>
+              <span className="mt-1.5 block text-body-sm text-muted">A prayer, a reminder, or whatever is on your mind. Optional.</span>
             </label>
             <AutoTextarea
               id={`${baseId}-notes`}

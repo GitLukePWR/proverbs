@@ -11,7 +11,7 @@ import { shortDay } from './ChartCard';
  */
 export function AchievementList({ statuses }: { statuses: readonly AchievementStatus[] }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {statuses.map((a) => (
         <li
           key={a.id}
@@ -27,7 +27,7 @@ export function AchievementList({ statuses }: { statuses: readonly AchievementSt
             {a.earned ? <Award size={20} strokeWidth={2} /> : <Circle size={18} strokeWidth={1.5} />}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className={`text-[0.98rem] font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h3>
+            <h3 className={`text-ui font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h3>
             <p className="mt-0.5 text-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
             {a.earned ? (
               <p className="mt-1.5 text-xs font-medium text-sage-deep">{a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}</p>

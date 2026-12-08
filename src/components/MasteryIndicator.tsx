@@ -44,7 +44,7 @@ export function MasteryIndicator({ level, size = 'sm', showLabel = true, classNa
   }
 
   return (
-    <span data-mastery={level} className={`inline-flex items-center gap-2 ${size === 'md' ? 'text-sm' : 'text-xs'} font-medium text-muted ${className}`}>
+    <span data-mastery={level} className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 ${size === 'md' ? 'text-sm' : 'text-xs'} font-medium text-muted ${className}`}>
       {steps}
       <span>
         <span className="sr-only">Mastery: </span>

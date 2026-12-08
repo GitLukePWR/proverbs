@@ -17,6 +17,7 @@ import type { JourneyNudge } from '../domain/journeys';
 import type { TomorrowPreview } from '../domain/tomorrow';
 import { topicLabel } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
+import { useWideLayout } from '../hooks/useWideLayout';
 import { IntentionCheckIn } from './IntentionCheckIn';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
 import { ProverbCard } from './ProverbCard';
@@ -89,6 +90,7 @@ export function DailySession(props: Props) {
   const [checkInHidden, setCheckInHidden] = useState(() => !!intention?.followedUp);
   const [followUpAdded, setFollowUpAdded] = useState(false);
   const stepRef = useRef<HTMLDivElement>(null);
+  const wide = useWideLayout();
   const shownStep = useRef(step);
 
   // A resumed step is pinned straight away. Otherwise the first autosave on
@@ -110,9 +112,13 @@ export function DailySession(props: Props) {
   const index = SESSION_PROGRESS_STEPS.indexOf(step as (typeof SESSION_PROGRESS_STEPS)[number]);
   const stepName = step === 'done' ? 'Finished' : `Step ${index + 1} of ${SESSION_PROGRESS_STEPS.length}: ${SESSION_STEP_LABELS[step]}`;
 
-  return (
-    <div className="animate-rise mx-auto max-w-[44rem]">
-      {intro}
+  // On a wide screen the proverb stays beside the session at every step, so
+  // you can practise and reflect with it in view. It gives way to a lesson,
+  // whose exercises ask you to recall the words.
+  const sideBySide = wide && !(step === 'practise' && lessonOpen);
+
+  const session = (
+    <div className="min-w-0">
       <StepIndicator step={step} progress={progress} onStepChange={onStepChange} />
 
       <div ref={stepRef} tabIndex={-1} role="region" aria-label={stepName} className="mt-5 space-y-6 outline-none md:mt-6 md:space-y-8">
@@ -120,7 +126,7 @@ export function DailySession(props: Props) {
 
         {step === 'read' && (
           <>
-            <ProverbCard proverb={proverb} label={label} />
+            {!sideBySide && <ProverbCard proverb={proverb} label={label} />}
             <MeaningSection proverb={proverb} openBackground={dailyTime === 'deep'} />
           </>
         )}
@@ -158,7 +164,7 @@ export function DailySession(props: Props) {
         {step === 'done' && props.review}
 
         {step !== 'done' && !(step === 'practise' && lessonOpen) && (
-          <nav aria-label="Session" className="flex items-center justify-between gap-3 border-t border-line pt-5">
+          <nav aria-label="Session" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             {step === 'read' ? (
               <span />
             ) : (
@@ -166,7 +172,7 @@ export function DailySession(props: Props) {
                 <ArrowLeft size={16} aria-hidden /> Back
               </button>
             )}
-            <button type="button" className="btn-primary" onClick={() => onStepChange(nextStep(step))}>
+            <button type="button" className="btn-primary ml-auto" onClick={() => onStepChange(nextStep(step))}>
               {step === 'reflect' && progress.reflected ? (
                 <>
                   Finish <Check size={16} aria-hidden />
@@ -188,6 +194,28 @@ export function DailySession(props: Props) {
       </p>
     </div>
   );
+
+  if (!sideBySide) {
+    return (
+      <div className="animate-rise mx-auto max-w-[44rem]">
+        {intro}
+        {session}
+      </div>
+    );
+  }
+  return (
+    // The aside comes after the session in reading order (the day's heading
+    // stays first) but sits in the left column.
+    <div className="animate-rise mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14">
+      <div className="col-start-2 row-start-1 min-w-0">
+        {intro}
+        {session}
+      </div>
+      <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
+        <ProverbCard proverb={proverb} label={label} />
+      </aside>
+    </div>
+  );
 }
 
 /** Three labelled steps. Finished steps are ticked; any step can be opened directly. */
@@ -199,12 +227,12 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
 
   return (
     <nav aria-label="Session steps">
-      <ol className="flex gap-2">
+      <ol className="flex flex-wrap gap-2">
         {SESSION_PROGRESS_STEPS.map((s) => {
           const isCurrent = s === step;
           const done = finished(s);
           return (
-            <li key={s} className="flex-1">
+            <li key={s} className="min-w-fit flex-[1_1_0]">
               <button
                 type="button"
                 onClick={() => onStepChange(s)}
@@ -243,10 +271,10 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
       <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${complete ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-muted'}`}>
         {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={26} aria-hidden />}
       </span>
-      <h2 id="session-done" className="mt-4 font-serif text-[1.7rem] leading-tight text-forest md:text-[2rem]">
+      <h2 id="session-done" className="mt-4 font-serif text-display-sm leading-tight text-forest md:text-display">
         {complete ? (isToday ? 'Done for today' : 'Done for this day') : 'One step to go'}
       </h2>
-      <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted">
+      <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted">
         {complete
           ? `You spent time with ${proverb.reference} and put it into your own words.`
           : 'A line or two of reflection completes the day. It doesn’t need to be polished.'}
@@ -266,7 +294,7 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
 
       <div className="mt-7 border-t border-line pt-6">
         <h3 className="eyebrow">This week</h3>
-        <ol className="mt-3 flex justify-center gap-2">
+        <ol className="mt-3 flex flex-wrap justify-center gap-2">
           {week.map((d, i) => (
             <li key={d.date} className="flex flex-col items-center gap-1">
               <span

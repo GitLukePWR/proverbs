@@ -53,8 +53,8 @@ export function ExploreScreen() {
   return (
     <div className="mx-auto max-w-4xl">
       <header className="mb-4">
-        <h1 className="font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.6rem]">Explore</h1>
-        <p className="mt-1 text-[0.98rem] text-muted">Find a proverb, read a chapter, or practise wisdom in real situations.</p>
+        <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Explore</h1>
+        <p className="mt-1 text-ui text-muted">Find a proverb, read a chapter, or practise wisdom in real situations.</p>
       </header>
 
       {/* Kept in view while scrolling so any section is one tap away. */}
@@ -167,7 +167,7 @@ function StudiesPanel() {
           {verseHits.length > 0 && <p className="mt-1 text-sm">There are matches in the full text below.</p>}
         </div>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {results.map((p) => (
             <li key={p.id}>
               <ProverbListItem proverb={p} mastery={practisedLevel(learning.mastery, p.id)} />
@@ -188,7 +188,7 @@ function StudiesPanel() {
                   <span className="text-xs font-semibold text-sage-deep">
                     {v.chapter}:{v.number}
                   </span>
-                  <span className="ml-2 font-serif text-[1.02rem] text-ink/90">{v.text}</span>
+                  <span className="ml-2 font-serif text-lead text-ink/90">{v.text}</span>
                 </Link>
               </li>
             ))}
@@ -250,7 +250,7 @@ function JourneysSection() {
         {JOURNEYS.map((j) => {
           const p = journeyProgress(j, reflected);
           return (
-            <li key={j.id} className="w-[16.5rem] shrink-0 snap-start md:w-auto">
+            <li key={j.id} className="w-[min(16.5rem,78vw)] shrink-0 snap-start md:w-auto">
               <Link
                 to={`/journey/${j.id}`}
                 className="card group flex h-full flex-col px-4 py-4 transition-colors hover:border-line-strong"
@@ -283,7 +283,7 @@ function ChaptersPanel() {
         Chapters
       </h2>
       <p className="mb-4 px-1 text-sm text-muted">Read any of the 31 chapters in full.</p>
-      <ul className="grid grid-cols-5 gap-2 min-[400px]:grid-cols-6 sm:grid-cols-8 md:grid-cols-[repeat(11,minmax(0,1fr))]">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2 md:grid-cols-[repeat(11,minmax(0,1fr))]">
         {Array.from({ length: CHAPTER_COUNT }, (_, i) => i + 1).map((chapter) => {
           const studies = studiesInChapter(chapter).length;
           return (
