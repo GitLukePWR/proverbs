@@ -1790,7 +1790,7 @@ export const SCENARIOS: Scenario[] = [
         label: 'Mute the chat for a while.',
         detail: 'Step away from the thread entirely until things calm down.',
         feedback:
-          'This protects your peace and keeps you out of a quarrel that isn’t yours, which is often wise, and it may be all that is needed. The only risk is if someone you care about is struggling in it and would value a quiet word from you. Muting the noise does not have to mean muting your care.',
+          'This protects your peace and keeps you out of a quarrel that isn’t yours, which is often wise. The only risk is if someone you care about is struggling in it and would value a quiet word from you. Muting the noise does not have to mean muting your care.',
       },
     ],
     alignedOptionId: 'b',
@@ -1882,22 +1882,22 @@ export const SCENARIOS: Scenario[] = [
     topics: ['decisions', 'wisdom', 'relationships'],
     title: 'The forecast',
     situation:
-      'You are due to drive three hours to a family celebration tomorrow. Tonight the forecast warns of ice and heavy snow on your route, and the authorities are advising against travel unless it is necessary.',
+      'You are due to drive three hours to a celebration with family or friends tomorrow. Tonight the forecast warns of ice and heavy snow on your route, and the authorities are advising against travel unless it is necessary.',
     question: 'What do you do?',
     options: [
       {
         id: 'a',
         label: 'Set off as planned.',
-        detail: 'Forecasts can be wrong, and you don’t want to let the family down.',
+        detail: 'Forecasts can be wrong, and you don’t want to let them down.',
         feedback:
           'This keeps your promise and avoids disappointing people you love, and forecasts can be wrong. But when a warning is clear and specific, carrying on as if it doesn’t apply to you is the risk the proverb describes. Missing a celebration is sad; an accident on an icy road is far worse, for you and for them.',
       },
       {
         id: 'b',
         label: 'Change the plan tonight.',
-        detail: 'Call the family, explain, and either travel another day or join them by video.',
+        detail: 'Call them tonight, explain, and either travel another day or join them by video.',
         feedback:
-          'This is disappointing, and you may feel you overreacted if the roads turn out fine. But you are acting on the best information you have, and your family is far more likely to want you safe than present. Telling them tonight also gives everyone time to adjust instead of worrying.',
+          'This is disappointing, and you may feel you overreacted if the roads turn out fine. But you are acting on the best information you have, and the people expecting you are far more likely to want you safe than present. Telling them tonight also gives everyone time to adjust instead of worrying.',
       },
       {
         id: 'c',
@@ -1909,7 +1909,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     alignedOptionId: 'b',
     wiserPath:
-      'Take the warning seriously and decide while you are calm. Tell your family tonight, and look for another way to share the day, such as a video call or a visit soon after. If you do wait until morning, settle tonight what would make you stay at home. Prudence is not fear; it is acting on what you can see coming.',
+      'Take the warning seriously and decide while you are calm. Tell them tonight, and look for another way to share the day, such as a video call or a visit soon after. If you do wait until morning, settle tonight what would make you stay at home. Prudence is not fear; it is acting on what you can see coming.',
     connection:
       'Proverbs 22:3 says “a prudent man sees danger and hides himself; but the simple pass on, and suffer for it.” Foresight means taking a clear warning seriously.',
     followUp: 'What warning in your life could you act on now, while there is still time?',

@@ -210,6 +210,13 @@ describe('daily scenario selection', () => {
       seen.add(getDailyScenario(date, getDailyProverbId(date)).scenario.id);
     }
     expect(seen.size).toBe(SCENARIOS.length);
+    // Before the newest edition, its six scenarios' proverbs are not yet in the rotation, so a few may not come up.
+    const earlier = new Set<string>();
+    for (let i = 0; i < 365; i++) {
+      const date = addDays('2026-01-01', i);
+      earlier.add(getDailyScenario(date, getDailyProverbId(date)).scenario.id);
+    }
+    expect(earlier.size).toBeGreaterThanOrEqual(SCENARIOS.length - 6);
   });
 
   it('rotates between several scenarios linked to the same proverb', () => {

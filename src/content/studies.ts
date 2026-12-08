@@ -1868,7 +1868,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'This verse comes in a warning against adultery, and it gives the deepest reason for faithfulness: nothing is hidden from God. What happens in secret, online or behind a closed door is as visible to him as what happens in public. That can be sobering, but it is also steadying: a life lived openly before God has nothing to manage or cover up. Integrity means being the same person whether or not anyone else is watching.',
     practice:
-      'Think of one area of your life you keep separate from the people who know you best. Ask yourself whether you would live it differently if it were fully seen, and take one step towards that.',
+      'Think of one thing you do that you would rather no one saw. Ask yourself whether you would do it differently if it were fully seen, and take one step towards that.',
     prompts: {
       understand: 'Why might a reminder that God sees everything be placed in a warning about unfaithfulness?',
       reflect: 'Is there a part of your life where you behave differently when you think no one is looking?',
@@ -1887,7 +1887,7 @@ export const STUDIES: ProverbStudy[] = [
     verseStart: 16,
     verseEnd: 19,
     gist: 'God detests a proud look, lies, violence, scheming and setting people against each other.',
-    keyword: { word: 'mischief', distractors: ['worship', 'safety', 'market'] },
+    keyword: { word: 'mischief', distractors: ['violence', 'quarrels', 'revenge'] },
     topics: ['justice', 'integrity', 'speech'],
     meaning:
       'This list uses a Hebrew pattern, "six… seven", to build to a climax. It moves through the body, from eyes and tongue to hands, heart and feet, and then names two kinds of people: the lying witness and the one who stirs up division. The last item may be the point: God especially hates what breaks apart families and communities. The list works best as a mirror rather than a weapon, asking which of these could take root in you.',
@@ -1956,7 +1956,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 12,
     verseStart: 22,
     gist: 'Lies are hateful to God, and he treasures people whose lives are honest.',
-    keyword: { word: 'delight', distractors: ['burden', 'shame', 'enemy'] },
+    keyword: { word: 'delight', distractors: ['servants', 'witnesses', 'friends'] },
     topics: ['integrity', 'speech', 'faith'],
     meaning:
       '"Abomination" is one of the strongest words in Proverbs: something God finds deeply offensive. Lies are not a harmless social habit to him. Notice the contrast, though: not those who speak the truth, but "those who do the truth". Honesty is something you live, in promises kept, figures reported straight and a life that matches your words. People like that, the proverb says, bring God joy.',

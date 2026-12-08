@@ -87,7 +87,13 @@ export const CONFUSABLE_GIST_GROUPS: readonly (readonly string[])[] = [
   ['prov-24-3-4', 'prov-24-27'],
   // Staying out of, and calming, quarrels.
   ['prov-26-17', 'prov-26-20'],
-  ['prov-30-32-33', 'prov-29-11', 'prov-14-29'],
+  ['prov-30-32-33', 'prov-29-11', 'prov-14-29', 'prov-15-1', 'prov-26-20'],
+  // Twisted justice and what God detests.
+  ['prov-17-15', 'prov-11-1', 'prov-6-16-19', 'prov-21-3'],
+  // Facing the future with confidence.
+  ['prov-31-25-26', 'prov-28-1', 'prov-27-1'],
+  // Keeping to a path that is truly right.
+  ['prov-4-25-27', 'prov-4-23', 'prov-14-12'],
 ];
 
 /** IDs of studies whose gists are too close to `id`'s to serve as its distractors. */
