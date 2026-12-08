@@ -86,7 +86,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
           {/* TODO(S11): a calm way into the paywall beside this disclosure. */}
           <div id={panelId} hidden={!expanded}>
             {expanded && (
-              <ol aria-label="More units with Wize Premium" className="animate-rise mt-6 space-y-10 md:space-y-12">
+              <ol aria-label="More units with Wize Premium" className="mt-6 space-y-10 md:space-y-12">
                 {folded.map((u) => (
                   <li key={u.unit.id}>{unit(u)}</li>
                 ))}
@@ -112,7 +112,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
       data-current={current || undefined}
       className="scroll-mt-24"
     >
-      <div className={`card relative overflow-hidden px-5 py-5 md:px-6 ${open ? '' : 'bg-cream/60'}`}>
+      <div className={`card relative overflow-hidden px-5 py-5 md:px-6 ${open ? '' : 'border-dashed border-line-strong'}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow">
@@ -150,7 +150,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             <ol aria-label={`Lessons in ${u.title}`} className="mt-4 divide-y divide-line border-y border-line">
               {unit.nodes.map((n) => (
                 <li key={n.proverbId} data-proverb={n.proverbId} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
-                  <span className="min-w-0 text-forest/85">{nodeTitle(n)}</span>
+                  <span className="min-w-0 text-forest">{nodeTitle(n)}</span>
                   <span className="shrink-0 text-xs tabular-nums text-muted">
                     {nodeReference(n.proverbId).replace(/^Proverbs /, '')}
                     <span className="sr-only"> (locked)</span>
@@ -158,7 +158,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
                 </li>
               ))}
             </ol>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-sage-wash/70 px-3 py-1.5 text-sm font-medium text-forest">
+            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-sage-wash px-3 py-1.5 text-sm font-medium text-forest">
               <Lock size={14} className="text-sage-deep" aria-hidden />
               Included with Wize Premium
               {/* TODO(S11): make this open the paywall (calm, one tap to close) once entitlements exist. */}

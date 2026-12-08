@@ -104,7 +104,12 @@ test('a free user sees locked units calmly, and a locked lesson’s address show
   await more.click();
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   expect(await page.locator('[data-locked="true"]').count()).toBeGreaterThan(2);
-  expect(await seriousViolations(page)).toEqual([]);
+  // Every locked unit, light or dark, stays readable at AA: the lock is shown by an icon, a label and a dashed border, never by fading.
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))));
+    expect(await seriousViolations(page)).toEqual([]);
+  }
   expect(errors).toEqual([]);
 });
 
