@@ -63,11 +63,11 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
     );
 
   return (
-    <div className="animate-rise mx-auto max-w-[48rem]">
+    <div className="animate-rise mx-auto max-w-[48rem] lg:max-w-6xl">
       <header className="mb-6 md:mb-8">
         <p className="eyebrow mb-2">Progress</p>
-        <h1 className="font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.6rem]">Your progress</h1>
-        <p className="mt-2 max-w-prose text-[0.98rem] leading-relaxed text-muted">
+        <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your progress</h1>
+        <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">
           What your practice adds up to. It’s yours alone: worked out on this device, and never compared with anyone.
         </p>
       </header>
@@ -140,7 +140,7 @@ function FirstSteps() {
       <h2 id="first-steps" className="mt-4 font-serif text-2xl text-forest">
         Your progress starts here
       </h2>
-      <p className="mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted">
+      <p className="mt-2 max-w-sm text-ui leading-relaxed text-muted">
         Finish today’s lesson or write a reflection, and this page begins to fill in: your level, the days you practise and the proverbs you come to
         know. Nothing here is ever taken away.
       </p>
@@ -156,7 +156,7 @@ function Summary({ habit, practised, mastered, week }: { habit: HabitSummary; pr
   const daysThisWeek = week.filter((d) => d.state === 'practised').length;
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="space-y-4">
+    <section aria-labelledby={headingId} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <h2 id={headingId} className="sr-only">
         Summary
       </h2>
@@ -167,10 +167,10 @@ function Summary({ habit, practised, mastered, week }: { habit: HabitSummary; pr
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted">Level {level.level}</p>
-            <p className="font-serif text-[1.6rem] leading-tight text-forest">{level.name}</p>
+            <p className="font-serif text-display-sm leading-tight text-forest">{level.name}</p>
           </div>
           <p className="text-right">
-            <span className="block font-serif text-[1.6rem] leading-tight tabular-nums text-forest">{habit.totalXp}</span>
+            <span className="block font-serif text-display-sm leading-tight tabular-nums text-forest">{habit.totalXp}</span>
             <span className="block text-sm text-muted">XP in all</span>
           </p>
         </div>
@@ -190,7 +190,7 @@ function Summary({ habit, practised, mastered, week }: { habit: HabitSummary; pr
         </p>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3 lg:col-span-2 lg:row-start-2">
         <Tile icon={<Sprout size={17} aria-hidden />} label={streak.streak === 1 ? 'Day in a row' : 'Days in a row'} value={streak.streak} />
         <Tile icon={<Snowflake size={17} aria-hidden />} label="Streak freezes held" value={streak.freezesHeld} of={habit.maxFreezes} />
         <Tile icon={<BookOpen size={17} aria-hidden />} label="Proverbs practised" value={practised} of={STUDY_COUNT} />
@@ -217,8 +217,8 @@ function Summary({ habit, practised, mastered, week }: { habit: HabitSummary; pr
 function Tile({ icon, label, value, of }: { icon: ReactNode; label: string; value: number; of?: number }) {
   return (
     <div className="card flex flex-col-reverse px-4 py-4">
-      <dt className="mt-1 text-[0.8rem] leading-snug text-muted">{label}</dt>
-      <dd className="flex items-center gap-2 font-serif text-[1.7rem] leading-none tabular-nums text-forest">
+      <dt className="mt-1 text-caption leading-snug text-muted">{label}</dt>
+      <dd className="flex items-center gap-2 font-serif text-display-sm leading-none tabular-nums text-forest">
         <span className="text-sage-deep">{icon}</span>
         {value}
         {of !== undefined && <span className="font-sans text-sm text-muted">of {of}</span>}
@@ -277,7 +277,7 @@ function DetailedStats({
   const calendar = useMemo(() => historyCalendar(daily, covered, today, 12), [daily, covered, today]);
   const themes = useMemo(() => reflectionThemes(journal, topicsOfProverb, TOPIC_IDS), [journal]);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:[&>:first-child]:col-span-2">
       <XpChart series={series} goal={goal} />
       <PracticeCalendar weeks={calendar} />
       <TopicMasteryChart rows={topics} />
@@ -294,7 +294,7 @@ function Achievements({ statuses }: { statuses: readonly AchievementStatus[] }) 
       <h2 id="achievements-heading" className="font-serif text-2xl text-forest">
         Achievements
       </h2>
-      <p className="mt-1 max-w-prose text-[0.95rem] leading-relaxed text-muted">
+      <p className="mt-1 max-w-prose text-body-sm leading-relaxed text-muted">
         {reached === 0
           ? 'Milestones of real practice. Your first one is a lesson or a reflection away.'
           : `${reached} of ${statuses.length} reached. Each marks real practice, and once reached it stays.`}

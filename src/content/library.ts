@@ -1,7 +1,9 @@
 import type { LibraryEdition } from '../domain/daily';
 import { focusPool, selectPersonalDailyId } from '../domain/personalise';
+import { relatedProverbs, type RelatedProverb } from '../domain/related';
 import { formatReference, versesOf } from '../domain/reference';
 import type { DateKey, Proverb, ProverbStudy, TopicId, TranslationId } from '../domain/types';
+import { confusableWith } from './confusableGists';
 import { STUDIES } from './studies';
 import { DEFAULT_TRANSLATION_ID, getVerseText } from './translations';
 
@@ -88,3 +90,15 @@ export function studiesInChapter(chapter: number): ProverbStudy[] {
 }
 
 export const STUDY_COUNT = STUDIES.length;
+
+/**
+ * Three proverbs to read next from a study page: shared topics first, then
+ * ones whose gist is close (see `relatedProverbs`). Studies whose words are
+ * in the library only; an unknown ID gives none.
+ */
+export function getRelatedProverbs(id: string, translationId?: TranslationId, count = 3): (RelatedProverb & { proverb: Proverb })[] {
+  return relatedProverbs(id, STUDIES, confusableWith(id), count).flatMap((r) => {
+    const proverb = getProverb(r.id, translationId);
+    return proverb ? [{ ...r, proverb }] : [];
+  });
+}

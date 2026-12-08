@@ -17,7 +17,7 @@ export function WelcomeInvite({ onDismiss }: { onDismiss: () => void }) {
         <X size={20} aria-hidden />
       </button>
       <p className="eyebrow pr-10">Welcome to Wize</p>
-      <h2 id={titleId} className="mt-1 pr-8 font-serif text-[1.2rem] leading-snug text-forest text-balance md:text-[1.35rem]">
+      <h2 id={titleId} className="mt-1 pr-8 font-serif text-title-sm leading-snug text-forest text-balance md:text-title">
         One proverb a day, put into practice
       </h2>
       <p className="mt-1.5 flex gap-2 text-sm leading-relaxed text-muted">

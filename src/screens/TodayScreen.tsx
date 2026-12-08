@@ -275,7 +275,7 @@ export function TodayScreen() {
           )}
         </nav>
       </div>
-      <h1 id="day-heading" tabIndex={-1} className="font-serif text-[1.9rem] leading-tight tracking-[-0.015em] text-forest outline-none md:text-[2.4rem]">
+      <h1 id="day-heading" tabIndex={-1} className="font-serif text-display leading-tight tracking-[-0.015em] text-forest outline-none md:text-display-lg">
         <time dateTime={date}>{formatLongDate(date)}</time>
       </h1>
       {/* Shortcuts double as the day's completion status. Only the one-page view needs them. */}
@@ -449,7 +449,7 @@ function Shortcut({ target, icon, label, done, doneLabel, hideCheck = false }: {
       className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:flex-none sm:px-4"
     >
       {icon}
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 leading-tight">{label}</span>
       {done ? (
         !hideCheck && <CircleCheck size={15} className="text-sage-deep" aria-hidden />
       ) : (

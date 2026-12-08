@@ -6,7 +6,7 @@ export function Wordmark({ className = '' }: { className?: string }) {
     <Link
       to="/"
       aria-label="Wize — go to today"
-      className={`group -mx-1 inline-flex min-h-11 items-center px-1 font-serif text-[1.65rem] leading-none tracking-[-0.02em] text-forest ${className}`}
+      className={`group -mx-1 inline-flex min-h-11 items-center px-1 font-serif text-display-sm leading-none tracking-[-0.02em] text-forest ${className}`}
     >
       <span className="italic font-medium" style={{ fontVariationSettings: "'opsz' 72" }}>
         W

@@ -34,7 +34,7 @@ export function LookingBack({ lookBack, onDismiss }: { lookBack: LookBack; onDis
       </p>
 
       <blockquote className="mt-2 border-l-2 border-sage pl-4">
-        <p className="line-clamp-3 font-serif text-[1.0625rem] leading-relaxed whitespace-pre-line text-ink">{text}</p>
+        <p className="line-clamp-3 font-serif text-lead leading-relaxed whitespace-pre-line text-ink">{text}</p>
       </blockquote>
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">

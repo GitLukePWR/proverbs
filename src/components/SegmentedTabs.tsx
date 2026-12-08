@@ -42,7 +42,7 @@ export function SegmentedTabs<T extends string>({ label, items, value, onChange,
   };
 
   return (
-    <div role="tablist" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-line bg-paper p-1">
+    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1 rounded-[1.625rem] border border-line bg-paper p-1">
       {items.map((item, index) => {
         const selected = item.id === value;
         return (
@@ -59,14 +59,14 @@ export function SegmentedTabs<T extends string>({ label, items, value, onChange,
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => onKeyDown(e, index)}
-            className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[0.82rem] transition-colors duration-200 sm:text-sm ${
+            className={`flex min-h-11 min-w-fit flex-[1_1_0] items-center justify-center gap-1.5 rounded-full px-2 py-1 text-center leading-tight text-caption transition-colors duration-200 sm:text-sm ${
               selected ? 'bg-forest font-semibold text-cream shadow-sm' : 'font-medium text-muted hover:bg-sage-wash hover:text-forest'
             }`}
           >
             {item.icon && <span className="hidden sm:inline-flex">{item.icon}</span>}
-            <span className="truncate">{item.label}</span>
+            <span>{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
-              <span className={`text-[0.7rem] tabular-nums ${selected ? 'text-cream/75' : 'text-faint'}`}>{item.badge}</span>
+              <span className={`text-micro tabular-nums ${selected ? 'text-cream/75' : 'text-faint'}`}>{item.badge}</span>
             )}
           </button>
         );

@@ -51,10 +51,10 @@ export function ReviewCard({ status, onStart, variant = 'full', emphasis = 'prim
         </span>
         <div className="min-w-0 flex-1">
           <p className="eyebrow">Review</p>
-          <h2 id={headingId} className="mt-1 font-serif text-[1.35rem] leading-tight text-forest text-balance">
+          <h2 id={headingId} className="mt-1 font-serif text-title leading-tight text-forest text-balance">
             {heading}
           </h2>
-          <p className="mt-1 text-[0.95rem] leading-relaxed text-muted text-pretty">{body}</p>
+          <p className="mt-1 text-body-sm leading-relaxed text-muted text-pretty">{body}</p>
           {status.kind === 'in-progress' && (
             <div className="mt-3 h-2 max-w-48 overflow-hidden rounded-full bg-line" aria-hidden>
               <div className="h-full origin-left rounded-full bg-sage-deep" style={{ transform: `scaleX(${status.answered / status.total})` }} />

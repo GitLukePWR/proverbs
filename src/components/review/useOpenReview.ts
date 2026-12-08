@@ -23,10 +23,10 @@ export function useOpenReview<A extends unknown[] = []>(start: (...args: A) => R
   };
 }
 
-/** What to say when a review can't start. */
+/** What to say when a review can't start: what happened, and what to do next. */
 export const START_ERRORS: Readonly<Record<ReviewStartError, string>> = {
-  'nothing-due': 'Nothing is due for review right now.',
-  storage: 'Couldn’t start the review — browser storage is unavailable.',
-  newer: 'Wize was updated in another tab. Reload to review.',
+  'nothing-due': 'Nothing is due for review right now. Proverbs you practise come back here when it’s time.',
+  storage: 'Couldn’t start the review: this browser isn’t letting Wize save. Check it isn’t blocking site data, then try again.',
+  newer: 'Wize was updated in another tab. Reload this page to review.',
   premium: 'That kind of review is part of Wize Premium.',
 };

@@ -77,7 +77,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
               <span className="block font-medium text-forest">
                 {folded.length} more units with Wize Premium
               </span>
-              <span aria-hidden className="block truncate text-sm text-muted">{folded.map((u) => u.unit.title).join(' · ')}</span>
+              <span aria-hidden className="block line-clamp-1 text-sm text-muted">{folded.map((u) => u.unit.title).join(' · ')}</span>
             </span>
             <ChevronRight
               size={18}
@@ -129,7 +129,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             <p className="eyebrow">
               Unit {unit.number} · {kind}
             </p>
-            <h2 id={headingId} tabIndex={-1} className="mt-1.5 font-serif text-[1.45rem] leading-tight text-forest text-balance md:text-[1.6rem]">
+            <h2 id={headingId} tabIndex={-1} className="mt-1.5 font-serif text-title-lg leading-tight text-forest text-balance md:text-display-sm">
               {u.title}
             </h2>
           </div>
@@ -139,7 +139,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             </span>
           )}
         </div>
-        <p className="mt-1.5 text-[0.95rem] leading-relaxed text-muted text-pretty">{u.summary}</p>
+        <p className="mt-1.5 text-body-sm leading-relaxed text-muted text-pretty">{u.summary}</p>
 
         {open ? (
           <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
@@ -196,7 +196,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
 
 function UnitProgress({ done, total }: { done: number; total: number }) {
   return (
-    <div className="min-w-40 flex-1 sm:max-w-64">
+    <div className="min-w-[min(10rem,100%)] flex-1 sm:max-w-64">
       <p className="text-sm text-muted tabular-nums">
         {done === 0 ? `${total} lessons` : `${done} of ${total} practised`}
       </p>
@@ -260,9 +260,9 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-serif text-[1.08rem] leading-snug text-forest">{reference}</span>
+            <span className="font-serif text-lead leading-snug text-forest">{reference}</span>
             {node.isToday && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sage-wash px-2 py-0.5 text-[0.7rem] font-semibold tracking-wide text-forest">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sage-wash px-2 py-0.5 text-micro font-semibold tracking-wide text-forest">
                 <Sparkles size={11} aria-hidden /> Today
                 <span className="sr-only">’s proverb</span>
               </span>

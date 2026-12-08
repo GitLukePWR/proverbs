@@ -52,8 +52,8 @@ export function TopicMasteryChart({ rows }: { rows: readonly TopicMastery[] }) {
       </ul>
       <ul className="space-y-3">
         {rows.map((r) => (
-          <li key={r.topic} className="grid grid-cols-[7.5rem_1fr] items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr_10rem]">
-            <span className="truncate text-sm text-ink">{topicLabel(r.topic)}</span>
+          <li key={r.topic} className="grid grid-cols-[minmax(0,7.5rem)_1fr] items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr_10rem]">
+            <span className="text-sm leading-snug text-ink [overflow-wrap:anywhere]">{topicLabel(r.topic)}</span>
             <span aria-hidden className="flex h-2.5 gap-[2px] overflow-hidden rounded-[4px]" style={{ backgroundColor: 'var(--color-chart-track)' }}>
               {r.strong > 0 && <span className="chart-mark h-full" style={{ width: `${(r.strong / r.total) * 100}%`, backgroundColor: 'var(--color-chart-strong)' }} />}
               {r.learning > 0 && <span className="chart-learning h-full" style={{ width: `${(r.learning / r.total) * 100}%` }} />}

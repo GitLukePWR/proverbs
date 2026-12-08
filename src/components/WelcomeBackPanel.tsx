@@ -52,19 +52,19 @@ export function WelcomeBackPanel({
         <X size={20} aria-hidden />
       </button>
       <p className="eyebrow pr-12">Welcome back</p>
-      <h2 id={titleId} className="mt-1 pr-10 font-serif text-[1.45rem] leading-snug text-forest md:text-2xl">
+      <h2 id={titleId} className="mt-1 pr-10 font-serif text-title-lg leading-snug text-forest md:text-2xl">
         {info.streakKept ? 'Your streak carried on' : 'Good to see you again'}
       </h2>
 
       {info.streakKept ? (
-        <p className="mt-2 flex gap-2.5 text-[0.95rem] leading-relaxed text-muted">
+        <p className="mt-2 flex gap-2.5 text-body-sm leading-relaxed text-muted">
           <Snowflake size={18} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           <span>
             {info.coveredDays.length === 1 ? 'A streak freeze' : 'Streak freezes'} covered {coveredPhrase(info.coveredDays, today)}, so your {info.streak}-day streak carries on.
           </span>
         </p>
       ) : (
-        <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">
+        <p className="mt-2 text-body-sm leading-relaxed text-muted">
           Everything you’ve done is still here: {plural(practiceDays, 'day', 'days')} of practice{levelName ? <>, and you’re at {levelName}</> : null}. Here’s a short way back in.
         </p>
       )}

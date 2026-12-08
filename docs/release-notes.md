@@ -1,5 +1,13 @@
 # Wize release notes
 
+## Polish: bigger screens, bigger text, and proverbs to read alongside
+
+- **Made for bigger screens.** On a desktop or a tablet held sideways, Today keeps the day's proverb beside you as you practise and reflect. The Journal shows your list and a reflection side by side, Progress lays your stats out in a grid, and study pages have a column of related reading. Phones keep the layout you know.
+- **Read alongside.** Every study now suggests three related proverbs: ones on the same themes first, then ones that say something similar, which are good to compare.
+- **Large text works everywhere.** If you use a bigger text size or zoom in, every screen now grows with it. Nothing is cut off and nothing needs sideways scrolling, even at twice the usual size. Tabs and labels wrap onto a second line instead of being shortened.
+- **A calmer start.** Opening a link straight to a page now shows the Wize name while it loads, instead of a blank screen. If a page takes a moment on a slow connection, you see its outline straight away. Quick loads show neither, so nothing flickers, and both respect reduced motion. If Wize can't load at all, it says so and offers a Reload button, instead of waiting forever.
+- **Clearer messages.** If a review can't start, Wize now says what to do next. After you delete a journal entry, your search and filters stay as they were. Pages that can't be found always say so clearly.
+
 ## 25 more proverbs to study
 
 - Wize now has 108 guided studies, up from 83. The new ones include well-known sayings such as "Yahweh's name is a strong tower", "An honest answer is like a kiss on the lips", "A prudent man sees danger and hides himself", "A simple man believes everything" and "Strength and dignity are her clothing".

@@ -69,6 +69,8 @@ export function ReviewScreen() {
   if (session) {
     return (
       <div className="mx-auto max-w-[44rem]">
+        {/* The player's own headings are the questions; this keeps the page's one h1. */}
+        <h1 className="sr-only">Review</h1>
         <ReviewSession session={session} onClose={close} onFinish={close} />
       </div>
     );
@@ -77,8 +79,8 @@ export function ReviewScreen() {
   return (
     <div className="animate-rise mx-auto max-w-[44rem]">
       <header className="mb-6 md:mb-8">
-        <h1 className="font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.6rem]">Review</h1>
-        <p className="mt-1 max-w-prose text-[0.98rem] leading-relaxed text-muted">
+        <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Review</h1>
+        <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted">
           Proverbs you’ve learned come back just as they start to fade. A few minutes keeps them with you.
         </p>
       </header>
@@ -171,10 +173,10 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
             <Lock size={16} />
           </span>
           <div className="min-w-0">
-            <h2 id={headingId} className="font-serif text-[1.25rem] leading-snug text-forest">
+            <h2 id={headingId} className="font-serif text-title leading-snug text-forest">
               Advanced review
             </h2>
-            <p className="mt-1 text-[0.95rem] leading-relaxed text-muted text-pretty">
+            <p className="mt-1 text-body-sm leading-relaxed text-muted text-pretty">
               Practise your weakest proverbs first, or drill one topic, whenever you like. Included with Wize Premium.
             </p>
             <Link
@@ -194,10 +196,10 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
   return (
     <section aria-labelledby={headingId} data-advanced-review="open" className="card px-5 py-6 md:px-7">
       <p className="eyebrow">Premium</p>
-      <h2 id={headingId} className="mt-1.5 font-serif text-[1.45rem] leading-tight text-forest">
+      <h2 id={headingId} className="mt-1.5 font-serif text-title-lg leading-tight text-forest">
         More practice
       </h2>
-      <p className="mt-1 text-[0.95rem] leading-relaxed text-muted text-pretty">
+      <p className="mt-1 text-body-sm leading-relaxed text-muted text-pretty">
         Up to {DRILL_SIZE} proverbs, whatever is due. Extra practice never rushes a proverb’s next review.
       </p>
       <button type="button" className="btn-quiet mt-4 min-h-12 w-full sm:w-auto" onClick={() => start({ kind: 'weakest' })}>
@@ -228,10 +230,10 @@ function Resting({ icon, title, state, children, action }: { icon: ReactNode; ti
       <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
         {icon}
       </span>
-      <h2 id={headingId} className="mt-4 font-serif text-[1.5rem] leading-tight text-forest">
+      <h2 id={headingId} className="mt-4 font-serif text-title-lg leading-tight text-forest">
         {title}
       </h2>
-      <div className="mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted text-pretty">{children}</div>
+      <div className="mt-2 max-w-sm text-ui leading-relaxed text-muted text-pretty">{children}</div>
       {action && <div className="mt-6">{action}</div>}
     </section>
   );
@@ -266,14 +268,14 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
       <h2 id={headingId} className="eyebrow px-1">
         Your proverbs
       </h2>
-      <p className="mt-1.5 px-1 text-[0.95rem] text-muted">
+      <p className="mt-1.5 px-1 text-body-sm text-muted">
         {learned} learned{counts[0] > 0 && `, ${counts[0]} still new`}.
       </p>
 
       <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5" aria-label="Proverbs at each level">
         {LEVELS.map((level) => (
           <li key={level} className={`flex flex-col gap-2 rounded-2xl bg-sage-wash/60 px-3.5 py-3 ${level === 5 ? 'col-span-2 sm:col-span-1' : ''}`}>
-            <span className="font-serif text-[1.5rem] leading-none text-forest tabular-nums">{counts[level]}</span>
+            <span className="font-serif text-title-lg leading-none text-forest tabular-nums">{counts[level]}</span>
             <MasteryIndicator level={level} />
           </li>
         ))}
@@ -287,8 +289,8 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
               className="group flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-sage-wash/50 md:px-5"
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-serif text-[1.05rem] text-forest">{proverb.reference}</span>
-                <span className="mt-0.5 block truncate text-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
+                <span className="block font-serif text-lead text-forest">{proverb.reference}</span>
+                <span className="mt-0.5 block text-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <MasteryIndicator level={masteryLevel(state)} />

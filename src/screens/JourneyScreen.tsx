@@ -51,10 +51,10 @@ export function JourneyScreen() {
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Route size={14} aria-hidden /> Journey · {topicLabel(journey.topic)}
         </p>
-        <h1 className="mt-2 font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-balance text-forest md:text-[2.6rem]">
+        <h1 className="mt-2 font-serif text-display leading-tight tracking-[-0.015em] text-balance text-forest md:text-display-lg">
           {journey.title}
         </h1>
-        <p className="mt-2 text-[1.02rem] leading-relaxed text-pretty text-muted">{journey.summary}</p>
+        <p className="mt-2 text-lead leading-relaxed text-pretty text-muted">{journey.summary}</p>
       </header>
 
       <section aria-labelledby="journey-progress" className="card mt-6 p-5 md:p-6">
@@ -74,7 +74,7 @@ export function JourneyScreen() {
             <ArrowRight size={16} aria-hidden />
           </Link>
         ) : (
-          <p className="mt-5 rounded-xl bg-sage-wash px-4 py-3 text-[0.95rem] leading-relaxed text-forest">
+          <p className="mt-5 rounded-xl bg-sage-wash px-4 py-3 text-body-sm leading-relaxed text-forest">
             <strong className="font-semibold">Journey complete.</strong> You’ve reflected on every step. What you wrote is
             below, and any step is here to revisit.
           </p>

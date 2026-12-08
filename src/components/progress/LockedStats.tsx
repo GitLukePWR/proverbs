@@ -51,8 +51,8 @@ export function LockedStats() {
           <p className="mt-0.5 text-sm font-medium text-sage-deep">Included with Wize Premium</p>
         </div>
       </div>
-      <p className="mt-4 text-[0.95rem] leading-relaxed text-muted">See how your practice grows over time:</p>
-      <ul className="mt-2 space-y-1.5 text-[0.95rem] text-ink">
+      <p className="mt-4 text-body-sm leading-relaxed text-muted">See how your practice grows over time:</p>
+      <ul className="mt-2 space-y-1.5 text-body-sm text-ink">
         {INCLUDED.map((item) => (
           <li key={item} className="flex gap-2.5">
             <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sage-deep" />

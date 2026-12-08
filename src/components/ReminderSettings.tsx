@@ -96,7 +96,7 @@ export function ReminderSettings() {
         <input
           id={timeId}
           type="time"
-          className="field w-40 py-2.5"
+          className="field w-full max-w-40 py-2.5"
           value={reminders.time}
           required
           onChange={(e) => {
@@ -112,7 +112,7 @@ export function ReminderSettings() {
 
       <div className="space-y-3 border-t border-line pt-4">
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <h3 id={labelId} className="flex items-center gap-2 text-sm font-medium text-ink">
               <BellRing size={16} className="text-sage-deep" aria-hidden /> Daily notification
             </h3>

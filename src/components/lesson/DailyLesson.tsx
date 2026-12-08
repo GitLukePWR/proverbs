@@ -94,20 +94,20 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
 
           {progress.complete ? (
             <>
-              <h2 id={headingId} className="mt-2 font-serif text-[1.5rem] leading-tight text-forest">
+              <h2 id={headingId} className="mt-2 font-serif text-title-lg leading-tight text-forest">
                 Lesson complete
               </h2>
-              <p className="mt-1.5 text-[0.98rem] leading-relaxed text-muted">
+              <p className="mt-1.5 text-ui leading-relaxed text-muted">
                 {summary.practised} exercises on {reference}
                 {summary.graded > 0 && `, ${summary.correct} of ${summary.graded} answered well`}.{xp > 0 && ` ${xp} XP earned.`}
               </p>
             </>
           ) : (
             <>
-              <h2 id={headingId} className="mt-2 font-serif text-[1.5rem] leading-tight text-forest text-balance">
+              <h2 id={headingId} className="mt-2 font-serif text-title-lg leading-tight text-forest text-balance">
                 {lesson.items.length} short exercises on {reference}
               </h2>
-              <p className="mt-1.5 text-[0.98rem] leading-relaxed text-muted">
+              <p className="mt-1.5 text-ui leading-relaxed text-muted">
                 About {lessonMinutes(lesson)} minutes. Each answer comes with a short explanation.
               </p>
               <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-forest" aria-label="What the lesson covers">

@@ -4,6 +4,23 @@
   --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /*
+   * Type scale (vision.md §6.1). Every size is in rem, so text follows the
+   * browser's text-size setting and zoom (tested at a 32px default and at
+   * 200%). Use these, or Tailwind's own xs–4xl, never a one-off size.
+   */
+  --text-micro: 0.75rem; /* eyebrows, tab-bar labels, chart labels */
+  --text-caption: 0.8125rem; /* compact controls */
+  --text-body-sm: 0.95rem; /* secondary body copy */
+  --text-ui: 0.98rem; /* answers, options, list titles */
+  --text-lead: 1.0625rem; /* reading body, leads */
+  --text-title-sm: 1.15rem; /* small serif titles */
+  --text-title: 1.35rem; /* card titles */
+  --text-title-lg: 1.5rem; /* section and exercise titles */
+  --text-display-sm: 1.65rem; /* the wordmark, large card titles */
+  --text-display: 2.1rem; /* page titles on a phone */
+  --text-display-lg: 2.6rem; /* page titles on a wide screen */
+
   --color-cream: #f6f2e9;
   --color-paper: #fbf9f4;
   --color-ink: #1d2721;
@@ -114,6 +131,8 @@
   body {
     @apply font-sans antialiased;
     min-height: 100dvh;
+    /* With very large text on a narrow screen, a long word breaks rather than running off the edge. */
+    overflow-wrap: break-word;
   }
   ::selection {
     background: var(--color-sage-wash);
@@ -136,7 +155,7 @@
 
 /* Base button, declared as a utility so component classes can @apply it. */
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-medium transition-colors duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
@@ -157,7 +176,7 @@
     line-height: 1.7;
   }
   .eyebrow {
-    @apply text-[0.7rem] font-semibold tracking-[0.16em] uppercase text-sage-deep;
+    @apply text-micro font-semibold tracking-[0.16em] uppercase text-sage-deep;
   }
   .card {
     @apply rounded-2xl border border-line bg-paper;
@@ -197,6 +216,19 @@
 }
 .animate-rise {
   animation: rise var(--motion-gentle) var(--ease-calm) both;
+}
+
+/* A loading skeleton settles in gently, so a slow screen never pops. Plays once. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-skeleton {
+  animation: fade-in var(--motion-base) var(--ease-calm) both;
 }
 
 /* An exercise arriving from the right, as the lesson moves forward. */

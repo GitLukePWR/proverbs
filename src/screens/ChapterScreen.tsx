@@ -39,9 +39,9 @@ export function ChapterScreen() {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-1.5">{translation.name}</p>
-          <h1 className="font-serif text-[2.2rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.6rem]">Proverbs {chapter}</h1>
+          <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Proverbs {chapter}</h1>
         </div>
-        <nav aria-label="Chapters" className="flex items-center gap-1">
+        <nav aria-label="Chapters" className="flex flex-wrap items-center gap-1">
           <button type="button" onClick={() => goTo(chapter - 1)} disabled={chapter <= 1} className="icon-btn border border-line disabled:opacity-35" aria-label={`Previous chapter, Proverbs ${chapter - 1}`}>
             <ChevronLeft size={18} aria-hidden />
           </button>
@@ -73,7 +73,7 @@ export function ChapterScreen() {
           const isTarget = target === v.number;
           const content = (
             <>
-              <span className="mr-2 align-[0.15em] font-sans text-[0.68rem] font-semibold text-sage-deep">{v.number}</span>
+              <span className="mr-2 align-[0.15em] font-sans text-micro font-semibold text-sage-deep">{v.number}</span>
               {v.text}
             </>
           );
@@ -82,7 +82,7 @@ export function ChapterScreen() {
               {study ? (
                 <Link
                   to={`/proverb/${study.id}`}
-                  className={`group block rounded-xl border-l-2 border-sage-deep px-3 py-2.5 font-serif text-[1.15rem] leading-relaxed text-ink transition-colors hover:bg-sage-wash ${
+                  className={`group block rounded-xl border-l-2 border-sage-deep px-3 py-2.5 font-serif text-title-sm leading-relaxed text-ink transition-colors hover:bg-sage-wash ${
                     isTarget ? 'bg-sage-wash' : 'bg-paper'
                   }`}
                 >
@@ -94,14 +94,14 @@ export function ChapterScreen() {
                   )}
                 </Link>
               ) : (
-                <p className={`rounded-xl px-3 py-2 font-serif text-[1.15rem] leading-relaxed text-ink ${isTarget ? 'bg-sage-wash' : ''}`}>{content}</p>
+                <p className={`rounded-xl px-3 py-2 font-serif text-title-sm leading-relaxed text-ink ${isTarget ? 'bg-sage-wash' : ''}`}>{content}</p>
               )}
             </li>
           );
         })}
       </ol>
 
-      <nav aria-label="Next chapter" className="mt-10 flex justify-between gap-3">
+      <nav aria-label="Next chapter" className="mt-10 flex flex-wrap justify-between gap-3">
         {chapter > 1 ? (
           <button type="button" onClick={() => goTo(chapter - 1)} className="btn-quiet">
             <ChevronLeft size={16} aria-hidden /> Proverbs {chapter - 1}
@@ -110,7 +110,7 @@ export function ChapterScreen() {
           <span />
         )}
         {chapter < CHAPTER_COUNT && (
-          <button type="button" onClick={() => goTo(chapter + 1)} className="btn-quiet">
+          <button type="button" onClick={() => goTo(chapter + 1)} className="btn-quiet ml-auto">
             Proverbs {chapter + 1} <ChevronRight size={16} aria-hidden />
           </button>
         )}

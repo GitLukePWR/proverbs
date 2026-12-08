@@ -4,12 +4,34 @@ import { formatShortDate } from '../domain/dates';
 import { entryDay, entryPreview } from '../domain/journal';
 import type { JournalEntry } from '../domain/types';
 
-export function EntryCard({ entry, compact = false }: { entry: JournalEntry; compact?: boolean }) {
+/**
+ * A journal entry in a list. `current` marks the one open beside the list
+ * (wide screens); `search` carries the list's filters into the link, and
+ * `replace` swaps the open entry without adding to history.
+ */
+export function EntryCard({
+  entry,
+  compact = false,
+  current = false,
+  search = '',
+  replace = false,
+}: {
+  entry: JournalEntry;
+  compact?: boolean;
+  current?: boolean;
+  search?: string;
+  replace?: boolean;
+}) {
   const preview = entryPreview(entry, compact ? 110 : 180);
   return (
     <Link
-      to={`/journal/${encodeURIComponent(entry.id)}`}
-      className="card group flex items-start gap-4 px-5 py-4 transition-colors hover:border-line-strong md:px-6"
+      to={{ pathname: `/journal/${encodeURIComponent(entry.id)}`, search }}
+      replace={replace}
+      preventScrollReset={replace}
+      aria-current={current ? 'page' : undefined}
+      className={`card group flex items-start gap-4 px-5 py-4 transition-colors hover:border-line-strong md:px-6 ${
+        current ? 'border-forest/60 bg-sage-wash/60 shadow-[inset_3px_0_0_var(--color-forest)]' : ''
+      }`}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -19,7 +41,7 @@ export function EntryCard({ entry, compact = false }: { entry: JournalEntry; com
             {entry.dailyDate ? ' · Daily' : ' · From Explore'}
           </span>
         </div>
-        <p className="mt-1.5 line-clamp-2 text-[0.95rem] leading-relaxed text-ink/80">{preview || 'No text yet'}</p>
+        <p className="mt-1.5 line-clamp-2 text-body-sm leading-relaxed text-ink/80">{preview || 'No text yet'}</p>
       </div>
       <ChevronRight size={18} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>

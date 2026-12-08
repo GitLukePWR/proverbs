@@ -16,10 +16,10 @@ export function EmptyState({
 }) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
+    <div className="mx-auto flex w-full max-w-3xl flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">{icon}</div>
       <Heading className="mt-4 font-serif text-xl text-forest">{title}</Heading>
-      {children && <div className="mt-2 max-w-sm text-[0.95rem] leading-relaxed text-muted">{children}</div>}
+      {children && <div className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );

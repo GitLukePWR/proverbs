@@ -42,7 +42,7 @@ export function JourneyStepBar({ journey, step }: { journey: Journey; step: numb
           {' '}
           · Step {step} of {journey.steps.length}
         </span>
-        {current && <span className="block truncate text-xs text-muted">{current.title}</span>}
+        {current && <span className="block text-xs text-muted">{current.title}</span>}
       </span>
     </Link>
   );

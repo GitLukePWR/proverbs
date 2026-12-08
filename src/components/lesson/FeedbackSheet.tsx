@@ -40,7 +40,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
       <div className="mx-auto max-w-[44rem] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-7 md:pt-6">
         <div className="flex items-center gap-2.5">
           <Icon size={24} className={`shrink-0 ${tone.iconClass} ${feedback.tone === 'right' ? 'animate-pop' : ''}`} aria-hidden />
-          <h2 id={titleId} className="font-serif text-[1.45rem] leading-tight text-forest">
+          <h2 id={titleId} className="font-serif text-title-lg leading-tight text-forest">
             {feedback.title}
           </h2>
         </div>
@@ -52,7 +52,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
               {feedback.answer.lines.map((line) => {
                 const [, reference, text] = /^(Proverbs \d+:[\d–-]+): (.*)$/s.exec(line) ?? [];
                 return (
-                  <li key={line} className="text-[1.02rem] font-medium leading-snug text-ink text-pretty">
+                  <li key={line} className="text-lead font-medium leading-snug text-ink text-pretty">
                     {reference ? (
                       <>
                         <span className="block text-xs font-medium text-sage-deep">{reference}</span>
@@ -71,7 +71,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
         {feedback.body.length > 0 && (
           <div className="mt-3 space-y-2">
             {feedback.body.map((line) => (
-              <p key={line} className="text-[0.98rem] leading-relaxed text-ink/85 text-pretty">
+              <p key={line} className="text-ui leading-relaxed text-ink/85 text-pretty">
                 {line}
               </p>
             ))}
@@ -80,11 +80,11 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
 
         {feedback.aside && (
           <details className="group mt-4 rounded-2xl bg-panel text-panel-ink" open={asideOpen || undefined}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-panel-accent [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-2 text-micro font-semibold uppercase tracking-[0.16em] text-panel-accent [&::-webkit-details-marker]:hidden">
               {feedback.aside.label}
               <ChevronDown size={16} className="shrink-0 transition-transform duration-[var(--motion-base)] group-open:rotate-180" aria-hidden />
             </summary>
-            <p className="px-5 pb-4 text-[0.98rem] leading-relaxed text-panel-ink/95 text-pretty">{feedback.aside.text}</p>
+            <p className="px-5 pb-4 text-ui leading-relaxed text-panel-ink/95 text-pretty">{feedback.aside.text}</p>
           </details>
         )}
 

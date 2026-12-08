@@ -33,7 +33,7 @@ export function MeaningSection({ proverb, openBackground = false }: { proverb: P
             <ChevronDown size={16} className="transition-transform duration-300 group-open:rotate-180" aria-hidden />
             Background
           </summary>
-          <p className="mt-2 text-[0.95rem] leading-relaxed text-muted">{proverb.context}</p>
+          <p className="mt-2 text-body-sm leading-relaxed text-muted">{proverb.context}</p>
         </details>
       )}
     </section>
@@ -45,11 +45,11 @@ export function PracticeSection({ proverb }: { proverb: Proverb }) {
     <section aria-labelledby={`practice-${proverb.id}`} className="rounded-2xl bg-panel px-6 py-6 text-panel-ink md:px-8">
       <div className="flex items-center gap-2">
         <Footprints size={16} className="text-panel-accent" aria-hidden />
-        <h2 id={`practice-${proverb.id}`} className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-panel-accent">
+        <h2 id={`practice-${proverb.id}`} className="text-micro font-semibold uppercase tracking-[0.16em] text-panel-accent">
           Live It Today
         </h2>
       </div>
-      <p className="mt-3 font-serif text-[1.2rem] leading-snug text-pretty md:text-[1.3rem]">{proverb.practice}</p>
+      <p className="mt-3 font-serif text-title-sm leading-snug text-pretty md:text-title">{proverb.practice}</p>
     </section>
   );
 }

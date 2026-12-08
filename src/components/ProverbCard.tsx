@@ -20,15 +20,15 @@ export function ProverbCard({ proverb, label, headingLevel = 'h2', meta }: Props
 
   return (
     <article id={`proverb-${proverb.id}`} className="card relative scroll-mt-24 overflow-hidden px-6 pb-6 pt-6 md:px-9 md:pb-8 md:pt-8" aria-labelledby={`ref-${proverb.id}`}>
-      <div className="relative flex items-start justify-between gap-3">
-        <div>
+      <div className="relative flex flex-wrap items-start justify-between gap-x-3">
+        <div className="min-w-0">
           {label && <p className="eyebrow mb-2">{label}</p>}
           <Heading id={`ref-${proverb.id}`} className="font-serif text-xl font-medium tracking-[-0.01em] text-forest md:text-2xl">
             {proverb.reference}
           </Heading>
           {meta && <div className="mt-2">{meta}</div>}
         </div>
-        <div className="-mr-2 -mt-1 flex items-center">
+        <div className="-mr-2 -mt-1 ml-auto flex items-center">
           <BookmarkButton proverbId={proverb.id} reference={proverb.reference} />
           <ShareMenu proverb={proverb} />
         </div>

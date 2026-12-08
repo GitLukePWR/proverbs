@@ -82,7 +82,7 @@ export function JourneyRecap({
                   </span>
                 </p>
                 <blockquote className="mt-2 border-l-2 border-sage pl-4">
-                  <p className="line-clamp-3 font-serif text-[1.0625rem] leading-relaxed whitespace-pre-line text-ink">{r.text}</p>
+                  <p className="line-clamp-3 font-serif text-lead leading-relaxed whitespace-pre-line text-ink">{r.text}</p>
                 </blockquote>
                 <Link
                   to={`/journal/${encodeURIComponent(r.entryId)}`}

@@ -106,7 +106,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
             </span>
           )}
         </div>
-        <p className="mt-2 text-[0.98rem] leading-relaxed text-muted">{intro}</p>
+        <p className="mt-2 text-ui leading-relaxed text-muted">{intro}</p>
         {context === 'today-other' && (
           <p className="mt-3 flex gap-2 rounded-xl border border-line bg-cream/60 px-3.5 py-2.5 text-sm text-muted">
             <Compass size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
@@ -120,10 +120,10 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
 
       {/* Stage 1: the situation */}
       <div className="mx-3 mt-5 rounded-2xl bg-sage-wash/70 px-5 py-6 md:mx-5 md:px-7">
-        <p className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-sage-deep">
+        <p className="text-micro font-semibold uppercase tracking-[0.16em] text-sage-deep">
           The situation <span aria-hidden>·</span> <span className="normal-case tracking-normal">{proverb.reference}</span>
         </p>
-        <Sub className="mt-2 font-serif text-[1.45rem] leading-tight text-forest md:text-[1.6rem]">{scenario.title}</Sub>
+        <Sub className="mt-2 font-serif text-title-lg leading-tight text-forest md:text-display-sm">{scenario.title}</Sub>
         <p className="prose-body mt-3 text-ink/90 text-pretty">{scenario.situation}</p>
         <p className="mt-4 font-serif text-lg italic text-forest" id={`${baseId}-question`}>
           {scenario.question}
@@ -156,7 +156,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                   >
                     <span
                       aria-hidden
-                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-serif text-[0.95rem] transition-colors ${
+                      className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border font-serif text-body-sm transition-colors ${
                         isSelected ? 'border-forest bg-forest text-cream' : 'border-line-strong text-forest group-hover:border-forest'
                       }`}
                     >
@@ -165,7 +165,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                     <span className="min-w-0 flex-1">
                       <span className="sr-only">Option {optionLetter(index)}: </span>
                       <span className="block font-medium leading-snug text-ink">{option.label}</span>
-                      <span className="mt-1 block text-[0.93rem] leading-relaxed text-muted">{option.detail}</span>
+                      <span className="mt-1 block text-body-sm leading-relaxed text-muted">{option.detail}</span>
                       {isSelected && <span className="mt-2 inline-block text-xs font-medium text-sage-deep">Your choice</span>}
                     </span>
                   </button>
@@ -201,7 +201,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                     className="group rounded-xl border border-line bg-cream/40"
                     onToggle={(e) => markViewed(option.id, (e.currentTarget as HTMLDetailsElement).open)}
                   >
-                    <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-3 text-[0.95rem] text-ink [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-start gap-3 px-4 py-3 text-body-sm text-ink [&::-webkit-details-marker]:hidden">
                       <span className="mt-0.5 font-serif text-sage-deep" aria-hidden>
                         {optionLetter(index)}.
                       </span>
@@ -211,7 +211,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                       </span>
                       <ChevronDown size={16} className="mt-1 shrink-0 text-faint transition-transform duration-300 group-open:rotate-180" aria-hidden />
                     </summary>
-                    <p className="px-4 pb-4 pl-10 text-[0.95rem] leading-relaxed text-muted">{option.feedback}</p>
+                    <p className="px-4 pb-4 pl-10 text-body-sm leading-relaxed text-muted">{option.feedback}</p>
                   </details>
                 ),
               )}
@@ -219,10 +219,10 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
             </div>
 
             <section aria-labelledby={`${baseId}-wiser`} className="rounded-2xl bg-panel px-5 py-5 text-panel-ink md:px-6">
-              <Sub id={`${baseId}-wiser`} className="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-panel-accent">
+              <Sub id={`${baseId}-wiser`} className="text-micro font-semibold uppercase tracking-[0.16em] text-panel-accent">
                 A wiser way through
               </Sub>
-              <p className="mt-2.5 text-[1.02rem] leading-relaxed text-panel-ink/95 text-pretty">{scenario.wiserPath}</p>
+              <p className="mt-2.5 text-lead leading-relaxed text-panel-ink/95 text-pretty">{scenario.wiserPath}</p>
             </section>
 
             {/* Stage 4: connect to Scripture */}
@@ -231,7 +231,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                 In Scripture
               </Sub>
               <figure className="mt-3 rounded-2xl border border-line bg-paper px-5 py-5">
-                <blockquote className="font-serif text-[1.2rem] leading-relaxed text-ink">
+                <blockquote className="font-serif text-title-sm leading-relaxed text-ink">
                   {proverb.verses.map((v, i) => (
                     <span key={v.number}>
                       {proverb.verses.length > 1 && (
@@ -246,16 +246,16 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                   <span className="font-medium text-forest">{proverb.reference}</span> · {translation.name}
                 </figcaption>
               </figure>
-              <p className="mt-4 text-[0.98rem] leading-relaxed text-ink/85">{scenario.connection}</p>
+              <p className="mt-4 text-ui leading-relaxed text-ink/85">{scenario.connection}</p>
               <p className="mt-2 text-xs text-faint">Scenario and commentary written for Wize. The Scripture above is the biblical text.</p>
             </section>
 
             {/* Stage 5: optional reflection */}
             <section aria-labelledby={`${baseId}-further`} className="rounded-2xl border border-dashed border-line-strong px-5 py-4">
-              <Sub id={`${baseId}-further`} className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-muted">
+              <Sub id={`${baseId}-further`} className="text-micro font-semibold uppercase tracking-[0.14em] text-muted">
                 Take it further <span className="font-normal normal-case tracking-normal">· optional</span>
               </Sub>
-              <p className="mt-1.5 font-serif text-[1.1rem] leading-snug text-forest">{scenario.followUp}</p>
+              <p className="mt-1.5 font-serif text-title-sm leading-snug text-forest">{scenario.followUp}</p>
             </section>
 
             {/* Completion */}

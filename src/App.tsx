@@ -1,5 +1,6 @@
 import { Navigate, RouterProvider, createHashRouter } from 'react-router';
 import { AppShell } from './components/AppShell';
+import { Splash } from './components/Skeleton';
 import { ToastProvider } from './components/Toast';
 import { UpdateNotice } from './components/UpdateNotice';
 import { warmUp, withRetry } from './platform/chunkLoad';
@@ -52,9 +53,10 @@ const router = createHashRouter([
     element: <AppShell />,
     // Last resort for errors in the shell itself; screen errors are handled below.
     errorElement: <RouteErrorScreen standalone />,
-    // Shown only while a directly opened screen (e.g. a bookmarked
-    // /#/settings) loads for the first time; normally a few milliseconds.
-    hydrateFallbackElement: <AppShellFallback />,
+    // The branded splash, shown only while a directly opened screen (e.g. a
+    // bookmarked /#/settings) loads for the first time; normally a few
+    // milliseconds, so it fades in only if it lasts (see Splash).
+    hydrateFallbackElement: <Splash />,
     children: [
       {
         // Errors render inside the shell, so navigation stays usable.
@@ -85,10 +87,6 @@ const router = createHashRouter([
   },
 ]);
 
-/** A blank page in the app's background colour, so a cold deep link never flashes white. */
-function AppShellFallback() {
-  return <div className="min-h-dvh bg-cream" aria-busy="true" />;
-}
 
 export function App() {
   return (
