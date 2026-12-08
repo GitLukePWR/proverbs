@@ -5,7 +5,7 @@ import { services } from '../app/services';
 import type { JournalEntry } from '../domain/types';
 import { JournalEntryScreen } from '../screens/JournalEntryScreen';
 import { JournalScreen } from '../screens/JournalScreen';
-import { TodayScreen } from '../screens/TodayScreen';
+import { forgetSessionSteps, TodayScreen } from '../screens/TodayScreen';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { RelatedProverbs } from './RelatedProverbs';
 import { ScreenSkeleton, skeletonFor, Splash } from './Skeleton';
@@ -126,6 +126,7 @@ describe('Today on a wide screen', () => {
     );
   }
   beforeEach(() => {
+    forgetSessionSteps();
     services.preferences.repository.commit({ ...DEFAULT_PREFERENCES, welcomeDismissed: true });
   });
 

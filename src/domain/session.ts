@@ -1,6 +1,3 @@
-import { addDays, compareDateKeys, fromDateKey } from './dates';
-import type { DateKey } from './types';
-
 /**
  * The guided daily session: a short, ordered flow through the day's proverb
  * with a clear finish. Pure logic, so a native app can reuse it as it is.
@@ -44,6 +41,17 @@ export function resumeStep(progress: SessionProgress): SessionStep {
   return 'read';
 }
 
+/**
+ * Where to open the session when its address names no step (the Today tab,
+ * the wordmark, a reload of "/"): the step the user was last on for that day
+ * in this visit, if any, so leaving Today mid-session and coming back never
+ * loses their place; otherwise where progress says to resume. The memory is
+ * the caller's and lasts for the visit only: nothing is stored.
+ */
+export function returnStep(lastStep: SessionStep | undefined, progress: SessionProgress): SessionStep {
+  return lastStep ?? resumeStep(progress);
+}
+
 export function nextStep(step: SessionStep): SessionStep {
   const i = SESSION_STEPS.indexOf(step);
   return SESSION_STEPS[Math.min(i + 1, SESSION_STEPS.length - 1)] as SessionStep;
@@ -52,25 +60,4 @@ export function nextStep(step: SessionStep): SessionStep {
 export function previousStep(step: SessionStep): SessionStep {
   const i = SESSION_STEPS.indexOf(step);
   return SESSION_STEPS[Math.max(i - 1, 0)] as SessionStep;
-}
-
-export interface RhythmDay {
-  date: DateKey;
-  reflected: boolean;
-  /** Later than `today`: shown, but not yet reachable. */
-  upcoming: boolean;
-}
-
-/**
- * The Monday-to-Sunday week containing `date`, with the days the user
- * reflected. Used for a gentle weekly rhythm: no streak to lose.
- */
-export function weekRhythm(activeDays: Iterable<DateKey>, date: DateKey, today: DateKey): RhythmDay[] {
-  const active = new Set(activeDays);
-  const weekday = (fromDateKey(date).getDay() + 6) % 7; // Monday = 0
-  const monday = addDays(date, -weekday);
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = addDays(monday, i);
-    return { date: day, reflected: active.has(day), upcoming: compareDateKeys(day, today) > 0 };
-  });
 }

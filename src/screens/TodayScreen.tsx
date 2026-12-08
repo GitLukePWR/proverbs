@@ -26,11 +26,13 @@ import { welcomeBackFor } from '../domain/habit';
 import { isEntryEmpty } from '../domain/journal';
 import { nextSessionStates } from '../domain/review';
 import { journeyNudge } from '../domain/journeys';
-import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
+import { isSessionStep, returnStep, type SessionStep } from '../domain/session';
 import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useHabit } from '../hooks/useHabit';
+import { useDailyXp } from '../hooks/useProgress';
+import { thisWeek } from '../domain/progress';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
@@ -59,6 +61,18 @@ function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
   if (patch.lesson) next.set('lesson', patch.lesson);
   else if (patch.lesson === false || patch.step || patch.full !== undefined || patch.resume) next.delete('lesson');
   return next;
+}
+
+/**
+ * The step last open on each day, for this visit only (never stored). The
+ * Today tab and the wordmark link to "/", with no step: without this, leaving
+ * mid-session for another tab and coming back would jump to wherever progress
+ * says (Done, as soon as one answer is written) instead of where you were.
+ */
+const lastSessionStep = new Map<DateKey, SessionStep>();
+/** Tests only: start each test with no remembered steps. */
+export function forgetSessionSteps(): void {
+  lastSessionStep.clear();
 }
 
 const scenarioCache = new Map<string, ReturnType<typeof getDailyScenario>>();
@@ -99,6 +113,8 @@ export function TodayScreen() {
     }),
   );
   const habit = useHabit();
+  // Each day's practice, as the streak and Progress count it, for the Done panel's week.
+  const dailyXp = useDailyXp();
   // The replay of the learner's answers, memoised; each lesson only adds a cheap check of its own answers.
   const adaptiveLevel = useAdaptiveLevel();
   // Welcome back after a missed day: also decided once when Today opens, and
@@ -112,6 +128,12 @@ export function TodayScreen() {
   useEffect(() => {
     if (fromWelcome) document.getElementById('day-heading')?.focus();
   }, [fromWelcome]);
+  // Remember the guided session's step for the day, so coming back to "/" returns to it.
+  const rememberDate = params.date ?? today;
+  const rememberStep = searchParams.get('view') === 'full' ? null : searchParams.get('step');
+  useEffect(() => {
+    if (isSessionStep(rememberStep)) lastSessionStep.set(rememberDate, rememberStep);
+  }, [rememberDate, rememberStep]);
   useEffect(() => {
     if (!welcomeBack) return;
     try {
@@ -162,7 +184,7 @@ export function TodayScreen() {
   // still leaves Today in one step. With no step given, resume where you are.
   const fullPage = searchParams.get('view') === 'full';
   const stepParam = searchParams.get('step');
-  const step: SessionStep = isSessionStep(stepParam) ? stepParam : resumeStep(progress);
+  const step: SessionStep = isSessionStep(stepParam) ? stepParam : returnStep(lastSessionStep.get(date), progress);
   const setView = (patch: ViewPatch) => setSearchParams((prev) => patchView(prev, patch), { replace: true, preventScrollReset: true });
   const pinStep = (s: SessionStep) => setView({ step: s });
 
@@ -331,9 +353,7 @@ export function TodayScreen() {
   );
 
   const label = isToday ? 'Proverb of the day' : 'Proverb for this day';
-  // A day counts when a reflection was written on it (as for the header's streak)
-  // or written for it (a past day's session), so a finished day is always ticked.
-  const activeDays = entries.filter((e) => !isEntryEmpty(e)).flatMap((e) => (e.dailyDate ? [e.writtenOn, e.dailyDate] : [e.writtenOn]));
+  const week = thisWeek(dailyXp.daily, dailyXp.covered, today, date);
 
   // Close the loop on a recent intention: today only, until today's notes follow it up.
   const recentIntention = isToday ? latestIntention(entries, today) : null;
@@ -396,7 +416,7 @@ export function TodayScreen() {
         prefill={prefill?.editorKey === editorKey ? prefill : null}
         step={step}
         progress={progress}
-        activeDays={activeDays}
+        week={week}
         dailyTime={prefs.dailyTime}
         stepPinned={isSessionStep(stepParam)}
         onPinStep={pinStep}

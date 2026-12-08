@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSessionComplete, isSessionStep, nextStep, previousStep, resumeStep, SESSION_STEPS, weekRhythm } from './session';
+import { isSessionComplete, isSessionStep, nextStep, previousStep, resumeStep, returnStep, SESSION_STEPS } from './session';
 
 describe('daily session steps', () => {
   it('runs read → practise → reflect → done and stops at the ends', () => {
@@ -29,22 +29,15 @@ describe('daily session steps', () => {
   });
 });
 
-describe('weekly rhythm', () => {
-  it('shows Monday to Sunday of the week, marking reflected and upcoming days', () => {
-    // 2026-12-02 is a Wednesday.
-    const week = weekRhythm(['2026-11-30', '2026-12-02', '2026-11-29'], '2026-12-02', '2026-12-02');
-    expect(week.map((d) => d.date)).toEqual(['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
-    expect(week.map((d) => d.reflected)).toEqual([true, false, true, false, false, false, false]);
-    expect(week.map((d) => d.upcoming)).toEqual([false, false, false, true, true, true, true]);
+describe('returning to the session', () => {
+  it('goes back to the step the user was last on, even when progress would resume elsewhere', () => {
+    // Half-way through writing: progress counts the day as reflected, but the writer was on Reflect.
+    expect(returnStep('reflect', { reflected: true, practised: true })).toBe('reflect');
+    expect(returnStep('practise', { reflected: false, practised: false })).toBe('practise');
   });
 
-  it('treats Sunday as the end of the week', () => {
-    const week = weekRhythm([], '2026-12-06', '2026-12-06');
-    expect(week[0]?.date).toBe('2026-11-30');
-    expect(week[6]?.date).toBe('2026-12-06');
-  });
-
-  it('marks nothing as upcoming when looking back at an earlier week', () => {
-    expect(weekRhythm([], '2026-11-04', '2026-12-05').some((d) => d.upcoming)).toBe(false);
+  it('resumes from progress when there is no step to go back to', () => {
+    expect(returnStep(undefined, { reflected: true, practised: false })).toBe('done');
+    expect(returnStep(undefined, { reflected: false, practised: false })).toBe('read');
   });
 });

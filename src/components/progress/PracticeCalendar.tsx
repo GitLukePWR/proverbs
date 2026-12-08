@@ -94,7 +94,8 @@ export function PracticeCalendar({ weeks }: { weeks: readonly DayCell[][] }) {
  * snowflake on a day a streak freeze covered. Every day is described in
  * words for screen readers.
  */
-export function WeekStrip({ days }: { days: readonly DayCell[] }) {
+/** `current` rings one day (the day a Done panel is about). */
+export function WeekStrip({ days, current }: { days: readonly DayCell[]; current?: string }) {
   return (
     <ol aria-label="This week, Monday to Sunday" className="grid grid-cols-7 gap-1.5">
       {days.map((d) => {
@@ -106,7 +107,7 @@ export function WeekStrip({ days }: { days: readonly DayCell[] }) {
             </span>
             <span
               aria-hidden
-              className={`flex aspect-square w-full max-w-9 items-center justify-center rounded-full ${
+              className={`flex aspect-square w-full max-w-9 items-center justify-center rounded-full ${d.day === current ? 'ring-2 ring-forest/40 ring-offset-2 ring-offset-paper ' : ''}${
                 d.state === 'practised'
                   ? 'chart-mark text-cream'
                   : d.state === 'covered'
