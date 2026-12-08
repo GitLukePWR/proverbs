@@ -118,6 +118,11 @@ describe('the Learn path', () => {
     expect(LEARNING_PATH.map((u) => u.id)).toEqual([...JOURNEYS.map((j) => j.id), ...THEME_UNITS.map((t) => t.id)]);
     expect(LEARNING_PATH[0]!.id).toBe('jr-words');
   });
+
+  it('places every study in a journey or a named theme, so no "More on…" unit is needed', () => {
+    // When this fails after adding studies, add them to a theme in path.ts (or a new one).
+    expect(LEARNING_PATH.filter((u) => u.id.startsWith('more-')).map((u) => u.id)).toEqual([]);
+  });
 });
 
 describe('path lessons', () => {
