@@ -1686,4 +1686,232 @@ export const SCENARIOS: Scenario[] = [
       'Proverbs 25:11 compares a word “fitly spoken” to “apples of gold in settings of silver”. Fit is about timing and manner as well as truth.',
     followUp: 'What conversation have you been saving for the right moment, and when will that moment be?',
   },
+  {
+    id: 'sc-urgent-bank-message',
+    proverbId: 'prov-14-15',
+    topics: ['decisions', 'money', 'wisdom'],
+    title: 'The urgent message',
+    situation:
+      'A message arrives from a number you don’t recognise, saying it is your bank. It warns of a suspicious payment and asks you to move your savings to a “safe account” today. It looks official, and it is very urgent.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Stop, and call your bank yourself.',
+        detail: 'Ignore the links and number in the message, and use the number on your card or the bank’s own website.',
+        feedback:
+          'This takes a few minutes and can feel over-cautious if the message turns out to be real. But it separates the claim from the person making it. If there is a problem, your bank will tell you and you have lost nothing; if there isn’t, you have avoided a costly trap. It is a habit worth keeping for any urgent request about money.',
+      },
+      {
+        id: 'b',
+        label: 'Reply and ask for proof.',
+        detail: 'Message back asking them to confirm details that only your bank would know.',
+        feedback:
+          'This feels careful, and it is better than acting straight away. The trouble is that you are still checking with the person who sent the message. A scammer can sound convincing, may already know some of your details, and will use the conversation to build trust. Checking only helps if it goes through a route you already know is genuine.',
+      },
+      {
+        id: 'c',
+        label: 'Follow the instructions quickly.',
+        detail: 'If your money really is at risk, every minute counts, so act now and ask questions later.',
+        feedback:
+          'Urgency is exactly what makes this feel right: if the threat is real, waiting seems reckless. But that pressure is the point. A genuine bank will not ask you to move money to a new account by message, and once money is sent it can be very hard to get back. Acting before checking hands control to whoever wrote the message.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Pause, and check the claim through a route you already trust: the number on your card, the bank’s app or its official website, never the links or numbers in the message. Real organisations will not mind you checking. If you think you have already been caught out, contact your bank straight away. Being deceived by a skilled scam is not a sign of foolishness; the wrong is the scammer’s.',
+    connection:
+      'Proverbs 14:15 says “a simple man believes everything, but the prudent man carefully considers his ways.” Prudence means checking before acting, not trusting nobody.',
+    followUp: 'What is one claim or request you could check more carefully before acting on it this week?',
+  },
+  {
+    id: 'sc-honest-opinion',
+    proverbId: 'prov-24-26',
+    topics: ['speech', 'relationships', 'integrity'],
+    title: 'What do you really think?',
+    situation:
+      'A close friend is about to hand in their notice to start a business. They show you their plan and ask what you honestly think. You can see real strengths, but the numbers look worryingly thin.',
+    question: 'How do you answer?',
+    options: [
+      {
+        id: 'a',
+        label: 'Tell them it looks great.',
+        detail: 'They are excited and have clearly worked hard, so you focus on encouragement.',
+        feedback:
+          'This protects the moment and your friend’s mood, and encouragement matters. But they asked what you honestly think, and they are about to make a big decision. If the money does run short, they may wonder why you said nothing. Praise that hides a real concern can feel kind now and cost them later.',
+      },
+      {
+        id: 'b',
+        label: 'Name the strengths, then the concern.',
+        detail: 'Say what you genuinely admire, explain plainly why the numbers worry you, and ask how they see it.',
+        feedback:
+          'This takes more courage and some care with words. It treats your friend as someone who can handle the truth and make their own choice. You may be wrong about the numbers, and asking how they see it leaves room for that. Even if they go ahead, they go ahead better informed, and they know your praise can be trusted.',
+      },
+      {
+        id: 'c',
+        label: 'List every problem you can find.',
+        detail: 'They asked for honesty, so you go through the plan line by line and point out each weakness.',
+        feedback:
+          'This is honest, and you may catch something important. But a long list of faults, delivered all at once, can feel like an attack, and your friend may stop listening before you reach the point that matters most. Honesty means telling the truth that helps, not every criticism you can think of.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Be honest and kind together. Start with what you genuinely admire, then name the one or two concerns that matter most, plainly and without drama. Ask questions rather than handing down a verdict: “How would you manage the first six months if sales are slow?” Then respect that the decision is theirs.',
+    connection:
+      'Proverbs 24:26 says “an honest answer is like a kiss on the lips.” A truthful reply, given with care, is a sign of real friendship.',
+    followUp: 'Who in your life deserves a more honest answer from you, and how could you give it kindly?',
+  },
+  {
+    id: 'sc-group-chat-row',
+    proverbId: 'prov-26-17',
+    topics: ['relationships', 'decisions', 'speech'],
+    title: 'The row in the group chat',
+    situation:
+      'Two people in a large group chat you belong to start arguing about something that happened between them. Others are joining in and taking sides. You know one of them a little, and you have an opinion.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Post your view to settle it.',
+        detail: 'Explain who you think is right, so the argument can end.',
+        feedback:
+          'It is tempting to think one clear voice could end it. But you only know part of the story, and another opinion in a public row tends to give it more fuel. Both people may now be annoyed with you, and the argument has a new front. Good intentions do not stop you getting bitten.',
+      },
+      {
+        id: 'b',
+        label: 'Stay out of the thread, and check in privately.',
+        detail: 'Don’t add to the argument; if you are close enough, message the person you know to see if they are all right.',
+        feedback:
+          'This can feel like doing nothing while things get worse. But the row is theirs to resolve, and a public crowd rarely helps. A private message asking how they are, rather than who is right, offers support without joining the fight. If anyone is being threatened or abused, that changes things: say so, or tell someone who can act.',
+      },
+      {
+        id: 'c',
+        label: 'Mute the chat for a while.',
+        detail: 'Step away from the thread entirely until things calm down.',
+        feedback:
+          'This protects your peace and keeps you out of a quarrel that isn’t yours, which is often wise, and it may be all that is needed. The only risk is if someone you care about is struggling in it and would value a quiet word from you. Muting the noise does not have to mean muting your care.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Let the people in the argument sort it out between themselves, and resist the pull to post a verdict when you only know part of the story. If you are close to one of them, a private message asking how they are can help more than any public opinion. If someone is being threatened or bullied, step in or report it: that is not meddling.',
+    connection:
+      'Proverbs 26:17 compares one who “meddles in a quarrel not his own” to someone who grabs a dog by the ears. Getting involved uninvited tends to hurt you and help no one.',
+    followUp: 'Is there a quarrel around you that you need to step back from, or one where someone needs your quiet support?',
+  },
+  {
+    id: 'sc-holiday-handover',
+    proverbId: 'prov-18-9',
+    topics: ['work', 'integrity'],
+    title: 'The handover',
+    situation:
+      'It is your last afternoon before two weeks off. You are meant to write handover notes for the colleague covering your work. You are tired, and a quick list of bullet points would take ten minutes.',
+    question: 'What do you leave them?',
+    options: [
+      {
+        id: 'a',
+        label: 'Proper notes, even if you leave late.',
+        detail: 'Spend an hour writing out deadlines, contacts and anything likely to go wrong.',
+        feedback:
+          'This costs you an hour you would rather not spend, and you may leave tired. But it protects your colleague, the people relying on the work and your own break. Doing it properly is a way of caring for whoever picks up what you put down, and it means you can actually switch off.',
+      },
+      {
+        id: 'b',
+        label: 'The quick list.',
+        detail: 'They are capable, and they can message you if they get stuck.',
+        feedback:
+          'This gets you out of the door, and your colleague probably is capable. But a list that makes sense to you can leave gaps for someone else: the deadline you didn’t mention, the client who needs a call. Messages on your holiday, or mistakes while you are away, are the likely cost. Slack work rarely looks harmful at the moment it is done.',
+      },
+      {
+        id: 'c',
+        label: 'Skip the notes and stay reachable.',
+        detail: 'Tell them to call you whenever they need anything while you are away.',
+        feedback:
+          'This sounds generous, and it saves writing anything down. But it turns your holiday into an on-call shift and leaves your colleague guessing what to ask. They may not like to disturb you, and things can slip quietly. It solves this afternoon’s problem by moving it onto your break and their shoulders.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Give the handover the time it needs, even if that means leaving a little later. Write down what is due, who to contact and what is most likely to go wrong. If you truly have nothing left, do the most important parts properly and say clearly what is missing. Careful work now protects your colleague and your rest.',
+    connection:
+      'Proverbs 18:9 says one who is “slack in his work is brother to him who is a master of destruction.” Half-hearted work can do real damage to the people who rely on it.',
+    followUp: 'Which piece of work that others depend on could you do more thoroughly this week?',
+  },
+  {
+    id: 'sc-neighbour-hard-month',
+    proverbId: 'prov-21-13',
+    topics: ['money', 'justice', 'relationships'],
+    title: 'A neighbour’s hard month',
+    situation:
+      'Chatting on the doorstep, a neighbour mentions they lost their job a few weeks ago. They laugh it off, then say this month has been the hardest they can remember, and change the subject.',
+    question: 'How do you respond?',
+    options: [
+      {
+        id: 'a',
+        label: 'Ask gently, and offer something practical.',
+        detail: 'Say you are sorry to hear it, ask how they are really doing, and offer specific help if it seems welcome.',
+        feedback:
+          'This means stepping into an awkward moment, and perhaps giving time or money. It also needs care, so that they keep their dignity: a specific offer, such as a meal or a lift, is easier to accept than a vague one. Above all, it shows them their words were heard.',
+      },
+      {
+        id: 'b',
+        label: 'Send them a list of support services.',
+        detail: 'Later, message them links to local help with money and finding work.',
+        feedback:
+          'Information can genuinely help, and some people prefer it to personal help. But on its own it can feel like passing them on rather than taking them seriously. It answers the problem without answering the person. It works best alongside a kind word or a practical offer, not instead of one.',
+      },
+      {
+        id: 'c',
+        label: 'Follow their lead and move on.',
+        detail: 'They changed the subject, so it would be awkward to press.',
+        feedback:
+          'This respects their cue, and nobody wants to embarrass a neighbour. But a hard truth said lightly can be a quiet test of whether anyone is listening. Moving on quickly may leave them feeling unseen at a difficult time, and it closes a door they had briefly opened.',
+      },
+    ],
+    alignedOptionId: 'a',
+    wiserPath:
+      'Take what they said seriously, gently. Say you are sorry, ask how they are really doing, and listen. If it seems welcome, make a specific offer, such as a meal, help with a job application or a lift to an interview. Pointing them to support services can help too, alongside your own care. Respect their pride and their choices.',
+    connection:
+      'Proverbs 21:13 warns that whoever “stops his ears at the cry of the poor” will one day cry out and not be heard. Generosity begins with being willing to hear.',
+    followUp: 'Whose quiet signs of struggle might you have been tuning out?',
+  },
+  {
+    id: 'sc-snow-warning',
+    proverbId: 'prov-22-3',
+    topics: ['decisions', 'wisdom', 'relationships'],
+    title: 'The forecast',
+    situation:
+      'You are due to drive three hours to a family celebration tomorrow. Tonight the forecast warns of ice and heavy snow on your route, and the authorities are advising against travel unless it is necessary.',
+    question: 'What do you do?',
+    options: [
+      {
+        id: 'a',
+        label: 'Set off as planned.',
+        detail: 'Forecasts can be wrong, and you don’t want to let the family down.',
+        feedback:
+          'This keeps your promise and avoids disappointing people you love, and forecasts can be wrong. But when a warning is clear and specific, carrying on as if it doesn’t apply to you is the risk the proverb describes. Missing a celebration is sad; an accident on an icy road is far worse, for you and for them.',
+      },
+      {
+        id: 'b',
+        label: 'Change the plan tonight.',
+        detail: 'Call the family, explain, and either travel another day or join them by video.',
+        feedback:
+          'This is disappointing, and you may feel you overreacted if the roads turn out fine. But you are acting on the best information you have, and your family is far more likely to want you safe than present. Telling them tonight also gives everyone time to adjust instead of worrying.',
+      },
+      {
+        id: 'c',
+        label: 'Decide in the morning.',
+        detail: 'Go to bed, see how things look, and make the call then.',
+        feedback:
+          'Waiting for more information can be sensible, and forecasts do change. The risk is that a morning decision is made in a rush, with people expecting you and pressure to just go. If you choose to wait, set a clear rule tonight, such as staying put if the warning still stands at seven, so the decision is made calmly.',
+      },
+    ],
+    alignedOptionId: 'b',
+    wiserPath:
+      'Take the warning seriously and decide while you are calm. Tell your family tonight, and look for another way to share the day, such as a video call or a visit soon after. If you do wait until morning, settle tonight what would make you stay at home. Prudence is not fear; it is acting on what you can see coming.',
+    connection:
+      'Proverbs 22:3 says “a prudent man sees danger and hides himself; but the simple pass on, and suffer for it.” Foresight means taking a clear warning seriously.',
+    followUp: 'What warning in your life could you act on now, while there is still time?',
+  },
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDailyProverbId, getProverb } from '../content/library';
+import { LIBRARY_EDITIONS, getDailyProverbId, getProverb } from '../content/library';
 import { SCENARIOS } from '../content/scenarios';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { TOPICS } from '../content/topics';
@@ -100,8 +100,25 @@ describe('scenario library', () => {
       'sc-two-clients',
       'sc-friday-night-invite',
       'sc-chores-conversation',
+      // S14 batch 2: scenarios for new studies
+      'sc-urgent-bank-message',
+      'sc-honest-opinion',
+      'sc-group-chat-row',
+      'sc-holiday-handover',
+      'sc-neighbour-hard-month',
+      'sc-snow-warning',
     ];
     expect(SCENARIOS.slice(0, shipped.length).map((s) => s.id)).toEqual(shipped);
+  });
+
+  it('gives six S14 batch 2 studies an apply item, without adding a theme to “A scenario in every theme”', () => {
+    const batch2 = SCENARIOS.slice(SCENARIOS.findIndex((s) => s.id === 'sc-urgent-bank-message'));
+    expect(batch2.map((s) => s.proverbId)).toEqual(['prov-14-15', 'prov-24-26', 'prov-26-17', 'prov-18-9', 'prov-21-13', 'prov-22-3']);
+    // Each is the first scenario for its study, so the study gains an apply item in lessons.
+    for (const s of batch2) expect(SCENARIOS.filter((other) => other.proverbId === s.proverbId), s.id).toEqual([s]);
+    // The achievement asks for a scenario in every theme the library covers; a new theme would move the goalposts.
+    const earlier = new Set(SCENARIOS.slice(0, SCENARIOS.length - batch2.length).flatMap((s) => s.topics));
+    for (const s of batch2) for (const t of s.topics) expect(earlier.has(t), `${s.id} → ${t}`).toBe(true);
   });
 
   it('quotes Scripture in connections only as it appears in the translation', () => {
@@ -185,9 +202,11 @@ describe('daily scenario selection', () => {
   });
 
   it('uses a good spread of the library', () => {
+    // Over a year from the newest edition, when every linked proverb is in the daily rotation.
+    const from = LIBRARY_EDITIONS[LIBRARY_EDITIONS.length - 1]!.from;
     const seen = new Set<string>();
     for (let i = 0; i < 365; i++) {
-      const date = addDays('2026-01-01', i);
+      const date = addDays(from, i);
       seen.add(getDailyScenario(date, getDailyProverbId(date)).scenario.id);
     }
     expect(seen.size).toBe(SCENARIOS.length);
