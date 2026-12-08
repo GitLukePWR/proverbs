@@ -66,3 +66,50 @@ Audit of the full app (Today, Wisdom in Action, Journal, Explore, chapters, prov
 - The Studies tab lists all 45 studies, so it is still long when unfiltered. It is one list, not a stack of unrelated sections, and search and topic chips narrow it immediately.
 - Journal search words are remembered for the current session only and reset when the app is reloaded (by design, for privacy).
 - Testing was in Chromium. Safari/iOS-specific behaviour (e.g. the on-screen keyboard and `beforeunload` support) still needs checking on a real device.
+
+---
+
+## S13 polish pass: every screen and state (2026-12-08)
+
+Every route below was opened at 375×812 (phone), 768×1024 (tablet) and 1366×900 (desktop), in light and dark, in each state it can be in, and scanned with axe (WCAG 2 A and AA). `e2e/routes.spec.ts` repeats the whole table on every CI run (41 routes and states × 3 widths × 2 themes = 246 checks): one `h1`, no sideways scrolling, no console errors and no serious or critical axe findings. `e2e/text-scaling.spec.ts` repeats 23 screens at a 32px default text size (phone, tablet, desktop), at 200% zoom and at 320 CSS px.
+
+**Loading** is the same everywhere: Today is in the main bundle and never waits. Every other screen is loaded on demand; a cold deep link shows the branded splash, and an in-app visit to a screen that takes more than 300 ms (slow network, not yet cached) shows a skeleton in that screen's shape, with a status for screen readers. **Errors** are the same everywhere too: a screen that fails to load or render shows "This page couldn't load" or "Something went wrong" inside the shell, with Reload and Go to today, and never touches saved data.
+
+| Route | Empty / first visit | Filled | Not found or error | Wide screen | Fixed in S13 |
+| --- | --- | --- | --- | --- | --- |
+| Today, Read (`/`) | Welcome invite above the proverb | Day heading, steps, proverb, meaning | — | Proverb beside the session | Two-column layout |
+| Today, Practise | Lesson card, Live it today, review card | Lesson done, its takeaway | Save failures toast and the lesson carries on | Proverb beside the session | Session nav wraps at large text |
+| Today, lesson open | n/a | Exercise, feedback sheet, finish | As above | One column (the proverb would give answers away) | Long answer words break at large text |
+| Today, Reflect | Empty journal with prompts | Saved answers, save status | Save failure retries and warns before leaving | Proverb stays in view while writing | — |
+| Today, Done | "One step to go" | Done panel, week, journey, tomorrow, reminder offer | — | Proverb beside the panel | Week dots wrap at large text |
+| Today, welcome back | n/a | Catch-up panel with review | — | As Today | — |
+| Today, one page (`?view=full`) | As Read | Whole study | — | One column | — |
+| Learn (`/learn`) | 0 of 108 practised, Up next | Unit progress, mastery | Locked units explain why and link to Premium | Unit list beside the path (already) | Unit titles wrap instead of truncating |
+| Learn lesson | n/a | Lesson player | An unknown or locked lesson is not opened; the path explains why | One column | Added an `h1` (it had none) |
+| Journal (`/journal`) | "Nothing written yet" with a way in | List, search, filters, Looking back | Filters matching nothing say so | List and entry side by side | Split view; empty state no longer stretches |
+| Journal entry (`/journal/:id`) | n/a | Proverb, meaning, editable reflection, delete | "Entry not found" | Opens beside the list | Not-found now has an `h1` |
+| Explore › Studies | A search with no study match says so and points to verse matches | Journeys, review card, studies | — | Two-column studies | Tabs wrap instead of truncating; journey cards fit narrow screens |
+| Explore › Chapters | n/a | 31 chapters | — | 11 per row | Grid reflows at large text |
+| Explore › Scenarios | n/a | Scenario list | — | — | — |
+| Explore › Saved | "No saved proverbs yet" | Saved studies, undo | — | — | — |
+| Chapter (`/explore/chapter/:n`) | n/a | Verses, study markers | An unknown chapter returns to the chapter list | — | Chapter controls wrap |
+| Proverb (`/proverb/:id`) | n/a | Study, mastery, reflection, history | "Proverb not found" | "Read alongside" in a side column | Related proverbs; card actions wrap |
+| Scenario (`/wisdom/:id`) | n/a | Scenario and choices | "Scenario not found" | — | Not-found now has an `h1` |
+| Journey (`/journey/:id`) | Not started | Steps and progress | "Journey not found" | — | — |
+| Review (`/review`) | "Nothing due", with a way to today’s lesson | Due count, mastery levels, your proverbs | Free limit reached explains when more come; start errors say what to do | — | Clearer start-error copy; mastery labels wrap |
+| Progress (`/progress`) | "Your progress starts here" | Summary, week, achievements, stats or locked stats | — | Summary and week side by side, charts in a grid | Grid layout; week strip reflows |
+| Progress › Achievements | All to reach | Reached first | — | Three per row | — |
+| Premium (`/premium`) | Plans, what stays free | Premium active | Purchase failure explains and keeps the plan | — | — |
+| Settings (`/settings`) | Defaults | Every section, backup, export | Restore errors explain; storage errors toast | — | Option rows and reminder time wrap |
+| Onboarding (`/welcome`, `/level`) | Step 1 | Each step, placement | — | — | — |
+| Not found (`*`) | "This page doesn't exist" | — | — | Contained width | — |
+
+### Text size (audit issue 11)
+
+Every text size is now a named token in `src/index.css` (`text-micro` to `text-display-lg`, all in rem) instead of 36 one-off values. Tested at a 32px default text size, at 200% zoom (683 CSS px) and at 320 CSS px: nothing scrolls sideways and no text is cut off. Truncated labels (tabs, chart labels, unit titles, topic lists, a journey step's title) now wrap. Previews that show the start of a longer text with the full text one tap away (journey summaries, study excerpts, related proverbs) keep their line clamp. Wide layouts switch on at 64rem, so at 32px text a desktop window keeps the one-column layout and reflows rather than squeezing two columns.
+
+### Known limitations
+
+- A 32px default text size on a 320px screen (effectively 400% text on the narrowest phone) still overflows in the header and the Learn path by up to 23px. Every other combination tested passes.
+- If the main script itself cannot load (offline with nothing cached), the splash stays on screen; the shell's error screen needs the script to run.
+- Tablet portrait (768px) uses the one-column phone layout at a comfortable width; the two-column layouts start at 1024px (landscape tablet and desktop).

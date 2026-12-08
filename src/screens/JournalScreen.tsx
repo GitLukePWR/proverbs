@@ -11,7 +11,7 @@ export function JournalScreen() {
 
   if (!hasEntries) {
     return (
-      <>
+      <div className="mx-auto max-w-3xl">
         <PageHeader eyebrow="Journal" title="Your reflections" />
         <EmptyState
           icon={<NotebookPen size={22} />}
@@ -24,7 +24,7 @@ export function JournalScreen() {
         >
           Each day’s proverb comes with three short questions. Your answers will collect here, private to this device.
         </EmptyState>
-      </>
+      </div>
     );
   }
 

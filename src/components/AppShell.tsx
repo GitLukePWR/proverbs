@@ -79,7 +79,12 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+      {/*
+        Sticky only when the window is tall enough for it. The query is in rem,
+        so with very large text (or a phone on its side) the header scrolls away
+        instead of covering a third of the screen.
+      */}
+      <header className="relative top-0 z-30 [@media(min-height:30rem)]:sticky border-b border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">
           <Wordmark />
 
