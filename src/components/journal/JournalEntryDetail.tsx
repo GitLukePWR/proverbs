@@ -1,6 +1,6 @@
 import { ArrowUpRight, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { services } from '../../app/services';
 import { getProverb } from '../../content/library';
 import { getTranslation } from '../../content/translations';
@@ -16,8 +16,9 @@ import { useToast } from '../Toast';
  * (editable) and delete. The whole screen on a phone; the right-hand pane
  * beside the list on a wide screen, where its title is a level-2 heading.
  */
-export function JournalEntryDetail({ entry, titleLevel = 1, afterDelete = '/journal' }: { entry: JournalEntry; titleLevel?: 1 | 2; afterDelete?: string }) {
+export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEntry; titleLevel?: 1 | 2 }) {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
 
@@ -49,7 +50,8 @@ export function JournalEntryDetail({ entry, titleLevel = 1, afterDelete = '/jour
     try {
       services.journal.remove(entry.id);
       toast('Entry deleted');
-      navigate(afterDelete, { replace: true });
+      // Back to the list with its filters kept; the list then takes focus (see JournalHome).
+      navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true } });
     } catch {
       toast('Could not delete — browser storage is unavailable');
     }

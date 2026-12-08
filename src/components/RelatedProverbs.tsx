@@ -26,7 +26,7 @@ export function RelatedProverbs({ proverbId, translationId }: { proverbId: strin
             <Link to={`/proverb/${id}`} className="card group flex items-start gap-3 px-4 py-4 transition-colors hover:border-line-strong">
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-lg leading-snug text-forest">{proverb.reference}</span>
-                <span className="mt-1 block line-clamp-3 font-serif text-ui leading-relaxed text-ink/85">{proverb.text}</span>
+                <span className="mt-1 line-clamp-3 font-serif text-ui leading-relaxed text-ink/85">{proverb.text}</span>
                 <span className="mt-2 flex items-center gap-1.5 text-xs text-muted">
                   {similarMeaning ? (
                     <>

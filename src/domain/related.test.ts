@@ -28,6 +28,12 @@ describe('relatedProverbs', () => {
     expect(ids.indexOf('c')).toBe(3);
   });
 
+  it('then prefers one sharing the main (first) topic', () => {
+    // c shares 'speech', a's main topic; d shares only 'anger'.
+    const ids = relatedProverbs('a', LIBRARY, [], 6).map((r) => r.id);
+    expect(ids.slice(2)).toEqual(['c', 'd']);
+  });
+
   it('includes a similar gist that shares no topic, after every shared-topic one', () => {
     const out = relatedProverbs('a', LIBRARY, ['e'], 6);
     expect(out.map((r) => r.id).at(-1)).toBe('e');

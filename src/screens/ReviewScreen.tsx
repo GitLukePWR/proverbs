@@ -69,6 +69,8 @@ export function ReviewScreen() {
   if (session) {
     return (
       <div className="mx-auto max-w-[44rem]">
+        {/* The player's own headings are the questions; this keeps the page's one h1. */}
+        <h1 className="sr-only">Review</h1>
         <ReviewSession session={session} onClose={close} onFinish={close} />
       </div>
     );

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
@@ -143,10 +143,11 @@ describe('Today on a wide screen', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('gives way to an open lesson, whose exercises ask you to recall the words', () => {
+  it('hides the proverb during an open lesson, whose exercises ask you to recall the words, but keeps the layout', () => {
     setWide(true);
     renderToday('/?step=practise&lesson=open');
-    expect(screen.queryByRole('complementary', { name: 'Proverb of the day' })).toBeNull();
+    expect(screen.queryByRole('complementary')).toBeNull();
+    expect(screen.getByText('Hidden while you practise')).toBeInTheDocument();
   });
 });
 
@@ -186,6 +187,16 @@ describe('journal on a wide screen', () => {
     renderJournal('/journal?month=1999-01');
     expect(screen.getByText('No reflections match those filters.')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Open reflection' })).getByText('Nothing to show here')).toBeInTheDocument();
+  });
+
+  it('after a delete, keeps the filters and puts focus on the list', async () => {
+    setWide(false);
+    const router = renderJournal('/journal/je_old?month=2026-12');
+    fireEvent.click(screen.getByRole('button', { name: /Delete this entry/ }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/journal'));
+    expect(router.state.location.search).toBe('?month=2026-12');
+    await waitFor(() => expect(document.activeElement).toBe(document.getElementById('journal-entries-heading')));
   });
 
   it('an entry that no longer exists says so with a page heading', () => {

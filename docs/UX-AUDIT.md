@@ -108,8 +108,26 @@ Every route below was opened at 375×812 (phone), 768×1024 (tablet) and 1366×9
 
 Every text size is now a named token in `src/index.css` (`text-micro` to `text-display-lg`, all in rem) instead of 36 one-off values. Tested at a 32px default text size, at 200% zoom (683 CSS px) and at 320 CSS px: nothing scrolls sideways and no text is cut off. Truncated labels (tabs, chart labels, unit titles, topic lists, a journey step's title) now wrap. Previews that show the start of a longer text with the full text one tap away (journey summaries, study excerpts, related proverbs) keep their line clamp. Wide layouts switch on at 64rem, so at 32px text a desktop window keeps the one-column layout and reflows rather than squeezing two columns.
 
+### Review follow-ups (2026-12-08)
+
+- **States no address reaches.** These are now under axe in `e2e/states.spec.ts`, at phone and desktop, in light and in a dark theme chosen in Settings (`data-theme="dark"`):
+  - Premium on
+  - a review in progress, and the free review limit
+  - a locked unit, a finished lesson and the lesson limit on Learn
+  - every onboarding step and the placement result
+  - a completed journey
+  - Today's finished lesson
+  - the loading skeleton and the splash
+
+  Two fixes came out of it: a review in progress, and the skeleton, had no `h1`. Both now have a visually hidden one.
+- **The header at md and up** stays sticky at every height, because it holds the only navigation there. Checked at 932×430.
+- **Today during a lesson on a wide screen** keeps its two-column layout, with "Hidden while you practise" in place of the proverb, so nothing jumps when the lesson opens or ends.
+- **After you delete a journal entry**, the list keeps its filters and focus moves to the list.
+- **`text-micro`** is now 0.75rem (from 0.7rem). The tab bar and charts still fit at 320 CSS px.
+- **The splash colours** in `index.html` are now checked against the `index.css` tokens by a unit test.
+
 ### Known limitations
 
 - A 32px default text size on a 320px screen (effectively 400% text on the narrowest phone) still overflows in the header and the Learn path by up to 23px. Every other combination tested passes.
-- If the main script itself cannot load (offline with nothing cached), the splash stays on screen; the shell's error screen needs the script to run.
+- If the main script itself cannot load, the splash now says "Wize couldn't load. Check your connection." and offers Reload. It does this on the script's error event or after 8 seconds without a start, so on a very slow first load the message can appear just before Wize starts. React then replaces it.
 - Tablet portrait (768px) uses the one-column phone layout at a comfortable width; the two-column layouts start at 1024px (landscape tablet and desktop).

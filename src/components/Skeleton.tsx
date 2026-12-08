@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { msSincePageStart } from '../platform/layout';
+import { msSincePageStart } from '../platform/timing';
 
 /** Matches the delay in index.html's splash styles. */
 const SPLASH_DELAY_MS = 250;
@@ -42,6 +42,8 @@ function Header() {
 export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
   return (
     <div data-skeleton={variant} className="animate-skeleton mx-auto max-w-3xl lg:max-w-6xl">
+      {/* Every screen has one h1, a skeleton included, so heading navigation still lands somewhere. */}
+      <h1 className="sr-only">Loading the next screen</h1>
       <p role="status" className="sr-only">
         Loading…
       </p>

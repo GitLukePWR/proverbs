@@ -1,5 +1,6 @@
 import { NotebookPen } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router';
 import { isEntryEmpty } from '../../domain/journal';
 import { pickLookBack } from '../../domain/lookBack';
 import { useJournalEntries } from '../../hooks/useStores';
@@ -24,6 +25,13 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
   const wide = useWideLayout();
   const entries = useMemo(() => all.filter((e) => !isEntryEmpty(e)), [all]);
   const filters = useJournalFilters(entries);
+
+  // After a delete the focused button is gone: put focus on the list, not the page top.
+  const location = useLocation();
+  const focusList = (location.state as { focusList?: boolean } | null)?.focusList === true;
+  useEffect(() => {
+    if (focusList) document.getElementById('journal-entries-heading')?.focus();
+  }, [focusList, location.key]);
 
   const lookBack = useMemo(() => pickLookBack(entries, today), [entries, today]);
   const [lookBackHiddenOn, setLookBackHiddenOn] = useState(lookBackDismissedOn);

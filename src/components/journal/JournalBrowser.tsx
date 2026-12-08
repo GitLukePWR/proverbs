@@ -112,7 +112,7 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
         <ul className="space-y-3">
           {results.map((e) => (
             <li key={e.id}>
-              <EntryCard entry={e} compact={split} current={e.id === selectedId} search={split ? search : ''} replace={split} />
+              <EntryCard entry={e} compact={split} current={e.id === selectedId} search={search} replace={split} />
             </li>
           ))}
         </ul>

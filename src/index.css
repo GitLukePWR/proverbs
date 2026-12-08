@@ -9,7 +9,7 @@
    * browser's text-size setting and zoom (tested at a 32px default and at
    * 200%). Use these, or Tailwind's own xs–4xl, never a one-off size.
    */
-  --text-micro: 0.7rem; /* eyebrows, tab-bar labels, chart labels */
+  --text-micro: 0.75rem; /* eyebrows, tab-bar labels, chart labels */
   --text-caption: 0.8125rem; /* compact controls */
   --text-body-sm: 0.95rem; /* secondary body copy */
   --text-ui: 0.98rem; /* answers, options, list titles */

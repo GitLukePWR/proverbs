@@ -14,11 +14,6 @@ export function subscribeToWide(onChange: () => void): () => void {
   return () => query.removeEventListener('change', onChange);
 }
 
-/** Milliseconds since the page started loading (0 where unknown). */
-export function msSincePageStart(): number {
-  return typeof performance !== 'undefined' ? performance.now() : 0;
-}
-
 export function isWide(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(WIDE_QUERY).matches;
 }

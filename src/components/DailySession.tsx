@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CircleCheck, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CircleCheck, EyeOff, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { fromDateKey } from '../domain/dates';
@@ -113,9 +113,11 @@ export function DailySession(props: Props) {
   const stepName = step === 'done' ? 'Finished' : `Step ${index + 1} of ${SESSION_PROGRESS_STEPS.length}: ${SESSION_STEP_LABELS[step]}`;
 
   // On a wide screen the proverb stays beside the session at every step, so
-  // you can practise and reflect with it in view. It gives way to a lesson,
-  // whose exercises ask you to recall the words.
-  const sideBySide = wide && !(step === 'practise' && lessonOpen);
+  // you can practise and reflect with it in view. During a lesson, whose
+  // exercises ask you to recall the words, a quiet placeholder stands in for
+  // it, so the layout does not jump when the lesson opens or ends.
+  const sideBySide = wide;
+  const hideProverb = step === 'practise' && lessonOpen;
 
   const session = (
     <div className="min-w-0">
@@ -211,9 +213,19 @@ export function DailySession(props: Props) {
         {intro}
         {session}
       </div>
-      <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
-        <ProverbCard proverb={proverb} label={label} />
-      </aside>
+      {hideProverb ? (
+        <div data-proverb-hidden className="sticky top-24 col-start-1 row-start-1 flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-12 text-center lg:mt-1">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-wash text-forest">
+            <EyeOff size={20} aria-hidden />
+          </div>
+          <p className="mt-3 font-serif text-title-sm text-forest">Hidden while you practise</p>
+          <p className="mt-1.5 max-w-[16rem] text-body-sm leading-relaxed text-muted">The proverb comes back when the lesson ends.</p>
+        </div>
+      ) : (
+        <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
+          <ProverbCard proverb={proverb} label={label} />
+        </aside>
+      )}
     </div>
   );
 }
