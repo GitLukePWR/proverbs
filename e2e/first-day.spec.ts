@@ -66,10 +66,13 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
     await expect(page.getByRole('region', { name: 'One proverb a day, put into practice' })).toHaveCount(0);
 
-    // The reflection is in the journal.
+    // The reflection is in the journal's list (and, on a wide screen, open beside it).
     await page.goto('./#/journal');
     await settle(page);
-    await expect(page.getByText('Answer gently when I am criticised at work.')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Proverbs/ }).getByText('Answer gently when I am criticised at work.')).toBeVisible();
+    if (size === 'desktop') {
+      await expect(page.getByRole('region', { name: 'Open reflection' }).getByRole('textbox', { name: /^Reflect/ })).toHaveValue('Answer gently when I am criticised at work.');
+    }
 
     expect(errors).toEqual([]);
   });
