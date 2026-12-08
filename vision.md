@@ -334,6 +334,16 @@ Test every premium candidate against these questions:
 
 There is **no roadmap**. Each run decides what to build next using its own judgement against §1.1, §6.1 and §15 (owner direction, 2026-12-05). This section is a record of past work. It is not a plan, and its order implies no priority. It exists so runs don't repeat work and can see known limitations.
 
+**Duolingo-class learning programme** (`docs/roadmap.md`, PRs #21–#35, 2026-12-07 to 2026-12-08)
+- Quality gates: ESLint, component tests, Playwright e2e with axe on every route and state in CI, a versioned service worker with an update notice.
+- Learning: a Leitner learning record; an exercise engine with 7 item types and 3 difficulty levels; a daily lesson with feedback, motion and optional sound; review sessions with mastery levels; adaptive difficulty.
+- Habit: XP and calm levels, a daily goal ring, earned streak freezes, welcome back, reminders (local notifications and a calendar file).
+- Structure: a Learn tab with every study on a path of units, 12 journeys, a Progress screen and 11 achievements, and a four-step onboarding with an optional placement.
+- Premium: one entitlement interface with a labelled demo provider, a paywall and every gate wired. Journal, backup and export are never gated.
+- Polish: designed layouts from 1024px, a splash with a load-failure state, skeletons, a rem type scale that holds at 200% text, related proverbs.
+- Content: 108 studies (from 63), 50 scenarios (from 44), and a misreading for every study with a judgement note.
+- Known limitations: payments are a demo; reminders work only while Wize is open or installed; very large text on the narrowest phones overflows slightly; nothing has been tested on a real iPhone. The full deferred list is in `docs/roadmap.md`.
+
 **Product**
 - **Guided daily session** (`d3a78cd`): Read → Practise → Reflect → Done, with a step indicator, a Done panel and a Monday–Sunday rhythm. Progress is derived from existing data, the step is kept in the URL, and a one-page view is available.
   - Known limitations: the tomorrow teaser is generic; focus moves to the step region, not a heading; there is no committed browser journey test; it has not been tested on a real iPhone.
@@ -341,9 +351,9 @@ There is **no roadmap**. Each run decides what to build next using its own judge
   - Known limitations: changing focus changes today's proverb unless it has already been reflected on; the onboarding day may be a whole-library day; Deep adds little.
 - **First-run welcome** (PR #1): it has since become the onboarding above.
 
-**Content**
+**Content (before the programme)**
 - 55 studies: the original 45, plus batch 1 in PR #3, weighted to justice, integrity, money and work.
-- 30 Wisdom in Action scenarios: 20 original, plus PRs #5 and #6. 25 studies still have no scenario.
+- 30 Wisdom in Action scenarios: 20 original, plus PRs #5 and #6. (Now 108 studies and 50 scenarios; see above.)
 
 **Web foundation** (mostly web-only, §2.1)
 - Backup and restore (`e0484cd`).
@@ -379,12 +389,13 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 - Every run moves Wize toward the two outcomes in §1.1: a genuinely valuable product people will pay for, and a world-class, polished experience. Substance over feature count; polish over complexity.
 - Web app now, with everything built so it carries to iOS (§2.1).
 - There is no roadmap and no queued "next task". Each run assesses the product afresh and chooses the highest-impact work itself (§13, §15).
-- 2026-12-07: the owner approved `docs/roadmap.md` (a Duolingo-class learning programme, slices S1–S14). Until it is complete, it governs what runs build; §1.1 and §6.1 still set the quality bar.
+- 2026-12-07: the owner approved `docs/roadmap.md` (a Duolingo-class learning programme, slices S1–S14). **Completed and merged on 2026-12-08.** Runs are back to choosing their own highest-impact work (§13, §15); the roadmap's deferred list is a good source of candidates.
+- 2026-12-08: the web app is a build and test bed for a later iOS app and is not served to the public. Premium therefore uses a labelled demo provider that grants it free. Real payments will be Apple in-app purchase on iOS (`docs/payments-setup.md`).
 
 **Open decisions for the owner** (runs must not decide these):
 - Audience and faith framing (§1, §7.4).
 - Whether cloud sync or accounts are ever wanted (this affects premium).
-- The premium value proposition and pricing, before any payment work (§9).
+- The premium value proposition and pricing (§9). The programme used £4.99/month or £34.99/year as a working assumption, not a decision.
 - Privacy policy and terms pages, before any public launch or payment work.
 - Any AI processing of journal content (§4, §14).
 
