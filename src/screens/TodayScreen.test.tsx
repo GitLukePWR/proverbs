@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { ToastProvider } from '../components/Toast';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
-import { TodayScreen } from './TodayScreen';
+import { forgetSessionSteps, TodayScreen } from './TodayScreen';
 
 function renderAt(path: string) {
-  const router = createMemoryRouter([{ path: '/', element: <TodayScreen /> }], { initialEntries: [path] });
+  const router = createMemoryRouter([{ path: '/', element: <TodayScreen /> }, { path: '/journal', element: <p>Journal</p> }], { initialEntries: [path] });
   render(
     <ToastProvider>
       <RouterProvider router={router} />
@@ -19,6 +19,7 @@ function renderAt(path: string) {
 const shownDate = () => screen.getByRole('heading', { level: 1 }).querySelector('time')?.getAttribute('datetime');
 
 beforeEach(() => {
+  forgetSessionSteps();
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   services.learning.clear();
   services.preferences.repository.commit({ ...DEFAULT_PREFERENCES, focusTopics: [], welcomeDismissed: true });
@@ -50,6 +51,24 @@ describe('Today with the lesson open', () => {
     renderAt('/?step=practise');
     expect(shownDate()).toBe('2026-12-07');
     expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeInTheDocument();
+  });
+});
+
+describe('Today: coming back mid-session', () => {
+  it('returns to the step you were on when you come back to Today with no step (the Today tab)', async () => {
+    vi.setSystemTime(new Date(2026, 11, 8, 9, 0, 0));
+    const router = renderAt('/?step=practise');
+    expect(screen.getByRole('region', { name: /Step 2 of 3: Practise/ })).toBeInTheDocument();
+    // Another tab, then the Today tab ("/"): progress alone would resume at Read.
+    await act(() => router.navigate('/journal'));
+    await act(() => router.navigate('/'));
+    expect(screen.getByRole('region', { name: /Step 2 of 3: Practise/ })).toBeInTheDocument();
+  });
+
+  it('resumes from progress on a day with no step to go back to', () => {
+    vi.setSystemTime(new Date(2026, 11, 8, 9, 0, 0));
+    renderAt('/');
+    expect(screen.getByRole('region', { name: /Step 1 of 3: Read/ })).toBeInTheDocument();
   });
 });
 

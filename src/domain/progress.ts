@@ -58,9 +58,15 @@ function cell(day: DateKey, daily: DailyXp, covered: ReadonlySet<DateKey>, today
   return { day, xp, state: xp > 0 ? 'practised' : covered.has(day) ? 'covered' : 'rest' };
 }
 
-/** This week, Monday to Sunday: each day's XP and whether it was practised. */
-export function thisWeek(daily: DailyXp, covered: ReadonlySet<DateKey>, today: DateKey): DayCell[] {
-  const start = weekStart(today);
+/**
+ * This week, Monday to Sunday: each day's XP and whether it was practised.
+ * `weekOf` shows the week of another day instead (a past day on Today), with
+ * days after `today` still to come. Every week view (Progress, Today's Done
+ * panel) reads practice from here, so a day counts the same everywhere: any
+ * practice, as for the streak.
+ */
+export function thisWeek(daily: DailyXp, covered: ReadonlySet<DateKey>, today: DateKey, weekOf: DateKey = today): DayCell[] {
+  const start = weekStart(weekOf);
   return Array.from({ length: 7 }, (_, i) => cell(addDays(start, i), daily, covered, today));
 }
 

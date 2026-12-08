@@ -344,6 +344,13 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Content: 108 studies (from 63), 50 scenarios (from 44), and a misreading for every study with a judgement note.
 - Known limitations: payments are a demo; reminders work only while Wize is open or installed; very large text on the narrowest phones overflows slightly; nothing has been tested on a real iPhone. The full deferred list is in `docs/roadmap.md`.
 
+**Journey audit** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08). Seven journeys walked in a browser with a mocked clock: daily, journaling, Learn lessons, progress, settings, navigation, interrupted and returning sessions.
+- One definition of a practised day: Today's Done panel now shows the week from the same practice record as the streak and Progress (`thisWeek`, shared `WeekStrip`). Before, a lesson-only day counted for the streak and Progress but showed empty on Done. `weekRhythm` was removed.
+- Today keeps your place: leaving mid-session for another tab and coming back through the Today tab returns to the step you were on (`returnStep`, remembered per day for the visit only). Before, one written answer sent you to "Done for today".
+- Journal has a way in to writing: "Today's reflection" in its header, and a pointer to Explore for any other proverb.
+- Passed without changes: Learn lessons (exit, resume, reload, back), journaling from Explore (saves even when you leave mid-typing), settings (theme applies at once and persists), Back from full pages, a return after days away (welcome back), deleting an entry, and changing focus after today's lesson (the proverb stays).
+- Known limitations: a reflection written today for a past day counts toward today's practice, so that past day stays unticked on its Done panel, as in the streak. Free-form entries not tied to a proverb don't exist; out of scope.
+
 **UI/UX sprint** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08)
 - Focused practice: an open lesson on Today takes the whole screen at every width (no day heading, steps or proverb), and the phone tab bar slides away during any lesson or review (`isFocusedPractice` in `domain/navigation.ts`). On a 375px phone the question and all four answers now fit without scrolling (before: one answer).
 - Today session: the day heading fits one line on a phone (year left out within the current year, arrows on the same row), steps slide in from the side they come from, and Reflect on a phone keeps the proverb's words above the questions.

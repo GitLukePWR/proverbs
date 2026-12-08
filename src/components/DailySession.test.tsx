@@ -7,6 +7,7 @@ import { getProverb } from '../content/library';
 import { STUDIES } from '../content/studies';
 import type { SessionProgress, SessionStep } from '../domain/session';
 import type { DailyTime } from '../domain/types';
+import { thisWeek } from '../domain/progress';
 import { DailySession } from './DailySession';
 
 const proverb = getProverb(STUDIES[0]!.id)!;
@@ -46,7 +47,7 @@ function Harness({ practise, lessonOpen, lessonDone, initialStep = 'read', progr
       step={step}
       stepPinned={stepPinned}
       progress={progress}
-      activeDays={progress.reflected ? [TODAY] : []}
+      week={thisWeek(progress.reflected ? { [TODAY]: 5 } : {}, new Set(), TODAY)}
       dailyTime={dailyTime}
       onStepChange={setStep}
       onPinStep={onPinStep}

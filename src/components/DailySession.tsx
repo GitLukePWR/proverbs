@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { formatLongDate, fromDateKey } from '../domain/dates';
+import { formatLongDate } from '../domain/dates';
+import type { DayCell } from '../domain/progress';
 import type { Intention } from '../domain/followThrough';
 import {
   isSessionComplete,
@@ -9,7 +10,6 @@ import {
   previousStep,
   SESSION_PROGRESS_STEPS,
   SESSION_STEP_LABELS,
-  weekRhythm,
   type SessionProgress,
   type SessionStep,
 } from '../domain/session';
@@ -19,6 +19,7 @@ import { topicLabel } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
 import { useWideLayout } from '../hooks/useWideLayout';
 import { IntentionCheckIn } from './IntentionCheckIn';
+import { WeekStrip } from './progress/PracticeCalendar';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
 import { ProverbCard } from './ProverbCard';
 import { ReminderOffer } from './ReminderOffer';
@@ -56,8 +57,11 @@ interface Props {
   /** False when the step was worked out from progress rather than chosen (no step in the URL yet). */
   stepPinned: boolean;
   progress: SessionProgress;
-  /** Days with a written reflection, for the weekly rhythm. */
-  activeDays: DateKey[];
+  /**
+   * The Monday-to-Sunday week around this day, from the same practice record
+   * as the streak and Progress (thisWeek), so a day counts the same everywhere.
+   */
+  week: readonly DayCell[];
   /** The user's chosen daily time: Quick trims Reflect to one question, Deep opens up the background and chapter. */
   dailyTime: DailyTime;
   onStepChange: (step: SessionStep) => void;
@@ -320,12 +324,9 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
   );
 }
 
-const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
-function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false }: Props) {
+function DonePanel({ proverb, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false }: Props) {
   const complete = isSessionComplete(progress);
-  const week = weekRhythm(activeDays, date, today);
-  const reflectedThisWeek = week.filter((d) => d.reflected).length;
+  const practisedThisWeek = week.filter((d) => d.state === 'practised').length;
 
   return (
     <section aria-labelledby="session-done" className="card px-6 py-7 text-center md:px-10 md:py-9">
@@ -355,29 +356,11 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
 
       <div className="mt-7 border-t border-line pt-6">
         <h3 className="eyebrow">This week</h3>
-        <ol className="mt-3 flex flex-wrap justify-center gap-2">
-          {week.map((d, i) => (
-            <li key={d.date} className="flex flex-col items-center gap-1">
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs ${
-                  d.reflected
-                    ? 'border-sage-deep bg-sage-deep text-cream'
-                    : d.upcoming
-                      ? 'border-dashed border-faint text-faint'
-                      : 'border-muted text-muted'
-                } ${d.date === date ? 'ring-2 ring-forest/40 ring-offset-2 ring-offset-paper' : ''}`}
-                aria-hidden
-              >
-                {d.reflected ? <Check size={14} /> : WEEKDAY_INITIALS[i]}
-              </span>
-              <span className="sr-only">
-                {fromDateKey(d.date).toLocaleDateString(undefined, { weekday: 'long' })}: {d.reflected ? 'reflected' : d.upcoming ? 'to come' : 'no reflection'}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div className="mx-auto mt-3 max-w-xs">
+          <WeekStrip days={week} current={date} />
+        </div>
         <p className="mt-3 text-sm text-muted">
-          {reflectedThisWeek === 0 ? 'Every day is a fresh start.' : `${reflectedThisWeek} ${reflectedThisWeek === 1 ? 'day' : 'days'} of reflection this week.`}
+          {practisedThisWeek === 0 ? 'Every day is a fresh start.' : `You’ve practised on ${practisedThisWeek} ${practisedThisWeek === 1 ? 'day' : 'days'} this week.`}
           {isToday && complete && !tomorrow && (journey ? ' A new proverb arrives tomorrow.' : ' Come back tomorrow for the next proverb.')}
         </p>
         {isToday && complete && tomorrow && <TomorrowNote preview={tomorrow} />}

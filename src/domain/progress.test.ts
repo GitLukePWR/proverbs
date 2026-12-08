@@ -69,6 +69,14 @@ describe('weeks', () => {
     expect(covered[0]!.state).toBe('covered');
   });
 
+  it('shows the week of another day, with days after today still to come', () => {
+    const week = thisWeek({ '2026-12-01': 7 }, new Set(), TODAY, '2026-12-02');
+    expect(week[0]!.day).toBe('2026-11-30');
+    expect(week.map((d) => d.state)).toEqual(['rest', 'practised', 'rest', 'rest', 'rest', 'rest', 'rest']);
+    const thisOne = thisWeek({}, new Set(), TODAY, '2026-12-08');
+    expect(thisOne.slice(2).every((d) => d.state === 'future')).toBe(true);
+  });
+
   it('never shows XP on a day still to come (a clock that was wrong)', () => {
     const week = thisWeek({ '2026-12-10': 20 }, new Set(), TODAY);
     expect(week[3]).toEqual({ day: '2026-12-10', xp: 0, state: 'future' });

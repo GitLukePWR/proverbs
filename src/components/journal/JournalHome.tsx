@@ -1,6 +1,6 @@
-import { NotebookPen } from 'lucide-react';
+import { NotebookPen, PenLine } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { isEntryEmpty } from '../../domain/journal';
 import { pickLookBack } from '../../domain/lookBack';
 import { useJournalEntries } from '../../hooks/useStores';
@@ -43,8 +43,21 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
   };
 
   const header = (
-    <PageHeader eyebrow="Journal" title="Your reflections">
-      {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, stored privately on this device.
+    <PageHeader
+      eyebrow="Journal"
+      title="Your reflections"
+      action={
+        // The journal's way in to writing: today's questions, in the daily session.
+        <Link to="/?step=reflect" className="btn-quiet">
+          <PenLine size={16} aria-hidden /> Today’s reflection
+        </Link>
+      }
+    >
+      {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, stored privately on this device. To write about another proverb, open it in{' '}
+      <Link to="/explore" className="font-medium text-forest underline underline-offset-2 hover:no-underline">
+        Explore
+      </Link>
+      .
     </PageHeader>
   );
   // Above the search and not hidden while searching, so typing never shifts the field.
