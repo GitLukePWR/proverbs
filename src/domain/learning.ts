@@ -1,6 +1,5 @@
 import { addDays, compareDateKeys, dayNumber } from './dates';
 import { entryDay, isEntryEmpty } from './journal';
-import { REVIEW_INTERVALS } from './review';
 import type { DateKey, JournalEntry, ScenarioProgress } from './types';
 
 /**
@@ -305,6 +304,15 @@ export function seedMastery({ journal, scenarioProgress }: SeedSources, today: D
   }
   return out;
 }
+
+/**
+ * The schedule of the old recall card (S1–S5), which brought a reflected-on
+ * proverb back this many days after the last reflection. The card is gone
+ * (the review session replaced it in S6), but the one-time seed still uses
+ * its schedule so a proverb that was coming back on Friday still does.
+ * Never change these numbers: seeds already run depend on them.
+ */
+export const REVIEW_INTERVALS: readonly number[] = [3, 7, 14, 30, 60, 120, 240, 365];
 
 /** The most seeded proverbs that fall due on any one day. */
 export const SEED_DUE_PER_DAY = 5;

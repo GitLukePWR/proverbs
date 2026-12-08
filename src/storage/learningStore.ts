@@ -92,13 +92,21 @@ export interface NewAttempt {
   kind: ExerciseKind;
   correct: boolean | null;
   lessonId?: string;
+  /**
+   * A stable id (a lesson's answers use `lessonAttemptId`). An attempt with
+   * this id already recorded is not recorded again, so an answer is never
+   * counted twice, even from another tab. Without it a fresh id is made.
+   */
+  id?: string;
 }
 
 export interface LearningStore {
   repository: Repository<LearningRecord>;
   /**
-   * Record an answer and update that proverb's mastery in one write. Throws
-   * (changing nothing) if storage rejects the write.
+   * Record an answer and update that proverb's mastery in one write. If
+   * `input.id` is already recorded, nothing is written and the stored
+   * attempt is returned. Throws (changing nothing) if storage rejects the
+   * write.
    */
   record(input: NewAttempt, now?: Date): Attempt;
   /**
@@ -117,14 +125,31 @@ export interface LearningStore {
   seedIfNeeded(sources: () => SeedSources, now?: Date): boolean;
 }
 
+/** The longest id a caller may give an attempt. */
+export const MAX_ATTEMPT_ID_LENGTH = 200;
+
+/** A caller's attempt id, trimmed; throws on anything empty, not text, or too long. */
+function validAttemptId(id: unknown): string | undefined {
+  if (id === undefined) return undefined;
+  if (typeof id !== 'string') throw new TypeError('An attempt id must be text');
+  const trimmed = id.trim();
+  if (trimmed === '' || trimmed.length > MAX_ATTEMPT_ID_LENGTH) throw new RangeError(`An attempt id must be 1–${MAX_ATTEMPT_ID_LENGTH} characters`);
+  return trimmed;
+}
+
 export function createLearningStore(kv: KeyValueStore): LearningStore {
   // A stale tab must never write over a record saved by a newer version of Wize.
   const repository = createRepository(kv, learningSpec, { protectNewer: true });
   return {
     repository,
     record(input, now = new Date()) {
+      const stableId = validAttemptId(input.id);
+      // Start from what is stored now, so an answer or a clear in another tab is never undone.
+      const current = repository.sync();
+      const existing = stableId ? current.attempts.find((a) => a.id === stableId) : undefined;
+      if (existing) return existing;
       const attempt: Attempt = {
-        id: createId('at'),
+        id: stableId ?? createId('at'),
         proverbId: input.proverbId,
         kind: input.kind,
         correct: input.correct,
@@ -132,8 +157,7 @@ export function createLearningStore(kv: KeyValueStore): LearningStore {
         dateKey: toDateKey(now),
         ...(input.lessonId ? { lessonId: input.lessonId } : {}),
       };
-      // Start from what is stored now, so an answer or a clear in another tab is never undone.
-      repository.commit(recordAttempt(repository.sync(), attempt));
+      repository.commit(recordAttempt(current, attempt));
       return attempt;
     },
     clear() {

@@ -8,6 +8,26 @@
 - Most also have a short note on where the proverb needs judgement, for sayings that are easily misread. For example, "love covers all wrongs" is never a reason to keep quiet about abuse, and feeling anxious is not proof that you have done something wrong.
 - You can find the new studies in Explore straight away. From 14 December they also join the daily rotation, without changing any proverb you have already been shown.
 
+## Review and mastery
+
+- **Review what you've learned.** Proverbs you've practised now come back for a quick review just as they start to fade: one short question each, in the same style as the daily lesson. Get one right and it comes back later, further apart; if it slips, it comes back tomorrow for another look.
+- **Find it on Today.** When something is due, a "3 to review" card appears after today's lesson and on the Done step. When nothing is due, it stays out of the way. There's also a Review page, reached from the card or from Explore.
+- **Up to five a day, free.** You can review up to five proverbs each day. If more are waiting, Wize says so calmly ("5 reviewed today. More will come round tomorrow.") and keeps them for the next day.
+- **See how well you know each proverb.** Every proverb now shows how well it has settled: New, Learning, Familiar, Growing, Strong or Mastered. You'll see it on each study page, on study cards in Explore and Saved, and in "Your proverbs" on the Review page.
+- **Pick up where you left off.** Reviews save as you answer, so closing or reloading the page carries on from the next question with the same set of proverbs.
+- The old "Remember this one?" card on Today has been replaced by the review. Your journal, saved proverbs and progress are untouched.
+
+## Today's lesson
+
+- **Practise is now a short lesson.** Each day's proverb comes with five to eight quick exercises, one at a time: choose the line that sums it up, where it comes from in the Book of Proverbs, whether it really says something, fill in a missing word, match proverbs to their meanings, and a real-life scenario to finish. It takes about three minutes.
+- **Instant, friendly feedback.** After each answer a panel slides up to say "That's it" or "Not quite", with the answer and a short explanation. Nothing is ever called wrong, and scenario choices are never marked: you see how your choice might play out and a wiser way through.
+- **A calm finish.** The end of the lesson shows how many exercises you practised and how many you answered well, then today's "Live It Today" and on to Reflect.
+- **Pick up where you left off.** Your answers are saved as you go, so if you close the lesson or reload the page, you carry on from the next question. Today's lesson stays the same all day.
+- **Quicker with a keyboard.** Number keys choose an answer and Enter checks and continues. Screen readers hear each result.
+- **Optional sounds.** Soft tones for answers and finishing a lesson. They're off unless you turn them on in Settings › Lesson sounds.
+- **Smoother movement.** Exercises glide in, the feedback slides up, and finishing gets a brief celebration. If your device is set to reduce motion, everything simply appears.
+- Wisdom in Action is still there: once the lesson is done, the full scenario (compare the responses, read the Scripture, take it to your journal) follows it. Your journal, saved proverbs and progress are untouched.
+
 ## Lessons are taking shape
 
 - Behind the scenes: Wize can now put together a short lesson for any proverb, ready for the lesson screens that are coming soon. A lesson starts with what the proverb means and where it comes from, moves on to remembering it (filling in a missing word, matching proverbs to their meanings) and ends by putting it into practice with a Wisdom in Action scenario.

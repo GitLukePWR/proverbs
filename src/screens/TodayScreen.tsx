@@ -1,15 +1,19 @@
 import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
+import { DailyLesson } from '../components/lesson/DailyLesson';
+import { PracticeSection } from '../components/StudySections';
+import { buildLesson } from '../content/lessons';
+import { dailyLessonRequest, lessonProgress, openLessonDate } from '../domain/lessonRun';
 import { ProverbStudyView } from '../components/ProverbStudyView';
-import { ReviewRecall } from '../components/ReviewRecall';
+import { ReviewCard } from '../components/review/ReviewCard';
+import { useOpenReview } from '../components/review/useOpenReview';
 import type { JournalPrefill } from '../components/ReflectionJournal';
 import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
-import { reviewSources } from '../content/reviewSources';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
@@ -17,12 +21,12 @@ import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../dom
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
 import { isEntryEmpty } from '../domain/journal';
 import { journeyNudge } from '../domain/journeys';
-import { pickReview } from '../domain/review';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
-import { useBookmarks, useJournalEntries, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { useReview } from '../hooks/useReview';
+import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
 import type { DateKey, JournalEntry, TopicId, TranslationId } from '../domain/types';
 
@@ -31,6 +35,11 @@ interface ViewPatch {
   full?: boolean;
   /** Forget the chosen step, so the session resumes from progress. */
   resume?: boolean;
+  /**
+   * Open the lesson for a date (the date is held in the URL, so the lesson
+   * stays put if midnight passes while it is open), or close it (false).
+   */
+  lesson?: DateKey | false;
 }
 
 function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
@@ -39,6 +48,9 @@ function patchView(prev: URLSearchParams, patch: ViewPatch): URLSearchParams {
   if (patch.step) next.set('step', patch.step);
   if (patch.full === true) next.set('view', 'full');
   if (patch.full === false) next.delete('view');
+  // Any other change of step or view leaves the lesson; its answers are already saved.
+  if (patch.lesson) next.set('lesson', patch.lesson);
+  else if (patch.lesson === false || patch.step || patch.full !== undefined || patch.resume) next.delete('lesson');
   return next;
 }
 
@@ -61,7 +73,11 @@ export function TodayScreen() {
   const prefs = usePreferences();
   const entries = useJournalEntries();
   const navigate = useNavigate();
+  const location = useLocation();
   const scenarioProgress = useScenarioProgress();
+  const learning = useLearning();
+  const review = useReview();
+  const openReview = useOpenReview(review.start);
   // Prefill requests are tied to the editor they were made for, so moving to
   // another day never carries one across.
   const [prefill, setPrefill] = useState<(JournalPrefill & { editorKey: string }) | null>(null);
@@ -82,7 +98,10 @@ export function TodayScreen() {
   }
   if (requested === today) return <Navigate to="/" replace />;
 
-  const date = requested ?? today;
+  // An open lesson holds its date: if midnight passes mid-lesson, the lesson
+  // (and the day around it) stays until it is closed.
+  const heldDate = searchParams.get('step') === 'practise' ? openLessonDate(searchParams.get('lesson'), requested ?? today, today) : undefined;
+  const date = requested ?? heldDate ?? today;
   const isToday = date === today;
 
   // An existing entry pins the proverb for that date, so history stays intact
@@ -96,7 +115,10 @@ export function TodayScreen() {
   const { scenario, matchesProverb } = getDailyScenarioMemo(date, proverb.id, prefs.focusTopics);
   const scenarioProverb = matchesProverb ? proverb : getProverb(scenario.proverbId, prefs.translationId);
   const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
-  const progress = { reflected, practised: !!scenarioProgress[scenario.id] };
+  // The day's lesson: seeded by the date, so it is the same lesson all day and on every return.
+  const lesson = lessonFor(date, proverb.id);
+  const lessonDone = lessonProgress(lesson, learning.attempts).complete;
+  const progress = { reflected, practised: lessonDone || !!scenarioProgress[scenario.id] };
 
   // The guided session is the default. The step and the one-page view live in
   // the URL (replaced, not pushed), so a refresh keeps your place and Back
@@ -130,15 +152,24 @@ export function TodayScreen() {
     />
   );
 
-  // A proverb reflected on a few days ago comes back as a short recall (today only).
-  // Proverbs already on screen (today's and the scenario's) are left out.
-  const review = isToday ? pickReview(entries, reviewSources(prefs.translationId), today, [proverb.id, scenario.proverbId]) : null;
-  const activity = (scenarioActivity || review) && (
+  // Proverbs learned before come back for review (today only). The card shows
+  // nothing when nothing is due, so a new user never meets an empty card.
+  const reviewCard = isToday && review.status.kind !== 'empty' ? <ReviewCard status={review.status} onStart={openReview} emphasis={lessonDone ? 'primary' : 'quiet'} /> : null;
+  const activity = (scenarioActivity || reviewCard) && (
     <>
       {scenarioActivity}
-      {review && <ReviewRecall key={`${today}-${review.proverbId}`} review={review} translationId={prefs.translationId} />}
+      {reviewCard}
     </>
   );
+  // In the guided session the lesson asks today's scenario itself, so the full
+  // Wisdom in Action card (compare, Scripture, reflect) waits until it is done.
+  const lessonAsksScenario = lesson.items.some((i) => i.type === 'apply' && i.scenarioId === scenario.id);
+  const practiseExtras = (lessonDone || !lessonAsksScenario ? scenarioActivity : null) || reviewCard ? (
+    <>
+      {(lessonDone || !lessonAsksScenario) && scenarioActivity}
+      {reviewCard}
+    </>
+  ) : null;
 
   const closeWelcome = (choices?: WelcomeChoices) => {
     setWelcomeOpen(false);
@@ -231,6 +262,15 @@ export function TodayScreen() {
       ? { intention: recentIntention, dayName: recentDayName, followedUp: hasFollowedUp(dayEntry?.notes, recentDayName) }
       : null;
 
+  const changeStep = (s: SessionStep) => {
+    // Moving on from Read means the user has started, so the welcome has done its job.
+    if (welcomeOpen && s !== 'read') closeWelcome();
+    // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
+    if (s !== 'reflect') setPrefill(null);
+    setView({ step: s });
+  };
+  const lessonOpen = step === 'practise' && heldDate !== undefined;
+
   if (!fullPage) {
     return (
       <DailySession
@@ -244,6 +284,31 @@ export function TodayScreen() {
         label={label}
         intro={intro}
         activity={activity}
+        practise={
+          <DailyLesson
+            lesson={lesson}
+            reference={proverb.reference}
+            open={lessonOpen}
+            onOpen={() => {
+              if (welcomeOpen) closeWelcome();
+              // Pushed, not replaced, so Back closes the lesson and returns to its card.
+              setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {
+                preventScrollReset: true,
+                state: { lessonPushed: true },
+              });
+            }}
+            onClose={() => {
+              if ((location.state as { lessonPushed?: boolean } | null)?.lessonPushed) navigate(-1);
+              else setView({ lesson: false });
+            }}
+            onFinish={() => changeStep('reflect')}
+            finishLabel="Next: Reflect"
+            takeaway={<PracticeSection proverb={proverb} />}
+            extras={practiseExtras}
+          />
+        }
+        lessonOpen={lessonOpen}
+        lessonDone={lessonDone}
         prefill={prefill?.editorKey === editorKey ? prefill : null}
         step={step}
         progress={progress}
@@ -251,17 +316,12 @@ export function TodayScreen() {
         dailyTime={prefs.dailyTime}
         stepPinned={isSessionStep(stepParam)}
         onPinStep={pinStep}
-        onStepChange={(s) => {
-          // Moving on from Read means the user has started, so the welcome has done its job.
-          if (welcomeOpen && s !== 'read') closeWelcome();
-          // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
-          if (s !== 'reflect') setPrefill(null);
-          setView({ step: s });
-        }}
+        onStepChange={changeStep}
         onShowFull={() => setView({ full: true })}
         intention={checkIn}
         journey={step === 'done' && reflected ? journeyNudge(JOURNEYS, entries, proverb.id, prefs.focusTopics) : null}
         tomorrow={isToday && step === 'done' && reflected ? tomorrowPreviewFor(today, prefs.focusTopics, entries, prefs.translationId) : null}
+        review={isToday ? <ReviewCard status={review.status} onStart={openReview} variant="prompt" emphasis={reflected ? 'primary' : 'quiet'} /> : null}
         translationId={prefs.translationId}
         onFollowUp={() => {
           if (checkIn) setPrefill((prev) => ({ key: 'notes', text: followUpStarter(checkIn.dayName), nonce: (prev?.nonce ?? 0) + 1, editorKey }));
@@ -283,6 +343,18 @@ export function TodayScreen() {
       intro={intro}
     />
   );
+}
+
+const lessonCache = new Map<string, ReturnType<typeof buildLesson>>();
+/** Building a lesson is pure, so build each day's once. */
+function lessonFor(date: DateKey, proverbId: string) {
+  const key = `${date}|${proverbId}`;
+  let hit = lessonCache.get(key);
+  if (!hit) {
+    hit = buildLesson(dailyLessonRequest(date, proverbId));
+    lessonCache.set(key, hit);
+  }
+  return hit;
 }
 
 /** What tomorrow brings, for the Done panel (see tomorrowPreview). */
