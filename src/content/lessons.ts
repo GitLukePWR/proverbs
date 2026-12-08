@@ -36,10 +36,11 @@ export function buildReview(request: ReviewRequest): Lesson {
 
 /**
  * The proverbs of the placement check, easiest question first: a famous
- * verse, a familiar one, then one to recognise from its meaning. Never
- * change these lightly: everyone's starting level is measured against them.
+ * verse, a familiar one, then a less well-known one to recognise from its
+ * meaning (so getting all three says something). Never change these
+ * lightly: everyone's starting level is measured against them.
  */
-export const PLACEMENT_PROVERBS = ['prov-15-1', 'prov-3-5-6', 'prov-27-17'] as const;
+export const PLACEMENT_PROVERBS = ['prov-15-1', 'prov-3-5-6', 'prov-24-27'] as const;
 
 let placement: Lesson | undefined;
 

@@ -4,6 +4,9 @@ import { listProverbs } from '../content/library';
 import { TOPICS } from '../content/topics';
 import {
   adaptiveLevel,
+  adaptiveReplay,
+  replayInput,
+  sanitizeLevelCheckpoint,
   buildPlacementFrom,
   chooseDifficulty,
   DEFAULT_DIFFICULTY,
@@ -26,7 +29,7 @@ import {
   type GradedAnswer,
 } from './difficulty';
 import { buildLessonFrom, DIFFICULTIES, grade, lessonIdFor, type Difficulty } from './exercises';
-import type { Attempt } from './learning';
+import { normaliseAttempts, type Attempt } from './learning';
 import { dailyLessonRequest, dailyLessonSeed } from './lessonRun';
 
 const at = (d: Difficulty, results: string): GradedAnswer[] => [...results].map((c) => ({ difficulty: d, correct: c === '1' }));
@@ -196,14 +199,14 @@ describe('reading answers from the record', () => {
       attempt('e', 'lesson:p:3:s', false),
     ];
     expect(gradedLessonAnswers(attempts)).toEqual([
-      { difficulty: 1, correct: true },
-      { difficulty: 3, correct: false },
+      { difficulty: 1, correct: true, at: '2026-12-01T09:00:00.000Z' },
+      { difficulty: 3, correct: false, at: '2026-12-01T09:00:00.000Z' },
     ]);
   });
 
   it('only counts answers from when the starting level was set', () => {
-    const attempts = [attempt('a', 'lesson:p:2:s', false, '2026-12-01T09:00:00.000Z'), attempt('b', 'lesson:p:2:s', true, '2026-12-03T09:00:00.000Z')];
-    expect(gradedLessonAnswers(attempts, '2026-12-02T00:00:00.000Z')).toEqual([{ difficulty: 2, correct: true }]);
+    const attempts = [attempt('a', 'lesson:p:2:s1', false, '2026-12-01T09:00:00.000Z'), attempt('b', 'lesson:p:2:s3', true, '2026-12-03T09:00:00.000Z')];
+    expect(gradedLessonAnswers(attempts, '2026-12-02T00:00:00.000Z')).toEqual([{ difficulty: 2, correct: true, at: '2026-12-03T09:00:00.000Z' }]);
   });
 });
 
@@ -225,10 +228,11 @@ describe('a started lesson keeps its difficulty', () => {
   });
 
   it('wins over a fresh choice, so a level change mid-day never moves a lesson under the learner', () => {
-    const preferences = { startingDifficulty: 3 as Difficulty, familiarity: null, startingDifficultySetAt: null };
     const started = [attempt('a', idAt(1), true)];
-    expect(difficultyForLesson({ preferences, attempts: started, mastery: {}, level: 1, proverbId: 'prov-15-1', seed })).toBe(1);
-    expect(difficultyForLesson({ preferences, attempts: [], mastery: {}, level: 1, proverbId: 'prov-15-1', seed })).toBe(3);
+    expect(difficultyForLesson({ level: 3, attempts: started, mastery: {}, proverbId: 'prov-15-1', seed })).toBe(1);
+    expect(difficultyForLesson({ level: 3, attempts: [], mastery: {}, proverbId: 'prov-15-1', seed })).toBe(3);
+    // Not started: the proverb's mastery still nudges it.
+    expect(difficultyForLesson({ level: 2, attempts: [], mastery: { 'prov-15-1': { box: 5, correctCount: 5, missedCount: 0 } }, proverbId: 'prov-15-1', seed })).toBe(3);
   });
 
   it('builds the day’s lesson whose id the answers were recorded under', () => {
@@ -243,6 +247,8 @@ describe('a started lesson keeps its difficulty', () => {
 describe('placement', () => {
   it('scores by how many of the three were right', () => {
     expect(placementResult([true, true, true])).toBe(3);
+    expect(placementResult([true, true, true], 'some')).toBe(3);
+    expect(placementResult([true, true, true], 'well')).toBe(3);
     expect(placementResult([true, true, false])).toBe(2);
     expect(placementResult([false, true, true])).toBe(2);
     expect(placementResult([true, false, false])).toBe(1);
@@ -275,5 +281,71 @@ describe('placement', () => {
   it('uses proverbs that exist in the library', () => {
     const ids = listProverbs().map((p) => p.id);
     for (const id of PLACEMENT_PROVERBS) expect(ids).toContain(id);
+  });
+});
+
+describe('placement: someone new to Proverbs', () => {
+  it('is never placed above Standard, however the three go', () => {
+    expect(placementResult([true, true, true], 'new')).toBe(2);
+    expect(placementResult([true, true, false], 'new')).toBe(2);
+    expect(placementResult([true, false, false], 'new')).toBe(1);
+  });
+
+  it('asks a less famous proverb last, so three right says something', () => {
+    expect(PLACEMENT_PROVERBS[2]).not.toBe('prov-27-17');
+    expect(PLACEMENT_PROVERBS).not.toContain('prov-27-17');
+  });
+});
+
+describe('the level checkpoint', () => {
+  const prefs = { startingDifficulty: null, familiarity: null, startingDifficultySetAt: null, levelCheckpoint: null };
+  const lessonAt = (n: number, d: Difficulty, correct: boolean, day: number) =>
+    attempt(`a${n}`, `lesson:prov-15-1:${d}:daily:2026-11-${String(day).padStart(2, '0')}`, correct, `2026-11-${String(day).padStart(2, '0')}T09:${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}.000Z`);
+
+  it('says when the level moved: the time of the answer that moved it', () => {
+    const answers = [...at(2, '111111111'), { difficulty: 2 as Difficulty, correct: true, at: '2026-11-02T09:00:00.000Z' }];
+    expect(adaptiveReplay({ ...base, answers })).toEqual({ level: 3, movedAt: '2026-11-02T09:00:00.000Z' });
+    expect(adaptiveReplay({ ...base, answers: at(2, '1101') })).toEqual({ level: 2, movedAt: null });
+  });
+
+  it('keeps the level when old attempts are trimmed away', () => {
+    // Ten strong answers on 1 Nov move the level to Stretching; then weeks of middling answers at 3.
+    const strong = Array.from({ length: 10 }, (_, i) => lessonAt(i, 2, true, 1));
+    const middling = Array.from({ length: 40 }, (_, i) => lessonAt(100 + i, 3, i % 10 < 7, 2 + Math.floor(i / 8)));
+    const full = [...strong, ...middling];
+    const before = adaptiveReplay(replayInput(prefs, full, 1));
+    expect(before.level).toBe(3);
+
+    // Without a checkpoint, trimming the strong run replays from Standard.
+    const trimmed = normaliseAttempts(full, middling.length);
+    expect(adaptiveLevel(replayInput(prefs, trimmed, 1))).toBe(2);
+
+    // With the checkpoint saved when it moved, the level is kept.
+    const saved = { ...prefs, levelCheckpoint: { level: before.level, at: strong[9]!.answeredAt } };
+    expect(adaptiveReplay(replayInput(saved, full, 1))).toEqual({ level: 3, movedAt: null });
+    expect(adaptiveLevel(replayInput(saved, trimmed, 1))).toBe(3);
+  });
+
+  it('gives way to a level set after it (placement or Settings)', () => {
+    const checkpoint = { level: 3 as Difficulty, at: '2026-11-01T09:00:00.000Z' };
+    expect(adaptiveLevel(replayInput({ ...prefs, levelCheckpoint: checkpoint }, [], 1))).toBe(3);
+    expect(adaptiveLevel(replayInput({ ...prefs, levelCheckpoint: checkpoint, startingDifficulty: 1, startingDifficultySetAt: '2026-11-05T00:00:00.000Z' }, [], 1))).toBe(1);
+  });
+
+  it('is sanitised', () => {
+    expect(sanitizeLevelCheckpoint({ level: 2, at: '2026-11-01T09:00:00.000Z' })).toEqual({ level: 2, at: '2026-11-01T09:00:00.000Z' });
+    for (const bad of [null, 'x', { level: 4, at: '2026-11-01T09:00:00.000Z' }, { level: 2, at: 'soon' }, { level: 2 }]) expect(sanitizeLevelCheckpoint(bad)).toBeNull();
+  });
+});
+
+describe('after a manual level change', () => {
+  it('skips answers from lessons started before it, even when answered after', () => {
+    const since = '2026-12-05T12:00:00.000Z';
+    const attempts = [
+      attempt('a', 'lesson:p:1:old', true, '2026-12-05T11:00:00.000Z'), // started before the change
+      attempt('b', 'lesson:p:1:old', false, '2026-12-05T13:00:00.000Z'), // …finished after it
+      attempt('c', 'lesson:p:3:new', true, '2026-12-05T14:00:00.000Z'),
+    ];
+    expect(gradedLessonAnswers(attempts, since)).toEqual([{ difficulty: 3, correct: true, at: '2026-12-05T14:00:00.000Z' }]);
   });
 });

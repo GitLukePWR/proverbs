@@ -109,7 +109,7 @@ export function SettingsScreen() {
             legend="Adjust your level"
             value={level}
             columns={3}
-            onChange={(d) => updatePrefs({ startingDifficulty: d, startingDifficultySetAt: new Date().toISOString() })}
+            onChange={(d) => updatePrefs({ startingDifficulty: d, startingDifficultySetAt: new Date().toISOString(), levelCheckpoint: null })}
             options={DIFFICULTIES.map((d) => ({ value: d, ...DIFFICULTY_LABELS[d] }))}
           />
           <p className="text-xs">

@@ -30,7 +30,8 @@ function renderAt(path: string) {
 }
 
 const prefs = () => services.preferences.repository.getSnapshot();
-const heading = () => screen.getByRole('heading', { level: 2 });
+// Each step's title is the page's h1.
+const heading = () => screen.getByRole('heading', { level: 1 });
 const next = () => screen.getByRole('button', { name: /^Next/ });
 
 /** The 1-based option number that answers an item right (or wrong). */
@@ -128,7 +129,6 @@ describe('Onboarding', () => {
       dailyTime: 'standard',
       dailyGoal: 'steady',
       startingDifficulty: null,
-      startingDifficultySetAt: null,
       welcomeDismissed: true,
     });
     expect(router.state.location.pathname).toBe('/');
@@ -136,7 +136,7 @@ describe('Onboarding', () => {
 
   it('the placement sets the starting level, and records nothing as practice', async () => {
     const { user, router } = renderAt('/welcome');
-    await user.click(screen.getByRole('radio', { name: /New to it/ }));
+    await user.click(screen.getByRole('radio', { name: /I know some/ }));
     await user.click(next());
     await user.click(next());
     await user.click(next());
@@ -151,10 +151,46 @@ describe('Onboarding', () => {
     expect(screen.queryByText('Accuracy')).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /Begin with today’s proverb/ }));
-    expect(prefs()).toMatchObject({ familiarity: 'new', startingDifficulty: 3, welcomeDismissed: true });
+    expect(prefs()).toMatchObject({ familiarity: 'some', startingDifficulty: 3, welcomeDismissed: true });
     expect(prefs().startingDifficultySetAt).not.toBeNull();
     expect(services.learning.repository.getSnapshot().attempts).toEqual([]);
     expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('places someone new to Proverbs no higher than Standard, even with three right', async () => {
+    const { user } = renderAt('/welcome');
+    await user.click(screen.getByRole('radio', { name: /New to it/ }));
+    for (let i = 0; i < 3; i++) await user.click(next());
+    await user.click(screen.getByRole('button', { name: /Try three questions/ }));
+    // The page keeps an h1 while the questions are on screen.
+    expect(screen.getByRole('heading', { level: 1, name: 'Find your level' })).toBeInTheDocument();
+    await answerPlacement(user, [true, true, true]);
+    expect(screen.getByRole('heading', { name: 'You’ll start on Standard' })).toBeInTheDocument();
+  });
+
+  it('has the step title as its only h1, focused when the page opens', () => {
+    renderAt('/welcome');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(heading()).toHaveTextContent('A little about you');
+    expect(heading()).toHaveFocus();
+  });
+
+  it('running it again with a new familiarity and no check starts again from that answer', async () => {
+    act(() => services.preferences.update({ familiarity: 'well', startingDifficulty: 3, startingDifficultySetAt: '2026-12-01T09:00:00.000Z', levelCheckpoint: { level: 3, at: '2026-12-02T09:00:00.000Z' }, welcomeDismissed: true }));
+    const { user } = renderAt('/welcome');
+    await user.click(screen.getByRole('radio', { name: /New to it/ }));
+    for (let i = 0; i < 3; i++) await user.click(next());
+    await user.click(screen.getByRole('button', { name: 'Skip and begin' }));
+    expect(prefs()).toMatchObject({ familiarity: 'new', startingDifficulty: null, levelCheckpoint: null });
+    expect(prefs().startingDifficultySetAt).not.toBe('2026-12-01T09:00:00.000Z');
+  });
+
+  it('running it again without changing familiarity keeps the level', async () => {
+    act(() => services.preferences.update({ familiarity: 'well', startingDifficulty: 1, startingDifficultySetAt: '2026-12-01T09:00:00.000Z', welcomeDismissed: true }));
+    const { user } = renderAt('/welcome');
+    for (let i = 0; i < 3; i++) await user.click(next());
+    await user.click(screen.getByRole('button', { name: 'Skip and begin' }));
+    expect(prefs()).toMatchObject({ familiarity: 'well', startingDifficulty: 1, startingDifficultySetAt: '2026-12-01T09:00:00.000Z' });
   });
 
   it('scores a mixed check as standard or gentle', async () => {

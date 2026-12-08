@@ -21,12 +21,19 @@ export function WelcomeScreen() {
   const toast = useToast();
 
   const finish = ({ startingDifficulty, ...choices }: OnboardingChoices) => {
+    const now = new Date().toISOString();
     try {
       services.preferences.update({
         ...choices,
         welcomeDismissed: true,
         // A placement result is a fresh start: answers from before it no longer move the level.
-        ...(startingDifficulty !== null ? { startingDifficulty, startingDifficultySetAt: new Date().toISOString() } : {}),
+        ...(startingDifficulty !== null
+          ? { startingDifficulty, startingDifficultySetAt: now, levelCheckpoint: null }
+          : // A new answer to "How well do you know Proverbs?" without the check starts again
+            // from that answer, rather than from an older placement or level.
+            choices.familiarity !== prefs.familiarity
+            ? { startingDifficulty: null, startingDifficultySetAt: now, levelCheckpoint: null }
+            : {}),
       });
     } catch {
       toast('Couldn’t save your choices — browser storage is unavailable. You can set them in Settings.');
@@ -47,6 +54,7 @@ export function WelcomeScreen() {
  * result becomes the new starting level; skipping changes nothing.
  */
 export function LevelCheckScreen() {
+  const prefs = usePreferences();
   const navigate = useNavigate();
   const toast = useToast();
   const current = useAdaptiveLevel();
@@ -54,7 +62,7 @@ export function LevelCheckScreen() {
 
   const done = (level: Difficulty) => {
     try {
-      services.preferences.update({ startingDifficulty: level, startingDifficultySetAt: new Date().toISOString() });
+      services.preferences.update({ startingDifficulty: level, startingDifficultySetAt: new Date().toISOString(), levelCheckpoint: null });
       toast(`Lessons now start on ${DIFFICULTY_LABELS[level].label}`);
     } catch {
       toast('Couldn’t save your level — browser storage is unavailable.');
@@ -69,6 +77,7 @@ export function LevelCheckScreen() {
       <PlacementCheck
         eyebrow="About a minute"
         fallback={current}
+        familiarity={prefs.familiarity}
         onSkip={back}
         skipLabel="Keep my level"
         skipNote={`Lessons are on ${DIFFICULTY_LABELS[current].label} now. Keep it, and they carry on adjusting as you go.`}

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { placementLesson } from '../../content/lessons';
-import { DIFFICULTY_LABELS, placementResult } from '../../domain/difficulty';
+import { DIFFICULTY_LABELS, placementResult, type Familiarity } from '../../domain/difficulty';
 import { DIFFICULTIES, type Difficulty, type ExerciseItem, type GradeResult } from '../../domain/exercises';
 import { playSound, type SoundName } from '../../platform/sound';
 import { usePreferences } from '../../hooks/useStores';
@@ -26,6 +26,10 @@ interface Props {
   children?: ReactNode;
   /** Move focus to the offer's heading when it first appears (a new step in a flow). */
   focusOnMount?: boolean;
+  /** "How well do you know Proverbs?": someone new is never placed above Standard. */
+  familiarity?: Familiarity | null;
+  /** The offer's heading level: 1 where it is the page's title (onboarding), 2 under a page header. */
+  headingLevel?: 1 | 2;
   /** The line about skipping (default: where lessons start if it is skipped). */
   skipNote?: string;
   /** Told when the questions start and stop (so a surrounding flow can hide its own close button). */
@@ -51,7 +55,8 @@ const RESULT_MESSAGES: Record<Difficulty, string> = {
  * the starting level. Nothing is recorded as practice: only the level the
  * caller saves (see `buildPlacementFrom`).
  */
-export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, finishLabel, onBack, children, focusOnMount = false, onCheckingChange, skipNote }: Props) {
+export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, finishLabel, onBack, children, focusOnMount = false, onCheckingChange, skipNote, familiarity = null, headingLevel = 2 }: Props) {
+  const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const prefs = usePreferences();
   const [stage, setStage] = useState<Stage>('offer');
   // A fresh run each time the check starts, so leaving and trying again starts at question 1.
@@ -77,7 +82,10 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
 
   useEffect(() => onCheckingChange?.(stage === 'check'), [stage, onCheckingChange]);
 
-  const level = placementResult(lesson.items.map((item) => outcomes[item.id] ?? null));
+  const level = placementResult(
+    lesson.items.map((item) => outcomes[item.id] ?? null),
+    familiarity,
+  );
 
   if (stage === 'check') {
     const record = (item: ExerciseItem, _answer: unknown, result: GradeResult) => setOutcomes((prev) => ({ ...prev, [item.id]: result.correct }));
@@ -104,9 +112,9 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
   return (
     <section aria-labelledby={headingId} className="card px-5 py-6 md:px-8 md:py-7">
       <p className="eyebrow">{eyebrow}</p>
-      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1 font-serif text-[1.6rem] leading-tight text-forest outline-none text-balance md:text-[1.9rem]">
+      <Heading ref={headingRef} id={headingId} tabIndex={-1} className="mt-1 font-serif text-[1.6rem] leading-tight text-forest outline-none text-balance md:text-[1.9rem]">
         Find your level
-      </h2>
+      </Heading>
       <p className="mt-3 text-[0.98rem] leading-relaxed text-muted text-pretty">
         Three quick questions, from easy to harder, set where your lessons start. They aren’t saved as practice, and there’s nothing to lose.
       </p>

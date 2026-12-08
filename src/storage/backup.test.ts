@@ -567,10 +567,16 @@ describe('backup: the habit record (XP and streak)', () => {
   });
 
   it('carries onboarding answers and the starting level, and keeps this device’s when the file was made before them (S10)', () => {
-    const level = { goal: 'character', familiarity: 'some', startingDifficulty: 3, startingDifficultySetAt: '2026-12-01T09:00:00.000Z' } as const;
+    const level = {
+      goal: 'character',
+      familiarity: 'some',
+      startingDifficulty: 3,
+      startingDifficultySetAt: '2026-12-01T09:00:00.000Z',
+      levelCheckpoint: { level: 2, at: '2026-12-03T09:00:00.000Z' },
+    } as const;
     const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, ...level } };
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
-    for (const key of ['goal', 'familiarity', 'startingDifficulty', 'startingDifficultySetAt']) delete raw.preferences[key];
+    for (const key of ['goal', 'familiarity', 'startingDifficulty', 'startingDifficultySetAt', 'levelCheckpoint']) delete raw.preferences[key];
     const old = parsed(JSON.stringify(raw));
     expect(old.noLevel).toBe(true);
     expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', ...level });

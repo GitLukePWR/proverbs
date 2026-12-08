@@ -91,21 +91,80 @@ export function lessonDifficulty(lessonId: string | undefined): Difficulty | nul
 export interface GradedAnswer {
   difficulty: Difficulty;
   correct: boolean;
+  /** When it was answered (ISO). Lets a replay say when the level moved. */
+  at?: string;
 }
 
 /**
- * Graded lesson answers in the order they were given, optionally only
- * those from `since` (an ISO time: when the starting level was last set).
+ * Graded lesson answers in the order they were given. With `since` (an ISO
+ * time: when the level was last set or last moved), only answers after it,
+ * and only from lessons started after it: a lesson started before a change
+ * of level was built at the old level, so its later answers say nothing
+ * about the new one.
  */
 export function gradedLessonAnswers(attempts: readonly Attempt[], since: string | null = null): GradedAnswer[] {
+  const startedAt = new Map<string, string>();
+  if (since !== null) {
+    for (const a of attempts) {
+      if (!a.lessonId) continue;
+      const first = startedAt.get(a.lessonId);
+      if (first === undefined || a.answeredAt < first) startedAt.set(a.lessonId, a.answeredAt);
+    }
+  }
   const out: GradedAnswer[] = [];
   for (const a of attempts) {
     if (a.correct === null) continue;
-    if (since !== null && a.answeredAt < since) continue;
+    if (since !== null && (a.answeredAt <= since || (startedAt.get(a.lessonId ?? '') ?? a.answeredAt) <= since)) continue;
     const difficulty = lessonDifficulty(a.lessonId);
-    if (difficulty !== null) out.push({ difficulty, correct: a.correct });
+    if (difficulty !== null) out.push({ difficulty, correct: a.correct, at: a.answeredAt });
   }
   return out;
+}
+
+/**
+ * Where the level last moved: saved (in preferences) each time the replay
+ * moves it, so later replays start from here rather than from the very
+ * first answer. Old attempts are trimmed from the record (MAX_ATTEMPTS);
+ * without this, a long-standing learner's replay would start from the
+ * wrong place once they are gone.
+ */
+export interface LevelCheckpoint {
+  level: Difficulty;
+  /** ISO time of the answer that moved it. */
+  at: string;
+}
+
+export function sanitizeLevelCheckpoint(value: unknown): LevelCheckpoint | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { level, at } = value as Record<string, unknown>;
+  if (!isDifficulty(level) || typeof at !== 'string' || Number.isNaN(Date.parse(at))) return null;
+  return { level, at };
+}
+
+/** What the replay needs from preferences. */
+export interface LevelPreferences {
+  startingDifficulty: Difficulty | null;
+  familiarity: Familiarity | null;
+  startingDifficultySetAt: string | null;
+  levelCheckpoint: LevelCheckpoint | null;
+}
+
+/**
+ * The inputs for `adaptiveReplay` from preferences and the record: start
+ * from the checkpoint if it is newer than the last time the level was set
+ * (placement or Settings), otherwise from the starting point; and count
+ * only answers since then.
+ */
+export function replayInput(preferences: LevelPreferences, attempts: readonly Attempt[], level: number): Omit<DifficultyInput, 'proverb'> {
+  const setAt = preferences.startingDifficultySetAt;
+  const checkpoint = preferences.levelCheckpoint && (setAt === null || preferences.levelCheckpoint.at >= setAt) ? preferences.levelCheckpoint : null;
+  return {
+    placement: preferences.startingDifficulty,
+    familiarity: preferences.familiarity,
+    level,
+    checkpoint,
+    answers: gradedLessonAnswers(attempts, checkpoint ? checkpoint.at : setAt),
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -119,8 +178,10 @@ export interface DifficultyInput {
   familiarity?: Familiarity | null;
   /** The S7 level (1-based). */
   level: number;
-  /** Graded lesson answers, oldest first (see `gradedLessonAnswers`). */
+  /** Graded lesson answers, oldest first (see `gradedLessonAnswers`), after the checkpoint if there is one. */
   answers: readonly GradedAnswer[];
+  /** Where the level last moved: the replay starts here instead of the starting point. */
+  checkpoint?: LevelCheckpoint | null;
   /** For a lesson about one proverb: how well it is known (its S6 mastery). */
   proverb?: { box: number; correctCount: number; missedCount: number } | null;
 }
@@ -137,7 +198,17 @@ export function startingPoint({ placement, familiarity, level }: Pick<Difficulty
 
 /** The learner's level after replaying their answers (no single proverb taken into account). */
 export function adaptiveLevel(input: Omit<DifficultyInput, 'proverb'>): Difficulty {
-  let level = startingPoint(input);
+  return adaptiveReplay(input).level;
+}
+
+/**
+ * The replay itself: the level, and when it last moved (the time of the
+ * answer that moved it), or null if it didn't move in these answers. The
+ * app saves a move as the new checkpoint.
+ */
+export function adaptiveReplay(input: Omit<DifficultyInput, 'proverb'>): { level: Difficulty; movedAt: string | null } {
+  let level = input.checkpoint ? input.checkpoint.level : startingPoint(input);
+  let movedAt: string | null = null;
   let up: boolean[] = [];
   let down: boolean[] = [];
   for (const answer of input.answers) {
@@ -148,15 +219,17 @@ export function adaptiveLevel(input: Omit<DifficultyInput, 'proverb'>): Difficul
     const right = (list: boolean[]) => list.filter(Boolean).length;
     if (level < 3 && up.length === UP_WINDOW && right(up) >= UP_CORRECT) {
       level = (level + 1) as Difficulty;
+      movedAt = answer.at ?? movedAt;
       up = [];
       down = [];
     } else if (level > 1 && down.length === DOWN_WINDOW && right(down) <= DOWN_CORRECT_AT_MOST) {
       level = (level - 1) as Difficulty;
+      movedAt = answer.at ?? movedAt;
       up = [];
       down = [];
     }
   }
-  return level;
+  return { level, movedAt };
 }
 
 /**
@@ -165,8 +238,11 @@ export function adaptiveLevel(input: Omit<DifficultyInput, 'proverb'>): Difficul
  * Always 1, 2 or 3.
  */
 export function chooseDifficulty(input: DifficultyInput): Difficulty {
-  const level = adaptiveLevel(input);
-  const p = input.proverb;
+  return forProverb(adaptiveLevel(input), input.proverb);
+}
+
+/** The adaptive level nudged one step for a proverb known well (up) or kept missing (down). */
+export function forProverb(level: Difficulty, p: DifficultyInput['proverb']): Difficulty {
   if (!p) return level;
   if (p.box >= WELL_KNOWN_BOX && p.missedCount <= p.correctCount) return Math.min(3, level + 1) as Difficulty;
   if (p.missedCount >= 2 && p.missedCount > p.correctCount) return Math.max(1, level - 1) as Difficulty;
@@ -204,12 +280,13 @@ export function startedDifficulty(attempts: readonly Pick<Attempt, 'lessonId'>[]
 
 /**
  * The starting level from the three placement questions (asked at rising
- * difficulty, in order). All three right: stretching. Two: standard. One
- * or none: gentle.
+ * difficulty, in order). All three right: stretching (standard for someone
+ * who said they are new to Proverbs). Two: standard. One or none: gentle.
  */
-export function placementResult(outcomes: readonly (boolean | null)[]): Difficulty {
+export function placementResult(outcomes: readonly (boolean | null)[], familiarity: Familiarity | null = null): Difficulty {
   const right = outcomes.filter((o) => o === true).length;
-  if (right >= 3) return 3;
+  // Three good answers from someone new to the book start at standard, not stretching.
+  if (right >= 3) return familiarity === 'new' ? 2 : 3;
   if (right === 2) return 2;
   return 1;
 }
@@ -283,29 +360,20 @@ export function buildPlacementFrom(library: ExerciseLibrary, proverbIds: readonl
 /* ------------------------------------------------------------------ */
 
 export interface LessonDifficultyInput {
-  preferences: { startingDifficulty: Difficulty | null; familiarity: Familiarity | null; startingDifficultySetAt: string | null };
+  /** The learner's adaptive level (`adaptiveLevel` over `replayInput`). */
+  level: Difficulty;
   attempts: readonly Attempt[];
   mastery: Readonly<Record<string, { box: number; correctCount: number; missedCount: number }>>;
-  /** The S7 level. */
-  level: number;
   proverbId: string;
   seed: string | number;
 }
 
 /**
  * The difficulty of a lesson about one proverb: the one it was started at
- * if it has an answer (`startedDifficulty`), otherwise a fresh
- * `chooseDifficulty`.
+ * if it has an answer (`startedDifficulty`), otherwise the adaptive level
+ * nudged by the proverb's mastery (`forProverb`). Cheap: the replay is
+ * done once, by the caller.
  */
-export function difficultyForLesson({ preferences, attempts, mastery, level, proverbId, seed }: LessonDifficultyInput): Difficulty {
-  return (
-    startedDifficulty(attempts, proverbId, seed) ??
-    chooseDifficulty({
-      placement: preferences.startingDifficulty,
-      familiarity: preferences.familiarity,
-      level,
-      answers: gradedLessonAnswers(attempts, preferences.startingDifficultySetAt),
-      proverb: mastery[proverbId] ?? null,
-    })
-  );
+export function difficultyForLesson({ level, attempts, mastery, proverbId, seed }: LessonDifficultyInput): Difficulty {
+  return startedDifficulty(attempts, proverbId, seed) ?? forProverb(level, mastery[proverbId] ?? null);
 }

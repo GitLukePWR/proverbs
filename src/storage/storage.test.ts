@@ -127,12 +127,12 @@ describe('bookmarks', () => {
 describe('preferences', () => {
   it('falls back to defaults for invalid values', () => {
     const kv = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'xyz', readingSize: 'huge' } }) });
-    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', sounds: false, dailyGoal: 'steady', reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', sounds: false, dailyGoal: 'steady', reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null });
   });
 
   it('defaults the theme to automatic for older saved preferences, and keeps explicit choices', () => {
     const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { translationId: 'web', readingSize: 'large' } }) });
-    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', sounds: false, dailyGoal: 'steady', reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toEqual({ translationId: 'web', readingSize: 'large', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: 'standard', sounds: false, dailyGoal: 'steady', reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null });
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ theme: 'dark' });
     expect(createPreferencesStore(kv).repository.getSnapshot().theme).toBe('dark');
@@ -152,11 +152,11 @@ describe('preferences', () => {
 
   it('loads older preferences without reminders as off at 08:00, and cleans up invalid reminder data', () => {
     const old = createMemoryStore({ 'wize.preferences': JSON.stringify({ version: 1, data: { theme: 'dark', dailyGoal: 'full' } }) });
-    expect(createPreferencesStore(old).repository.getSnapshot()).toMatchObject({ theme: 'dark', dailyGoal: 'full', reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null });
+    expect(createPreferencesStore(old).repository.getSnapshot()).toMatchObject({ theme: 'dark', dailyGoal: 'full', reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null });
     const odd = createMemoryStore({
       'wize.preferences': JSON.stringify({ version: 1, data: { reminders: { enabled: 'yes', time: '25:00' }, reminderOfferClosed: 1 } }),
     });
-    expect(createPreferencesStore(odd).repository.getSnapshot()).toMatchObject({ reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null });
+    expect(createPreferencesStore(odd).repository.getSnapshot()).toMatchObject({ reminders: { enabled: false, time: '08:00' }, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null });
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ reminders: { enabled: true, time: '19:30' }, reminderOfferClosed: true });
     expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ reminders: { enabled: true, time: '19:30' }, reminderOfferClosed: true });

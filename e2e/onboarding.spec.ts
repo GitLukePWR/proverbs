@@ -35,8 +35,19 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // The welcome is compact: on a phone, today's proverb still starts on the first screen.
     const welcome = page.getByRole('region', { name: 'One proverb a day, put into practice' });
     await expect(welcome).toBeVisible();
-    const proverbTop = await page.getByText('Proverb of the day').boundingBox();
-    expect(proverbTop?.y ?? Infinity).toBeLessThan(viewport.height - 120);
+    // The verse's first line ends above the bottom navigation (or the screen's edge on desktop).
+    const firstLineBottom = await page.locator('[id^="proverb-"] blockquote').first().evaluate((el) => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) });
+      const text = walker.nextNode();
+      if (!text) return Infinity;
+      const range = document.createRange();
+      range.setStart(text, 0);
+      range.setEnd(text, 1);
+      return range.getClientRects()[0]?.bottom ?? Infinity;
+    });
+    const bottomNav = page.locator('nav[aria-label="Primary"]').last();
+    const limit = (await bottomNav.isVisible()) ? ((await bottomNav.boundingBox())?.y ?? viewport.height) : viewport.height;
+    expect(firstLineBottom).toBeLessThan(limit);
     await checkScreen(page);
 
     await welcome.getByRole('link', { name: 'Make it yours' }).click();

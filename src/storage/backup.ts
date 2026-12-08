@@ -271,7 +271,9 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
     Array.isArray(a) && Array.isArray(b)
       ? sameFocusTopics(a as TopicId[], b as TopicId[])
       : isObject(a) && isObject(b)
-        ? sameReminders(sanitizeReminders(a), sanitizeReminders(b))
+        ? 'level' in a || 'level' in b
+          ? a.level === b.level && a.at === b.at
+          : sameReminders(sanitizeReminders(a), sanitizeReminders(b))
         : a === b;
 
   // Once the welcome is closed on either side it stays closed: an older backup
@@ -297,6 +299,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
           familiarity: current.preferences.familiarity,
           startingDifficulty: current.preferences.startingDifficulty,
           startingDifficultySetAt: current.preferences.startingDifficultySetAt,
+          levelCheckpoint: current.preferences.levelCheckpoint,
         }
       : {}),
   };

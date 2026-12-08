@@ -26,6 +26,12 @@ describe('level preferences', () => {
     expect(load({ startingDifficulty: '2', startingDifficultySetAt: 12 })).toMatchObject({ startingDifficulty: null, startingDifficultySetAt: null });
   });
 
+  it('keeps a valid level checkpoint and drops a broken one', () => {
+    expect(load({ levelCheckpoint: { level: 3, at: '2026-12-08T10:00:00.000Z' } }).levelCheckpoint).toEqual({ level: 3, at: '2026-12-08T10:00:00.000Z' });
+    expect(load({ levelCheckpoint: { level: 9, at: '2026-12-08T10:00:00.000Z' } }).levelCheckpoint).toBeNull();
+    expect(load({}).levelCheckpoint).toBeNull();
+  });
+
   it('saves and reads back what onboarding chose', () => {
     const kv = createMemoryStore();
     createPreferencesStore(kv).update({ goal: 'decisions', familiarity: 'new', startingDifficulty: 2, startingDifficultySetAt: '2026-12-08T10:00:00.000Z' });

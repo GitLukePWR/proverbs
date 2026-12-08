@@ -3,6 +3,7 @@ import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigation } from '
 import { useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabitSync } from '../hooks/useHabit';
+import { useLevelCheckpointSync } from '../hooks/useDifficulty';
 import { useReminderScheduler } from '../hooks/useReminders';
 import { isEntryEmpty } from '../domain/journal';
 import { HabitMenu } from './HabitMenu';
@@ -50,6 +51,7 @@ export function AppShell() {
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
   useHabitSync();
+  useLevelCheckpointSync();
   useReminderScheduler();
 
   return (

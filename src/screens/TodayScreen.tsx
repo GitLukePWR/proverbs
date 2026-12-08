@@ -31,6 +31,7 @@ import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useHabit } from '../hooks/useHabit';
+import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
@@ -98,6 +99,8 @@ export function TodayScreen() {
     }),
   );
   const habit = useHabit();
+  // The replay of the learner's answers, memoised; each lesson only adds a cheap check of its own answers.
+  const adaptiveLevel = useAdaptiveLevel();
   // Welcome back after a missed day: also decided once when Today opens, and
   // never alongside the first-run welcome.
   const [welcomeBack, setWelcomeBack] = useState(() =>
@@ -144,10 +147,9 @@ export function TodayScreen() {
   // The day's lesson: seeded by the date, so it is the same lesson all day and on every return.
   // Its difficulty adapts to the learner until it has an answer, then stays as it started.
   const difficulty = difficultyForLesson({
-    preferences: prefs,
+    level: adaptiveLevel,
     attempts: learning.attempts,
     mastery: learning.mastery,
-    level: habit.level.level,
     proverbId: proverb.id,
     seed: dailyLessonSeed(date),
   });

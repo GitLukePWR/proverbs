@@ -1,4 +1,4 @@
-import type { Familiarity, LearningGoal } from './difficulty';
+import type { Familiarity, LearningGoal, LevelCheckpoint } from './difficulty';
 import type { Difficulty } from './exercises';
 import type { ReminderPreferences } from './reminders';
 /**
@@ -188,6 +188,8 @@ export interface Preferences {
   startingDifficulty: Difficulty | null;
   /** ISO time the starting level was last set: only lesson answers from then on move it. Null to use every answer. */
   startingDifficultySetAt: string | null;
+  /** Where the adaptive level last moved (see `LevelCheckpoint`); null until it first moves. */
+  levelCheckpoint: LevelCheckpoint | null;
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';

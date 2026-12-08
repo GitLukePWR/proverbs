@@ -64,8 +64,12 @@ export function Onboarding({ initial, onFinish }: Props) {
   // While the placement questions are on screen, the player has its own close button.
   const [checking, setChecking] = useState(false);
 
+  // Focus starts on the step's heading (the page's h1), and follows each new step.
   useEffect(() => {
-    if (shownStage.current === stage) return;
+    if (shownStage.current === stage) {
+      headingRef.current?.focus();
+      return;
+    }
     shownStage.current = stage;
     headingRef.current?.focus();
     window.scrollTo({ top: 0 });
@@ -163,11 +167,15 @@ export function Onboarding({ initial, onFinish }: Props) {
           </Step>
         )}
 
+        {/* While the questions are on screen, the page keeps a title for screen readers. */}
+        {checking && <h1 className="sr-only">Find your level</h1>}
         {stage === 'level' && (
           <PlacementCheck
             eyebrow="Optional"
             focusOnMount
             fallback={fallback}
+            familiarity={familiarity}
+            headingLevel={1}
             onBack={() => setStage('day')}
             onSkip={() => onFinish(choices())}
             skipLabel="Skip and begin"
@@ -196,9 +204,9 @@ function Step({
 }) {
   return (
     <section aria-labelledby={titleId} className="card px-5 py-6 md:px-8 md:py-7">
-      <h2 ref={headingRef} id={titleId} tabIndex={-1} className="font-serif text-[1.6rem] leading-tight text-forest outline-none text-balance md:text-[1.9rem]">
+      <h1 ref={headingRef} id={titleId} tabIndex={-1} className="font-serif text-[1.6rem] leading-tight text-forest outline-none text-balance md:text-[1.9rem]">
         {title}
-      </h2>
+      </h1>
       <p className="mb-5 mt-2 text-[0.95rem] leading-relaxed text-muted text-pretty">{intro}</p>
       {children}
     </section>
