@@ -117,22 +117,33 @@ export const PRICES: Readonly<Record<Plan, number>> = { monthly: 499, yearly: 34
 
 export const formatPounds = (pence: number): string => `£${(pence / 100).toFixed(2)}`;
 
-/** The yearly plan's saving against twelve months, as a whole percentage (rounded). */
+/** What the yearly plan saves against twelve monthly payments, in pence (never negative). */
+export function yearlySaving(prices: Readonly<Record<Plan, number>> = PRICES): number {
+  return Math.max(0, prices.monthly * 12 - prices.yearly);
+}
+
+/**
+ * The yearly saving as a whole percentage, rounded DOWN so it is never
+ * overstated (£34.99 against £59.88 is 41.57%, so 41).
+ */
 export function yearlySavingPercent(prices: Readonly<Record<Plan, number>> = PRICES): number {
   const twelve = prices.monthly * 12;
   if (twelve <= 0) return 0;
-  return Math.round((1 - prices.yearly / twelve) * 100);
+  return Math.floor((yearlySaving(prices) / twelve) * 100);
 }
 
-/** The yearly plan per month, rounded down to the penny (never overstating the saving). */
-export const yearlyPerMonth = (prices: Readonly<Record<Plan, number>> = PRICES): number => Math.floor(prices.yearly / 12);
+/**
+ * The yearly plan per month, rounded UP to the penny, so the monthly
+ * equivalent is never understated (£34.99 / 12 = £2.9158…, so £2.92).
+ */
+export const yearlyPerMonth = (prices: Readonly<Record<Plan, number>> = PRICES): number => Math.ceil(prices.yearly / 12);
 
 export const PLAN_LABELS: Readonly<Record<Plan, string>> = { monthly: 'Monthly', yearly: 'Yearly' };
 
 /** What Premium adds, in the order the paywall lists it (roadmap §4). */
 export const PREMIUM_BENEFITS: readonly { title: string; detail: string }[] = [
   { title: 'Unlimited lessons', detail: 'Practise any proverb, any time, beyond today’s lesson.' },
-  { title: 'Every unit on the path', detail: 'All the journeys and themes, open whenever you like.' },
+  { title: 'Every lesson on the path, whenever you like', detail: 'Practise every unit in Learn, not just today’s. Journeys in Explore stay free to read.' },
   { title: 'Advanced review', detail: 'Review as much as you like, weakest first, or drill one topic.' },
   { title: 'Up to 3 streak freezes', detail: 'Hold three at once, so a busy week doesn’t break your run.' },
   { title: 'Detailed stats', detail: 'XP over time, mastery by topic, accuracy, a practice calendar and your reflection themes.' },
@@ -145,13 +156,13 @@ export const FREE_FOREVER: readonly string[] = [
   'Review of up to 5 proverbs a day',
   'Your streak, one streak freeze and your daily goal',
   'Level, XP, a progress summary and every achievement',
-  'All 31 chapters, search and saved proverbs',
+  'All 31 chapters, every journey to read, search and saved proverbs',
 ];
 
 /** Why the paywall was opened: one line naming the feature, shown at the top. */
 export const PAYWALL_REASONS: Readonly<Partial<Record<Feature, string>>> = {
   unlimitedLessons: 'Unlimited lessons are part of Premium',
-  allUnits: 'Every unit on the path is part of Premium',
+  allUnits: 'Every lesson on the path is part of Premium',
   unlimitedReview: 'Unlimited review is part of Premium',
   weakestFirst: 'Weakest-first review is part of Premium',
   topicDrills: 'Topic drills are part of Premium',

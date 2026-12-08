@@ -10,10 +10,11 @@ import {
   PAYWALL_REASONS,
   type Plan,
   PLAN_LABELS,
+  PLANS,
   PREMIUM_BENEFITS,
   PRICES,
   yearlyPerMonth,
-  yearlySavingPercent,
+  yearlySaving,
 } from '../domain/entitlement';
 import { usePremium } from '../hooks/usePremium';
 import { PURCHASE_FAILED, RESTORE_FAILED } from '../platform/entitlement/provider';
@@ -61,7 +62,7 @@ export function PremiumScreen() {
   }, [justUnlocked]);
 
   const buy = async () => {
-    if (purchase.state === 'pending') return;
+    if (purchase.state === 'pending' || restore.state === 'pending') return;
     setPurchase({ state: 'pending' });
     setRestore({ state: 'idle' });
     try {
@@ -75,7 +76,7 @@ export function PremiumScreen() {
   };
 
   const restorePurchases = async () => {
-    if (restore.state === 'pending') return;
+    if (restore.state === 'pending' || purchase.state === 'pending') return;
     setRestore({ state: 'pending' });
     setPurchase({ state: 'idle' });
     try {
@@ -90,8 +91,11 @@ export function PremiumScreen() {
     }
   };
 
+  const busy = purchase.state === 'pending' || restore.state === 'pending';
+  const pendingLabel = demo ? 'Turning on Premium…' : 'Opening checkout…';
+
   return (
-    <div className="animate-rise mx-auto max-w-[40rem]">
+    <div className="animate-rise mx-auto max-w-[40rem] lg:max-w-[62rem]">
       {/* Close stays in view however far the page scrolls. */}
       <div className="pointer-events-none sticky top-[calc(4.75rem+env(safe-area-inset-top))] z-20 flex h-0 justify-end">
         <button
@@ -106,7 +110,9 @@ export function PremiumScreen() {
       </div>
 
       {justUnlocked || premium ? (
-        <PremiumOn justUnlocked={justUnlocked} plan={entitlement.plan} demo={demo} headingRef={doneRef} onContinue={close} />
+        <div className="lg:max-w-[40rem]">
+          <PremiumOn justUnlocked={justUnlocked} plan={entitlement.plan} demo={demo} headingRef={doneRef} onContinue={close} />
+        </div>
       ) : (
         <>
           <header className="pr-12">
@@ -125,125 +131,133 @@ export function PremiumScreen() {
             </p>
           </header>
 
-          {demo && <DemoNotice />}
+          {/* Phone: one column. Wide screens: what Premium adds on the left and the plans beside it, in view without scrolling. */}
+          <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-x-12">
+            <section aria-labelledby="premium-includes" className="mt-8 lg:col-start-1 lg:row-start-1 lg:mt-0">
+              <h2 id="premium-includes" className="eyebrow">
+                What Premium adds
+              </h2>
+              <ul className="mt-3 space-y-3">
+                {PREMIUM_BENEFITS.map((b, i) => {
+                  const Icon = BENEFIT_ICONS[i] ?? Check;
+                  return (
+                    <li key={b.title} className="flex gap-3.5">
+                      <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+                        <Icon size={17} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-medium text-ink">{b.title}</span>
+                        <span className="block text-[0.95rem] leading-relaxed text-muted">{b.detail}</span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
 
-          <section aria-labelledby="premium-includes" className="mt-8">
-            <h2 id="premium-includes" className="eyebrow">
-              What Premium adds
-            </h2>
-            <ul className="mt-3 space-y-3">
-              {PREMIUM_BENEFITS.map((b, i) => {
-                const Icon = BENEFIT_ICONS[i] ?? Check;
-                return (
-                  <li key={b.title} className="flex gap-3.5">
-                    <span aria-hidden className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
-                      <Icon size={17} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-medium text-ink">{b.title}</span>
-                      <span className="block text-[0.95rem] leading-relaxed text-muted">{b.detail}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+            <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              {demo && <DemoNotice />}
+              <section aria-labelledby={planLegendId} className="card mt-4 px-5 py-6 md:px-7 lg:px-6">
+                <h2 id={planLegendId} className="font-serif text-[1.4rem] leading-tight text-forest">
+                  Choose a plan
+                </h2>
+                <div role="radiogroup" aria-labelledby={planLegendId} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                  <PlanOption plan="monthly" selected={plan === 'monthly'} onSelect={setPlan} note="Billed every month. Cancel any time." />
+                  <PlanOption
+                    plan="yearly"
+                    selected={plan === 'yearly'}
+                    onSelect={setPlan}
+                    note={`${formatPounds(yearlyPerMonth())} a month, billed once a year. Save ${formatPounds(yearlySaving())} a year compared with monthly.`}
+                  />
+                </div>
 
-          <section aria-labelledby={planLegendId} className="card mt-8 px-5 py-6 md:px-7">
-            <h2 id={planLegendId} className="font-serif text-[1.4rem] leading-tight text-forest">
-              Choose a plan
-            </h2>
-            <div role="radiogroup" aria-labelledby={planLegendId} className="mt-4 grid gap-3 sm:grid-cols-2">
-              <PlanOption plan="monthly" selected={plan === 'monthly'} onSelect={setPlan} note="Billed every month. Cancel any time." />
-              <PlanOption
-                plan="yearly"
-                selected={plan === 'yearly'}
-                onSelect={setPlan}
-                note={`${formatPounds(yearlyPerMonth())} a month, billed once a year. About ${yearlySavingPercent()}% less than paying monthly.`}
-              />
-            </div>
+                <button
+                  type="button"
+                  className="btn-primary mt-5 min-h-12 w-full aria-disabled:cursor-wait aria-disabled:opacity-70"
+                  onClick={buy}
+                  aria-disabled={busy || undefined}
+                  aria-describedby="premium-terms"
+                  data-paywall-buy
+                >
+                  {purchase.state === 'pending' ? pendingLabel : demo ? 'Try Premium free (demo)' : `Subscribe for ${planPrice(plan)}`}
+                </button>
 
-            <button
-              type="button"
-              className="btn-primary mt-5 min-h-12 w-full"
-              onClick={buy}
-              disabled={purchase.state === 'pending' || restore.state === 'pending'}
-              aria-describedby="premium-terms"
-              data-paywall-buy
-            >
-              {purchase.state === 'pending' ? (demo ? 'Turning on Premium…' : 'Opening checkout…') : demo ? `Try Premium free (demo)` : `Subscribe for ${planPrice(plan)}`}
-            </button>
+                <div aria-live="polite" data-paywall-live="purchase">
+                  {purchase.state === 'pending' && <p className="sr-only">{pendingLabel}</p>}
+                  {purchase.state === 'cancelled' && (
+                    <p className="mt-3 text-sm text-muted" data-paywall-status="cancelled">
+                      Nothing changed and nothing was charged. Premium is here whenever you’d like it.
+                    </p>
+                  )}
+                </div>
+                {purchase.state === 'failed' && (
+                  <p role="alert" className="mt-3 rounded-xl border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-ink" data-paywall-status="failed">
+                    {purchase.message}
+                  </p>
+                )}
 
-            <div aria-live="polite" className="empty:hidden">
-              {purchase.state === 'cancelled' && (
-                <p className="mt-3 text-sm text-muted" data-paywall-status="cancelled">
-                  Nothing changed and nothing was charged. Premium is here whenever you’d like it.
+                <p id="premium-terms" className="mt-4 text-xs leading-relaxed text-muted">
+                  {demo
+                    ? 'Demo: no payment is taken. Premium turns on for this device only, and you can end it in Settings › Premium.'
+                    : `${planPrice(plan)}, including VAT. Renews automatically until you cancel. Cancel any time in Settings › Premium; Premium stays until the end of the period you’ve paid for. You’ll see the full terms, and your right to cancel, before you pay.`}
                 </p>
-              )}
+              </section>
             </div>
-            {purchase.state === 'failed' && (
-              <p role="alert" className="mt-3 rounded-xl border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-ink" data-paywall-status="failed">
-                {purchase.message}
-              </p>
-            )}
 
-            <p id="premium-terms" className="mt-4 text-xs leading-relaxed text-muted">
-              {demo
-                ? 'Demo: no payment is taken. Premium turns on for this device only, and you can end it in Settings › Premium.'
-                : `${planPrice(plan)}, including VAT. Renews automatically until you cancel. Cancel any time in Settings › Premium; Premium stays until the end of the period you’ve paid for. You’ll see the full terms, and your right to cancel, before you pay.`}
-            </p>
-          </section>
+            <div className="lg:col-start-1 lg:row-start-2">
+              <section aria-labelledby="free-forever" className="mt-8">
+                <h2 id="free-forever" className="eyebrow">
+                  Free, always
+                </h2>
+                <ul className="mt-3 space-y-2 text-[0.95rem] text-ink">
+                  {FREE_FOREVER.map((item) => (
+                    <li key={item} className="flex gap-2.5">
+                      <Check size={16} className="mt-1 shrink-0 text-sage-deep" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm leading-relaxed text-muted">Your journal and everything you write are yours. They’re never locked, whatever your plan.</p>
+              </section>
 
-          <section aria-labelledby="free-forever" className="mt-8">
-            <h2 id="free-forever" className="eyebrow">
-              Free, always
-            </h2>
-            <ul className="mt-3 space-y-2 text-[0.95rem] text-ink">
-              {FREE_FOREVER.map((item) => (
-                <li key={item} className="flex gap-2.5">
-                  <Check size={16} className="mt-1 shrink-0 text-sage-deep" aria-hidden />
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-sm leading-relaxed text-muted">Your journal and everything you write are yours. They’re never locked, whatever your plan.</p>
-          </section>
+              <section aria-labelledby="restore-heading" className="mt-8 border-t border-line pt-6">
+                <h2 id="restore-heading" className="font-medium text-ink">
+                  Already have Premium?
+                </h2>
+                <p className="mt-1 text-sm text-muted">Restore it on this device.</p>
+                <button
+                  type="button"
+                  className="btn-quiet mt-3 aria-disabled:cursor-wait aria-disabled:opacity-70"
+                  onClick={restorePurchases}
+                  aria-disabled={busy || undefined}
+                  data-paywall-restore
+                >
+                  <RotateCcw size={15} aria-hidden />
+                  {restore.state === 'pending' ? 'Restoring…' : 'Restore purchases'}
+                </button>
+                <div aria-live="polite" data-paywall-live="restore">
+                  {restore.state === 'pending' && <p className="sr-only">Restoring…</p>}
+                  {restore.state === 'nothing' && (
+                    <p className="mt-3 text-sm text-muted" data-paywall-status="nothing">
+                      No Premium purchase was found{demo ? ' on this device' : ''}. If you think that’s wrong, try again in a moment.
+                    </p>
+                  )}
+                </div>
+                {restore.state === 'failed' && (
+                  <p role="alert" className="mt-3 rounded-xl border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-ink">
+                    {restore.message}
+                  </p>
+                )}
+              </section>
 
-          <section aria-labelledby="restore-heading" className="mt-8 border-t border-line pt-6">
-            <h2 id="restore-heading" className="font-medium text-ink">
-              Already have Premium?
-            </h2>
-            <p className="mt-1 text-sm text-muted">Restore it on this device.</p>
-            <button
-              type="button"
-              className="btn-quiet mt-3"
-              onClick={restorePurchases}
-              disabled={restore.state === 'pending' || purchase.state === 'pending'}
-              data-paywall-restore
-            >
-              <RotateCcw size={15} aria-hidden />
-              {restore.state === 'pending' ? 'Checking…' : 'Restore purchases'}
-            </button>
-            <div aria-live="polite" className="empty:hidden">
-              {restore.state === 'nothing' && (
-                <p className="mt-3 text-sm text-muted" data-paywall-status="nothing">
-                  No Premium purchase was found{demo ? ' on this device' : ''}. If you think that’s wrong, try again in a moment.
-                </p>
-              )}
+              {import.meta.env.DEV && demo && <DemoOutcomePicker className="mt-8" />}
+
+              <div className="mt-8 flex justify-center lg:justify-start">
+                <button type="button" onClick={close} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted hover:text-forest lg:-ml-4">
+                  Not now
+                </button>
+              </div>
             </div>
-            {restore.state === 'failed' && (
-              <p role="alert" className="mt-3 rounded-xl border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-ink">
-                {restore.message}
-              </p>
-            )}
-          </section>
-
-          {import.meta.env.DEV && demo && <DemoOutcomePicker className="mt-8" />}
-
-          <div className="mt-8 flex justify-center">
-            <button type="button" onClick={close} className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted hover:text-forest">
-              Not now
-            </button>
           </div>
         </>
       )}
@@ -253,7 +267,7 @@ export function PremiumScreen() {
 
 function DemoNotice() {
   return (
-    <div className="mt-6 flex gap-3 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-4 py-3.5 text-sm leading-relaxed text-ink" data-demo-notice>
+    <div className="mt-8 flex gap-3 rounded-2xl border border-dashed lg:mt-0 border-line-strong bg-cream/60 px-4 py-3.5 text-sm leading-relaxed text-ink" data-demo-notice>
       <span className="mt-0.5 h-fit shrink-0 rounded-full bg-forest px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide text-cream">Demo</span>
       <p>
         Payments aren’t set up yet. Choosing a plan turns on Premium on this device for free, so you can try it. Nothing is charged and no card is asked for.
@@ -270,12 +284,19 @@ function PlanOption({ plan, selected, onSelect, note }: { plan: Plan; selected: 
       aria-checked={selected}
       onClick={() => onSelect(plan)}
       onKeyDown={(e) => {
-        if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
-          e.preventDefault();
-          const other: Plan = plan === 'monthly' ? 'yearly' : 'monthly';
-          onSelect(other);
-          (e.currentTarget.parentElement?.querySelector(`[data-plan="${other}"]`) as HTMLElement | null)?.focus();
-        }
+        const target: Plan | null = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)
+          ? plan === 'monthly'
+            ? 'yearly'
+            : 'monthly'
+          : e.key === 'Home'
+            ? PLANS[0]!
+            : e.key === 'End'
+              ? PLANS[PLANS.length - 1]!
+              : null;
+        if (!target) return;
+        e.preventDefault();
+        onSelect(target);
+        (e.currentTarget.parentElement?.querySelector(`[data-plan="${target}"]`) as HTMLElement | null)?.focus();
       }}
       tabIndex={selected ? 0 : -1}
       data-plan={plan}

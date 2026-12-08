@@ -43,9 +43,11 @@ const roundStarted = (attempts: readonly Attempt[], proverbId: string, round: nu
  * finished.
  */
 export function LearnScreen({ premium: override }: Props) {
-  const entitled = usePremium().canUse('unlimitedLessons');
-  const premium = override ?? entitled;
-  const { state, todayProverbId, allowance } = useLearnPath({ premium });
+  const { canUse } = usePremium();
+  // Every unit (`allUnits`) and unlimited lessons (`unlimitedLessons`) are separate features; `premium` overrides both (tests).
+  const premium = override ?? canUse('allUnits');
+  const unlimitedLessons = override ?? canUse('unlimitedLessons');
+  const { state, todayProverbId, allowance } = useLearnPath({ premium, unlimitedLessons });
   const record = useLearning();
   const toast = useToast();
   const [params, setParams] = useSearchParams();

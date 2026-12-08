@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,11 +86,11 @@ describe('the paywall', () => {
     expect(screen.getByText('Unlimited review is part of Premium')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Go deeper with Proverbs' })).toBeInTheDocument();
     const adds = screen.getByRole('region', { name: 'What Premium adds' });
-    for (const item of ['Unlimited lessons', 'Every unit on the path', 'Advanced review', 'Up to 3 streak freezes', 'Detailed stats']) {
+    for (const item of ['Unlimited lessons', 'Every lesson on the path, whenever you like', 'Advanced review', 'Up to 3 streak freezes', 'Detailed stats']) {
       expect(within(adds).getByText(item)).toBeInTheDocument();
     }
     expect(screen.getByRole('radio', { name: /Monthly.*£4\.99 a month/ })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: /Yearly.*£34\.99 a year.*About 42% less/ })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByRole('radio', { name: /Yearly.*£34\.99 a year.*£2\.92 a month.*Save £24\.89 a year/ })).toHaveAttribute('aria-checked', 'false');
     expect(within(screen.getByRole('region', { name: 'Free, always' })).getByText('Your journal, reflections, backup and export')).toBeInTheDocument();
     expect(screen.getByText(/Payments aren’t set up yet/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
@@ -107,13 +107,24 @@ describe('the paywall', () => {
     const user = userEvent.setup();
     renderAt('/premium', []);
     screen.getByRole('radio', { name: /Monthly/ }).focus();
+    await user.keyboard('{End}');
+    expect(screen.getByRole('radio', { name: /Yearly/ })).toHaveAttribute('aria-checked', 'true');
+    await user.keyboard('{Home}');
+    expect(screen.getByRole('radio', { name: /Monthly/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /Monthly/ })).toHaveFocus();
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('radio', { name: /Yearly/ })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('radio', { name: /Yearly/ })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Try Premium free (demo)' }));
-    expect(screen.getByRole('button', { name: 'Turning on Premium…' })).toBeDisabled();
+    // Still focusable while pending (aria-disabled, not disabled), and announced politely.
+    const pending = screen.getByRole('button', { name: 'Turning on Premium…' });
+    expect(pending).toHaveAttribute('aria-disabled', 'true');
+    expect(pending).not.toBeDisabled();
+    expect(document.querySelector('[data-paywall-live="purchase"]')).toHaveTextContent('Turning on Premium…');
+    expect(document.querySelector('[data-paywall-live="purchase"]')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByRole('button', { name: 'Restore purchases' })).toHaveAttribute('aria-disabled', 'true');
     const done = await screen.findByRole('heading', { name: 'Premium is on' }, WAIT);
-    expect(done).toHaveFocus();
+    await waitFor(() => expect(done).toHaveFocus());
     expect(screen.getByText(/Yearly plan, as a demo on this device\. Nothing was charged\./)).toBeInTheDocument();
     expect(services.entitlement.getEntitlement()).toMatchObject({ premium: true, plan: 'yearly', source: 'mock' });
   });
@@ -149,6 +160,10 @@ describe('the paywall', () => {
     const user = userEvent.setup();
     renderAt('/premium', []);
     await user.click(screen.getByRole('button', { name: 'Restore purchases' }));
+    expect(screen.getByRole('button', { name: 'Restoring…' })).toHaveAttribute('aria-disabled', 'true');
+    expect(document.querySelector('[data-paywall-live="restore"]')).toHaveTextContent('Restoring…');
+    // A second press while restoring does nothing.
+    await user.click(screen.getByRole('button', { name: 'Restoring…' }));
     expect(await screen.findByText(/No Premium purchase was found on this device/, undefined, WAIT)).toBeInTheDocument();
   });
 
@@ -177,19 +192,19 @@ describe('Settings › Premium', () => {
     expect(screen.getByText(/If Premium ends, nothing is deleted/)).toBeInTheDocument();
   });
 
-  it('premium: Manage explains the demo, and ending it is confirmed and gentle', async () => {
+  it('demo premium: no Manage (nothing to manage); ending it is confirmed, gentle, and keeps focus', async () => {
     const user = userEvent.setup();
     await goPremium();
     renderAt('/settings', []);
     expect(screen.getByText(/monthly plan/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Manage subscription' }));
-    expect(await screen.findByText(/no subscription to manage/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Manage subscription' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'End demo Premium on this device' }));
     const confirm = screen.getByRole('alertdialog');
     expect(within(confirm).getByRole('button', { name: 'Keep Premium' })).toHaveFocus();
     await user.click(within(confirm).getByRole('button', { name: 'End Premium' }));
     expect(screen.getByRole('status')).toHaveTextContent(PREMIUM_ENDED_MESSAGE);
     expect(screen.getByText('Free plan.')).toBeInTheDocument();
+    expect(document.querySelector('[data-premium-status]')).toHaveFocus();
   });
 
   it('restores a purchase the device had forgotten', async () => {

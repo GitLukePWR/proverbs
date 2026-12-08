@@ -16,6 +16,7 @@ import {
   sanitizeEntitlement,
   USER_OWNED,
   yearlyPerMonth,
+  yearlySaving,
   yearlySavingPercent,
 } from './entitlement';
 import { computeStreak, maxStreakFreezes } from './habit';
@@ -84,10 +85,19 @@ describe('prices', () => {
     expect(formatPounds(PRICES.monthly)).toBe('£4.99');
     expect(formatPounds(PRICES.yearly)).toBe('£34.99');
   });
-  it('save about 42% a year, honestly rounded', () => {
-    // 12 × £4.99 = £59.88; £34.99 / £59.88 = 58.43%, so 41.57% less.
-    expect(yearlySavingPercent()).toBe(42);
-    expect(formatPounds(yearlyPerMonth())).toBe('£2.91');
+  it('state the yearly saving and monthly equivalent without overstating either', () => {
+    // 12 × £4.99 = £59.88; £59.88 − £34.99 = £24.89; 24.89 / 59.88 = 41.57%.
+    expect(PRICES.monthly * 12).toBe(5988);
+    expect(formatPounds(yearlySaving())).toBe('£24.89');
+    expect(yearlySavingPercent()).toBe(41); // rounded down, never up to 42
+    // £34.99 / 12 = £2.9158…: rounded up, so the yearly plan never looks cheaper than it is.
+    expect(formatPounds(yearlyPerMonth())).toBe('£2.92');
+    expect(yearlyPerMonth() * 12).toBeGreaterThanOrEqual(PRICES.yearly);
+    expect((yearlyPerMonth() - 1) * 12).toBeLessThan(PRICES.yearly);
+  });
+  it('never shows a negative saving', () => {
+    expect(yearlySaving({ monthly: 100, yearly: 1500 })).toBe(0);
+    expect(yearlySavingPercent({ monthly: 100, yearly: 1500 })).toBe(0);
   });
   it('handles a zero price without dividing by zero', () => {
     expect(yearlySavingPercent({ monthly: 0, yearly: 0 })).toBe(0);

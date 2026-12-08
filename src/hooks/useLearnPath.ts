@@ -33,10 +33,11 @@ export interface LearnPath {
 
 /**
  * The Learn path for this user: progress from the learning record, access
- * from `premium` and today's proverb, and today's allowance of path lessons.
+ * from `premium` (every unit) and today's proverb, and today's allowance of
+ * path lessons (unlimited with `unlimitedLessons`, which defaults to `premium`).
  * Derived on every change, never stored.
  */
-export function useLearnPath({ premium }: { premium: boolean }): LearnPath {
+export function useLearnPath({ premium, unlimitedLessons = premium }: { premium: boolean; unlimitedLessons?: boolean }): LearnPath {
   const record = useLearning();
   const today = useToday();
   const todayProverbId = useTodaysProverbId();
@@ -45,6 +46,9 @@ export function useLearnPath({ premium }: { premium: boolean }): LearnPath {
     () => pathState(LEARNING_PATH, { mastery: record.mastery, inProgress, todayProverbId, premium }),
     [record.mastery, inProgress, todayProverbId, premium],
   );
-  const allowance = useMemo(() => pathLessonAllowance(premium, pathRoundsStartedOn(record.attempts, today).size), [premium, record.attempts, today]);
+  const allowance = useMemo(
+    () => pathLessonAllowance(unlimitedLessons, pathRoundsStartedOn(record.attempts, today).size),
+    [unlimitedLessons, record.attempts, today],
+  );
   return { state, todayProverbId, premium, allowance };
 }

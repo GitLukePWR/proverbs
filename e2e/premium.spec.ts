@@ -70,7 +70,7 @@ test('hit a limit, unlock Premium (demo), restore it, then end it with nothing l
   await expect(page.locator('[data-demo-notice]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport();
   await expect(page.getByRole('radio', { name: /Monthly/ })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('radio', { name: /Yearly/ })).toContainText('About 42% less than paying monthly');
+  await expect(page.getByRole('radio', { name: /Yearly/ })).toContainText('£2.92 a month, billed once a year. Save £24.89 a year compared with monthly.');
   await expect(page.locator('[data-demo-outcome]')).toHaveCount(0); // development-only controls never ship
   expect(await seriousViolations(page)).toEqual([]);
 
@@ -115,9 +115,8 @@ test('hit a limit, unlock Premium (demo), restore it, then end it with nothing l
   await expect(settings).toHaveAttribute('data-premium-settings', 'premium');
   await expect(settings).toContainText('yearly plan (demo, on this device, free)');
 
-  // Manage: the demo has no subscription to manage, and says so.
-  await settings.getByRole('button', { name: 'Manage subscription' }).click();
-  await expect(settings.locator('[data-premium-message]')).toContainText('no subscription to manage');
+  // The demo has no subscription to manage, so there is no Manage button.
+  await expect(settings.getByRole('button', { name: 'Manage subscription' })).toHaveCount(0);
 
   // End Premium: nothing is deleted, the free limits come back.
   const before = await attemptCount(page);
@@ -147,7 +146,7 @@ test('a locked unit opens the paywall, and Close goes back', async ({ page }) =>
   const locked = page.locator('[data-locked]').first();
   await locked.getByRole('link', { name: /Included with Wize Premium/ }).click();
   await expect(page).toHaveURL(/#\/premium\?from=allUnits$/);
-  await expect(page.locator('[data-paywall-reason]')).toHaveText('Every unit on the path is part of Premium');
+  await expect(page.locator('[data-paywall-reason]')).toHaveText('Every lesson on the path is part of Premium');
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page).toHaveURL(/#\/learn$/);
   expect(errors).toEqual([]);
@@ -163,6 +162,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('#/premium?from=detailedStats');
       await settle(page);
       await expect(page.getByRole('heading', { level: 1, name: 'Go deeper with Proverbs' })).toBeVisible();
+      // On a desktop screen the plans and the button are in view without scrolling.
+      if (size === 'desktop') await expect(page.locator('[data-paywall-buy]')).toBeInViewport({ ratio: 1 });
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       // Close stays in view at the foot of the page too.

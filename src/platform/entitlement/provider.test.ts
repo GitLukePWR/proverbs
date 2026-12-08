@@ -5,6 +5,7 @@ import { createMemoryStore, type KeyValueStore } from '../../storage/kv';
 import { choosePaymentsProvider } from './choose';
 import { createMockEntitlementProvider } from './mockProvider';
 import { type EntitlementProvider, PaymentsNotConfiguredError } from './provider';
+import { createLazyEntitlementProvider } from './lazy';
 import { createStripeEntitlementProvider } from './stripeProvider';
 
 const NOW = new Date('2026-12-08T09:00:00Z');
@@ -190,5 +191,32 @@ describe('choosePaymentsProvider', () => {
   });
   it('refuses an unknown provider', () => {
     expect(() => choosePaymentsProvider({ VITE_PAYMENTS_PROVIDER: 'paypal' })).toThrow(/unknown payments provider/);
+  });
+});
+
+describe('lazy provider', () => {
+  it('is free until loaded, loads once, then delegates and tells subscribers', async () => {
+    const { provider } = mock();
+    const load = vi.fn(async () => provider);
+    const lazy = createLazyEntitlementProvider('stripe', load);
+    expect(load).not.toHaveBeenCalled();
+    expect(lazy.getEntitlement()).toEqual(FREE_ENTITLEMENT);
+    const listener = vi.fn();
+    lazy.subscribe(listener);
+    expect(load).toHaveBeenCalledTimes(1);
+    expect((await lazy.purchase('monthly')).status).toBe('purchased');
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalled();
+    expect(lazy.getEntitlement().premium).toBe(true);
+  });
+
+  it('stays free after a failed load and tries again next time', async () => {
+    const { provider } = mock();
+    const load = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(provider);
+    const lazy = createLazyEntitlementProvider('stripe', load);
+    await expect(lazy.restore()).rejects.toThrow('offline');
+    expect(lazy.getEntitlement()).toEqual(FREE_ENTITLEMENT);
+    expect((await lazy.restore()).status).toBe('nothing');
+    expect(load).toHaveBeenCalledTimes(2);
   });
 });

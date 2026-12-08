@@ -2,9 +2,50 @@
 
 Wize Premium currently runs on a **mock provider**. It grants Premium for free, on one device, with no payment, and the app labels it as a demo wherever it appears. **It must be replaced before Wize charges anyone.**
 
-This is your checklist for taking real payments on the web with Stripe. Each step says what to do and why. Nothing here needs code from you except where it says "developer". No keys or secrets ever go into the repository: only the variable **names** appear below.
+This is your checklist for taking real payments: first in the iOS app with Apple, then on the web with Stripe. Each step says what to do and why. Nothing here needs code from you except where it says "developer". No keys or secrets ever go into the repository: only the variable **names** appear below.
+
+> **Owner decision (S11 review):** the web app isn't served to the public. It is a build and test bed for the iOS app. The demo purchase therefore stays in the deployed web build, clearly labelled "Demo". **The real payment path is Apple's, in the iOS app.** Stripe (from section 1 on) is the option to use if the web app is ever offered to the public.
+
+> Points marked **(check with an adviser)** are legal or tax matters. This checklist is a starting point, not advice.
+
+## For the iOS app (Apple In-App Purchase)
+
+The iOS app implements the **same `EntitlementProvider` interface** (`getEntitlement`, `subscribe`, `purchase`, `restore`, `manage`) as the mock and Stripe providers. Its entitlements carry `source: 'app-store'`, which the `Entitlement` model already allows. The screens, gates and `canUse` rules don't change.
+
+- [ ] **Apple's rules.** Apple's App Review Guidelines (3.1.1) generally require **In-App Purchase** for digital content and subscriptions unlocked in an iOS app. Don't offer or link to the web checkout from inside the app, except where Apple's current rules for a storefront allow it (some regions, such as the US and the EU, now permit link-outs under conditions). **(check with an adviser and the current guidelines)**
+- [ ] **StoreKit 2.**
+  - Build the provider on StoreKit 2 (`Product.products(for:)`, `product.purchase()`, `Transaction.currentEntitlements`, `Transaction.updates`).
+  - `purchase(plan)` maps `monthly` and `yearly` to two product IDs. `getEntitlement` reads verified transactions, and `subscribe` listens to `Transaction.updates`.
+- [ ] **One auto-renewable subscription group**, "Wize Premium", with two levels:
+  - Monthly: £4.99 (UK tier);
+  - Yearly: £34.99, which saves £24.89 against twelve months.
+  Being in one group means a person can only ever hold one of the two, and upgrades, downgrades and crossgrades work the way Apple's rules say.
+- [ ] Set up the products in **App Store Connect**: localised names and descriptions, a review screenshot, and the subscription group display name. Complete the **Paid Apps agreement**, tax forms and banking first.
+- [ ] **Server-side validation.** Don't trust the device alone.
+  - Send the transaction's signed JWS (or `originalTransactionId`) to the Wize server.
+  - The server verifies it with the **App Store Server API** (`Get Transaction Info`, `Get All Subscription Statuses`), using an in-app purchase key created in App Store Connect and kept only on the server.
+  - The server stores the entitlement (plan, status, expiry), as for Stripe.
+- [ ] **App Store Server Notifications (V2).**
+  - Set the server's URL in App Store Connect, for both sandbox and production.
+  - Handle `SUBSCRIBED`, `DID_RENEW`, `DID_CHANGE_RENEWAL_STATUS`, `DID_FAIL_TO_RENEW` (billing retry and grace period), `EXPIRED`, `REFUND` and `REVOKE`.
+  - Verify each signed payload, and update the stored entitlement.
+- [ ] **Restore via StoreKit.**
+  - `restore()` calls `AppStore.sync()` and then re-reads `Transaction.currentEntitlements`. Apple requires a visible **Restore Purchases** button, which the paywall and Settings › Premium already have.
+  - The same Apple ID restores on any device.
+- [ ] **Manage.** `manage()` opens Apple's subscription management sheet (`showManageSubscriptions(in:)`). Cancelling and refunds are handled by Apple, so the app links to them rather than handling them itself.
+- [ ] **Apple's commission.**
+  - The standard rate is 30%, falling to 15% for subscriptions after a subscriber's first year.
+  - The **App Store Small Business Program** charges **15%** from the start, for developers earning under US$1 million a year. Enrol before launch.
+  - Prices you set include VAT. Apple remits the VAT and pays you the remainder after commission.
+- [ ] **Testing.** Use a StoreKit configuration file in Xcode for local tests, sandbox testers in App Store Connect, and TestFlight. The provider contract tests (`src/platform/entitlement/provider.test.ts`) describe the behaviour the Swift provider must match.
+- [ ] **One person, two stores.** If the web and iOS apps ever both sell Premium, the server must accept both Stripe webhooks and App Store notifications. It treats a person as Premium if either source says so.
+- [ ] **Apple's required subscription disclosures.** On the paywall, show the title, length, price and auto-renewal terms, plus links to the privacy policy and terms of use (EULA). The paywall already shows the price and renewal wording; add the two links. **(check with an adviser)**
 
 ---
+
+## Web (Stripe)
+
+Everything below is the **web** option.
 
 ## 1. Stripe account and business details
 
@@ -16,7 +57,7 @@ This is your checklist for taking real payments on the web with Stripe. Each ste
 
 ## 2. VAT and tax (Stripe Tax)
 
-- [ ] Decide with your accountant whether you are VAT-registered. Digital services sold to UK consumers carry 20% VAT once you pass the registration threshold. Sales to EU consumers have their own rules (the One Stop Shop, from the first sale).
+- [ ] **(check with an adviser)** Decide with your accountant whether you are VAT-registered. Digital services sold to UK consumers carry 20% VAT once you pass the registration threshold. Sales to EU consumers have their own rules (the One Stop Shop, from the first sale).
 - [ ] Turn on **Stripe Tax**: Settings › Tax. Add your UK VAT registration if you have one, and any other registrations.
 - [ ] Set the product tax code to **"Software as a service (SaaS), personal use"** or the closest digital-services code Stripe suggests.
 - [ ] Choose **tax-inclusive prices**. UK consumer prices must show the full price, and the paywall says "including VAT". With inclusive prices, £4.99 stays £4.99 and Stripe works out the VAT inside it.
@@ -27,7 +68,7 @@ This is your checklist for taking real payments on the web with Stripe. Each ste
 - [ ] Create one product, **Wize Premium**, with a short description ("Unlimited lessons, all units, advanced review, up to 3 streak freezes and detailed stats").
 - [ ] Add two recurring prices in GBP, tax-inclusive:
   - **Monthly**: £4.99, billed every month.
-  - **Yearly**: £34.99, billed every year. (12 × £4.99 = £59.88, so the yearly plan is about 42% less. The paywall works this out from the prices in `src/domain/entitlement.ts` and must match what Stripe charges.)
+  - **Yearly**: £34.99, billed every year. (12 × £4.99 = £59.88, so the yearly plan saves £24.89, about 41%. It works out at £2.92 a month, rounded up so it is never understated. The paywall works these out from `PRICES` in `src/domain/entitlement.ts`, which must match what Stripe charges.)
 - [ ] Note the two **price IDs** (`price_…`). The server needs them, not the app.
 - [ ] Decide whether to offer a free trial. The app does not mention one today. If you add one, the paywall copy must say so plainly, including when the first charge happens.
 
@@ -40,7 +81,7 @@ This is your checklist for taking real payments on the web with Stripe. Each ste
 | Flexibility | Limited | Full: success URL, consent wording, promotion codes |
 | Still needs a webhook and entitlement storage? | **Yes** | **Yes** |
 
-**Recommendation: Checkout via a small server.** You need the server anyway for the webhook and for Restore, and Checkout lets you collect the cooling-off consent (section 9) and return the buyer to `/#/premium?checkout=done`. Payment Links are fine for a first test.
+**Recommendation: Checkout via a small server.** You need the server anyway for the webhook and for Restore, and Checkout lets you collect the cooling-off consent (section 10) and return the buyer to `/#/premium?checkout=done`. Payment Links are fine for a first test.
 
 ## 5. The small backend you need
 
@@ -104,32 +145,52 @@ Environment variables, **names only**. Set the values in your hosting dashboards
 | Server (secret) | `EMAIL_API_KEY` | the email provider's key |
 | Server | `APP_URL` | your site's URL, for return links |
 
-The GitHub Pages deploy workflow needs the three `VITE_…` values as repository **variables**, passed to `npm run build`.
+**The deploy workflow doesn't pass these yet.** `.github/workflows/deploy.yml` runs a plain `npm run build`, so a developer must add the three values as repository **variables** (Settings › Secrets and variables › Actions › Variables) and add an `env:` block to that build step:
+
+```yaml
+      - run: npm run build
+        env:
+          VITE_PAYMENTS_PROVIDER: ${{ vars.VITE_PAYMENTS_PROVIDER }}
+          VITE_STRIPE_PUBLISHABLE_KEY: ${{ vars.VITE_STRIPE_PUBLISHABLE_KEY }}
+          VITE_PAYMENTS_API_URL: ${{ vars.VITE_PAYMENTS_API_URL }}
+```
+
+The `npm run e2e` step builds again, so give it the same `env:` block, or keep e2e on the mock on purpose. `vite build` stops with an error if `VITE_PAYMENTS_PROVIDER` is anything other than `mock` or `stripe`, or is `stripe` without the other two values.
 
 ## 10. Privacy policy, terms, refunds and cancellation
 
+All of this section is **(check with an adviser)**. UK consumer law on subscriptions is changing, so confirm what applies on the day you launch.
+
 - [ ] **Privacy policy.** Today Wize says "no server, no account and no analytics". With payments, that changes for buyers. Update the policy and the Settings › Privacy text to say:
-  - what you keep: email, licence key, plan and Stripe IDs;
+  - what you keep: email, licence key, plan and Stripe or Apple IDs;
   - why: to provide Premium and restore it;
-  - who processes it: Stripe, your host and your email provider;
+  - who processes it: Stripe or Apple, your host and your email provider;
   - how long you keep it;
   - how to ask for it to be deleted.
   Journals and reflections still never leave the device: say so.
-- [ ] **Terms of sale**: the price, renewal, how to cancel, what happens when Premium ends (nothing is deleted; free limits return) and how to contact you. Link them from the paywall.
-- [ ] **UK consumer rules (Consumer Contracts Regulations 2013).** Buyers of digital content have a **14-day right to cancel**. They lose it once the service starts, but only if they **expressly agree** to it starting straight away and **acknowledge** that they lose the right. Collect this in Checkout (consent collection or a custom checkbox) with wording such as:
+- [ ] **Terms of sale**: the price, renewal, how to cancel, what happens when Premium ends (nothing is deleted; free limits return) and how to contact you. Publish them at a stable URL. Stripe's consent checkbox (below) needs it, and so does the paywall.
+- [ ] **14-day right to cancel (Consumer Contracts Regulations 2013).** Decide whether Premium is **digital content** or a **service**. Ongoing access to features and stats arguably makes it a service. **(check with an adviser)**
+  - **If it is digital content:** the right to cancel ends once supply starts, but only if the buyer **expressly agreed** to immediate supply **and acknowledged** they lose the right.
+  - **If it is a service:** the buyer keeps the 14-day right even after asking it to start straight away. If they cancel within 14 days, you refund the price minus a **proportionate amount** for the days already provided. They must have asked expressly for the service to start in the cancellation period.
+- [ ] **Collecting that consent in Stripe Checkout.**
+  - Set `consent_collection.terms_of_service = 'required'`. This needs your **terms of service URL** set in the Stripe Dashboard (Settings › Public details), or Checkout refuses it.
+  - Put the waiver or acknowledgement next to the checkbox with `custom_text.terms_of_service_acceptance.message`, for example:
 
-  > "I want Premium to start now. I understand that I lose my 14-day right to cancel once it starts."
+    > "I agree to the [terms](…). I want Premium to start now, and I understand that I lose my 14-day right to cancel once it starts (or, if it is a service, that I'll pay for the days used if I cancel within 14 days)."
 
-  Keep a record of the consent (Checkout stores it on the session). Many apps still refund on request within 14 days. Decide your policy and write it into the terms.
-- [ ] **Cancellation** must be as easy as signing up: the portal does this. Premium continues to the end of the paid period. The paywall already says this.
-- [ ] **Renewal reminders**: for yearly plans, send a reminder before renewal. Stripe can send these as upcoming-invoice emails.
+  - Stripe records the acceptance on the Checkout Session (`consent.terms_of_service`). Keep it with the buyer's record.
+- [ ] **Digital Markets, Competition and Consumers Act 2024 (DMCC), subscription contracts (Part 4, Chapter 2).** This adds new duties for subscriptions. **Check when these rules come into force:** the government said not before spring 2026, and the secondary legislation sets the date. When they apply, expect:
+  - **Clear pre-contract information**: the price, how often it renews, and how to end it, given up front and again in a confirmation.
+  - **Reminder notices** before each renewal: for monthly plans, at least every six months; for yearly plans, before each renewal. Check the exact timing.
+  - **A renewal cooling-off period**: a new 14-day cooling-off window when a contract of 12 months or more renews (the yearly plan), as well as at the start.
+  - **Easy exit**: ending the subscription must be possible in a single, straightforward step, online, with no obstacles. Stripe's customer portal and Apple's subscription sheet can meet this; check the flow.
+  - **Refunds** in a cooling-off period, less a proportionate amount for use where the rules allow.
+- [ ] **Cancellation** must be as easy as signing up. The portal does this. Premium continues to the end of the paid period, and the paywall already says so.
+- [ ] **Refund policy.** Decide it (for example, a refund on request within 14 days) and write it into the terms.
 
 ## 11. The iOS app
 
-When Wize becomes an iOS app, **Apple's in-app purchase rules apply**. Digital subscriptions bought inside the app must use App Store in-app purchase (StoreKit), with Apple's commission. You may not link to the web checkout from inside the app, except where Apple's current rules for your region allow it. Plan for:
-
-- a third provider (`source: 'app-store'`, already in the `Entitlement` model) behind the same `EntitlementProvider` interface;
-- the server accepting App Store Server Notifications as well as Stripe webhooks, so one person's Premium works on both.
+See **For the iOS app** at the top. Apple's in-app purchase rules apply to the iOS app whatever the web does.
 
 ## 12. Switching `services.ts` from the mock to Stripe (developer)
 

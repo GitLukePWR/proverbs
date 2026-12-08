@@ -11,8 +11,8 @@ import { createReviewStore } from '../storage/reviewStore';
 import { createScenarioProgressStore } from '../storage/scenarioProgressStore';
 import { choosePaymentsProvider } from '../platform/entitlement/choose';
 import { createMockEntitlementProvider, type DemoControls } from '../platform/entitlement/mockProvider';
-import type { EntitlementProvider } from '../platform/entitlement/provider';
-import { createStripeEntitlementProvider } from '../platform/entitlement/stripeProvider';
+import { type EntitlementProvider, PaymentsNotConfiguredError } from '../platform/entitlement/provider';
+import { createLazyEntitlementProvider } from '../platform/entitlement/lazy';
 
 /**
  * Composition root: the only place that knows persistence is localStorage.
@@ -35,7 +35,13 @@ const paymentsChoice = choosePaymentsProvider({
   VITE_PAYMENTS_API_URL: import.meta.env.VITE_PAYMENTS_API_URL as string | undefined,
 });
 const mockEntitlement = paymentsChoice.kind === 'mock' ? createMockEntitlementProvider(entitlementStore) : null;
-const entitlement: EntitlementProvider = mockEntitlement ?? createStripeEntitlementProvider(paymentsChoice.kind === 'stripe' ? paymentsChoice.config : undefined);
+// Stripe's code is fetched only by a build that chooses it. Vite replaces
+// `import.meta.env.VITE_PAYMENTS_PROVIDER` at build time, so a build without
+// it (the mock) drops the Stripe import, and its file, altogether.
+const loadStripe = import.meta.env.VITE_PAYMENTS_PROVIDER
+  ? () => import('../platform/entitlement/stripeProvider').then((m) => m.createStripeEntitlementProvider(paymentsChoice.kind === 'stripe' ? paymentsChoice.config : undefined))
+  : () => Promise.reject(new PaymentsNotConfiguredError('this build has no Stripe provider'));
+const entitlement: EntitlementProvider = mockEntitlement ?? createLazyEntitlementProvider('stripe', loadStripe);
 
 export const services = {
   storageIsPersistent: kv.persistent,

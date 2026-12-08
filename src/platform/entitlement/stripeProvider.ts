@@ -1,4 +1,5 @@
 import { type Entitlement, FREE_ENTITLEMENT } from '../../domain/entitlement';
+import { isStripeConfigComplete, type StripeConfig } from './choose';
 import { type EntitlementProvider, PaymentsNotConfiguredError } from './provider';
 
 /**
@@ -31,18 +32,10 @@ import { type EntitlementProvider, PaymentsNotConfiguredError } from './provider
  *
  * Only the publishable key ever reaches the browser. The secret key and the
  * webhook signing secret live on the server.
+ *
+ * Loaded only when a build chooses Stripe (`createLazyEntitlementProvider`
+ * in `app/services.ts`), so the mock build never ships this code.
  */
-export interface StripeConfig {
-  /** Stripe publishable key (`pk_test_…` or `pk_live_…`). Public by design, but still set by environment variable, never committed. */
-  publishableKey: string;
-  /** Base URL of the small Wize payments server (Checkout, webhook, entitlement, portal). */
-  apiUrl: string;
-}
-
-export function isStripeConfigComplete(config: Partial<StripeConfig> | undefined): config is StripeConfig {
-  return !!config && typeof config.publishableKey === 'string' && /^pk_(test|live)_\w+/.test(config.publishableKey) && typeof config.apiUrl === 'string' && /^https:\/\//.test(config.apiUrl);
-}
-
 export function createStripeEntitlementProvider(config: Partial<StripeConfig> | undefined): EntitlementProvider {
   if (!isStripeConfigComplete(config)) throw new PaymentsNotConfiguredError('a Stripe publishable key and the payments server URL are required');
   // The last entitlement the server confirmed, cached on the device. Not built yet: free until it is.

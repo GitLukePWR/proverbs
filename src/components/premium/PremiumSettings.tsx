@@ -1,5 +1,5 @@
 import { ChevronRight, CircleCheck, RotateCcw, Settings2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { services } from '../../app/services';
 import { DOWNGRADE_NOTE, PLAN_LABELS } from '../../domain/entitlement';
@@ -13,9 +13,9 @@ export const PREMIUM_ENDED_MESSAGE = 'Premium has ended on this device. Everythi
 
 /**
  * Settings › Premium: the current plan, Restore purchases, and Manage
- * subscription. With the demo provider, Manage explains there is nothing
- * to manage and offers to end the demo, which shows the free plan again
- * without deleting anything.
+ * subscription (the provider's own page). The demo has no subscription to
+ * manage, so instead of Manage it offers to end the demo, which shows the
+ * free plan again without deleting anything.
  */
 export function PremiumSettings() {
   const { premium, entitlement, demo } = usePremium();
@@ -23,6 +23,7 @@ export function PremiumSettings() {
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const statusRef = useRef<HTMLDivElement>(null);
 
   const restore = async () => {
     setBusy('restore');
@@ -58,6 +59,8 @@ export function PremiumSettings() {
       setConfirmEnd(false);
       setMessage(null);
       toast(PREMIUM_ENDED_MESSAGE);
+      // The confirm buttons are gone: keep focus on the plan, which now reads "Free plan".
+      statusRef.current?.focus();
     } catch {
       toast('Couldn’t change that — browser storage is unavailable');
     }
@@ -65,7 +68,7 @@ export function PremiumSettings() {
 
   return (
     <div className="space-y-4" data-premium-settings={premium ? 'premium' : 'free'}>
-      <div className="flex items-start gap-3 rounded-xl bg-sage-wash/60 px-4 py-3">
+      <div ref={statusRef} tabIndex={-1} data-premium-status className="flex items-start gap-3 rounded-xl bg-sage-wash/60 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-forest">
         {premium ? <CircleCheck size={18} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden /> : null}
         <p className="text-ink">
           {premium ? (
@@ -90,13 +93,13 @@ export function PremiumSettings() {
             See Premium <ChevronRight size={15} aria-hidden />
           </Link>
         )}
-        {premium && (
+        {premium && !demo && (
           <button type="button" className="btn-quiet gap-1.5" onClick={manage} disabled={busy !== null}>
             <Settings2 size={15} aria-hidden /> {busy === 'manage' ? 'Opening…' : 'Manage subscription'}
           </button>
         )}
         <button type="button" className="btn-quiet gap-1.5" onClick={restore} disabled={busy !== null}>
-          <RotateCcw size={15} aria-hidden /> {busy === 'restore' ? 'Checking…' : 'Restore purchases'}
+          <RotateCcw size={15} aria-hidden /> {busy === 'restore' ? 'Restoring…' : 'Restore purchases'}
         </button>
       </div>
 
