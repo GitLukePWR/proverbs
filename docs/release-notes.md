@@ -1,5 +1,13 @@
 # Wize release notes
 
+## 20 new proverbs to study
+
+- Wize now has 83 guided studies, up from 63. The new ones are well-loved sayings from right across the Book of Proverbs, such as "Hope deferred makes the heart sick", "There is a friend who sticks closer than a brother", "Wine is a mocker", "Let another man praise you, and not your own mouth" and "Charm is deceitful, and beauty is vain".
+- They come from every part of the book: the opening chapters, the proverbs of Solomon, the words of the wise, the sayings copied by King Hezekiah's men, the words of Agur, King Lemuel's mother's advice and the closing poem.
+- Each one has the same care as the others: what it means, something to try today, three questions to reflect on and, where it helps, background on where it comes from.
+- Most also have a short note on where the proverb needs judgement, for sayings that are easily misread. For example, "love covers all wrongs" is never a reason to keep quiet about abuse, and feeling anxious is not proof that you have done something wrong.
+- You can find the new studies in Explore straight away. From 14 December they also join the daily rotation, without changing any proverb you have already been shown.
+
 ## Review and mastery
 
 - **Review what you've learned.** Proverbs you've practised now come back for a quick review just as they start to fade: one short question each, in the same style as the daily lesson. Get one right and it comes back later, further apart; if it slips, it comes back tomorrow for another look.
