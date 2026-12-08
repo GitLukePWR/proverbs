@@ -1,6 +1,6 @@
 import { Bell, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
 import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
@@ -87,6 +87,11 @@ export function SettingsScreen() {
           <p className="text-xs">
             The ring at the top of the page fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
             practice earn a streak freeze, which covers a missed day for you automatically.
+          </p>
+          <p className="text-sm">
+            <Link to="/progress" className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
+              See your progress and achievements
+            </Link>
           </p>
         </Section>
 

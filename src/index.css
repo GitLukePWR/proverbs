@@ -21,6 +21,14 @@
   --color-panel: #23382c;
   --color-panel-ink: #f6f2e9;
   --color-panel-accent: #a9b894;
+  /*
+   * Charts (Progress). One hue, two steps, validated with the dataviz
+   * checker against paper in each theme: strong is the data colour, soft the
+   * lighter step of the same ramp, track the empty part of a bar.
+   */
+  --color-chart-strong: #536747;
+  --color-chart-soft: #8fa07c;
+  --color-chart-track: #e6eadb;
 
   /*
    * Motion tokens (vision.md §6.1). Easings are Tailwind theme values, so
@@ -67,6 +75,9 @@
     --color-panel: #1f3127;
     --color-panel-ink: #ece8dc;
     --color-panel-accent: #a9c093;
+    --color-chart-strong: #adc298;
+    --color-chart-soft: #6f8460;
+    --color-chart-track: #2a342d;
     color-scheme: dark;
   }
 }
@@ -87,6 +98,9 @@
   --color-panel: #1f3127;
   --color-panel-ink: #ece8dc;
   --color-panel-accent: #a9c093;
+  --color-chart-strong: #adc298;
+  --color-chart-soft: #6f8460;
+  --color-chart-track: #2a342d;
   color-scheme: dark;
 }
 
@@ -302,5 +316,25 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Progress charts. A day a streak freeze covered is hatched, so it reads
+ * apart from a practised day without relying on colour.
+ */
+.cell-covered {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-chart-soft) 0 2px,
+    transparent 2px 5px
+  );
+  box-shadow: inset 0 0 0 1px var(--color-chart-soft);
+}
+@media (forced-colors: active) {
+  .chart-mark {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    fill: CanvasText;
   }
 }

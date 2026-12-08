@@ -32,3 +32,27 @@ export function buildLesson(request: LessonRequest): Lesson {
 export function buildReview(request: ReviewRequest): Lesson {
   return buildReviewFrom(lessonLibrary(), request);
 }
+
+const sizes = new Map<string, number | null>();
+
+/**
+ * How many items the lesson with this id holds (`lesson:<proverb>:<difficulty>:<seed>`),
+ * or null when the id can't be read or names a proverb no longer in the
+ * library. Used to tell a finished lesson from one under way.
+ */
+export function lessonSizeFromId(lessonId: string): number | null {
+  const known = sizes.get(lessonId);
+  if (known !== undefined) return known;
+  const [prefix, proverbId, difficulty, ...seed] = lessonId.split(':');
+  let size: number | null = null;
+  const level = Number(difficulty);
+  if (prefix === 'lesson' && proverbId && seed.length && (level === 1 || level === 2 || level === 3)) {
+    try {
+      size = buildLesson({ proverbId, difficulty: level, seed: seed.join(':') }).items.length;
+    } catch {
+      size = null;
+    }
+  }
+  sizes.set(lessonId, size);
+  return size;
+}

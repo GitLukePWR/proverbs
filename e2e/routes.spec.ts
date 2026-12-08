@@ -23,6 +23,8 @@ const ROUTES: { name: string; path: string }[] = [
   { name: 'wisdom', path: '#/wisdom/sc-unfair-criticism' },
   { name: 'journey', path: '#/journey/jr-words' },
   { name: 'review', path: '#/review' },
+  { name: 'progress', path: '#/progress' },
+  { name: 'progress: achievements', path: '#/progress?tab=achievements' },
   { name: 'settings', path: '#/settings' },
   { name: 'not found', path: '#/no-such-page' },
 ];

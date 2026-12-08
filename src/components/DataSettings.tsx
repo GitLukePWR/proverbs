@@ -108,6 +108,8 @@ export function DataSettings() {
     if (learningCleared) {
       try {
         services.habit.clear();
+        // Milestones go with the XP and streak they came from; the next look starts quietly again.
+        services.achievements.reset();
       } catch {
         // XP and streak history stay; they never block the rest.
       }
