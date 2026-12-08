@@ -1,5 +1,15 @@
 # Wize release notes
 
+## Learn: a path through every proverb
+
+- **A new Learn tab.** Next to Today, Learn lays out every proverb in Wize as a path, unit by unit. Each unit is a journey or a theme, and each step on it is a short lesson on one proverb, in the same style as today's lesson.
+- **See how well you know each one.** Every lesson on the path shows its level (New, Learning, Familiar, Growing, Strong or Mastered), and each unit shows how many of its lessons you've practised.
+- **Always know what's next.** An "Up next" card at the top, and a highlighted step on the path, show the lesson to do next. Learn opens on the unit you're working through, and when you finish a lesson you come straight back to it on the path.
+- **Pick up where you left off.** Lessons save as you answer, so closing or reloading carries on from the next question. You can practise any lesson again for a fresh set of questions.
+- **Seven new journeys.** There are now 12: Friends worth keeping, Nothing to hide, Deciding well, Leaning on God, Speaking up, Guarding your heart and Making peace join the original five. You'll find them in Learn and in Explore.
+- **What's free.** The first unit, the unit that holds today's proverb and today's proverb itself are always open. The other units are shown so you can see what's in them, marked "Included with Wize Premium", which is coming soon.
+- Explore still has everything to browse, with a link to Learn. Your journal, saved proverbs and progress are untouched.
+
 ## 20 new proverbs to study
 
 - Wize now has 83 guided studies, up from 63. The new ones are well-loved sayings from right across the Book of Proverbs, such as "Hope deferred makes the heart sick", "There is a friend who sticks closer than a brother", "Wine is a mocker", "Let another man praise you, and not your own mouth" and "Charm is deceitful, and beauty is vain".

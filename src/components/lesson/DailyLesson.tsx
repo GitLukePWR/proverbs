@@ -1,15 +1,12 @@
 import { ArrowRight, CircleCheck, GraduationCap, Play } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { services } from '../../app/services';
-import { getScenario } from '../../content/scenarioLibrary';
-import { toDateKey } from '../../domain/dates';
-import { attemptInput, type ExerciseAnswer, type ExerciseItem, type GradeResult, type Lesson } from '../../domain/exercises';
-import { lessonAttemptId, lessonMinutes, lessonPhases, lessonProgress, lessonSummary, PHASE_LABELS } from '../../domain/lessonRun';
-import { isOptionId, recordSelection, recordViewed } from '../../domain/scenarios';
+import type { ExerciseAnswer, ExerciseItem, GradeResult, Lesson } from '../../domain/exercises';
+import { lessonMinutes, lessonPhases, lessonProgress, lessonSummary, PHASE_LABELS } from '../../domain/lessonRun';
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { useToast } from '../Toast';
 import { LessonPlayer } from './LessonPlayer';
+import { recordLessonAnswer } from './recordAnswer';
 
 interface Props {
   lesson: Lesson;
@@ -44,32 +41,8 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
   const progress = lessonProgress(lesson, record.attempts);
 
   const save = (item: ExerciseItem, answer: ExerciseAnswer, result: GradeResult) => {
-    const now = new Date();
-    try {
-      services.learning.record({ ...attemptInput(item, result, lesson.id), id: lessonAttemptId(lesson.id, item.id) }, now);
-    } catch {
+    if (!recordLessonAnswer(lesson.id, item, answer, result)) {
       toast('Couldn’t save this answer — browser storage is unavailable. The lesson carries on.');
-    }
-    if (item.type === 'apply' && typeof answer === 'string') {
-      const scenario = getScenario(item.scenarioId);
-      const existing = services.scenarioProgress.repository.getSnapshot()[item.scenarioId];
-      // A first choice is saved as Wisdom in Action progress. An earlier choice
-      // is never replaced: the lesson's answer only joins the responses seen.
-      const next =
-        scenario && isOptionId(scenario, answer)
-          ? !existing
-            ? recordSelection(undefined, scenario, answer, now, toDateKey(now))
-            : existing.viewedOptionIds.includes(answer)
-              ? null
-              : recordViewed(existing, answer, now)
-          : null;
-      if (next) {
-        try {
-          services.scenarioProgress.save(next);
-        } catch {
-          // Already reported above if storage is unavailable; the lesson is unaffected.
-        }
-      }
     }
   };
 
