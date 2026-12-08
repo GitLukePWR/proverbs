@@ -1,5 +1,5 @@
 import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
@@ -113,6 +113,7 @@ export function TodayScreen() {
     }),
   );
   const habit = useHabit();
+  const [exploredOnOpen, setExploredOnOpen] = useState<{ id: string; explored: boolean }>({ id: '', explored: false });
   // Each day's practice, as the streak and Progress count it, for the Done panel's week.
   const dailyXp = useDailyXp();
   // The replay of the learner's answers, memoised; each lesson only adds a cheap check of its own answers.
@@ -134,6 +135,17 @@ export function TodayScreen() {
   useEffect(() => {
     if (isSessionStep(rememberStep)) lastSessionStep.set(rememberDate, rememberStep);
   }, [rememberDate, rememberStep]);
+  // Changing between the guided session and the one-page view is a new way of
+  // reading the day, so it starts at the top with the day's heading, not at
+  // the scroll position of the control that changed it (at the very bottom).
+  const isFullView = searchParams.get('view') === 'full';
+  const shownView = useRef(isFullView);
+  useEffect(() => {
+    if (shownView.current === isFullView) return;
+    shownView.current = isFullView;
+    window.scrollTo({ top: 0 });
+    document.getElementById('day-heading')?.focus({ preventScroll: true });
+  }, [isFullView]);
   useEffect(() => {
     if (!welcomeBack) return;
     try {
@@ -187,6 +199,10 @@ export function TodayScreen() {
   const step: SessionStep = isSessionStep(stepParam) ? stepParam : returnStep(lastSessionStep.get(date), progress);
   const setView = (patch: ViewPatch) => setSearchParams((prev) => patchView(prev, patch), { replace: true, preventScrollReset: true });
   const pinStep = (s: SessionStep) => setView({ step: s });
+  // Changing between the guided session and the one-page view is a new way of
+  // reading the day, so it starts at the top with the day's heading, not at
+  // the scroll position of the control (which sits at the very bottom).
+  const switchView = (full: boolean) => setView(full ? { full: true } : { full: false, resume: true });
 
   const scenarioActivity = scenarioProverb && (
     <WisdomInAction
@@ -195,6 +211,7 @@ export function TodayScreen() {
       proverb={scenarioProverb}
       context={matchesProverb ? 'today' : 'today-other'}
       isToday={isToday}
+      foldWhenExplored={!fullPage}
       onRevisitProverb={() => {
         if (!matchesProverb) navigate(`/proverb/${scenario.proverbId}`);
         else if (fullPage) scrollToElement(`proverb-${proverb.id}`, { focus: true });
@@ -223,12 +240,26 @@ export function TodayScreen() {
   // In the guided session the lesson asks today's scenario itself, so the full
   // Wisdom in Action card (compare, Scripture, reflect) waits until it is done.
   const lessonAsksScenario = lesson.items.some((i) => i.type === 'apply' && i.scenarioId === scenario.id);
-  const practiseExtras = (lessonDone || !lessonAsksScenario ? scenarioActivity : null) || reviewCard ? (
-    <>
-      {(lessonDone || !lessonAsksScenario) && scenarioActivity}
-      {reviewCard}
-    </>
-  ) : null;
+  // What is still to do comes first: a review waiting goes above a scenario
+  // already explored (which folds to one line), and below one still to try.
+  const scenarioShown = lessonDone || !lessonAsksScenario ? scenarioActivity : null;
+  // Decided when the scenario first shows, so choosing an option never swaps the cards under you.
+  const scenarioExplored = exploredOnOpen.id === scenario.id ? exploredOnOpen.explored : !!scenarioProgress[scenario.id];
+  if (exploredOnOpen.id !== scenario.id) setExploredOnOpen({ id: scenario.id, explored: !!scenarioProgress[scenario.id] });
+  const practiseExtras =
+    scenarioShown || reviewCard ? (
+      scenarioExplored ? (
+        <>
+          {reviewCard}
+          {scenarioShown}
+        </>
+      ) : (
+        <>
+          {scenarioShown}
+          {reviewCard}
+        </>
+      )
+    ) : null;
 
   const closeWelcome = () => {
     setWelcomeOpen(false);
@@ -275,10 +306,33 @@ export function TodayScreen() {
 
   const intro = (
     <div className="mb-6 md:mb-8">
-      {/* The day and its arrows share one row, so the proverb starts higher on a phone. */}
+      {/*
+        The day and its arrows share one row, so the proverb starts higher on a
+        phone. The row never changes shape between days: the arrows are always
+        the same two buttons (the next one dimmed on today), and the way back
+        to today sits in the label line, so nothing moves when it appears.
+      */}
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
-          <p className="eyebrow">{isToday ? 'Today' : 'Looking back'}</p>
+          <p className="eyebrow flex items-center gap-2">
+            {isToday ? (
+              'Today'
+            ) : (
+              <>
+                Looking back
+                <span aria-hidden className="text-faint">
+                  ·
+                </span>
+                {/* A 44px target in a label-height line: the padding reaches out without growing the row. */}
+                <Link
+                  to={`/${keepView}`}
+                  className="-my-3.5 inline-flex min-h-11 items-center rounded-md px-1 -mx-1 normal-case tracking-normal text-caption font-semibold text-forest underline underline-offset-2 hover:no-underline"
+                >
+                  Back to today
+                </Link>
+              </>
+            )}
+          </p>
           <h1
             id="day-heading"
             tabIndex={-1}
@@ -291,11 +345,6 @@ export function TodayScreen() {
           <Link to={`/day/${previous}${keepView}`} className="icon-btn" aria-label={`Previous day, ${formatLongDate(previous)}`}>
             <ChevronLeft size={20} aria-hidden />
           </Link>
-          {!isToday && (
-            <Link to={`/${keepView}`} className="btn-quiet">
-              Today
-            </Link>
-          )}
           {isToday ? (
             <span className="icon-btn opacity-30" aria-hidden>
               <ChevronRight size={20} />
@@ -325,7 +374,7 @@ export function TodayScreen() {
             doneLabel={isToday ? 'written today' : 'written'}
             hideCheck={reflected}
           />
-          <button type="button" onClick={() => setView({ full: false, resume: true })} className="btn-quiet">
+          <button type="button" onClick={() => switchView(false)} className="btn-quiet">
             <ListChecks size={16} aria-hidden /> Guided session
           </button>
         </nav>
@@ -421,7 +470,7 @@ export function TodayScreen() {
         stepPinned={isSessionStep(stepParam)}
         onPinStep={pinStep}
         onStepChange={changeStep}
-        onShowFull={() => setView({ full: true })}
+        onShowFull={() => switchView(true)}
         intention={checkIn}
         journey={step === 'done' && reflected ? journeyNudge(JOURNEYS, entries, proverb.id, prefs.focusTopics) : null}
         tomorrow={isToday && step === 'done' && reflected ? tomorrowPreviewFor(today, prefs.focusTopics, entries, prefs.translationId) : null}
@@ -474,7 +523,7 @@ function Shortcut({ target, icon, label, done, doneLabel, hideCheck = false }: {
       type="button"
       onClick={() => scrollToElement(target)}
       aria-label={done ? `${label}, ${doneLabel}` : `Jump to ${label}`}
-      className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:flex-none sm:px-4"
+      className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-paper px-3.5 text-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:px-4"
     >
       {icon}
       <span className="min-w-0 leading-tight">{label}</span>

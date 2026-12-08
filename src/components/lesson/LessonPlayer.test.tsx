@@ -158,6 +158,17 @@ describe('LessonPlayer', () => {
     expect(document.querySelector('.animate-glow-out')).toBeNull();
   });
 
+  it('keeps a way out on the finish screen, and the next step in the page flow', async () => {
+    const all = lesson.items.map((item) =>
+      attemptFor(item, { correct: item.type === 'apply' ? null : true, correctAnswer: null, explanation: '' }, { id: lessonAttemptId(lesson.id, item.id), answeredAt: `${DATE}T09:00:00.000Z`, dateKey: DATE, lessonId: lesson.id }),
+    );
+    const { user, onClose } = setup({ attempts: all });
+    // Nothing pinned over the takeaway: the next step is not in a sticky footer.
+    expect(screen.getByRole('button', { name: /Next: Reflect/ }).closest('.sticky')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /^Close:/ }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('shows the "which proverb says this?" variant with references', async () => {
     const hard = buildLesson({ ...dailyLessonRequest(DATE, 'prov-15-1'), difficulty: 3 });
     const index = hard.items.findIndex((i) => i.type === 'meaning' && i.direction === 'gist-to-verse');

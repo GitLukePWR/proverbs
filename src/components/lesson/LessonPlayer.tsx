@@ -192,6 +192,12 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
   if (!item) {
     return (
       <section ref={rootRef} aria-label={labels.region} className="space-y-5">
+        {/* The same close control, in the same place, as during the lesson: the finish is never a one-way door. */}
+        <div className="flex items-center">
+          <button type="button" className="icon-btn -ml-2.5 text-muted hover:text-forest" onClick={onClose} aria-label={`Close: ${labels.region}`}>
+            <X size={20} aria-hidden />
+          </button>
+        </div>
         <LessonComplete
           ref={completeRef}
           title={labels.completeTitle}

@@ -106,7 +106,7 @@ export function AppShell() {
   }, [location.key]);
 
   // Its height, for what is pinned under it (`--header-h`). Full pages leave it out.
-  useEffect(() => (headerRef.current ? trackHeaderHeight(headerRef.current) : undefined), [fullPage]);
+  useEffect(() => (headerRef.current ? trackHeaderHeight(headerRef.current) : undefined), [fullPage, focused]);
 
   // Never hidden while a slow screen loads under it: its progress bar is there.
   const headerHidden = scrolledAway && slowTarget === null;
@@ -151,49 +151,58 @@ export function AppShell() {
         status bar stays in the page colour, so content never shows under it.
       */}
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-cream" />
-      <header
-        ref={headerRef}
-        data-app-header
-        data-hidden={headerHidden}
-        className="app-header relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]"
-      >
-        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">
-          <Wordmark />
+      {/*
+        The header's rule: it is there wherever you browse (it carries the
+        brand, the profile ring and, from md up, the only navigation). During
+        focused practice (a lesson or a review under way) it steps aside with
+        the tab bar, so the exercise has the whole screen; the activity's own
+        close control leads back out.
+      */}
+      {!focused && (
+        <header
+          ref={headerRef}
+          data-app-header
+          data-hidden={headerHidden}
+          className="app-header relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]"
+        >
+          <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">
+            <Wordmark />
 
-          <nav aria-label="Primary" className="hidden md:block">
-            <ul className="flex items-center gap-1">
-              {NAV.map(({ to, label, end }) => (
-                <li key={to}>
-                  <NavLink
-                    to={to}
-                    end={end}
-                    onClick={onTabClick(to)}
-                    className={({ isActive }) =>
-                      `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                        isActive || (to === '/' && isTodayPath(pathname))
-                          ? 'bg-sage-wash text-forest'
-                          : 'text-muted hover:text-forest'
-                      }`
-                    }
-                  >
-                    {label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+            <nav aria-label="Primary" className="hidden md:block">
+              <ul className="flex items-center gap-1">
+                {NAV.map(({ to, label, end }) => (
+                  <li key={to}>
+                    <NavLink
+                      to={to}
+                      end={end}
+                      onClick={onTabClick(to)}
+                      className={({ isActive }) =>
+                        `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                          isActive || (to === '/' && isTodayPath(pathname))
+                            ? 'bg-sage-wash text-forest'
+                            : 'text-muted hover:text-forest'
+                        }`
+                      }
+                    >
+                      {label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-          <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <ProfileButton />
+            <div className="ml-auto flex items-center gap-1 md:ml-0">
+              <ProfileButton />
+            </div>
           </div>
-        </div>
-        <NavigationProgress visible={slowTarget !== null} />
-      </header>
+          <NavigationProgress visible={slowTarget !== null} />
+        </header>
+      )}
 
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
-      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 pt-6 md:px-8 md:pb-20 md:pt-10 ${focused ? 'pb-12' : 'pb-32'}`}>
+      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
         {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
       </main>
 

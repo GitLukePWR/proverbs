@@ -75,8 +75,12 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
 
       {children && <div className="mt-7 text-left">{children}</div>}
 
-      {/* On a phone the next step stays in reach above the tab bar while the finish is read. */}
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-6 mt-7 flex justify-center bg-gradient-to-t from-paper from-70% to-transparent px-6 pb-1 pt-4 md:static md:mx-0 md:bg-none md:p-0">
+      {/*
+        The next step comes after what to take into the day, in the page's own
+        flow: nothing floats over the takeaway, and the finish reads top to
+        bottom like the rest of the lesson.
+      */}
+      <div className="mt-7 flex justify-center">
         <button type="button" className="btn-primary min-h-12 w-full sm:w-auto sm:min-w-48" onClick={onFinish}>
           {finishLabel} <ArrowRight size={16} aria-hidden />
         </button>

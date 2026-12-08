@@ -75,7 +75,10 @@ export function isFullPage(pathname: string): boolean {
  * carries an open lesson or review:
  * - Today or a past day with `?lesson=<date>` (the daily lesson);
  * - Learn with `?lesson=<proverb>&round=<n>`;
- * - Review with `?session=<id>`.
+ * - Review with `?session=<id>`;
+ * - the first-run welcome (`/welcome`) and the level check (`/level`): short
+ *   step-by-step tasks with their own close or Back, so tabs and header there
+ *   would only compete with the step in hand.
  * Screens drop parameters that open nothing, so a stale one is short-lived.
  */
 export function isFocusedPractice(pathname: string, search: string): boolean {
@@ -84,7 +87,7 @@ export function isFocusedPractice(pathname: string, search: string): boolean {
   if (path === '/' || path.startsWith('/day/')) return params.has('lesson') && params.get('step') === 'practise';
   if (path === '/learn') return params.has('lesson') && params.has('round');
   if (path === '/review') return params.has('session');
-  return false;
+  return path === '/welcome' || path === '/level';
 }
 
 const plural =(n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;

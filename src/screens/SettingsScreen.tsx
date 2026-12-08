@@ -51,6 +51,7 @@ export function SettingsScreen() {
     if (hash === '#premium') scrollToElement('premium');
     // Back from the level check lands on the level.
     if (hash === '#level') scrollToElement('level');
+    if (hash === '#appearance') scrollToElement('appearance');
   }, [hash]);
 
   const updatePrefs = (patch: Parameters<typeof services.preferences.update>[0]) => {
@@ -88,60 +89,13 @@ export function SettingsScreen() {
         </div>
       )}
 
+      {/*
+        Ordered by how often people come here for each thing: how Wize looks
+        and reads first (a quick change, often made on day one), then the
+        daily practice, reminders and level, then plan, data and the rest.
+      */}
       <div className="space-y-5">
-        <Section title="Your daily practice" icon={<Compass size={18} aria-hidden />}>
-          <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
-          <p className="text-xs">
-            Two days in three, your proverb comes from these areas; the third keeps the whole book in view. Changes apply straight away,
-            including to today’s proverb, unless you’ve already reflected on it.
-          </p>
-          <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
-          <DailyGoalPicker id="daily-goal" value={prefs.dailyGoal} onChange={(dailyGoal) => updatePrefs({ dailyGoal })} legend="Daily goal" />
-          <p className="text-xs">
-            The ring around your profile, at the top of the page, fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
-            practice earn a streak freeze, which covers a missed day for you automatically.
-          </p>
-          <p className="text-sm">
-            <Link to="/progress" className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
-              See your progress and achievements
-            </Link>
-          </p>
-        </Section>
-
-        <Section title="Your level" icon={<Gauge size={18} aria-hidden />} id="level">
-          <p>
-            Lessons are on <strong className="font-semibold text-ink">{DIFFICULTY_LABELS[level].label}</strong> now.{' '}
-            {prefs.startingDifficulty !== null
-              ? 'They started from your level check or choice, and adjust as you go.'
-              : prefs.familiarity !== null
-                ? `They started from “${FAMILIARITY_LABELS[prefs.familiarity].label}”, and adjust as you go.`
-                : 'They adjust as you go.'}
-          </p>
-          <ChoiceCards
-            legend="Adjust your level"
-            value={level}
-            columns={3}
-            onChange={(d) => updatePrefs({ startingDifficulty: d, startingDifficultySetAt: new Date().toISOString(), levelCheckpoint: null })}
-            options={DIFFICULTIES.map((d) => ({ value: d, ...DIFFICULTY_LABELS[d] }))}
-          />
-          <p className="text-xs">
-            A run of strong answers moves lessons up a level; a run of tricky ones eases them back. Choosing a level starts again from there. A lesson
-            you’ve already started keeps its level.
-          </p>
-          <Link to="/level" className="btn-quiet">
-            Take the three-question check <ArrowRight size={16} aria-hidden />
-          </Link>
-        </Section>
-
-        <Section title="Premium" icon={<Gem size={18} aria-hidden />} id="premium">
-          <PremiumSettings />
-        </Section>
-
-        <Section title="Reminders" icon={<Bell size={18} aria-hidden />} id="reminders">
-          <ReminderSettings />
-        </Section>
-
-        <Section title="Reading & appearance" icon={<BookOpen size={18} aria-hidden />}>
+        <Section title="Appearance & reading" icon={<BookOpen size={18} aria-hidden />} id="appearance">
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-ink">Appearance</legend>
             <div className="flex flex-wrap gap-2">
@@ -218,6 +172,62 @@ export function SettingsScreen() {
             </span>
           </label>
         </Section>
+
+        <Section title="Your daily practice" icon={<Compass size={18} aria-hidden />}>
+          <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
+          <p className="text-xs">
+            Two days in three, your proverb comes from these areas; the third keeps the whole book in view. Changes apply straight away,
+            including to today’s proverb, unless you’ve already reflected on it.
+          </p>
+          <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
+          <DailyGoalPicker id="daily-goal" value={prefs.dailyGoal} onChange={(dailyGoal) => updatePrefs({ dailyGoal })} legend="Daily goal" />
+          <p className="text-xs">
+            The ring around your profile, at the top of the page, fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
+            practice earn a streak freeze, which covers a missed day for you automatically.
+          </p>
+          <p className="text-sm">
+            <Link to="/progress" className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
+              See your progress and achievements
+            </Link>
+          </p>
+        </Section>
+
+        <Section title="Reminders" icon={<Bell size={18} aria-hidden />} id="reminders">
+          <ReminderSettings />
+        </Section>
+
+        <Section title="Your level" icon={<Gauge size={18} aria-hidden />} id="level">
+          <p>
+            Lessons are on <strong className="font-semibold text-ink">{DIFFICULTY_LABELS[level].label}</strong> now.{' '}
+            {prefs.startingDifficulty !== null
+              ? 'They started from your level check or choice, and adjust as you go.'
+              : prefs.familiarity !== null
+                ? `They started from “${FAMILIARITY_LABELS[prefs.familiarity].label}”, and adjust as you go.`
+                : 'They adjust as you go.'}
+          </p>
+          <ChoiceCards
+            legend="Adjust your level"
+            value={level}
+            columns={3}
+            onChange={(d) => updatePrefs({ startingDifficulty: d, startingDifficultySetAt: new Date().toISOString(), levelCheckpoint: null })}
+            options={DIFFICULTIES.map((d) => ({ value: d, ...DIFFICULTY_LABELS[d] }))}
+          />
+          <p className="text-xs">
+            A run of strong answers moves lessons up a level; a run of tricky ones eases them back. Choosing a level starts again from there. A lesson
+            you’ve already started keeps its level.
+          </p>
+          <Link to="/level" className="btn-quiet">
+            Take the three-question check <ArrowRight size={16} aria-hidden />
+          </Link>
+        </Section>
+
+        <Section title="Premium" icon={<Gem size={18} aria-hidden />} id="premium">
+          <PremiumSettings />
+        </Section>
+
+
+
+
 
         <Section title="Your data" icon={<HardDrive size={18} aria-hidden />}>
           <DataSettings />
