@@ -1887,7 +1887,7 @@ export const STUDIES: ProverbStudy[] = [
     verseStart: 16,
     verseEnd: 19,
     gist: 'God detests a proud look, lies, violence, scheming and setting people against each other.',
-    keyword: { word: 'mischief', distractors: ['violence', 'quarrels', 'revenge'] },
+    keyword: { word: 'mischief', distractors: ['market', 'work', 'shelter'] },
     topics: ['justice', 'integrity', 'speech'],
     meaning:
       'This list uses a Hebrew pattern, "six… seven", to build to a climax. It moves through the body, from eyes and tongue to hands, heart and feet, and then names two kinds of people: the lying witness and the one who stirs up division. The last item may be the point: God especially hates what breaks apart families and communities. The list works best as a mirror rather than a weapon, asking which of these could take root in you.',
@@ -1956,7 +1956,7 @@ export const STUDIES: ProverbStudy[] = [
     chapter: 12,
     verseStart: 22,
     gist: 'Lies are hateful to God, and he treasures people whose lives are honest.',
-    keyword: { word: 'delight', distractors: ['servants', 'witnesses', 'friends'] },
+    keyword: { word: 'delight', distractors: ['servants', 'witnesses', 'students'] },
     topics: ['integrity', 'speech', 'faith'],
     meaning:
       '"Abomination" is one of the strongest words in Proverbs: something God finds deeply offensive. Lies are not a harmless social habit to him. Notice the contrast, though: not those who speak the truth, but "those who do the truth". Honesty is something you live, in promises kept, figures reported straight and a life that matches your words. People like that, the proverb says, bring God joy.',
