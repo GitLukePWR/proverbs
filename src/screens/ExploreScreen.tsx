@@ -57,8 +57,12 @@ export function ExploreScreen() {
         <p className="mt-1 text-ui text-muted">Find a proverb, read a chapter, or practise wisdom in real situations.</p>
       </header>
 
-      {/* Kept in view while scrolling so any section is one tap away. */}
-      <div className="below-header sticky top-[var(--header-h,calc(4rem+env(safe-area-inset-top)))] z-20 -mx-5 bg-cream/95 px-5 py-2 backdrop-blur-sm md:mx-0 md:px-0">
+      {/*
+        Part of the page, not pinned: it scrolls away with the header, as the
+        Progress tabs do, so a long list has the whole screen. The Explore
+        tab (tapped again) brings you back up to it.
+      */}
+      <div className="py-2">
         <SegmentedTabs
           label="Explore sections"
           idPrefix="explore"

@@ -151,3 +151,41 @@ test('Explore and a journey link to Learn, and a journey opens its unit', async 
   await expect(page.getByRole('region', { name: 'Words that build' })).toBeInViewport();
   expect(errors).toEqual([]);
 });
+
+test('Learn opens at the top from the tab, and a lesson closed comes back to where it was started', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/');
+  await settle(page);
+  await page.mouse.wheel(0, 600);
+  const tabs = page.getByRole('navigation', { name: 'Primary' });
+  const scrollY = () => page.evaluate(() => Math.round(window.scrollY));
+
+  // From the tab: the top, with Up next in view, and nothing scrolls by itself after.
+  await tabs.getByRole('link', { name: 'Learn' }).filter({ visible: true }).click();
+  await settle(page);
+  const upNext = page.locator('[data-up-next-start]');
+  await expect(upNext).toBeInViewport();
+  expect(await scrollY()).toBe(0);
+  await page.waitForTimeout(400);
+  expect(await scrollY()).toBe(0);
+
+  // Started from Up next, closed: back at the top, on Up next.
+  await upNext.click();
+  await expect(page).toHaveURL(/lesson=/);
+  await page.getByRole('button', { name: 'Leave the lesson for now' }).click();
+  await expect(page).toHaveURL(/#\/learn$/);
+  await expect(upNext).toBeFocused();
+  expect(await scrollY()).toBe(0);
+
+  // Started from its node further down, closed: the same place, on the node.
+  const node = page.locator('[data-node="prov-18-13"]');
+  await node.scrollIntoViewIfNeeded();
+  await settle(page);
+  const before = await scrollY();
+  expect(before).toBeGreaterThan(0);
+  await node.click();
+  await expect(page).toHaveURL(/lesson=prov-18-13/);
+  await page.getByRole('button', { name: 'Leave the lesson for now' }).click();
+  await expect(node).toBeFocused();
+  expect(await scrollY()).toBe(before);
+});

@@ -358,6 +358,14 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Settings opens on Appearance & reading (reached with `#appearance`).
 - Checked, not changed: the achievement toast lasts about six seconds and follows you across screens by design.
 
+**UX refinement: navigation, keyboard, scrolling, theme** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08).
+- Learn's scroll policy: the tab or a link opens at the top (Up next leads in); Back/Forward restores; closing a lesson returns to what started it (Up next, or its node), scrolling only if it is out of view; `?unit=` and a locked lesson's address go to that unit. Before, every arrival jumped to the current unit.
+- While a text field has focus (the keyboard is up on a phone), the tab bar steps aside (`useTypingFocus`), so it never rides above the keyboard; it returns when the field is left, with no flicker between fields.
+- Explore's section tabs scroll with the page, like Progress's; the header-height tracking that only served them was removed.
+- Theme: a change of theme puts in a new theme-color tag (some browsers read it only once), the body carries the page colour, the status-bar strip is on every layout, and the header, full-page bar and tab bar are solid, so no bar keeps the previous theme or shows text through it.
+- Readability: text fields have a `control` outline at 3:1 or more in both themes (was about 1.3:1); light mode keeps the system's font smoothing (antialiased thinned dark text on Macs), dark mode keeps antialiased. Every text token was measured at AA or better on its surfaces.
+- Not verifiable here: the iOS status-bar tint and real on-screen keyboards (no WebKit or device in this environment).
+
 **UI/UX sprint** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08)
 - Focused practice: an open lesson on Today takes the whole screen at every width (no day heading, steps or proverb), and the phone tab bar slides away during any lesson or review (`isFocusedPractice` in `domain/navigation.ts`). On a 375px phone the question and all four answers now fit without scrolling (before: one answer).
 - Today session: the day heading fits one line on a phone (year left out within the current year, arrows on the same row), steps slide in from the side they come from, and Reflect on a phone keeps the proverb's words above the questions.

@@ -1,6 +1,6 @@
 import { ChevronRight, Lock, Play, Sparkles } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { MasteryIndicator } from '../components/MasteryIndicator';
 import { PathLesson } from '../components/path/PathLesson';
 import { PathMap, collapsedUnitIds, nodeReference, nodeTitle, unitAnchor } from '../components/path/PathMap';
@@ -53,14 +53,13 @@ export function LearnScreen({ premium: override }: Props) {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const navigationType = useNavigationType();
-  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<LessonReturn | null>(null);
+  // Where the open lesson was started from: closing it comes back there.
+  const [openedFromUpNext, setOpenedFromUpNext] = useState(false);
   // The lesson opened in this visit: kept on screen until it is closed.
   const [held, setHeld] = useState<{ proverbId: string; round: number } | null>(null);
   // A unit to bring into view because a locked lesson's address led here.
   const [lockedUnit, setLockedUnit] = useState<string | null>(null);
-  // Arriving (not Back/Forward, which restore the scroll) opens on the current unit.
-  const [arriving] = useState(() => navigationType !== 'POP' || location.key === 'default');
 
   const lessonParam = params.get('lesson');
   const round = parseRound(params.get('round'));
@@ -112,7 +111,7 @@ export function LearnScreen({ premium: override }: Props) {
     );
   }, [lessonParam, lessonOpen, addressVerdict, round, setParams, toast, navigate]);
 
-  const start = (proverbId: string) => {
+  const start = (proverbId: string, fromUpNext = false) => {
     const r = pathRoundToOpen(record.attempts, proverbId);
     const v = verdict(proverbId, r);
     if (v === 'limit') {
@@ -121,6 +120,7 @@ export function LearnScreen({ premium: override }: Props) {
     }
     if (v !== 'ok') return;
     setHeld({ proverbId, round: r });
+    setOpenedFromUpNext(fromUpNext);
     const next = new URLSearchParams(params);
     next.delete('unit');
     next.set('lesson', proverbId);
@@ -129,7 +129,8 @@ export function LearnScreen({ premium: override }: Props) {
   };
 
   const close = () => {
-    if (lessonParam) setReturnTo(lessonParam);
+    if (lessonParam) setReturnTo({ proverbId: lessonParam, fromUpNext: openedFromUpNext });
+    setOpenedFromUpNext(false);
     setHeld(null);
     if ((location.state as { lessonPushed?: boolean } | null)?.lessonPushed) navigate(-1);
     else
@@ -167,23 +168,26 @@ export function LearnScreen({ premium: override }: Props) {
       returnTo={returnTo}
       onReturned={() => setReturnTo(null)}
       requestedUnit={lockedUnit ?? params.get('unit')}
-      arrivalUnit={arriving ? state.currentUnitId : null}
     />
   );
+}
+
+/** The lesson just closed, and whether Up next (rather than its node on the path) started it. */
+interface LessonReturn {
+  proverbId: string;
+  fromUpNext: boolean;
 }
 
 interface OverviewProps {
   state: PathState;
   premium: boolean;
   allowance: PathLessonAllowance;
-  onStart: (proverbId: string) => void;
-  /** The lesson just closed: its node takes focus, so the learner sees its new mastery. */
-  returnTo: string | null;
+  onStart: (proverbId: string, fromUpNext?: boolean) => void;
+  /** The lesson just closed: focus goes back to what started it. */
+  returnTo: LessonReturn | null;
   onReturned: () => void;
   /** A unit asked for (`?unit=`, or a locked lesson's): brought into view whenever it changes. */
   requestedUnit: string | null;
-  /** The unit to open on when arriving; used once. */
-  arrivalUnit: string | null;
 }
 
 interface ScrollRequest {
@@ -192,15 +196,17 @@ interface ScrollRequest {
   focus: boolean;
 }
 
-function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned, requestedUnit, arrivalUnit }: OverviewProps) {
+function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned, requestedUnit }: OverviewProps) {
   const collapsed = useMemo(() => (premium ? new Set<string>() : collapsedUnitIds(state)), [premium, state]);
-  // A scroll request: on arrival (once, and never when coming back from a
-  // lesson, whose node takes focus instead), for a requested unit, or from
-  // the unit index. A folded unit unfolds first.
-  const [request, setRequest] = useState<ScrollRequest | null>(() =>
-    !returnTo && arrivalUnit && arrivalUnit !== state.units[0]?.unit.id ? { unitId: arrivalUnit, smooth: false, focus: false } : null,
-  );
-  const [expanded, setExpanded] = useState(() => !!request && collapsed.has(request.unitId));
+  // Where Learn opens (the scroll policy):
+  // - arriving (the tab, a link): at the top, where Up next leads into the
+  //   next lesson, so the page never jumps on its own;
+  // - Back/Forward: where you were (the router restores it);
+  // - a lesson closed: its node, with focus, to show the mastery just earned;
+  // - a requested unit (`?unit=`, a locked lesson's address, the unit index):
+  //   that unit, unfolded first if folded.
+  const [request, setRequest] = useState<ScrollRequest | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const ask = (next: ScrollRequest) => {
     setRequest(next);
     if (collapsed.has(next.unitId)) setExpanded(true);
@@ -219,13 +225,17 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
     if (request.focus) section?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
   }, [request]);
 
-  // Back from a lesson: focus its node (scrolling it into view if needed).
+  // Back from a lesson: you land where you started it. Closing goes Back, so
+  // the router restores the scroll; focus returns to Up next or to the
+  // lesson's node (showing its new mastery), scrolled only if out of view.
   useEffect(() => {
     if (!returnTo) return;
     const frame = requestAnimationFrame(() => {
-      const node = document.querySelector<HTMLElement>(`[data-node="${returnTo}"]`);
-      node?.focus({ preventScroll: true });
-      node?.scrollIntoView({ block: 'center' });
+      const target = returnTo.fromUpNext
+        ? document.querySelector<HTMLElement>('[data-up-next-start]')
+        : document.querySelector<HTMLElement>(`[data-node="${returnTo.proverbId}"]`);
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'nearest' });
       onReturned();
     });
     return () => cancelAnimationFrame(frame);
@@ -290,7 +300,7 @@ function UpNext({
   premium: boolean;
   locked: number;
   allowance: PathLessonAllowance;
-  onStart: (proverbId: string) => void;
+  onStart: (proverbId: string, fromUpNext?: boolean) => void;
 }) {
   const headingId = useId();
   const next = state.next;
@@ -344,7 +354,7 @@ function UpNext({
               <MasteryIndicator level={node.level} />
               {line && !node.inProgress && <span className="text-xs text-muted">{line}</span>}
             </span>
-            <button type="button" className="btn-primary min-h-12 sm:min-w-44" onClick={() => onStart(node.proverbId)}>
+            <button type="button" data-up-next-start className="btn-primary min-h-12 sm:min-w-44" onClick={() => onStart(node.proverbId, true)}>
               <Play size={15} aria-hidden />
               {node.inProgress ? 'Continue the lesson' : 'Start the lesson'}
               <span className="sr-only"> on {nodeReference(node.proverbId)}</span>

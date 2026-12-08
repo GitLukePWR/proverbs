@@ -33,6 +33,8 @@
   --color-sage-wash: #e6eadb;
   --color-line: #e2dccd;
   --color-line-strong: #cfc7b4;
+  /* The outline of a text field, its only edge: ≥3:1 on paper, cream and sage-wash (WCAG 1.4.11). */
+  --color-control: #8a8474;
   --color-clay: #a4553a;
   /* Deep emphasis panels ("Live It Today", "A wiser way through"). */
   --color-panel: #23382c;
@@ -88,6 +90,8 @@
     --color-sage-wash: #243028;
     --color-line: #2a342d;
     --color-line-strong: #3b473e;
+  --color-control: #66756a;
+    --color-control: #66756a;
     --color-clay: #e08f71;
     --color-panel: #1f3127;
     --color-panel-ink: #ece8dc;
@@ -129,10 +133,28 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply font-sans antialiased;
+    @apply font-sans;
+    /* The body too, not only html: some browsers (Safari) tint their own bars from the body's colour. */
+    background: var(--color-cream);
     min-height: 100dvh;
     /* With very large text on a narrow screen, a long word breaks rather than running off the edge. */
     overflow-wrap: break-word;
+  }
+  /*
+   * Font smoothing by theme. On a Mac, "antialiased" thins text: right for
+   * light text on the dark theme (which otherwise looks bolder than it is),
+   * wrong for dark text on the light one, where it makes small and muted
+   * text look faint. So the light theme keeps the system's own smoothing.
+   */
+  :root[data-theme='dark'] body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
   }
   ::selection {
     background: var(--color-sage-wash);
@@ -219,7 +241,7 @@
     @apply inline-flex h-11 w-11 items-center justify-center rounded-full text-forest transition-[color,background-color,scale] duration-200 ease-calm hover:bg-sage-wash;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-paper px-4 py-3 text-ink placeholder:text-faint transition-colors focus:border-sage-deep focus:outline-none;
+    @apply w-full rounded-xl border border-control bg-paper px-4 py-3 text-ink placeholder:text-faint transition-colors focus:border-sage-deep focus:outline-none;
   }
   .chip {
     @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-sm text-muted transition-[color,background-color,border-color,scale] duration-200 ease-calm hover:border-line-strong hover:text-forest;
@@ -366,21 +388,13 @@
  * The app header slides out of view while you scroll down and back on any
  * scroll up (AppShell, useHideOnScroll). Only where it is sticky: from md
  * up, or on a window tall enough. Transform only, so nothing below it moves.
- * Something pinned just under it (Explore's section tabs, at
- * `top: var(--header-h)`, measured by trackHeaderHeight) moves with it.
  */
-.app-header,
-.below-header {
+.app-header {
   transition: transform var(--motion-base) var(--ease-calm);
 }
 @media (min-width: 48rem), (min-height: 30rem) {
   .app-header[data-hidden='true'] {
     transform: translateY(-100%);
-    transition-timing-function: var(--ease-exit);
-  }
-  .app-header[data-hidden='true'] ~ main .below-header {
-    /* Up by the header's measured height, less the status-bar strip that stays. */
-    transform: translateY(calc(env(safe-area-inset-top) - var(--header-h, calc(4rem + env(safe-area-inset-top)))));
     transition-timing-function: var(--ease-exit);
   }
 }
