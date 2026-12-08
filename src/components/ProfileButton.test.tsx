@@ -10,7 +10,7 @@ import { createEntry } from '../domain/journal';
 import { emptyLearningRecord } from '../domain/learning';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { GoalRing } from './GoalRing';
-import { HabitMenu, habitLabel } from './HabitMenu';
+import { ProfileButton } from './ProfileButton';
 
 const proverb = getProverb('prov-15-1')!;
 const today = () => toDateKey(new Date());
@@ -34,8 +34,8 @@ function setup() {
   const user = userEvent.setup();
   const router = createMemoryRouter(
     [
-      { path: '/', element: <HabitMenu /> },
-      { path: '/settings', element: <p>Settings page</p> },
+      { path: '/', element: <ProfileButton /> },
+      { path: '/profile', element: <p>Profile page</p> },
     ],
     { initialEntries: ['/'] },
   );
@@ -43,15 +43,7 @@ function setup() {
   return { user, router };
 }
 
-const ringButton = () => screen.getByRole('button', { name: /XP/ });
-
-describe('habitLabel', () => {
-  it('reads as plain sentences', () => {
-    expect(habitLabel(0, 20, false, 0)).toBe('Today: 0 of 20 XP.');
-    expect(habitLabel(12, 20, false, 1)).toBe('Today: 12 of 20 XP. 1 day in a row.');
-    expect(habitLabel(25, 20, true, 6)).toBe('Daily goal reached, 25 XP today. 6 days in a row.');
-  });
-});
+const profileButton = () => screen.getByRole('link', { name: /^Profile:/ });
 
 describe('GoalRing', () => {
   it('is hidden from assistive technology unless labelled', () => {
@@ -87,81 +79,56 @@ describe('GoalRing', () => {
     const { container } = render(<GoalRing fraction={1} met />);
     expect(container.querySelectorAll('svg')).toHaveLength(2);
   });
+
+  it('shows what it is given in the middle instead of the tick', () => {
+    const { container } = render(
+      <GoalRing fraction={1} met>
+        <span data-testid="avatar" />
+      </GoalRing>,
+    );
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    expect(screen.getByTestId('avatar')).toBeInTheDocument();
+  });
 });
 
-describe('HabitMenu', () => {
+describe('ProfileButton', () => {
   beforeEach(reset);
 
   it('starts empty, with no streak shown', () => {
     setup();
-    expect(ringButton()).toHaveAccessibleName('Today: 0 of 20 XP.');
-    expect(ringButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(profileButton()).toHaveAccessibleName('Profile: 0 of 20 XP today');
+    expect(document.querySelector('[data-profile-streak]')).toBeNull();
   });
 
-  it('fills as the user practises, and shows the streak', () => {
+  it('fills as the user practises, and shows the streak beside it', () => {
     setup();
     reflect({ understand: 'a', reflect: 'b' });
-    expect(ringButton()).toHaveAccessibleName('Today: 10 of 20 XP. 1 day in a row.');
+    expect(profileButton()).toHaveAccessibleName('Profile: 10 of 20 XP today, 1-day streak');
+    expect(document.querySelector('[data-profile-streak]')).toHaveTextContent('1');
     act(() => void services.learning.record({ proverbId: 'prov-15-1', kind: 'meaning', correct: true }));
-    expect(ringButton()).toHaveAccessibleName('Today: 12 of 20 XP. 1 day in a row.');
+    expect(profileButton()).toHaveAccessibleName('Profile: 12 of 20 XP today, 1-day streak');
   });
 
   it('follows the chosen goal', () => {
     setup();
     reflect({ reflect: 'b' });
     act(() => services.preferences.update({ dailyGoal: 'gentle' }));
-    expect(ringButton()).toHaveAccessibleName('Today: 5 of 10 XP. 1 day in a row.');
+    expect(profileButton()).toHaveAccessibleName('Profile: 5 of 10 XP today, 1-day streak');
   });
 
-  it('opens a panel with today’s progress, streak, freezes and level; Escape closes it and returns focus', async () => {
-    reflect({ understand: 'a', reflect: 'b', act: 'c' });
-    const { user } = setup();
-    await user.click(ringButton());
-    expect(ringButton()).toHaveAttribute('aria-expanded', 'true');
-    const panel = screen.getByRole('region', { name: 'Your practice' });
-    expect(screen.getByRole('heading', { name: 'Your practice' })).toHaveFocus();
-    const bar = screen.getByRole('progressbar', { name: 'Today’s goal' });
-    expect(bar).toHaveAttribute('aria-valuenow', '15');
-    expect(bar).toHaveAttribute('aria-valuetext', '15 of 20 XP');
-    expect(panel).toHaveTextContent('5 XP to your daily goal.');
-    expect(panel).toHaveTextContent('1 day in a row');
-    expect(panel).toHaveTextContent('No streak freeze yet');
-    expect(panel).toHaveTextContent('6 days to go');
-    expect(panel).toHaveTextContent('Level 1 · Newcomer');
-    expect(panel).toHaveTextContent('15 XP in all · 15 XP to Listener');
-    expect(panel).not.toHaveTextContent(/lost|lose/i);
-    expect(panel).toHaveTextContent('2 for each exercise (1 if missed)');
-
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('region', { name: 'Your practice' })).not.toBeInTheDocument();
-    expect(ringButton()).toHaveFocus();
-  });
-
-  it('closes on a click elsewhere and on navigation', async () => {
-    const { user, router } = setup();
-    await user.click(ringButton());
-    await user.click(document.body);
-    expect(screen.queryByRole('region', { name: 'Your practice' })).not.toBeInTheDocument();
-
-    await user.click(ringButton());
-    await user.click(screen.getByRole('link', { name: 'Change daily goal' }));
-    expect(router.state.location.pathname).toBe('/settings');
-    expect(router.state.location.hash).toBe('#daily-goal');
-  });
-
-  it('shows a held freeze and a longer streak from stored history', async () => {
+  it('shows a longer streak from stored history', () => {
     const day = today();
     const dailyXp = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [addDays(day, -1 - i), 5]));
     act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp }));
-    const { user } = setup();
-    expect(ringButton()).toHaveAccessibleName('Today: 0 of 20 XP. 7 days in a row.');
-    await user.click(ringButton());
-    const panel = screen.getByRole('region', { name: 'Your practice' });
-    expect(panel).toHaveTextContent('1 streak freeze ready');
-    expect(panel).toHaveTextContent('You can hold 1 at a time.');
-    expect(panel).toHaveTextContent('Any practice today adds a day.');
-    // At the free limit: one quiet way to Premium's three.
-    expect(screen.getByRole('link', { name: 'Hold up to 3 with Premium' })).toHaveAttribute('href', '/premium?from=extraFreezes');
+    setup();
+    expect(profileButton()).toHaveAccessibleName('Profile: 0 of 20 XP today, 7-day streak');
+  });
+
+  it('opens Profile', async () => {
+    const { user, router } = setup();
+    expect(profileButton()).toHaveAttribute('id', 'profile-button');
+    await user.click(profileButton());
+    expect(router.state.location.pathname).toBe('/profile');
   });
 
   it('announces the goal once when it is reached during a visit', () => {
@@ -171,7 +138,7 @@ describe('HabitMenu', () => {
     act(() => {
       for (let i = 0; i < 3; i++) services.learning.record({ proverbId: 'prov-15-1', kind: 'meaning', correct: true });
     });
-    expect(ringButton()).toHaveAccessibleName('Daily goal reached, 21 XP today. 1 day in a row.');
+    expect(profileButton()).toHaveAccessibleName('Profile: daily goal reached, 21 XP today, 1-day streak');
     expect(screen.getByTestId('habit-announcement')).toHaveTextContent('Daily goal reached.');
   });
 

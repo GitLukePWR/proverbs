@@ -53,6 +53,9 @@ const ROUTES: { name: string; path: string; state?: State }[] = [
   { name: 'progress: first steps', path: '#/progress' },
   { name: 'progress: returning', path: '#/progress', state: 'returning' },
   { name: 'progress: achievements', path: '#/progress?tab=achievements' },
+  // Profile (a full page) and what opens from it
+  { name: 'profile: new', path: '#/profile' },
+  { name: 'profile: returning', path: '#/profile', state: 'returning' },
   // Premium, settings, onboarding
   { name: 'premium', path: '#/premium' },
   { name: 'premium: from a locked feature', path: '#/premium?from=review' },

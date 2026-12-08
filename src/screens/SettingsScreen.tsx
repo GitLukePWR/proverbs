@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
 import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
+import { FullPage } from '../components/FullPage';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
@@ -17,6 +18,7 @@ import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import { scrollToElement } from '../platform/scroll';
 import { usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { PROFILE_SETTINGS_ID } from '../components/ProfileButton';
 import { playSound, soundSupported } from '../platform/sound';
 
 function Section({ title, icon, children, id }: { title: string; icon: ReactNode; children: ReactNode; id?: string }) {
@@ -40,7 +42,7 @@ export function SettingsScreen() {
   const level = useAdaptiveLevel();
   const { hash } = useLocation();
 
-  // "Change daily goal" from the header's progress panel lands on the goal.
+  // "Change daily goal" on Profile lands on the goal.
   useEffect(() => {
     if (hash === '#daily-goal') scrollToElement('daily-goal', { focus: true });
     // "Change the time in Settings" from the reminder offer lands on Reminders.
@@ -70,7 +72,9 @@ export function SettingsScreen() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl">
+    // A full page. Back returns to wherever Settings was opened from (Profile,
+    // the paywall, a reminder offer); opened directly, it goes to Profile.
+    <FullPage fallback="/profile" returnFocus={PROFILE_SETTINGS_ID}>
       <PageHeader eyebrow="Settings" title="Settings & privacy" />
 
       {(storageRecoveredFromError || !services.storageIsPersistent) && (
@@ -94,7 +98,7 @@ export function SettingsScreen() {
           <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
           <DailyGoalPicker id="daily-goal" value={prefs.dailyGoal} onChange={(dailyGoal) => updatePrefs({ dailyGoal })} legend="Daily goal" />
           <p className="text-xs">
-            The ring at the top of the page fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
+            The ring around your profile, at the top of the page, fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
             practice earn a streak freeze, which covers a missed day for you automatically.
           </p>
           <p className="text-sm">
@@ -272,6 +276,6 @@ export function SettingsScreen() {
           </p>
         </Section>
       </div>
-    </div>
+    </FullPage>
   );
 }

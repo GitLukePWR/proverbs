@@ -1,0 +1,119 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { services } from '../app/services';
+import { getProverb } from '../content/library';
+import { addDays, toDateKey } from '../domain/dates';
+import { emptyHabitRecord } from '../domain/habit';
+import { createEntry } from '../domain/journal';
+import { emptyLearningRecord } from '../domain/learning';
+import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
+import { ProfileScreen } from './ProfileScreen';
+
+const proverb = getProverb('prov-15-1')!;
+const today = () => toDateKey(new Date());
+
+function reset() {
+  act(() => {
+    services.journal.clear();
+    services.scenarioProgress.clear();
+    services.learning.repository.commit(emptyLearningRecord());
+    services.habit.repository.commit(emptyHabitRecord());
+    services.preferences.repository.commit({ ...DEFAULT_PREFERENCES, focusTopics: [] });
+  });
+}
+
+function setup(initialEntries: string[] = ['/profile']) {
+  const user = userEvent.setup();
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <h1>Today</h1> },
+      { path: '/learn', element: <h1>Learn</h1> },
+      { path: '/profile', element: <ProfileScreen /> },
+      { path: '/settings', element: <h1>Settings</h1> },
+      { path: '/progress', element: <h1>Progress</h1> },
+      { path: '/premium', element: <h1>Premium</h1> },
+    ],
+    { initialEntries, initialIndex: initialEntries.length - 1 },
+  );
+  render(<RouterProvider router={router} />);
+  return { user, router };
+}
+
+const tile = (name: string) => document.querySelector(`[data-profile-tile="${name}"]`) as HTMLElement;
+
+describe('Profile', () => {
+  beforeEach(reset);
+
+  it('is a full page with its heading focused, Back and a labelled Settings button', () => {
+    setup();
+    const heading = screen.getByRole('heading', { level: 1, name: 'Your profile' });
+    expect(heading).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+  });
+
+  it('welcomes a new user with nothing lost and a clear start', () => {
+    setup();
+    expect(document.querySelector('[data-profile-new]')).toHaveTextContent('Your practice shows here as you go');
+    const bar = screen.getByRole('progressbar', { name: 'Today’s goal' });
+    expect(bar).toHaveAttribute('aria-valuetext', '0 of 20 XP');
+    expect(screen.getByText('20 XP to your daily goal.')).toBeInTheDocument();
+    expect(screen.getByText(/Your goal: Steady, 20 XP a day/)).toBeInTheDocument();
+    expect(tile('streak')).toHaveTextContent('Your streak starts with any practice');
+    expect(tile('freezes')).toHaveTextContent('No streak freeze yet');
+    expect(tile('freezes')).toHaveTextContent('7 days to go');
+    expect(screen.getByRole('heading', { name: 'Level 1 · Newcomer' })).toBeInTheDocument();
+    expect(screen.getByText(/0 XP in all · 30 XP to Listener/)).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/lost|lose/i);
+  });
+
+  it('shows today’s progress, the streak, freezes, level and how XP is earned', () => {
+    const day = today();
+    act(() => services.journal.save(createEntry({ proverb, dailyDate: day, writtenOn: day, now: new Date(), answers: { understand: 'a', reflect: 'b', act: 'c' } })));
+    setup();
+    expect(document.querySelector('[data-profile-new]')).toBeNull();
+    expect(screen.getByRole('progressbar', { name: 'Today’s goal' })).toHaveAttribute('aria-valuenow', '15');
+    expect(screen.getByText('15 of 20 XP today')).toBeInTheDocument();
+    expect(screen.getByText('5 XP to your daily goal.')).toBeInTheDocument();
+    expect(tile('streak')).toHaveTextContent('1 day in a row');
+    expect(tile('streak')).toHaveTextContent('Today counts already.');
+    expect(screen.getByText(/15 XP in all · 15 XP to Listener/)).toBeInTheDocument();
+    expect(screen.getByText(/2 for each exercise \(1 if missed\)/)).toBeInTheDocument();
+  });
+
+  it('shows a held freeze, with one quiet way to hold more', () => {
+    const day = today();
+    const dailyXp = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [addDays(day, -1 - i), 5]));
+    act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp }));
+    setup();
+    expect(tile('streak')).toHaveTextContent('7 days in a row');
+    expect(tile('streak')).toHaveTextContent('Any practice today adds a day.');
+    expect(tile('freezes')).toHaveTextContent('1 streak freeze ready');
+    expect(tile('freezes')).toHaveTextContent('You can hold 1 at a time.');
+    expect(within(tile('freezes')).getByRole('link', { name: 'Hold up to 3 with Premium' })).toHaveAttribute('href', '/premium?from=extraFreezes');
+  });
+
+  it('links to progress, the daily goal and Premium, with the privacy note', () => {
+    setup();
+    expect(screen.getByRole('link', { name: /Your progress/ })).toHaveAttribute('href', '/progress');
+    expect(screen.getByRole('link', { name: 'Change daily goal' })).toHaveAttribute('href', '/settings#daily-goal');
+    const premium = document.querySelector('[data-profile-row="premium"]') as HTMLElement;
+    expect(premium).toHaveTextContent('Free plan');
+    expect(premium).toHaveAttribute('href', '/premium');
+    expect(screen.getByText(/no account, no server and no analytics/)).toBeInTheDocument();
+  });
+
+  it('Back returns to where the user came from', async () => {
+    const { user, router } = setup(['/learn', '/profile']);
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(router.state.location.pathname).toBe('/learn');
+  });
+
+  it('Back from a direct link goes to Today', async () => {
+    const { user, router } = setup();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(router.state.location.pathname).toBe('/');
+  });
+});

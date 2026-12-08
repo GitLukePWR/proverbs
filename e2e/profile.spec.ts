@@ -1,0 +1,250 @@
+import { expect, test, type Page } from '@playwright/test';
+import { VIEWPORTS, horizontalOverflow, seedStorage, seriousViolations, settle, storedJournal, untilStill, watchForErrors } from './helpers';
+
+/*
+ * A cleaner header and the profile (owner request, 2026-12-08):
+ *  - the header slides away while scrolling down and returns on any scroll up;
+ *  - tapping the tab you are on glides back to the top (at once with reduced motion);
+ *  - the profile button opens Profile as a full page, with Back and Settings;
+ *    Settings is a full page too, whose Back returns to Profile.
+ */
+
+const header = (page: Page) => page.locator('header[data-app-header]');
+const activeTab = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name, exact: true }).filter({ visible: true });
+const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+test.beforeEach(async ({ page }) => {
+  await seedStorage(page, storedJournal([1, 3]));
+});
+
+for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+  test.describe(size, () => {
+    test.use({ viewport });
+
+    test('the header hides on scroll down, returns on scroll up, and never shifts the page', async ({ page }) => {
+      const errors = watchForErrors(page);
+      await page.goto('#/explore');
+      await settle(page);
+      await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+      const heading = page.getByRole('heading', { level: 1 });
+      const before = await heading.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+
+      await page.mouse.wheel(0, 800);
+      await expect.poll(() => scrollY(page)).toBeGreaterThan(400);
+      await expect(header(page)).toHaveAttribute('data-hidden', 'true');
+      await untilStill(page);
+      const box = await header(page).boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(0);
+      // Transform only: the content has not moved in the page.
+      expect(await heading.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)).toBe(before);
+
+      await page.mouse.wheel(0, -30);
+      await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+      await untilStill(page);
+      await expect(header(page)).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('#profile-button')).toBeInViewport();
+
+      // Back at the top it is always shown.
+      await page.mouse.wheel(0, 300);
+      await expect(header(page)).toHaveAttribute('data-hidden', 'true');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+      expect(errors).toEqual([]);
+    });
+
+    test('tapping the tab you are on glides back to the top and keeps your place', async ({ page }) => {
+      await page.goto('#/explore?tab=studies');
+      await settle(page);
+      await page.mouse.wheel(0, 1500);
+      await expect.poll(() => scrollY(page)).toBeGreaterThan(800);
+      // The header is out of view on desktop, where the tabs live in it: scroll up a touch to bring it back.
+      if (size === 'desktop') {
+        await page.mouse.wheel(0, -30);
+        await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+      }
+      const start = await scrollY(page);
+      await activeTab(page, 'Explore').click();
+      // Smooth: on its way, not there at once.
+      expect(await scrollY(page)).toBeGreaterThan(0);
+      expect(await scrollY(page)).toBeLessThanOrEqual(start);
+      await expect.poll(() => scrollY(page)).toBe(0);
+      await expect(page).toHaveURL(/#\/explore\?tab=studies$/);
+      await expect(page.getByRole('heading', { level: 1, name: 'Explore' })).toBeFocused();
+    });
+  });
+}
+
+test('with reduced motion, tapping the tab you are on returns to the top at once', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/learn');
+  await settle(page);
+  await page.mouse.wheel(0, 1200);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(500);
+  await activeTab(page, 'Learn').click();
+  expect(await scrollY(page)).toBe(0);
+  await expect(page).toHaveURL(/#\/learn$/);
+});
+
+test('tapping Today during a step scrolls to the top without leaving the step', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/?step=read');
+  await settle(page);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(100);
+  await activeTab(page, 'Today').click();
+  await expect.poll(() => scrollY(page)).toBe(0);
+  await expect(page).toHaveURL(/step=read/);
+});
+
+for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+  test(`Profile opens full screen, Back returns focus to the profile button, and Settings returns to Profile on ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const errors = watchForErrors(page);
+    await page.goto('#/learn');
+    await settle(page);
+
+    const button = page.locator('#profile-button');
+    await expect(button).toHaveAccessibleName(/^Profile: \d+ of 20 XP today/);
+    await button.click();
+    await expect(page).toHaveURL(/#\/profile$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeFocused();
+    // Nothing of the app behind it: no header, no tab bar.
+    await expect(header(page)).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
+    await settle(page);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+
+    // Settings, and its Back to Profile.
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Settings & privacy' })).toBeFocused();
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL(/#\/profile$/);
+    await expect(page.getByRole('link', { name: 'Settings' })).toBeFocused();
+
+    // Back to where Profile was opened, on the profile button.
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page).toHaveURL(/#\/learn$/);
+    await expect(button).toBeFocused();
+    await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a deep link to Profile works, and Back goes to Today', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/profile');
+  await settle(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/#\/(\?step=\w+)?$/);
+  await expect(page.locator('#profile-button')).toBeFocused();
+});
+
+test('a deep link to Settings works, and Back goes to Profile', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/settings');
+  await settle(page);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/#\/profile$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeVisible();
+  // And on to Today, never back round to Settings.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/#\/(\?step=\w+)?$/);
+  await expect(page.locator('#profile-button')).toBeFocused();
+});
+
+test('Change daily goal on Profile lands on the goal in Settings, and Back returns to Profile', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/profile');
+  await settle(page);
+  await page.getByRole('link', { name: 'Change daily goal' }).click();
+  await expect(page.getByRole('group', { name: 'Daily goal' })).toBeFocused();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/#\/profile$/);
+});
+
+for (const scheme of ['light', 'dark'] as const) {
+  for (const path of ['#/profile', '#/settings']) {
+    test(`${path} passes axe in ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.setViewportSize(VIEWPORTS.phone);
+      await page.goto(path);
+      await settle(page);
+      await expect(page.locator('h1')).toHaveCount(1);
+      expect(await seriousViolations(page)).toEqual([]);
+    });
+  }
+}
+
+/*
+ * Only keyboard focus keeps the header in view. Focus that a tap or click
+ * leaves in it (the profile button after Back, a nav link after navigating)
+ * does not, or the header would never hide again.
+ */
+test('after Back from Profile by tap, scrolling down still hides the header', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/explore');
+  await settle(page);
+  await page.locator('#profile-button').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeFocused();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#profile-button')).toBeFocused();
+  // Past the moment after a screen change when scrolling is the browser placing the page.
+  await settle(page);
+  await page.waitForTimeout(200);
+  await page.mouse.move(200, 500);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(300);
+  await expect(header(page)).toHaveAttribute('data-hidden', 'true');
+});
+
+test('after clicking a header link on desktop, scrolling down still hides the header', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await page.goto('#/');
+  await settle(page);
+  await header(page).getByRole('link', { name: 'Explore', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Explore' })).toBeVisible();
+  await settle(page);
+  await expect(header(page).getByRole('link', { name: 'Explore', exact: true })).toBeFocused();
+  await page.mouse.move(600, 600);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(300);
+  await expect(header(page)).toHaveAttribute('data-hidden', 'true');
+});
+
+test('tabbing into the header keeps it shown while scrolling', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/explore');
+  await settle(page);
+  await page.mouse.wheel(0, 500);
+  await expect(header(page)).toHaveAttribute('data-hidden', 'true');
+  // The skip link, then the Wize name: keyboard focus inside the header.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(header(page).getByRole('link').first()).toBeFocused();
+  await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(900);
+  await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+});
+
+test('Explore’s section tabs sit under the header at its measured height, and follow it up', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/explore');
+  await settle(page);
+  const headerHeight = Math.round(await header(page).evaluate((el) => el.getBoundingClientRect().height));
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--header-h').trim())).toBe(`${headerHeight}px`);
+  const tabs = page.locator('.below-header');
+  await page.mouse.wheel(0, 900);
+  await expect(header(page)).toHaveAttribute('data-hidden', 'true');
+  await untilStill(page);
+  expect(Math.round((await tabs.boundingBox())?.y ?? -1)).toBe(0);
+  await page.mouse.wheel(0, -30);
+  await expect(header(page)).toHaveAttribute('data-hidden', 'false');
+  await untilStill(page);
+  expect(Math.round((await tabs.boundingBox())?.y ?? -1)).toBe(headerHeight);
+});

@@ -57,7 +57,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // The header ring: the lesson's exercises (2 XP each, 1 if missed), 5 for its
     // Wisdom in Action scenario and 5 for one reflection answer, toward the Steady goal.
     await expect(
-      page.getByRole('button', { name: /^(Today: (1[5-9]) of 20 XP\.|Daily goal reached, (2\d) XP today\.) 1 day in a row\.$/ }),
+      page.getByRole('link', { name: /^Profile: ((1[5-9]) of 20 XP today|daily goal reached, (2\d) XP today), 1-day streak$/ }),
     ).toBeVisible();
 
     // A reload keeps the day done, and the welcome stays closed.

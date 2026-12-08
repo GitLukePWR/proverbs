@@ -17,3 +17,22 @@ export function subscribeToWide(onChange: () => void): () => void {
 export function isWide(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(WIDE_QUERY).matches;
 }
+
+/**
+ * Keep `--header-h` on the root element equal to the app header's height
+ * (safe-area padding included), so whatever is pinned just under it
+ * (Explore's section tabs) follows it when it wraps onto two lines at
+ * large text sizes. Returns a function that stops following it.
+ */
+export function trackHeaderHeight(header: HTMLElement): () => void {
+  const root = document.documentElement;
+  const set = (height: number) => root.style.setProperty('--header-h', `${Math.round(height)}px`);
+  set(header.getBoundingClientRect().height);
+  if (typeof ResizeObserver === 'undefined') return () => {};
+  const observer = new ResizeObserver(([entry]) => {
+    const box = entry?.borderBoxSize?.[0];
+    set(box ? box.blockSize : header.getBoundingClientRect().height);
+  });
+  observer.observe(header);
+  return () => observer.disconnect();
+}

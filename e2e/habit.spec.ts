@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { VIEWPORTS, horizontalOverflow, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
- * The habit system: choosing a daily goal in onboarding, the goal ring in
- * the header filling as you practise, and "welcome back" after a gap, with
+ * The habit system: choosing a daily goal in onboarding, the goal ring
+ * around the profile button filling as you practise, and "welcome back" after a gap, with
  * a streak freeze covering a missed day.
  */
 
@@ -57,7 +57,7 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
   await page.goto('./');
   await settle(page);
 
-  await expect(page.getByRole('button', { name: 'Today: 0 of 20 XP.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Profile: 0 of 20 XP today' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Make it yours' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -80,7 +80,7 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
   expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });
-  await expect(page.getByRole('button', { name: 'Today: 0 of 30 XP.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Profile: 0 of 30 XP today' })).toBeVisible();
 
   // Settings shows and changes the same goal. A hash-only goto resolves before the
   // router has loaded the lazy Settings screen, so wait for it before looking inside.
@@ -90,12 +90,16 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
   const goal = page.getByRole('group', { name: 'Daily goal' });
   await expect(goal.getByRole('radio', { name: /Full/ })).toBeChecked();
   await goal.getByText('Gentle', { exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Today: 0 of 10 XP.' })).toBeVisible();
+  // Settings (opened directly) is a full page whose Back leads to Profile, then on to Today.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('progressbar', { name: 'Today’s goal' })).toHaveAttribute('aria-valuetext', '0 of 10 XP');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Profile: 0 of 10 XP today' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
 for (const [size, viewport] of Object.entries(VIEWPORTS)) {
-  test(`the ring fills as you reflect, and its panel opens on ${size}`, async ({ page }) => {
+  test(`the ring fills as you reflect, and Profile shows it on ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const errors = watchForErrors(page);
     await seed(page, journalOn([]));
@@ -104,25 +108,24 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
 
     await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently when I am criticised at work.');
     await expect(page.getByText(/Saved on this device/)).toBeVisible();
-    const ring = page.getByRole('button', { name: 'Today: 5 of 20 XP. 1 day in a row.' });
+    const ring = page.getByRole('link', { name: 'Profile: 5 of 20 XP today, 1-day streak' });
     await expect(ring).toBeVisible();
     await expect(page.getByTestId('goal-ring-fill').first()).toHaveAttribute('stroke-dashoffset', /.+/);
 
     await page.getByRole('textbox', { name: /^Understand/ }).fill('Soft words calm people.');
-    await expect(page.getByRole('button', { name: 'Today: 10 of 20 XP. 1 day in a row.' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Profile: 10 of 20 XP today, 1-day streak' })).toBeVisible();
 
     // The day's XP is stored, so it survives the entry being deleted later.
     await expect.poll(async () => (await habitDoc(page))?.data.reflectionXp[dayKey(new Date())]).toBe(10);
 
-    await page.getByRole('button', { name: /of 20 XP/ }).click();
-    const panel = page.getByRole('region', { name: 'Your practice' });
-    await expect(panel).toBeVisible();
+    await page.getByRole('link', { name: /^Profile: 10 of 20 XP/ }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeFocused();
     await expect(page.getByRole('progressbar', { name: 'Today’s goal' })).toHaveAttribute('aria-valuetext', '10 of 20 XP');
     await settle(page);
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     expect(await seriousViolations(page)).toEqual([]);
-    await page.keyboard.press('Escape');
-    await expect(panel).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#profile-button')).toBeFocused();
     expect(errors).toEqual([]);
   });
 }
@@ -140,7 +143,7 @@ test('welcome back after a missed day: a streak freeze covers it and the streak 
   await expect(panel).toContainText('A streak freeze covered yesterday, so your 7-day streak carries on.');
   await expect(panel).toContainText('A short catch-up');
   await expect(panel).not.toContainText(/lost|lose/i);
-  await expect(page.getByRole('button', { name: 'Today: 0 of 20 XP. 7 days in a row.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Profile: 0 of 20 XP today, 7-day streak' })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
 
   const habit = await habitDoc(page);

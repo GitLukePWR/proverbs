@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { services } from '../app/services';
 import { BackLink } from '../components/BackLink';
 import { Onboarding, type OnboardingChoices } from '../components/onboarding/Onboarding';
@@ -58,7 +58,10 @@ export function LevelCheckScreen() {
   const navigate = useNavigate();
   const toast = useToast();
   const current = useAdaptiveLevel();
-  const back = () => navigate('/settings#level', { replace: true });
+  const location = useLocation();
+  // Back to Settings › Your level: the Settings already in history (so its own Back
+  // still leads where it did), or, opened directly, Settings in this one's place.
+  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/settings#level', { replace: true }));
 
   const done = (level: Difficulty) => {
     try {

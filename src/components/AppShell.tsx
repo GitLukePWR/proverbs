@@ -1,6 +1,6 @@
-import { BookOpen, Compass, NotebookPen, Route, Settings } from 'lucide-react';
+import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation } from 'react-router';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabitSync } from '../hooks/useHabit';
 import { useLevelCheckpointSync } from '../hooks/useDifficulty';
@@ -8,12 +8,17 @@ import { useReminderScheduler } from '../hooks/useReminders';
 import { useAchievementCelebration } from '../hooks/useProgress';
 import { useToast } from './Toast';
 import { isEntryEmpty } from '../domain/journal';
-import { HabitMenu } from './HabitMenu';
+import { ProfileButton } from './ProfileButton';
 import { Wordmark } from './Wordmark';
 import { NavigationProgress, useSlowNavigation } from './NavigationProgress';
 import { ScreenSkeleton, skeletonFor } from './Skeleton';
 import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
+import { isActiveTabTap, isFullPage } from '../domain/navigation';
+import { useHideOnScroll } from '../hooks/useHideOnScroll';
+import { restoreReturnFocus } from '../platform/returnFocus';
+import { scrollToTop } from '../platform/scroll';
+import { trackHeaderHeight } from '../platform/layout';
 
 let persistenceRequested = false;
 
@@ -55,8 +60,31 @@ function isTodayPath(pathname: string) {
   return pathname === '/' || pathname.startsWith('/day/');
 }
 
+/**
+ * A tap on the tab you are already on (Today on Today, Learn on Learn)
+ * glides back to the top instead of reloading the screen, and keeps where
+ * you are (a Today step, an Explore section). Other taps navigate as usual.
+ */
+function useTabTap(pathname: string) {
+  return useCallback(
+    (to: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+      if (!isActiveTabTap(pathname, to)) return;
+      event.preventDefault();
+      scrollToTop();
+    },
+    [pathname],
+  );
+}
+
 export function AppShell() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const fullPage = isFullPage(pathname);
+  const onTabClick = useTabTap(pathname);
+  const headerRef = useRef<HTMLElement>(null);
+  // Hidden on scroll down; never while keyboard focus is inside it (see the hook).
+  const scrolledAway = useHideOnScroll(location.key, headerRef);
   const prefs = usePreferences();
   const hasWritten = useHasWritten();
   const navigating = useNavigation().state === 'loading';
@@ -70,6 +98,35 @@ export function AppShell() {
   useReminderScheduler();
   useCelebrateAchievements();
 
+  // Back from a full page lands on the control that opened it (the profile button).
+  useEffect(() => {
+    restoreReturnFocus();
+  }, [location.key]);
+
+  // Its height, for what is pinned under it (`--header-h`). Full pages leave it out.
+  useEffect(() => (headerRef.current ? trackHeaderHeight(headerRef.current) : undefined), [fullPage]);
+
+  // Never hidden while a slow screen loads under it: its progress bar is there.
+  const headerHidden = scrolledAway && slowTarget === null;
+
+  if (fullPage) {
+    // Profile, Settings and Progress take the whole page: no header, no tab bar.
+    return (
+      <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">
+        <ScrollRestoration />
+        <main id="main" aria-busy={navigating || undefined} className="pb-[env(safe-area-inset-bottom)]">
+          {slowTarget !== null ? (
+            <div className="mx-auto max-w-2xl px-5 pt-10">
+              <ScreenSkeleton variant={skeletonFor(slowTarget)} />
+            </div>
+          ) : (
+            <Outlet />
+          )}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">
       <a
@@ -80,12 +137,24 @@ export function AppShell() {
       </a>
 
       {/*
-        From md up the header holds the only navigation, so it is always
-        sticky. Below md the tab bar navigates, so on a short window (the query
-        is in rem: very large text, or a phone on its side) the header scrolls
-        away instead of covering a third of the screen.
+        From md up the header holds the only navigation, so it is sticky. Below
+        md the tab bar navigates, so on a short window (the query is in rem:
+        very large text, or a phone on its side) the header scrolls away
+        instead of covering a third of the screen.
+
+        Where it is sticky it slides out of view while you scroll down and
+        back on any scroll up (useHideOnScroll), by transform only, so the
+        page never shifts. It stays while keyboard focus is inside it. On a
+        phone with a notch (the home-screen app) a strip the height of the
+        status bar stays in the page colour, so content never shows under it.
       */}
-      <header className="relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-cream" />
+      <header
+        ref={headerRef}
+        data-app-header
+        data-hidden={headerHidden}
+        className="app-header relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]"
+      >
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">
           <Wordmark />
 
@@ -96,6 +165,7 @@ export function AppShell() {
                   <NavLink
                     to={to}
                     end={end}
+                    onClick={onTabClick(to)}
                     className={({ isActive }) =>
                       `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                         isActive || (to === '/' && isTodayPath(pathname))
@@ -112,14 +182,7 @@ export function AppShell() {
           </nav>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <HabitMenu />
-            <NavLink
-              to="/settings"
-              aria-label="Settings"
-              className={({ isActive }) => `icon-btn ${isActive ? 'bg-sage-wash' : ''}`}
-            >
-              <Settings size={20} strokeWidth={1.75} aria-hidden />
-            </NavLink>
+            <ProfileButton />
           </div>
         </div>
         <NavigationProgress visible={slowTarget !== null} />
@@ -142,6 +205,7 @@ export function AppShell() {
               <NavLink
                 to={to}
                 end={end}
+                onClick={onTabClick(to)}
                 className={({ isActive }) => {
                   const active = isActive || (to === '/' && isTodayPath(pathname));
                   return `flex flex-col items-center gap-1 px-0.5 py-2.5 text-center text-micro font-medium leading-tight tracking-wide transition-colors ${

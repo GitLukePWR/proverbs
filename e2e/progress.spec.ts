@@ -54,7 +54,7 @@ async function seed(page: Page, data: Record<string, string>) {
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [size, viewport] of Object.entries(VIEWPORTS)) {
-    test(`a new user opens Progress from the goal ring on ${size}, ${scheme}`, async ({ page }) => {
+    test(`a new user opens Progress from Profile on ${size}, ${scheme}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ colorScheme: scheme });
       await seed(page, { 'wize.preferences': JSON.stringify({ version: 1, data: { welcomeDismissed: true } }) });
@@ -62,7 +62,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('./');
       await settle(page);
 
-      await page.getByRole('button', { name: /Today: 0 of 20 XP/ }).click();
+      await page.getByRole('link', { name: /^Profile: 0 of 20 XP/ }).click();
       await page.getByRole('link', { name: 'Your progress' }).click();
       await expect(page).toHaveURL(/#\/progress$/);
       await settle(page);

@@ -323,6 +323,44 @@
   transform-origin: top right;
 }
 
+/*
+ * The app header slides out of view while you scroll down and back on any
+ * scroll up (AppShell, useHideOnScroll). Only where it is sticky: from md
+ * up, or on a window tall enough. Transform only, so nothing below it moves.
+ * Something pinned just under it (Explore's section tabs, at
+ * `top: var(--header-h)`, measured by trackHeaderHeight) moves with it.
+ */
+.app-header,
+.below-header {
+  transition: transform var(--motion-base) var(--ease-calm);
+}
+@media (min-width: 48rem), (min-height: 30rem) {
+  .app-header[data-hidden='true'] {
+    transform: translateY(-100%);
+    transition-timing-function: var(--ease-exit);
+  }
+  .app-header[data-hidden='true'] ~ main .below-header {
+    /* Up by the header's measured height, less the status-bar strip that stays. */
+    transform: translateY(calc(env(safe-area-inset-top) - var(--header-h, calc(4rem + env(safe-area-inset-top)))));
+    transition-timing-function: var(--ease-exit);
+  }
+}
+
+/* A full page (Profile, Settings, Progress) arriving: a short slide from the side and a fade. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-page-in {
+  animation: page-in var(--motion-slow) var(--ease-settle) both;
+}
+
 /* The daily goal ring, once, when the goal is reached. */
 @keyframes goal-met {
   0% {

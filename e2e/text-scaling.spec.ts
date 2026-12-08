@@ -42,6 +42,7 @@ const ROUTES = [
   '#/progress',
   '#/progress?tab=achievements',
   '#/premium',
+  '#/profile',
   '#/settings',
   '#/welcome',
   '#/level',
