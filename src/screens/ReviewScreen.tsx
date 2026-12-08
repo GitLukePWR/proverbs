@@ -200,7 +200,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
       <p className="mt-1 text-[0.95rem] leading-relaxed text-muted text-pretty">
         Up to {DRILL_SIZE} proverbs, whatever is due. Extra practice never rushes a proverb’s next review.
       </p>
-      <button type="button" className="btn-primary mt-4 min-h-12 w-full sm:w-auto" onClick={() => start({ kind: 'weakest' })}>
+      <button type="button" className="btn-quiet mt-4 min-h-12 w-full sm:w-auto" onClick={() => start({ kind: 'weakest' })}>
         <TrendingDown size={16} aria-hidden /> Weakest first
       </button>
       <fieldset className="mt-5">

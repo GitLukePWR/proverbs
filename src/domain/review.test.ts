@@ -7,6 +7,9 @@ import { applyResult, type Attempt, type MasteryBox, type MasteryState } from '.
 import { lessonAttemptId } from './lessonRun';
 import {
   createReviewSession,
+  DRILL_SIZE,
+  drillStates,
+  drillTopics,
   FREE_DAILY_REVIEWS,
   isReviewId,
   masteryCounts,
@@ -315,5 +318,36 @@ describe('words', () => {
     expect(reviewCompleteMessage({ accuracy: 60 })).toMatch(/Most/);
     expect(reviewCompleteMessage({ accuracy: 20 })).toMatch(/what review is for/);
     expect(reviewCompleteMessage({ accuracy: null })).toMatch(/another look/);
+  });
+});
+
+describe('drills (Premium)', () => {
+  const topics: Record<string, ('speech' | 'work' | 'money')[]> = { a: ['speech'], b: ['speech', 'work'], c: ['work'], d: ['money'], e: ['speech'] };
+  const topicsOf = (id: string) => topics[id];
+  const states = [
+    state('a', 1, addDays(TODAY, 3), { missedCount: 2 }),
+    state('b', 2, TODAY),
+    state('c', 3, addDays(TODAY, -1)),
+    state('d', 0, TODAY),
+    state('e', 1, addDays(TODAY, 5)),
+  ];
+
+  it('"weakest first" takes learned proverbs, the least secure first, up to DRILL_SIZE', () => {
+    expect(drillStates(states, { kind: 'weakest' }, TODAY, topicsOf).map((s) => s.proverbId)).toEqual(['a', 'e', 'b', 'c']);
+    expect(drillStates(states, { kind: 'weakest' }, TODAY, topicsOf, 2)).toHaveLength(2);
+    expect(DRILL_SIZE).toBe(5);
+  });
+
+  it('a topic drill takes that topic only, due first', () => {
+    expect(drillStates(states, { kind: 'topic', topic: 'speech' }, TODAY, topicsOf).map((s) => s.proverbId)).toEqual(['b', 'a', 'e']);
+    expect(drillStates(states, { kind: 'topic', topic: 'money' }, TODAY, topicsOf)).toEqual([]);
+  });
+
+  it('lists topics with learned proverbs, the most first', () => {
+    expect(drillTopics(states, topicsOf)).toEqual([
+      { topic: 'speech', count: 3 },
+      { topic: 'work', count: 2 },
+    ]);
+    expect(drillTopics([], topicsOf)).toEqual([]);
   });
 });

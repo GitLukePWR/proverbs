@@ -1,5 +1,14 @@
 # Wize release notes
 
+## Wize Premium (preview)
+
+- **See what Premium adds, in one calm place.** A new Premium page lists what it includes: unlimited lessons, every unit on the Learn path, advanced review, up to 3 streak freezes and detailed stats. It shows the price (£4.99 a month, or £34.99 a year, about 42% less) and everything that stays free. There are no countdowns and no pressure, and the Close button is always in view.
+- **Reached from wherever you meet a limit.** Today's review limit, a locked unit on the path, the daily limit of extra lessons, the streak freeze panel and the detailed stats each link to it. It says what led you there, for example "Unlimited review is part of Premium".
+- **More ways to review with Premium.** Review as much as you like, start with your weakest proverbs, or drill one topic. Extra practice never rushes a proverb's next review.
+- **Settings › Premium** shows your plan, with Restore purchases and Manage subscription.
+- **A preview for now.** Payments aren't set up yet, so choosing a plan turns on Premium on this device at no charge, and Wize says so wherever it appears. You can end it in Settings › Premium.
+- **Nothing you own is ever locked.** Your journal, reflections, backup and export stay free. If Premium ends, nothing is deleted: anything you've started can be finished, days a freeze already covered stay covered, and you go back to holding one streak freeze.
+
 ## See your progress, and milestones worth marking
 
 - **A new Progress page.** Open it from the ring at the top of the page (**Your progress**) or from Settings › Your daily practice. It shows your level and XP, how many days in a row you've practised, the streak freezes you hold, how many proverbs you've practised and mastered, and this week from Monday to Sunday.

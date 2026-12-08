@@ -312,11 +312,11 @@ function PremiumOn({
   onContinue: () => void;
 }) {
   return (
-    <section aria-labelledby="premium-on" className="pr-12" data-premium-on>
+    <section aria-labelledby="premium-on" data-premium-on>
       <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-wash text-sage-deep animate-pop">
         <CircleCheck size={28} />
       </span>
-      <h1 id="premium-on" ref={headingRef} tabIndex={-1} className="mt-5 font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest outline-none md:text-[2.6rem]">
+      <h1 id="premium-on" ref={headingRef} tabIndex={-1} className="mt-5 pr-12 font-serif text-[2.1rem] leading-tight tracking-[-0.015em] text-forest outline-none md:text-[2.6rem]">
         {justUnlocked ? 'Premium is on' : 'You have Premium'}
       </h1>
       <p className="mt-2 max-w-prose text-[1rem] leading-relaxed text-muted">
