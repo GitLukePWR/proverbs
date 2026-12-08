@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JOURNEYS, getJourney } from '../content/journeys';
+import { THEME_UNITS } from '../content/path';
 import { STUDY_IDS, getProverb } from '../content/library';
 import { TOPICS } from '../content/topics';
 import { createEntry } from './journal';
@@ -34,8 +35,27 @@ describe('journey content', () => {
   });
 
   it('keeps shipped journey IDs (append-only)', () => {
-    const shipped = ['jr-words', 'jr-anger', 'jr-work', 'jr-money', 'jr-teachable'];
+    const shipped = [
+      'jr-words',
+      'jr-anger',
+      'jr-work',
+      'jr-money',
+      'jr-teachable',
+      // S8
+      'jr-friendship',
+      'jr-integrity',
+      'jr-decisions',
+      'jr-trust',
+      'jr-justice',
+      'jr-heart',
+      'jr-peace',
+    ];
     expect(JOURNEYS.slice(0, shipped.length).map((j) => j.id)).toEqual(shipped);
+  });
+
+  it('keeps shipped theme unit IDs (append-only)', () => {
+    const shipped = ['th-wisdom', 'th-humility', 'th-work', 'th-money', 'th-character', 'th-discipline'];
+    expect(THEME_UNITS.slice(0, shipped.length).map((t) => t.id)).toEqual(shipped);
   });
 
   it('only uses existing studies, each once per journey, with a title for every step', () => {

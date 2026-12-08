@@ -23,6 +23,7 @@ const loaders = {
   proverb: () => import('./screens/ProverbScreen').then((m) => ({ Component: m.ProverbScreen })),
   wisdom: () => import('./screens/WisdomScreen').then((m) => ({ Component: m.WisdomScreen })),
   journey: () => import('./screens/JourneyScreen').then((m) => ({ Component: m.JourneyScreen })),
+  learn: () => import('./screens/LearnScreen').then((m) => ({ Component: m.LearnScreen })),
   review: () => import('./screens/ReviewScreen').then((m) => ({ Component: m.ReviewScreen })),
   settings: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsScreen })),
 };
@@ -64,6 +65,7 @@ const router = createHashRouter([
           { path: 'proverb/:id', lazy: screens.proverb },
           { path: 'wisdom/:id', lazy: screens.wisdom },
           { path: 'journey/:id', lazy: screens.journey },
+          { path: 'learn', lazy: screens.learn },
           { path: 'review', lazy: screens.review },
           // Saved now lives inside Explore; keep the old address working.
           { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },

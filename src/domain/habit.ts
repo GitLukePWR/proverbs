@@ -69,13 +69,49 @@ export function xpForAttempts(attempts: readonly Pick<Attempt, 'correct'>[]): nu
   return total;
 }
 
+type LessonXpAttempt = Pick<Attempt, 'id' | 'correct' | 'lessonId' | 'dateKey' | 'answeredAt'>;
+
+export interface LessonXp {
+  /** XP the lesson's answers are worth before the daily cap. */
+  earned: number;
+  /**
+   * XP the lesson actually added to its day: each answer counts only while
+   * the day's exercise XP is still under EXERCISE_XP_PER_DAY, in the order
+   * answers were given. This is what the goal ring counted.
+   */
+  credited: number;
+}
+
 /**
- * XP earned by one lesson or review session: its recorded attempts (matched
- * by `lessonId`). Shown on the finish screen. Before the daily exercise cap,
- * which a lesson plus a review never reach (see EXERCISE_XP_PER_DAY).
+ * XP from one lesson or review session (its attempts, matched by
+ * `lessonId`), worth `earned` and `credited` within the daily exercise cap.
+ * A daily lesson plus a review fit under the cap, but further path lessons
+ * the same day can reach it, so the finish screen shows `credited`.
  */
-export function xpForLesson(lessonId: string, attempts: readonly Pick<Attempt, 'correct' | 'lessonId'>[]): number {
-  return xpForAttempts(attempts.filter((a) => a.lessonId === lessonId));
+export function lessonXp(lessonId: string, attempts: readonly LessonXpAttempt[]): LessonXp {
+  const own = attempts.filter((a) => a.lessonId === lessonId);
+  const earned = xpForAttempts(own);
+  if (own.length === 0) return { earned: 0, credited: 0 };
+  const days = new Set(own.map((a) => a.dateKey));
+  const byDay = new Map<string, number>();
+  let credited = 0;
+  const ordered = attempts
+    .filter((a) => days.has(a.dateKey))
+    .slice()
+    .sort((a, b) => (a.answeredAt < b.answeredAt ? -1 : a.answeredAt > b.answeredAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const a of ordered) {
+    const before = byDay.get(a.dateKey) ?? 0;
+    const xp = xpForAttempt(a);
+    const counted = Math.max(0, Math.min(xp, EXERCISE_XP_PER_DAY - before));
+    byDay.set(a.dateKey, before + xp);
+    if (a.lessonId === lessonId) credited += counted;
+  }
+  return { earned, credited };
+}
+
+/** XP one lesson or review session added to its day, within the daily cap (see `lessonXp`). */
+export function xpForLesson(lessonId: string, attempts: readonly LessonXpAttempt[]): number {
+  return lessonXp(lessonId, attempts).credited;
 }
 
 /** XP for one journal entry: 5 per answered question, or 5 for notes alone. */
