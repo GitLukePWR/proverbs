@@ -5,6 +5,7 @@ import { getProverb } from '../../content/library';
 import { topicLabel } from '../../content/topics';
 import type { NodeState, PathState, UnitState } from '../../domain/path';
 import { MASTERY_LABELS } from '../../domain/learning';
+import { paywallPath } from '../../domain/entitlement';
 import { MasteryIndicator } from '../MasteryIndicator';
 
 /** The words shown for a lesson: its step title, or the study's one-line gist. */
@@ -45,6 +46,7 @@ interface Props {
  * the step, the mastery level and whether it is up next. Locked units are
  * shown, calmly, with what they hold; for a free user, all but the first
  * two are folded into one "N more units with Wize Premium" disclosure.
+ * Each locked unit, and the disclosure, opens the paywall in one tap.
  */
 export function PathMap({ state, onStart, collapsed = new Set(), expanded = false, onToggleExpanded }: Props) {
   const panelId = useId();
@@ -83,7 +85,16 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
               className={`shrink-0 text-faint transition-transform duration-[var(--motion-base)] ease-calm ${expanded ? 'rotate-90' : ''}`}
             />
           </button>
-          {/* TODO(S11): a calm way into the paywall beside this disclosure. */}
+          <p className="mt-2 px-1 text-sm text-muted">
+            <Link
+              to={paywallPath('allUnits')}
+              data-premium-link="allUnits"
+              className="inline-flex min-h-11 items-center gap-1 font-medium text-forest underline decoration-1 underline-offset-4"
+            >
+              See what Premium includes
+              <ChevronRight size={15} aria-hidden />
+            </Link>
+          </p>
           <div id={panelId} hidden={!expanded}>
             {expanded && (
               <ol aria-label="More units with Wize Premium" className="mt-6 space-y-10 md:space-y-12">
@@ -158,11 +169,16 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
                 </li>
               ))}
             </ol>
-            <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-sage-wash px-3 py-1.5 text-sm font-medium text-forest">
+            <Link
+              to={paywallPath('allUnits')}
+              data-premium-link="allUnits"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-sage-wash px-4 py-2 text-sm font-medium text-forest transition-colors hover:bg-sage-wash/70"
+            >
               <Lock size={14} className="text-sage-deep" aria-hidden />
               Included with Wize Premium
-              {/* TODO(S11): make this open the paywall (calm, one tap to close) once entitlements exist. */}
-            </p>
+              <span className="sr-only">: {u.title}. See Premium</span>
+              <ChevronRight size={15} aria-hidden />
+            </Link>
           </>
         )}
       </div>

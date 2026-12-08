@@ -97,13 +97,14 @@ describe('Progress screen', () => {
     expect(screen.getAllByText(/: Practised, \d+ XP/).length).toBeGreaterThan(0);
   });
 
-  it('keeps the detailed stats for Premium, with a calm, honest preview and no button to nowhere', () => {
+  it('keeps the detailed stats for Premium, with a calm, honest preview and one way to the paywall', () => {
     seedActive();
     renderAt();
     const locked = screen.getByRole('region', { name: 'Detailed stats' });
     expect(within(locked).getByText('Included with Wize Premium')).toBeInTheDocument();
-    expect(within(locked).getByText(/isn’t available to buy yet/)).toBeInTheDocument();
+    expect(within(locked).getByText(/stay free, always/)).toBeInTheDocument();
     expect(within(locked).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(locked).getByRole('link', { name: 'See Premium' })).toHaveAttribute('href', '/premium?from=detailedStats');
     expect(screen.queryByRole('heading', { name: 'XP over the last 30 days' })).not.toBeInTheDocument();
   });
 

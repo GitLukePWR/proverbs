@@ -2,7 +2,9 @@ import { BarChart3, Milestone, Snowflake, Sprout } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { DAILY_GOAL_LABELS, PRACTICE_DAYS_PER_FREEZE, XP } from '../domain/habit';
+import { paywallPath } from '../domain/entitlement';
 import { useHabit } from '../hooks/useHabit';
+import { usePremium } from '../hooks/usePremium';
 import { usePreferences } from '../hooks/useStores';
 import { GoalRing } from './GoalRing';
 
@@ -22,6 +24,7 @@ export function habitLabel(xp: number, target: number, met: boolean, streak: num
  */
 export function HabitMenu() {
   const habit = useHabit();
+  const { canUse } = usePremium();
   const { dailyGoal } = usePreferences();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -155,6 +158,11 @@ export function HabitMenu() {
                   ? `It covers a missed day for you. You can hold ${habit.maxFreezes} at a time.`
                   : `You earn one with every ${PRACTICE_DAYS_PER_FREEZE} days of practice: ${plural(streak.nextFreezeIn, 'day', 'days')} to go.`}
               </span>
+              {streak.nextFreezeIn === null && !canUse('extraFreezes') && (
+                <Link to={paywallPath('extraFreezes')} className="mt-0.5 inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
+                  Hold up to 3 with Premium
+                </Link>
+              )}
             </Row>
             <Row icon={<Milestone size={17} aria-hidden />}>
               <span className="font-semibold text-ink">
