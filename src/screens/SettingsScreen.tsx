@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Compass, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
+import { Bell, BookOpen, Compass, Gem, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
@@ -9,6 +9,7 @@ import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
 import { DataSettings } from '../components/DataSettings';
 import { ReminderSettings } from '../components/ReminderSettings';
+import { PremiumSettings } from '../components/premium/PremiumSettings';
 import { DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
 import { PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import { scrollToElement } from '../platform/scroll';
@@ -40,6 +41,8 @@ export function SettingsScreen() {
     if (hash === '#daily-goal') scrollToElement('daily-goal', { focus: true });
     // "Change the time in Settings" from the reminder offer lands on Reminders.
     if (hash === '#reminders') scrollToElement('reminders');
+    // "Manage in Settings" from the paywall lands on Premium.
+    if (hash === '#premium') scrollToElement('premium');
   }, [hash]);
 
   const updatePrefs = (patch: Parameters<typeof services.preferences.update>[0]) => {
@@ -93,6 +96,10 @@ export function SettingsScreen() {
               See your progress and achievements
             </Link>
           </p>
+        </Section>
+
+        <Section title="Premium" icon={<Gem size={18} aria-hidden />} id="premium">
+          <PremiumSettings />
         </Section>
 
         <Section title="Reminders" icon={<Bell size={18} aria-hidden />} id="reminders">

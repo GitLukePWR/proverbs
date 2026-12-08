@@ -25,7 +25,8 @@ import {
   xpSeries,
 } from '../domain/progress';
 import { useHabit } from '../hooks/useHabit';
-import { topicsOfProverb, useAchievements, useDailyXp, usePremium } from '../hooks/useProgress';
+import { topicsOfProverb, useAchievements, useDailyXp } from '../hooks/useProgress';
+import { usePremium } from '../hooks/usePremium';
 import { isKnownProverb } from '../hooks/useReview';
 import { useJournalEntries, useLearning, usePreferences } from '../hooks/useStores';
 
@@ -42,7 +43,9 @@ const TOPIC_IDS = TOPICS.map((t) => t.id);
  * Everything is worked out from what is already stored on this device.
  */
 export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean } = {}) {
-  const premium = usePremium() || premiumOverride === true;
+  const entitled = usePremium().canUse('detailedStats');
+  // `premium` overrides the entitlement in tests.
+  const premium = premiumOverride ?? entitled;
   const [params, setParams] = useSearchParams();
   const tab = parseProgressTab(params.get('tab'));
   const { statuses } = useAchievements();

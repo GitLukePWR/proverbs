@@ -2,13 +2,19 @@ import { useEffect, useMemo } from 'react';
 import { services } from '../app/services';
 import { habitSummary, type HabitSummary, maxStreakFreezes, type XpSources } from '../domain/habit';
 import { useLearning, usePreferences, useRepository, useScenarioProgress } from './useStores';
+import { usePremium } from './usePremium';
 import { useToday } from './useToday';
 
 /**
- * The most streak freezes this user can hold. Premium (S11) will pass its
- * entitlement here; until then everyone has the free limit.
+ * The most streak freezes this user can hold: 3 with Premium, 1 free. When
+ * Premium ends, the freezes held are clamped to the free limit (they are
+ * worked out from practice history with the current limit); days already
+ * covered stay covered.
  */
-export const MAX_FREEZES = maxStreakFreezes(false);
+export function useMaxFreezes(): number {
+  const { canUse } = usePremium();
+  return maxStreakFreezes(canUse('extraFreezes'));
+}
 
 /** What XP is worked out from: the journal, the learning record and Wisdom in Action. */
 export function useXpSources(): XpSources {
@@ -27,7 +33,8 @@ export function useHabit(): HabitSummary & { today: string } {
   const record = useRepository(services.habit.repository);
   const { dailyGoal } = usePreferences();
   const today = useToday();
-  const summary = useMemo(() => habitSummary({ record, sources, today, maxFreezes: MAX_FREEZES, goal: dailyGoal }), [record, sources, today, dailyGoal]);
+  const maxFreezes = useMaxFreezes();
+  const summary = useMemo(() => habitSummary({ record, sources, today, maxFreezes, goal: dailyGoal }), [record, sources, today, maxFreezes, dailyGoal]);
   return useMemo(() => ({ ...summary, today }), [summary, today]);
 }
 
@@ -41,11 +48,12 @@ export function useHabitSync() {
   const sources = useXpSources();
   const today = useToday();
   const record = useRepository(services.habit.repository);
+  const maxFreezes = useMaxFreezes();
   useEffect(() => {
     try {
-      services.habit.reconcile(sources, today, MAX_FREEZES);
+      services.habit.reconcile(sources, today, maxFreezes);
     } catch {
       // Storage full or unavailable: nothing is lost, it is derived again next time.
     }
-  }, [sources, today, record]);
+  }, [sources, today, record, maxFreezes]);
 }

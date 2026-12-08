@@ -68,8 +68,8 @@ export interface ReviewAllowance {
  * FREE_DAILY_REVIEWS a day, counting those already reviewed today.
  * Unlimited (premium): every due proverb, MAX_REVIEW_SESSION at a time.
  *
- * TODO(S11): the caller passes `unlimited` from the entitlement layer
- * (`isPremium`). Until then everyone is on the free allowance.
+ * The caller passes `unlimited` from the entitlement layer (`useReview`
+ * reads it through `usePremium`, feature `unlimitedReview`).
  */
 export function reviewAllowance({ due, reviewedToday, unlimited = false }: { due: number; reviewedToday: number; unlimited?: boolean }): ReviewAllowance {
   const dueCount = Math.max(0, Math.floor(due) || 0);
@@ -136,6 +136,33 @@ export function topicDrill(
     today,
   );
   return take([...due, ...rest], limit);
+}
+
+/** The most proverbs in a "weakest first" or topic drill session. */
+export const DRILL_SIZE = 5;
+
+/** A premium practice session chosen by the learner rather than by what is due. */
+export type ReviewDrill = { kind: 'weakest' } | { kind: 'topic'; topic: TopicId };
+
+/** The proverbs a drill takes, in order. */
+export function drillStates(
+  states: Iterable<MasteryState>,
+  drill: ReviewDrill,
+  today: DateKey,
+  topicsOf: (proverbId: string) => readonly TopicId[] | undefined,
+  limit = DRILL_SIZE,
+): MasteryState[] {
+  return drill.kind === 'weakest' ? weakestFirst(states, today, limit) : topicDrill(states, topicsOf, drill.topic, today, limit);
+}
+
+/** Topics with at least one learned proverb, the most first (then by id), for choosing a drill. */
+export function drillTopics(states: Iterable<MasteryState>, topicsOf: (proverbId: string) => readonly TopicId[] | undefined): { topic: TopicId; count: number }[] {
+  const counts = new Map<TopicId, number>();
+  for (const s of states) {
+    if (s.box <= 0) continue;
+    for (const t of new Set(topicsOf(s.proverbId) ?? [])) counts.set(t, (counts.get(t) ?? 0) + 1);
+  }
+  return [...counts].map(([topic, count]) => ({ topic, count })).sort((a, b) => b.count - a.count || (a.topic < b.topic ? -1 : a.topic > b.topic ? 1 : 0));
 }
 
 function take<T>(items: T[], limit: number): T[] {

@@ -1,4 +1,4 @@
-import { ChevronRight, CircleCheck, RotateCcw, Sunrise } from 'lucide-react';
+import { ChevronRight, CircleCheck, Lock, RotateCcw, Sunrise, TrendingDown } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { MasteryIndicator } from '../components/MasteryIndicator';
@@ -8,8 +8,9 @@ import { useOpenReview } from '../components/review/useOpenReview';
 import { getProverb } from '../content/library';
 import { topicLabel } from '../content/topics';
 import { isDue, MASTERY_LABELS, masteryLevel, type MasteryLevel, type MasteryState } from '../domain/learning';
-import { masteryCounts, nextDueDate, nextDueLabel, reviewLimitMessage, type ReviewSession as Session } from '../domain/review';
-import { isKnownProverb, useReview } from '../hooks/useReview';
+import { paywallPath } from '../domain/entitlement';
+import { DRILL_SIZE, drillTopics, masteryCounts, nextDueDate, nextDueLabel, reviewLimitMessage, type ReviewSession as Session } from '../domain/review';
+import { isKnownProverb, reviewTopicsOf, useReview } from '../hooks/useReview';
 import { useLearning, usePreferences } from '../hooks/useStores';
 
 /**
@@ -84,6 +85,7 @@ export function ReviewScreen() {
 
       <div className="space-y-8 md:space-y-10">
         <Status review={review} onStart={openReview} />
+        <AdvancedReview review={review} />
         <YourProverbs today={review.today} atLimit={review.status.kind === 'limit'} />
       </div>
     </div>
@@ -104,7 +106,16 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
       return (
         <Resting icon={<Sunrise size={22} />} title="Reviewed for today" state="limit">
           <p>{reviewLimitMessage(status.reviewedToday)}</p>
-          {/* TODO(S11): with Advanced review (premium), offer to keep going here. Calm, never a hard sell. */}
+          <p className="mt-3">
+            <Link
+              to={paywallPath('unlimitedReview')}
+              data-premium-link="unlimitedReview"
+              className="inline-flex min-h-11 items-center gap-1 font-medium text-forest underline decoration-1 underline-offset-4"
+            >
+              Unlimited review is part of Premium
+              <ChevronRight size={15} aria-hidden />
+            </Link>
+          </p>
         </Resting>
       );
     case 'done':
@@ -137,6 +148,77 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
         </Resting>
       );
   }
+}
+
+/**
+ * Advanced review (Premium): "weakest first" and a drill on one topic, for
+ * extra practice whatever is due. Free users see what it is, quietly, with
+ * one link to Premium. Shown once something has been learned.
+ */
+function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
+  const record = useLearning();
+  const headingId = useId();
+  const states = useMemo(() => Object.values(record.mastery).filter((s) => isKnownProverb(s.proverbId)), [record]);
+  const topics = useMemo(() => drillTopics(states, reviewTopicsOf), [states]);
+  const start = useOpenReview(review.startDrill);
+  if (topics.length === 0) return null;
+
+  if (!review.unlimited) {
+    return (
+      <section aria-labelledby={headingId} data-advanced-review="locked" className="rounded-2xl border border-dashed border-line-strong bg-cream/60 px-5 py-5 md:px-6">
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+            <Lock size={16} />
+          </span>
+          <div className="min-w-0">
+            <h2 id={headingId} className="font-serif text-[1.25rem] leading-snug text-forest">
+              Advanced review
+            </h2>
+            <p className="mt-1 text-[0.95rem] leading-relaxed text-muted text-pretty">
+              Practise your weakest proverbs first, or drill one topic, whenever you like. Included with Wize Premium.
+            </p>
+            <Link
+              to={paywallPath('weakestFirst')}
+              data-premium-link="weakestFirst"
+              className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-sm font-medium text-forest underline decoration-1 underline-offset-4"
+            >
+              See what Premium includes
+              <ChevronRight size={15} aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby={headingId} data-advanced-review="open" className="card px-5 py-6 md:px-7">
+      <p className="eyebrow">Premium</p>
+      <h2 id={headingId} className="mt-1.5 font-serif text-[1.45rem] leading-tight text-forest">
+        More practice
+      </h2>
+      <p className="mt-1 text-[0.95rem] leading-relaxed text-muted text-pretty">
+        Up to {DRILL_SIZE} proverbs, whatever is due. Extra practice never rushes a proverb’s next review.
+      </p>
+      <button type="button" className="btn-primary mt-4 min-h-12 w-full sm:w-auto" onClick={() => start({ kind: 'weakest' })}>
+        <TrendingDown size={16} aria-hidden /> Weakest first
+      </button>
+      <fieldset className="mt-5">
+        <legend className="mb-2 text-sm font-medium text-ink">Or drill one topic</legend>
+        <div className="flex flex-wrap gap-2">
+          {topics.map(({ topic, count }) => (
+            <button key={topic} type="button" className="chip gap-1.5" onClick={() => start({ kind: 'topic', topic })}>
+              {topicLabel(topic)}
+              <span className="text-xs tabular-nums text-muted">
+                {count}
+                <span className="sr-only"> learned</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </section>
+  );
 }
 
 function Resting({ icon, title, state, children, action }: { icon: ReactNode; title: string; state: string; children: ReactNode; action?: ReactNode }) {

@@ -2,7 +2,9 @@ import { useCallback, useMemo } from 'react';
 import { services } from '../app/services';
 import { NewerVersionError } from '../storage/repository';
 import { getProverb } from '../content/library';
-import { createReviewSession, nextSessionStates, reviewStatus, sessionAnswered, type ReviewSession, type ReviewStatus } from '../domain/review';
+import { createReviewSession, drillStates, nextSessionStates, reviewStatus, sessionAnswered, type ReviewDrill, type ReviewSession, type ReviewStatus } from '../domain/review';
+import { STUDIES } from '../content/studies';
+import { usePremium } from './usePremium';
 import type { DateKey } from '../domain/types';
 import { useLearning, useReviewState } from './useStores';
 import { useToday } from './useToday';
@@ -10,12 +12,16 @@ import { useToday } from './useToday';
 /** Proverbs still in the library. States for removed studies are kept in the record but never reviewed. */
 export const isKnownProverb = (proverbId: string) => getProverb(proverbId) !== undefined;
 
+const studyTopics = new Map(STUDIES.map((s) => [s.id, s.topics]));
+/** A study's topics, for topic drills. */
+export const reviewTopicsOf = (proverbId: string) => studyTopics.get(proverbId);
+
 /**
  * Why a review could not start: nothing due, storage unavailable, or the
  * stored review was saved by a newer version of Wize (another tab was
  * updated), which this tab must not write over until it reloads.
  */
-export type ReviewStartError = 'nothing-due' | 'storage' | 'newer';
+export type ReviewStartError = 'nothing-due' | 'storage' | 'newer' | 'premium';
 
 export interface UseReview {
   today: DateKey;
@@ -28,17 +34,23 @@ export interface UseReview {
    * is unavailable (`error` says which).
    */
   start(): { session: ReviewSession } | { session: null; error: ReviewStartError };
+  /** Whether reviews are unlimited and drills open (Premium). */
+  unlimited: boolean;
+  /**
+   * Start a Premium drill ("weakest first" or one topic). It replaces an
+   * unfinished review in the stored slot; that review's answers stay
+   * recorded, and the same proverbs on the same day resume it later.
+   */
+  startDrill(drill: ReviewDrill): { session: ReviewSession } | { session: null; error: ReviewStartError };
 }
 
 /**
- * Review, wired to the stores: today's status and a way to start. The free
- * allowance applies unless `unlimited` is passed.
- *
- * TODO(S11): pass `unlimited` from the entitlement layer (`isPremium`), and
- * offer Advanced review (unlimited, "weakest first", topic drills) where the
- * Review screen shows the daily limit.
+ * Review, wired to the stores: today's status and a way to start. Unlimited
+ * with Premium (`usePremium`), unless `unlimited` is passed (tests).
  */
-export function useReview({ unlimited = false }: { unlimited?: boolean } = {}): UseReview {
+export function useReview({ unlimited: override }: { unlimited?: boolean } = {}): UseReview {
+  const { premium } = usePremium();
+  const unlimited = override ?? premium;
   const today = useToday();
   const record = useLearning();
   const { session } = useReviewState();
@@ -67,5 +79,30 @@ export function useReview({ unlimited = false }: { unlimited?: boolean } = {}): 
     }
   }, [today, unlimited]);
 
-  return { today, status, session, start };
+  const startDrill = useCallback<UseReview['startDrill']>(
+    (drill) => {
+      if (!unlimited) return { session: null, error: 'premium' };
+      const fresh = services.learning.repository.sync();
+      const states = Object.values(fresh.mastery).filter((s) => isKnownProverb(s.proverbId));
+      const chosen = drillStates(states, drill, today, reviewTopicsOf);
+      if (chosen.length === 0) return { session: null, error: 'nothing-due' };
+      try {
+        services.review.repository.sync();
+        if (services.review.repository.readStatus === 'newer') return { session: null, error: 'newer' };
+        const created = createReviewSession(today, chosen, new Date().toISOString());
+        // Rejoin the same drill if it is already open and unfinished; otherwise start it.
+        const started = services.review.start(
+          today,
+          (s) => s.id === created.id && sessionAnswered(s, fresh.attempts) < s.proverbs.length,
+          () => created,
+        );
+        return { session: started };
+      } catch (error) {
+        return { session: null, error: error instanceof NewerVersionError ? 'newer' : 'storage' };
+      }
+    },
+    [today, unlimited],
+  );
+
+  return { today, status, session, start, unlimited, startDrill };
 }

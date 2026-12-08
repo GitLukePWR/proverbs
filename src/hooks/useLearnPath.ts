@@ -36,7 +36,7 @@ export interface LearnPath {
  * from `premium` and today's proverb, and today's allowance of path lessons.
  * Derived on every change, never stored.
  */
-export function useLearnPath({ premium = false }: { premium?: boolean } = {}): LearnPath {
+export function useLearnPath({ premium }: { premium: boolean }): LearnPath {
   const record = useLearning();
   const today = useToday();
   const todayProverbId = useTodaysProverbId();
