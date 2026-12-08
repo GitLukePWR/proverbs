@@ -58,7 +58,7 @@ export function ExploreScreen() {
       </header>
 
       {/* Kept in view while scrolling so any section is one tap away. */}
-      <div className="below-header sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-5 bg-cream/95 px-5 py-2 backdrop-blur-sm md:mx-0 md:px-0">
+      <div className="below-header sticky top-[var(--header-h,calc(4rem+env(safe-area-inset-top)))] z-20 -mx-5 bg-cream/95 px-5 py-2 backdrop-blur-sm md:mx-0 md:px-0">
         <SegmentedTabs
           label="Explore sections"
           idPrefix="explore"

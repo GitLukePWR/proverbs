@@ -1,6 +1,6 @@
 import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation } from 'react-router';
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabitSync } from '../hooks/useHabit';
 import { useLevelCheckpointSync } from '../hooks/useDifficulty';
@@ -18,6 +18,7 @@ import { isActiveTabTap, isFullPage } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { restoreReturnFocus } from '../platform/returnFocus';
 import { scrollToTop } from '../platform/scroll';
+import { trackHeaderHeight } from '../platform/layout';
 
 let persistenceRequested = false;
 
@@ -81,10 +82,9 @@ export function AppShell() {
   const { pathname } = location;
   const fullPage = isFullPage(pathname);
   const onTabClick = useTabTap(pathname);
-  const scrolledAway = useHideOnScroll(location.key);
-  // Never hidden while keyboard focus is inside it, or while a slow screen loads under it.
-  const [focusInside, setFocusInside] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  // Hidden on scroll down; never while keyboard focus is inside it (see the hook).
+  const scrolledAway = useHideOnScroll(location.key, headerRef);
   const prefs = usePreferences();
   const hasWritten = useHasWritten();
   const navigating = useNavigation().state === 'loading';
@@ -101,11 +101,13 @@ export function AppShell() {
   // Back from a full page lands on the control that opened it (the profile button).
   useEffect(() => {
     restoreReturnFocus();
-    // The header may have been left out (a full page) while focused, with no blur to say so.
-    setFocusInside(!!headerRef.current?.contains(document.activeElement));
   }, [location.key]);
 
-  const headerHidden = scrolledAway && !focusInside && slowTarget === null;
+  // Its height, for what is pinned under it (`--header-h`). Full pages leave it out.
+  useEffect(() => (headerRef.current ? trackHeaderHeight(headerRef.current) : undefined), [fullPage]);
+
+  // Never hidden while a slow screen loads under it: its progress bar is there.
+  const headerHidden = scrolledAway && slowTarget === null;
 
   if (fullPage) {
     // Profile, Settings and Progress take the whole page: no header, no tab bar.
@@ -142,16 +144,15 @@ export function AppShell() {
 
         Where it is sticky it slides out of view while you scroll down and
         back on any scroll up (useHideOnScroll), by transform only, so the
-        page never shifts. It stays while focus is inside it.
+        page never shifts. It stays while keyboard focus is inside it. On a
+        phone with a notch (the home-screen app) a strip the height of the
+        status bar stays in the page colour, so content never shows under it.
       */}
+      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-cream" />
       <header
         ref={headerRef}
         data-app-header
         data-hidden={headerHidden}
-        onFocus={() => setFocusInside(true)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusInside(false);
-        }}
         className="app-header relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]"
       >
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">

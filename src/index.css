@@ -327,7 +327,8 @@
  * The app header slides out of view while you scroll down and back on any
  * scroll up (AppShell, useHideOnScroll). Only where it is sticky: from md
  * up, or on a window tall enough. Transform only, so nothing below it moves.
- * Something pinned just under it (Explore's section tabs) moves with it.
+ * Something pinned just under it (Explore's section tabs, at
+ * `top: var(--header-h)`, measured by trackHeaderHeight) moves with it.
  */
 .app-header,
 .below-header {
@@ -339,7 +340,8 @@
     transition-timing-function: var(--ease-exit);
   }
   .app-header[data-hidden='true'] ~ main .below-header {
-    transform: translateY(calc(-4rem - env(safe-area-inset-top)));
+    /* Up by the header's measured height, less the status-bar strip that stays. */
+    transform: translateY(calc(env(safe-area-inset-top) - var(--header-h, calc(4rem + env(safe-area-inset-top)))));
     transition-timing-function: var(--ease-exit);
   }
 }

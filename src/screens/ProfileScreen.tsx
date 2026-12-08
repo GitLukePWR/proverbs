@@ -1,5 +1,5 @@
 import { BarChart3, ChevronRight, Gem, Milestone, Settings, ShieldCheck, Snowflake, Sprout, Target, UserRound } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
 import { GoalRing } from '../components/GoalRing';
@@ -170,11 +170,12 @@ function IconBadge({ children }: { children: ReactNode }) {
 }
 
 function Tile({ icon, title, children, testId }: { icon: ReactNode; title: string; children: ReactNode; testId: string }) {
+  const headingId = useId();
   return (
-    <section className="card flex gap-3 px-5 py-5 md:px-6" data-profile-tile={testId} aria-label={title}>
+    <section className="card flex gap-3 px-5 py-5 md:px-6" data-profile-tile={testId} aria-labelledby={headingId}>
       <IconBadge>{icon}</IconBadge>
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold leading-snug text-ink">{title}</h2>
+        <h2 id={headingId} className="font-semibold leading-snug text-ink">{title}</h2>
         <div className="mt-1 text-body-sm leading-snug text-muted">{children}</div>
       </div>
     </section>

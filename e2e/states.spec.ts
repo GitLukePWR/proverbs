@@ -266,10 +266,12 @@ test('on a short wide window (a phone on its side) the header comes back in reac
   await untilStill(page);
   expect((await header.boundingBox())?.y).toBe(0);
   await expect(header.getByRole('link', { name: 'Journal' })).toBeInViewport();
-  // A keyboard user reaches it too: focus inside keeps it in view.
+  // A keyboard user reaches it too: tabbing into it brings it back and keeps it in view.
   await page.mouse.wheel(0, 400);
   await expect(header).toHaveAttribute('data-hidden', 'true');
-  await header.getByRole('link', { name: 'Journal' }).focus();
+  await header.getByRole('link', { name: 'Learn' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(header.getByRole('link', { name: 'Journal' })).toBeFocused();
   await expect(header).toHaveAttribute('data-hidden', 'false');
   await untilStill(page);
   await expect(header.getByRole('link', { name: 'Journal' })).toBeInViewport();
