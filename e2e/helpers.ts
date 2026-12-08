@@ -33,8 +33,37 @@ export async function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 }
 
-/** Serious or critical WCAG 2 A/AA violations, summarised for a readable failure. */
+/**
+ * Wait until no finite animation or CSS transition is running (or about to
+ * start), so a scan never sees an element mid-fade: a colour transition
+ * caught half-way can fail contrast on a slow runner. Endless animations
+ * (a spinner) are ignored. Not a retry: it waits for the page to be still.
+ */
+export async function untilStill(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const moving = document.getAnimations().filter((a) => {
+            const end = a.effect?.getComputedTiming().endTime;
+            return (a.playState === 'running' || a.pending) && typeof end === 'number' && Number.isFinite(end);
+          });
+          await Promise.all(moving.map((a) => a.finished.catch(() => undefined)));
+          // Two frames, so transitions started by the last change have been created too.
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          return document.getAnimations().filter((a) => {
+            const end = a.effect?.getComputedTiming().endTime;
+            return (a.playState === 'running' || a.pending) && typeof end === 'number' && Number.isFinite(end);
+          }).length;
+        }),
+      { message: 'animations and transitions settle before an accessibility scan', timeout: 10_000 },
+    )
+    .toBe(0);
+}
+
+/** Serious or critical WCAG 2 A/AA violations, summarised for a readable failure. Scans only once the page is still. */
 export async function seriousViolations(page: Page): Promise<string[]> {
+  await untilStill(page);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   return results.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
