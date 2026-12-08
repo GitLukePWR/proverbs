@@ -3,6 +3,7 @@ import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNaviga
 import { useCallback, useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabitSync } from '../hooks/useHabit';
+import { useLevelCheckpointSync } from '../hooks/useDifficulty';
 import { useReminderScheduler } from '../hooks/useReminders';
 import { useAchievementCelebration } from '../hooks/useProgress';
 import { useToast } from './Toast';
@@ -62,6 +63,7 @@ export function AppShell() {
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
   useHabitSync();
+  useLevelCheckpointSync();
   useReminderScheduler();
   useCelebrateAchievements();
 

@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test';
 import { VIEWPORTS, finishLesson, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
- * A new visitor's first day, end to end: the welcome and its three choices,
- * then Read → Practise (today's lesson, by keyboard) → Reflect (autosaved) →
- * Done. Reloading keeps the day done and the welcome closed.
+ * A new visitor's first day, end to end: the welcome, onboarding (skipping
+ * the level check), then Read → Practise (today's lesson, by keyboard) →
+ * Reflect (autosaved) → Done. Reloading keeps the day done and the welcome
+ * closed.
  */
 for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   test(`first day on ${size}`, async ({ page }) => {
@@ -13,17 +14,20 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.goto('./');
     await settle(page);
 
-    // Welcome: three optional choices.
+    // Welcome, then onboarding: every choice optional.
     const welcome = page.getByRole('region', { name: 'One proverb a day, put into practice' });
     await expect(welcome).toBeVisible();
-    await welcome.getByRole('button', { name: 'Make it yours' }).click();
+    await welcome.getByRole('link', { name: 'Make it yours' }).click();
+    await page.getByText('I know some', { exact: true }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByRole('button', { name: 'Speech' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByText('Standard', { exact: true }).click();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByText('Steady', { exact: true }).click();
-    await page.getByRole('button', { name: 'Let’s begin' }).click();
-    await expect(page.getByRole('heading', { name: /How long would you like/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByRole('button', { name: 'Skip and begin' }).click();
+    await expect(page.getByRole('heading', { name: 'Find your level' })).toHaveCount(0);
+    await settle(page);
 
     // Read.
     const step = page.getByRole('region', { name: /^Step \d of 3|^Finished/ });

@@ -59,24 +59,33 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
 
   await expect(page.getByRole('button', { name: 'Today: 0 of 20 XP.' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Make it yours' }).click();
+  await page.getByRole('link', { name: 'Make it yours' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your daily rhythm' })).toBeFocused();
   await page.getByText('Quick', { exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Set a daily goal' })).toBeFocused();
   // Quick suggests the Gentle goal.
   await expect(page.getByRole('radio', { name: /Gentle/ })).toBeChecked();
   await settle(page);
   expect(await seriousViolations(page)).toEqual([]);
   await page.getByText('Full', { exact: true }).click();
-  await page.getByRole('button', { name: 'Let’s begin' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip and begin' }).click();
+  // Finishing saves at once but returns to Today through the router, which loads
+  // the lazy route first. The header ring is on /welcome too, so wait for Today
+  // itself: a goto started while that navigation is still pending can be undone
+  // by it, leaving Today on screen under a Settings URL.
+  await expect(page).not.toHaveURL(/welcome/);
+  await expect(page.getByRole('heading', { level: 1, name: /\d{4}$/ })).toBeFocused();
 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
   expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });
   await expect(page.getByRole('button', { name: 'Today: 0 of 30 XP.' })).toBeVisible();
 
-  // Settings shows and changes the same goal.
+  // Settings shows and changes the same goal. A hash-only goto resolves before the
+  // router has loaded the lazy Settings screen, so wait for it before looking inside.
   await page.goto('./#/settings');
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings & privacy' })).toBeVisible({ timeout: 15_000 });
   await settle(page);
   const goal = page.getByRole('group', { name: 'Daily goal' });
   await expect(goal.getByRole('radio', { name: /Full/ })).toBeChecked();

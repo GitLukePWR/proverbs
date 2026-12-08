@@ -1,3 +1,4 @@
+import { buildPlacementFrom } from '../domain/difficulty';
 import { buildLessonFrom, buildReviewFrom, type ExerciseLibrary, type Lesson, type LessonRequest, type ReviewRequest } from '../domain/exercises';
 import { confusableWith } from './confusableGists';
 import { listProverbs } from './library';
@@ -31,6 +32,22 @@ export function buildLesson(request: LessonRequest): Lesson {
 /** Build a review of one item per proverb (see `buildReviewFrom`). Deterministic for the same request. */
 export function buildReview(request: ReviewRequest): Lesson {
   return buildReviewFrom(lessonLibrary(), request);
+}
+
+/**
+ * The proverbs of the placement check, easiest question first: a famous
+ * verse, a familiar one, then a less well-known one to recognise from its
+ * meaning (so getting all three says something). Never change these
+ * lightly: everyone's starting level is measured against them.
+ */
+export const PLACEMENT_PROVERBS = ['prov-15-1', 'prov-3-5-6', 'prov-24-27'] as const;
+
+let placement: Lesson | undefined;
+
+/** The three-question placement check (see `buildPlacementFrom`). */
+export function placementLesson(): Lesson {
+  placement ??= buildPlacementFrom(lessonLibrary(), PLACEMENT_PROVERBS);
+  return placement;
 }
 
 const sizes = new Map<string, number | null>();

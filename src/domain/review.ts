@@ -28,7 +28,10 @@ import type { DateKey, TopicId } from './types';
 export const FREE_DAILY_REVIEWS = 5;
 /** The most proverbs in one session when reviews are unlimited; more can follow in another. */
 export const MAX_REVIEW_SESSION = 10;
-/** Reviews use standard difficulty, like today's lesson, until S10 chooses it from level and mastery. */
+/**
+ * The difficulty of a session stored before S10 (which had none): standard.
+ * New sessions keep the learner's level when they start (`adaptiveLevel`).
+ */
 export const REVIEW_DIFFICULTY: Difficulty = 2;
 
 const PREFIX = 'review:';
@@ -162,6 +165,11 @@ export interface ReviewSession {
   proverbs: ReviewItemSpec[];
   /** ISO timestamp. */
   startedAt: string;
+  /**
+   * How demanding its items are, fixed when it starts so a reload rebuilds
+   * the same items. Sessions stored before S10 have none (standard).
+   */
+  difficulty?: Difficulty;
 }
 
 function hashText(text: string): string {
@@ -178,7 +186,12 @@ function hashText(text: string): string {
 export const reviewSessionId = (date: DateKey, proverbIds: readonly string[]) => `${PREFIX}${date}:${hashText(proverbIds.join(','))}`;
 
 /** A new session over the chosen states, in their order. */
-export function createReviewSession(date: DateKey, chosen: readonly Pick<MasteryState, 'proverbId' | 'box'>[], at: string): ReviewSession {
+export function createReviewSession(
+  date: DateKey,
+  chosen: readonly Pick<MasteryState, 'proverbId' | 'box'>[],
+  at: string,
+  difficulty: Difficulty = REVIEW_DIFFICULTY,
+): ReviewSession {
   const seen = new Set<string>();
   const proverbs: ReviewItemSpec[] = [];
   for (const s of chosen) {
@@ -186,12 +199,12 @@ export function createReviewSession(date: DateKey, chosen: readonly Pick<Mastery
     seen.add(s.proverbId);
     proverbs.push({ proverbId: s.proverbId, box: s.box });
   }
-  return { id: reviewSessionId(date, proverbs.map((p) => p.proverbId)), date, proverbs, startedAt: at };
+  return { id: reviewSessionId(date, proverbs.map((p) => p.proverbId)), date, proverbs, startedAt: at, difficulty };
 }
 
 /** What the exercise engine needs to build the session's items (seeded by its id). */
 export function reviewRequest(session: ReviewSession): ReviewRequest {
-  return { id: session.id, proverbs: session.proverbs, seed: session.id, difficulty: REVIEW_DIFFICULTY };
+  return { id: session.id, proverbs: session.proverbs, seed: session.id, difficulty: session.difficulty ?? REVIEW_DIFFICULTY };
 }
 
 /** Proverbs of a session answered so far (one item each), from the record. */

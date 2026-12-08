@@ -40,6 +40,8 @@ interface Props {
   reward?: ReactNode;
   /** Words that name what is being played (a lesson by default; a review passes its own). */
   labels?: Partial<PlayerLabels>;
+  /** Show the figures on the finish screen (default). */
+  stats?: boolean;
 }
 
 export interface PlayerLabels {
@@ -72,7 +74,7 @@ const isTextField = (el: EventTarget | null) =>
  * an option and Enter checks or continues. Focus follows the lesson: to each
  * new exercise, to the feedback when it opens, and to the finish.
  */
-export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, finishLabel, onSound, takeaway, reward, labels: labelOverrides }: Props) {
+export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, finishLabel, onSound, takeaway, reward, labels: labelOverrides, stats = true }: Props) {
   const labels = { ...LESSON_LABELS, ...labelOverrides };
   const [local, setLocal] = useState<ReadonlyMap<string, ItemOutcome>>(() => new Map());
   const progress = lessonProgress(lesson, attempts, local);
@@ -199,6 +201,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
           reward={reward}
           finishLabel={finishLabel}
           onFinish={onFinish}
+          stats={stats}
         >
           {takeaway}
         </LessonComplete>

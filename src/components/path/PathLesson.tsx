@@ -2,6 +2,8 @@ import { BookOpen, ChevronRight } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { pathLesson } from '../../content/path';
+import { pathLessonSeed } from '../../domain/path';
+import { useLessonDifficulty } from '../../hooks/useDifficulty';
 import type { ExerciseAnswer, ExerciseItem, GradeResult } from '../../domain/exercises';
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
@@ -31,7 +33,9 @@ export function PathLesson({ proverbId, round, reference, unitTitle, onClose, on
   const record = useLearning();
   const prefs = usePreferences();
   const toast = useToast();
-  const lesson = useMemo(() => pathLesson(proverbId, round), [proverbId, round]);
+  // Adaptive (S10): chosen from the learner's level until the round has an answer, then kept.
+  const difficulty = useLessonDifficulty(proverbId, pathLessonSeed(proverbId, round));
+  const lesson = useMemo(() => pathLesson(proverbId, round, difficulty), [proverbId, round, difficulty]);
 
   const save = (item: ExerciseItem, answer: ExerciseAnswer, result: GradeResult) => {
     if (!recordLessonAnswer(lesson.id, item, answer, result)) {

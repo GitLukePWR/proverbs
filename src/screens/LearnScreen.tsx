@@ -7,7 +7,7 @@ import { PathMap, collapsedUnitIds, nodeReference, nodeTitle, unitAnchor } from 
 import { useToast } from '../components/Toast';
 import { services } from '../app/services';
 import { getProverb } from '../content/library';
-import { LEARNING_PATH, pathLesson, pathRoundToOpen } from '../content/path';
+import { LEARNING_PATH, pathRoundStarted, pathRoundToOpen } from '../content/path';
 import type { Attempt } from '../domain/learning';
 import { canOpen, parseRound, PATH_LIMIT_MESSAGE, unitOf, type PathLessonAllowance, type PathState } from '../domain/path';
 import { useLearnPath } from '../hooks/useLearnPath';
@@ -26,10 +26,7 @@ export const LOCKED_LESSON_MESSAGE = 'That lesson is included with Wize Premium.
 type Verdict = 'ok' | 'unknown' | 'locked' | 'limit';
 
 /** A round with any recorded answer: it can always be finished, whatever has changed since. */
-const roundStarted = (attempts: readonly Attempt[], proverbId: string, round: number) => {
-  const id = pathLesson(proverbId, round).id;
-  return attempts.some((a) => a.lessonId === id);
-};
+const roundStarted = (attempts: readonly Attempt[], proverbId: string, round: number) => pathRoundStarted(attempts, proverbId, round);
 
 /**
  * Learn: the path of every lesson, unit by unit. Units are the journeys and

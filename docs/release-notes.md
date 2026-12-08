@@ -1,5 +1,15 @@
 # Wize release notes
 
+## A welcome that gets to know you, and lessons at your level
+
+- **A lighter welcome.** On your first visit, a small welcome card sits above today's proverb, so the proverb is still on your screen straight away on a phone. **Make it yours** opens a short setup; the × closes it for good.
+- **Four quick steps, all optional.** Tell Wize what brings you here and how well you know Proverbs; choose up to three focus areas (suggested from your first answer); set your daily time and daily goal together; then, if you like, find your level.
+- **Find your level in three questions.** An optional check asks three questions, from easy to harder, and starts your lessons at Gentle, Standard or Stretching. Skip it and Wize starts from how well you said you know Proverbs. The questions aren't saved as practice and earn no XP.
+- **Lessons that adjust to you.** After a run of strong answers, lessons step up a level; after a run of tricky ones, they ease back. A single good or bad lesson never moves them. A proverb you know well can stretch a little further, and one you keep missing gets a gentler lesson. Reviews start at your level too.
+- **A lesson keeps its level.** Once you've started a lesson, its level never changes, even if your level moves or you change it in Settings.
+- **Adjust it any time.** Settings › Your level shows where lessons are now. Choose Gentle, Standard or Stretching, or take the three-question check again.
+- If you've used Wize before, nothing changes until you want it to: you won't see the welcome again, and your lessons start at Standard and adjust from your past answers. Your answers and level are kept in backups; older backups keep the ones you have now.
+
 ## See your progress, and milestones worth marking
 
 - **A new Progress page.** Open it from the ring at the top of the page (**Your progress**) or from Settings › Your daily practice. It shows your level and XP, how many days in a row you've practised, the streak freezes you hold, how many proverbs you've practised and mastered, and this week from Monday to Sunday.

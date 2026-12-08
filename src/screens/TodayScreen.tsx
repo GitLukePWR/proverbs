@@ -6,13 +6,15 @@ import { DailySession } from '../components/DailySession';
 import { DailyLesson } from '../components/lesson/DailyLesson';
 import { PracticeSection } from '../components/StudySections';
 import { buildLesson } from '../content/lessons';
-import { dailyLessonRequest, lessonProgress, openLessonDate } from '../domain/lessonRun';
+import { dailyLessonRequest, dailyLessonSeed, lessonProgress, openLessonDate } from '../domain/lessonRun';
+import type { Difficulty } from '../domain/exercises';
+import { difficultyForLesson } from '../domain/difficulty';
 import { ProverbStudyView } from '../components/ProverbStudyView';
 import { ReviewCard } from '../components/review/ReviewCard';
 import { useOpenReview } from '../components/review/useOpenReview';
 import type { JournalPrefill } from '../components/ReflectionJournal';
 import { WelcomeBackPanel } from '../components/WelcomeBackPanel';
-import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
+import { WelcomeInvite } from '../components/onboarding/WelcomeInvite';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
 import { getDailyScenario } from '../content/scenarioLibrary';
@@ -29,6 +31,7 @@ import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useHabit } from '../hooks/useHabit';
+import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
@@ -96,12 +99,19 @@ export function TodayScreen() {
     }),
   );
   const habit = useHabit();
+  // The replay of the learner's answers, memoised; each lesson only adds a cheap check of its own answers.
+  const adaptiveLevel = useAdaptiveLevel();
   // Welcome back after a missed day: also decided once when Today opens, and
   // never alongside the first-run welcome.
   const [welcomeBack, setWelcomeBack] = useState(() =>
     params.date === undefined && !welcomeOpen ? welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn) : null,
   );
   // Shown once a day: remember it as soon as it appears, so a reload doesn't bring it back.
+  // Back from onboarding: start at the day's heading, so the proverb is next.
+  const fromWelcome = (location.state as { fromWelcome?: boolean } | null)?.fromWelcome === true;
+  useEffect(() => {
+    if (fromWelcome) document.getElementById('day-heading')?.focus();
+  }, [fromWelcome]);
   useEffect(() => {
     if (!welcomeBack) return;
     try {
@@ -135,7 +145,15 @@ export function TodayScreen() {
   const scenarioProverb = matchesProverb ? proverb : getProverb(scenario.proverbId, prefs.translationId);
   const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
   // The day's lesson: seeded by the date, so it is the same lesson all day and on every return.
-  const lesson = lessonFor(date, proverb.id);
+  // Its difficulty adapts to the learner until it has an answer, then stays as it started.
+  const difficulty = difficultyForLesson({
+    level: adaptiveLevel,
+    attempts: learning.attempts,
+    mastery: learning.mastery,
+    proverbId: proverb.id,
+    seed: dailyLessonSeed(date),
+  });
+  const lesson = lessonFor(date, proverb.id, difficulty);
   const lessonDone = lessonProgress(lesson, learning.attempts).complete;
   const progress = { reflected, practised: lessonDone || !!scenarioProgress[scenario.id] };
 
@@ -190,22 +208,19 @@ export function TodayScreen() {
     </>
   ) : null;
 
-  const closeWelcome = (choices?: WelcomeChoices) => {
+  const closeWelcome = () => {
     setWelcomeOpen(false);
     try {
-      services.preferences.update({ ...choices, welcomeDismissed: true });
+      services.preferences.update({ welcomeDismissed: true });
     } catch {
       // Storage unavailable: it stays closed for this visit, which is all we can do.
     }
   };
 
-  const dismissWelcome = (choices?: WelcomeChoices) => {
-    closeWelcome(choices);
-    // The panel's buttons disappear, so hand focus to the proverb it introduced.
-    // New focus areas can change today's proverb, so wait for it to render.
-    const shownId = choices ? (dayEntry?.proverbId ?? getDailyProverbId(date, choices.focusTopics)) : proverb.id;
-    if (fullPage || step === 'read') window.setTimeout(() => scrollToElement(`proverb-${shownId}`, { focus: true }), 0);
-    else setView({ step: 'read' });
+  const dismissWelcome = () => {
+    closeWelcome();
+    // The panel's buttons disappear: hand focus to the day's heading above it.
+    window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
   };
 
   const startFromWelcomeBack = () => {
@@ -287,7 +302,7 @@ export function TodayScreen() {
         </nav>
       )}
       {/* After the page heading, so headings stay in order for screen readers. */}
-      {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={() => dismissWelcome()} onFinish={dismissWelcome} />}
+      {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomeInvite onDismiss={dismissWelcome} />}
       {welcomeBack && isToday && (
         <WelcomeBackPanel
           info={welcomeBack}
@@ -408,11 +423,11 @@ export function TodayScreen() {
 
 const lessonCache = new Map<string, ReturnType<typeof buildLesson>>();
 /** Building a lesson is pure, so build each day's once. */
-function lessonFor(date: DateKey, proverbId: string) {
-  const key = `${date}|${proverbId}`;
+function lessonFor(date: DateKey, proverbId: string, difficulty: Difficulty) {
+  const key = `${date}|${proverbId}|${difficulty}`;
   let hit = lessonCache.get(key);
   if (!hit) {
-    hit = buildLesson(dailyLessonRequest(date, proverbId));
+    hit = buildLesson(dailyLessonRequest(date, proverbId, difficulty));
     lessonCache.set(key, hit);
   }
   return hit;

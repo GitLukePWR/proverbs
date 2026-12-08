@@ -66,6 +66,8 @@ export interface ParsedBackup extends BackupContents {
   noDailyGoal?: boolean;
   /** The file's settings were saved before reminders existed, so this device's reminder choice is kept. */
   noReminders?: boolean;
+  /** The file's settings were saved before onboarding asked about level (S10), so this device's answers and level are kept. */
+  noLevel?: boolean;
 }
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
@@ -145,6 +147,7 @@ export function parseBackup(text: string): ParseResult {
         ...(isObject(raw.preferences) && !('sounds' in raw.preferences) ? { noSounds: true } : {}),
         ...(isObject(raw.preferences) && !('dailyGoal' in raw.preferences) ? { noDailyGoal: true } : {}),
         ...(isObject(raw.preferences) && !('reminders' in raw.preferences) ? { noReminders: true } : {}),
+        ...(isObject(raw.preferences) && !('familiarity' in raw.preferences) ? { noLevel: true } : {}),
       },
     };
   }
@@ -268,7 +271,9 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
     Array.isArray(a) && Array.isArray(b)
       ? sameFocusTopics(a as TopicId[], b as TopicId[])
       : isObject(a) && isObject(b)
-        ? sameReminders(sanitizeReminders(a), sanitizeReminders(b))
+        ? 'level' in a || 'level' in b
+          ? a.level === b.level && a.at === b.at
+          : sameReminders(sanitizeReminders(a), sanitizeReminders(b))
         : a === b;
 
   // Once the welcome is closed on either side it stays closed: an older backup
@@ -287,6 +292,16 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
     reminders: backup.noReminders ? current.preferences.reminders : backup.preferences.reminders,
     // Like the welcome, a reminder offer answered on either side stays answered.
     reminderOfferClosed: backup.preferences.reminderOfferClosed || current.preferences.reminderOfferClosed,
+    // A file from before S10 has no onboarding answers or level: keep this device's.
+    ...(backup.noLevel
+      ? {
+          goal: current.preferences.goal,
+          familiarity: current.preferences.familiarity,
+          startingDifficulty: current.preferences.startingDifficulty,
+          startingDifficultySetAt: current.preferences.startingDifficultySetAt,
+          levelCheckpoint: current.preferences.levelCheckpoint,
+        }
+      : {}),
   };
   const preferencesChanged =
     incoming !== null &&

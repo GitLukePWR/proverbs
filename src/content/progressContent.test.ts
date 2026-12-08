@@ -23,6 +23,17 @@ describe('lessonSizeFromId', () => {
     }
   });
 
+  it('matches lessons at every adaptive difficulty, so achievements count them (S10)', () => {
+    for (const id of STUDY_IDS.slice(0, 10)) {
+      for (const difficulty of [1, 2, 3] as const) {
+        const daily = buildLesson(dailyLessonRequest('2026-12-08', id, difficulty));
+        expect(lessonSizeFromId(daily.id)).toBe(daily.items.length);
+        const path = pathLesson(id, 1, difficulty);
+        expect(lessonSizeFromId(path.id)).toBe(path.items.length);
+      }
+    }
+  });
+
   it('is null for ids it can’t read or proverbs no longer in the library', () => {
     expect(lessonSizeFromId('review:2026-12-08:abc')).toBeNull();
     expect(lessonSizeFromId('lesson:prov-gone:2:daily:2026-12-08')).toBeNull();

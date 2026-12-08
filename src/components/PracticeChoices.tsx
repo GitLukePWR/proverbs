@@ -111,3 +111,53 @@ export function DailyGoalPicker({ value, onChange, legend, id }: { value: DailyG
     </fieldset>
   );
 }
+
+/**
+ * A single choice shown as cards (radio buttons underneath): the pattern of
+ * the daily time and goal, for any short list. `columns` lays the cards out
+ * side by side from the small breakpoint; otherwise they stack.
+ */
+export function ChoiceCards<T extends string | number>({
+  value,
+  onChange,
+  legend,
+  options,
+  columns = 1,
+  describedBy,
+}: {
+  value: T | null;
+  onChange: (next: T) => void;
+  legend: string;
+  options: readonly { value: T; label: string; detail: string; note?: string }[];
+  columns?: 1 | 2 | 3;
+  describedBy?: string;
+}) {
+  const name = useId();
+  const grid = columns === 3 ? 'sm:grid-cols-3' : columns === 2 ? 'sm:grid-cols-2' : '';
+  return (
+    <fieldset aria-describedby={describedBy}>
+      <legend className="mb-3 text-sm font-medium text-ink">{legend}</legend>
+      <div className={`grid gap-2 ${grid}`}>
+        {options.map((option) => {
+          const checked = value === option.value;
+          return (
+            <label
+              key={String(option.value)}
+              className={`flex min-h-11 cursor-pointer flex-col rounded-xl border px-4 py-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-forest ${
+                checked ? 'border-forest bg-sage-wash/70' : 'border-line bg-paper hover:border-line-strong'
+              }`}
+            >
+              <input type="radio" name={name} value={String(option.value)} checked={checked} onChange={() => onChange(option.value)} className="sr-only" />
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-ink">{option.label}</span>
+                {checked && <Check size={16} className="shrink-0 text-forest" aria-hidden />}
+              </span>
+              {option.note && <span className="text-xs font-medium text-sage-deep">{option.note}</span>}
+              <span className="mt-0.5 text-xs leading-relaxed text-muted">{option.detail}</span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}

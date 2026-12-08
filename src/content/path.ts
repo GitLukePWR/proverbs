@@ -1,7 +1,9 @@
 import type { Attempt } from '../domain/learning';
 import type { Lesson } from '../domain/exercises';
 import { lessonProgress } from '../domain/lessonRun';
-import { buildPath, latestPathRounds, pathLessonRequest, type PathUnit, type ThemeUnit } from '../domain/path';
+import { startedDifficulty } from '../domain/difficulty';
+import type { Difficulty } from '../domain/exercises';
+import { buildPath, latestPathRounds, pathLessonRequest, pathLessonSeed, PATH_LESSON_DIFFICULTY, type PathUnit, type ThemeUnit } from '../domain/path';
 import { JOURNEYS } from './journeys';
 import { buildLesson } from './lessons';
 import { STUDIES } from './studies';
@@ -96,9 +98,19 @@ export const THEME_UNITS: ThemeUnit[] = [
 /** The Learn path: the journeys, then the themes, every study exactly once. */
 export const LEARNING_PATH: readonly PathUnit[] = buildPath({ journeys: JOURNEYS, themes: THEME_UNITS, studies: STUDIES, topics: TOPICS });
 
-/** A path lesson: built from the stable request, so the same round is always the same lesson. */
-export function pathLesson(proverbId: string, round: number): Lesson {
-  return buildLesson(pathLessonRequest(proverbId, round));
+/** A path lesson: built from the stable request, so the same round (at the same difficulty) is always the same lesson. */
+export function pathLesson(proverbId: string, round: number, difficulty: Difficulty = PATH_LESSON_DIFFICULTY): Lesson {
+  return buildLesson(pathLessonRequest(proverbId, round, difficulty));
+}
+
+/** Whether a round has any recorded answer (at whatever difficulty it was started). */
+export function pathRoundStarted(attempts: readonly Attempt[], proverbId: string, round: number): boolean {
+  return startedDifficulty(attempts, proverbId, pathLessonSeed(proverbId, round)) !== null;
+}
+
+/** A round's lesson at the difficulty it was started at (standard if it hasn't been). */
+function startedPathLesson(attempts: readonly Attempt[], proverbId: string, round: number): Lesson {
+  return pathLesson(proverbId, round, startedDifficulty(attempts, proverbId, pathLessonSeed(proverbId, round)) ?? PATH_LESSON_DIFFICULTY);
 }
 
 /**
@@ -109,7 +121,7 @@ export function pathLessonsInProgress(attempts: readonly Attempt[]): Map<string,
   const open = new Map<string, string>();
   for (const [proverbId, { round, lastAnsweredAt }] of latestPathRounds(attempts)) {
     if (!STUDY_ID_SET.has(proverbId)) continue;
-    if (!lessonProgress(pathLesson(proverbId, round), attempts).complete) open.set(proverbId, lastAnsweredAt);
+    if (!lessonProgress(startedPathLesson(attempts, proverbId, round), attempts).complete) open.set(proverbId, lastAnsweredAt);
   }
   return open;
 }
@@ -121,7 +133,7 @@ export function pathLessonsInProgress(attempts: readonly Attempt[]): Map<string,
 export function pathRoundToOpen(attempts: readonly Attempt[], proverbId: string): number {
   const latest = latestPathRounds(attempts).get(proverbId);
   if (!latest) return 1;
-  return lessonProgress(pathLesson(proverbId, latest.round), attempts).complete ? latest.round + 1 : latest.round;
+  return lessonProgress(startedPathLesson(attempts, proverbId, latest.round), attempts).complete ? latest.round + 1 : latest.round;
 }
 
 const STUDY_ID_SET = new Set(STUDIES.map((s) => s.id));

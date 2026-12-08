@@ -136,8 +136,11 @@ export function canOpen(path: readonly PathUnit[], target: AccessTarget, { premi
 /* Path lessons                                                        */
 /* ------------------------------------------------------------------ */
 
-/** Path lessons are standard difficulty, like today's lesson, until S10 chooses it. */
+/** The difficulty when none is given. The app passes the one `useLessonDifficulty` picks (S10). */
 export const PATH_LESSON_DIFFICULTY: Difficulty = 2;
+
+/** The seed of a proverb's path lesson in a round. With the difficulty it makes the lesson id. */
+export const pathLessonSeed = (proverbId: string, round: number) => `path:${proverbId}:${round}`;
 
 /** The most rounds a URL may name; far beyond anything real, it only keeps URLs sane. */
 export const MAX_PATH_ROUND = 999;
@@ -148,9 +151,11 @@ export const MAX_PATH_ROUND = 999;
  * never collides with a daily lesson (`daily:<date>`) or a review
  * (`review:<date>:…`), and a reload rebuilds exactly the same lesson.
  * "Practise again" starts the next round, a fresh lesson with new ids.
+ * The difficulty adapts until the round has an answer, then stays as it
+ * started (`useLessonDifficulty`, `startedDifficulty`).
  */
-export function pathLessonRequest(proverbId: string, round: number): LessonRequest {
-  return { proverbId, seed: `path:${proverbId}:${round}`, difficulty: PATH_LESSON_DIFFICULTY };
+export function pathLessonRequest(proverbId: string, round: number, difficulty: Difficulty = PATH_LESSON_DIFFICULTY): LessonRequest {
+  return { proverbId, seed: pathLessonSeed(proverbId, round), difficulty };
 }
 
 const ROUND_PATTERN = /:path:(.+):(\d+)$/;
