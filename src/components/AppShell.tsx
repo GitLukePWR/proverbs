@@ -1,9 +1,11 @@
 import { BookOpen, Compass, NotebookPen, Route, Settings } from 'lucide-react';
-import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
-import { useEffect } from 'react';
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation } from 'react-router';
+import { useCallback, useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabitSync } from '../hooks/useHabit';
 import { useReminderScheduler } from '../hooks/useReminders';
+import { useAchievementCelebration } from '../hooks/useProgress';
+import { useToast } from './Toast';
 import { isEntryEmpty } from '../domain/journal';
 import { HabitMenu } from './HabitMenu';
 import { Wordmark } from './Wordmark';
@@ -34,6 +36,15 @@ const NAV = [
   { to: '/explore', label: 'Explore', icon: Compass, end: false },
 ] as const;
 
+/** A calm toast when an achievement is newly reached, with a way to see it. */
+function useCelebrateAchievements() {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const show = useCallback((message: string, onSee: () => void) => toast(message, { label: 'See it', onClick: onSee }, { icon: 'award' }), [toast]);
+  const see = useCallback(() => navigate('/progress?tab=achievements'), [navigate]);
+  useAchievementCelebration(show, see);
+}
+
 function useHasWritten() {
   return useJournalEntries().some((e) => !isEntryEmpty(e));
 }
@@ -52,6 +63,7 @@ export function AppShell() {
   useRequestPersistence(hasWritten);
   useHabitSync();
   useReminderScheduler();
+  useCelebrateAchievements();
 
   return (
     <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">

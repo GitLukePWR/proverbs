@@ -25,6 +25,8 @@ const ROUTES: { name: string; path: string }[] = [
   { name: 'learn', path: '#/learn' },
   { name: 'learn: lesson', path: '#/learn?lesson=prov-18-21&round=1' },
   { name: 'review', path: '#/review' },
+  { name: 'progress', path: '#/progress' },
+  { name: 'progress: achievements', path: '#/progress?tab=achievements' },
   { name: 'settings', path: '#/settings' },
   { name: 'not found', path: '#/no-such-page' },
 ];

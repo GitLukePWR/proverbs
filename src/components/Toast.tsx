@@ -1,4 +1,4 @@
-import { Check, RefreshCw, X } from 'lucide-react';
+import { Award, Check, RefreshCw, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface ToastAction {
@@ -9,8 +9,8 @@ interface ToastAction {
 interface ToastOptions {
   /** Stays until acted on or dismissed (with a Dismiss button), e.g. an update notice. */
   persistent?: boolean;
-  /** `update` shows a refresh icon instead of the usual tick. */
-  icon?: 'check' | 'update';
+  /** `update` shows a refresh icon instead of the usual tick; `award` an achievement. */
+  icon?: 'check' | 'update' | 'award';
 }
 
 interface ToastState extends ToastOptions {
@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const toast = brief ?? pinned;
   const close = (shown: ToastState) => (shown.persistent ? setPinned(null) : setBrief(null));
-  const Icon = toast?.icon === 'update' ? RefreshCw : Check;
+  const Icon = toast?.icon === 'update' ? RefreshCw : toast?.icon === 'award' ? Award : Check;
 
   return (
     <ToastContext.Provider value={show}>

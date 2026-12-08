@@ -8,6 +8,7 @@ import { useLearning, usePreferences } from '../../hooks/useStores';
 import { useToast } from '../Toast';
 import { LessonPlayer } from './LessonPlayer';
 import { LessonReward } from './LessonReward';
+import { AchievementMoment } from '../progress/AchievementList';
 import { recordLessonAnswer } from './recordAnswer';
 
 interface Props {
@@ -64,7 +65,12 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
         finishLabel={finishLabel}
         onSound={sound}
         takeaway={takeaway}
-        reward={<LessonReward lessonId={lesson.id} />}
+        reward={
+          <>
+            <LessonReward lessonId={lesson.id} />
+            <AchievementMoment />
+          </>
+        }
       />
     );
   }

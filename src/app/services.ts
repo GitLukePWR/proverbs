@@ -1,3 +1,4 @@
+import { createAchievementStore } from '../storage/achievementStore';
 import { createBookmarkStore } from '../storage/bookmarkStore';
 import { createHabitStore } from '../storage/habitStore';
 import { createJournalStore } from '../storage/journalStore';
@@ -24,12 +25,13 @@ export const services = {
   review: createReviewStore(kv),
   habit: createHabitStore(kv),
   reminderLog: createReminderLogStore(kv),
+  achievements: createAchievementStore(kv),
 };
 
 const userStores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
 // Device bookkeeping and the short-lived review session: kept in step across
 // tabs, but never worth a warning if they had to be reset.
-const stores = [...userStores, services.review, services.reminderLog];
+const stores = [...userStores, services.review, services.reminderLog, services.achievements];
 
 export const storageRecoveredFromError = userStores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 

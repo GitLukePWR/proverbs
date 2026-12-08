@@ -55,6 +55,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await settle(page);
       await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeFocused();
       await expect(page.getByText(/\d+ XP from this lesson/)).toBeVisible();
+      // A path lesson is a lesson: its finish marks the first-lesson achievement, as the daily lesson's does.
+      await expect(page.getByRole('region', { name: 'Achievement reached' })).toContainText('First lesson');
       expect(await seriousViolations(page)).toEqual([]);
 
       // Path attempts never use a daily or review lesson id.

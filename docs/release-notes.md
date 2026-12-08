@@ -1,5 +1,13 @@
 # Wize release notes
 
+## See your progress, and milestones worth marking
+
+- **A new Progress page.** Open it from the ring at the top of the page (**Your progress**) or from Settings › Your daily practice. It shows your level and XP, how many days in a row you've practised, the streak freezes you hold, how many proverbs you've practised and mastered, and this week from Monday to Sunday.
+- **Achievements, all free.** Eleven milestones of real practice: your first lesson, your first reflection, your first Wisdom in Action scenario, your first review, seven days running, a full week from Monday to Sunday, your first journey, a scenario in every theme, and 10, 30 and 83 proverbs mastered. Ones still ahead show how to reach them and, where it helps, how far along you are. There are no leaderboards and nothing compares you with anyone.
+- **Celebrated once, calmly.** When you reach one, Wize marks it on the lesson's finish screen, or with a short message at the bottom of the screen with a link to see it. Nothing interrupts an exercise. Achievements you'd already reached before this update are simply there, without a burst of messages. Once reached, an achievement stays, even if you later delete an entry.
+- **Detailed stats with Wize Premium.** XP over the last 30 days, a calendar of your practice days, mastery in each topic, accuracy week by week, and the themes your reflections return to. Premium isn't available to buy yet, so for now this section shows what it will include. Your summary and every achievement stay free.
+- **Private by design.** Everything on the page is worked out on your device from what's already there. Reflection themes come from the topics of the proverbs you reflected on: Wize never reads or analyses what you write. If you're new, the page starts with a warm welcome and one step to take.
+
 ## Learn: a path through every proverb
 
 - **A new Learn tab.** Next to Today, Learn lays out every proverb in Wize as a path, unit by unit. Each unit is a journey or a theme, and each step on it is a short lesson on one proverb, in the same style as today's lesson.

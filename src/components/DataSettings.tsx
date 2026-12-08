@@ -1,4 +1,5 @@
 import { Download, FileUp, RotateCcw, ShieldCheck, ShieldAlert, Trash2 } from 'lucide-react';
+import { noteAchievementsQuietly } from '../hooks/useProgress';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { services } from '../app/services';
 import { formatDateTime, toDateKey } from '../domain/dates';
@@ -75,6 +76,8 @@ export function DataSettings() {
       // Plan again from what is stored now: anything written since the preview (in this tab or another) is kept.
       const plan = planAgainstStored(backup);
       applyRestore(services, plan);
+      // Milestones the restored data reaches are noted quietly, so this confirmation stays on screen.
+      noteAchievementsQuietly();
       toast(restoredMessage(plan));
       setRestore({ step: 'idle' });
     } catch (error) {
@@ -110,6 +113,12 @@ export function DataSettings() {
         services.habit.clear();
       } catch {
         // XP and streak history stay; they never block the rest.
+      }
+      try {
+        // Milestones go with the XP and streak they came from; the next look starts quietly again.
+        services.achievements.reset();
+      } catch {
+        // At worst a milestone stays marked as reached; it never blocks the rest.
       }
     }
     closeDelete();
