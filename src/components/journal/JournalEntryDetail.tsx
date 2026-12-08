@@ -91,9 +91,10 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
           </figcaption>
         </figure>
 
-        {live && <MeaningSection proverb={live} />}
-
+        {/* Coming back to an entry is coming back to your own words: they come first, the explanation after. */}
         <ReflectionJournal key={entry.id} proverb={proverb} entry={entry} dailyDate={entry.dailyDate} prompts={entry.snapshot.prompts} />
+
+        {live && <MeaningSection proverb={live} />}
 
         <div className="rounded-2xl border border-line px-5 py-4">
           {confirming ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, isEntryEmpty, sortEntries } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, groupByMonth, isEntryEmpty, sortEntries } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -23,6 +23,22 @@ describe('journal entries', () => {
     expect(isEntryEmpty(e)).toBe(false);
     expect(entryPreview(e)).toBe('A tense meeting at work. · Pray first.');
     expect(entryPreview({ ...e, notes: 'x'.repeat(300) }, 50).length).toBeLessThanOrEqual(50);
+  });
+
+  it('leads a preview with your own situation and plan, then your reading of the proverb', () => {
+    const e = createEntry({ proverb, dailyDate: null, writtenOn: '2026-11-01', now, answers: { understand: 'Calm words help.', reflect: 'Argued with Sam.', act: 'Apologise.' } });
+    expect(entryPreview(e)).toBe('Argued with Sam. · Apologise. · Calm words help.');
+  });
+
+  it('groups sorted entries by month', () => {
+    const at = (day: string) => createEntry({ proverb, dailyDate: day, writtenOn: day, now, answers: { act: 'x' } });
+    const groups = groupByMonth(sortEntries([at('2026-11-03'), at('2026-12-01'), at('2026-11-20'), at('2025-12-31')]));
+    expect(groups.map((g) => [g.month, g.entries.length])).toEqual([
+      ['2026-12', 1],
+      ['2026-11', 2],
+      ['2025-12', 1],
+    ]);
+    expect(groupByMonth([])).toEqual([]);
   });
 
   it('sorts newest first and filters', () => {

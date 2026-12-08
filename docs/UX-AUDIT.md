@@ -132,3 +132,18 @@ Every text size is now a named token in `src/index.css` (`text-micro` to `text-d
 - A 32px default text size on a 320px screen (effectively 400% text on the narrowest phone) still overflows in the header and the Learn path by up to 23px. Every other combination tested passes.
 - If the main script itself cannot load, the splash now says "Wize couldn't load. Check your connection." and offers Reload. It does this on the script's error event or after 8 seconds without a start, so on a very slow first load the message can appear just before Wize starts. React then replaces it.
 - Tablet portrait (768px) uses the one-column phone layout at a comfortable width; the two-column layouts start at 1024px (landscape tablet and desktop).
+
+
+## Top-five sprint (2026-12-08)
+
+Ranked by user impact × frequency × reach, with evidence from using the app in Chromium at 390×664 (an iPhone's visible area in Safari), 375×812 and 1366×900, light and dark, as a new user, a first-week user and a user several weeks in.
+
+| # | Problem and evidence | Change | Risk |
+| --- | --- | --- | --- |
+| 1 | **Check fell below the fold in lessons.** At 390×664 the button sat at 730–778px on "Which line best captures this proverb?" and at 1033px on matching: pick an answer, then scroll, on up to 6 items a day. One player serves the daily lesson, Learn, Review and the placement check. | The lesson's action bar is pinned to the bottom of the screen while the exercise is taller than it, in the page colour edge to edge, clear of the home bar (`LessonPlayer`). | Low: sticky in flow, so it rests at the end of short exercises; the feedback sheet still replaces it. |
+| 2 | **The day ended without its one concrete thing.** The Done panel listed what you did but not the plan you wrote, though tomorrow's Reflect brings it back ("Your plan from yesterday"). | The Done panel shows your Act answer as "Your one thing to try"; with none written (not on Quick days), a quiet "Add one small thing to try" returns to Reflect. | Low. |
+| 3 | **The journal list read the same on every row.** Each preview began with the Understand answer (your reading of the proverb), and a long list gave no sense of time. | Previews lead with Reflect, then Act, then Understand; entries are grouped under month headings with a count. | Low: search, filters and order unchanged. |
+| 4 | **A past entry buried your words.** On a phone the reflection began about 900px down, after the full explanation. | Your reflection comes straight after the proverb; the explanation follows. | Low. |
+| 5 | **Explore's search was below the fold** (y≈710 at 375×812, lower in Safari) under Review and Journeys, though the tab's promise is "Find a proverb". | Search and topics come first; Review and Journeys follow and step aside while you search or filter, so results start under the field, which never moves. | Low. |
+
+Checked and not changed: achievement toasts already wait while you write (`useFocusCelebrationHold`); one probe only seemed to show otherwise because it screenshotted after leaving the field.

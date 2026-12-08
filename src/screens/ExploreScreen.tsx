@@ -117,10 +117,12 @@ function StudiesPanel() {
 
   return (
     <>
-      {/* Always shown, above search, so typing never shifts the field. */}
-      <ReviewLink />
-      <JourneysSection />
-
+      {/*
+        Search first: it is what this tab is for ("Find a proverb"), and on a
+        phone it was below the fold under Review and Journeys. Those follow the
+        topic chips and step aside while you search or filter, so the results
+        start right under the field and the field itself never moves.
+      */}
       <SearchField value={q} onChange={(v) => update({ q: v })} label="Search studies by reference or keyword" placeholder="Try “3:5”, “anger” or “friend”" />
 
       <div role="group" aria-label="Filter by topic" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
@@ -133,6 +135,13 @@ function StudiesPanel() {
           </button>
         ))}
       </div>
+
+      {!filtering && (
+        <div className="mt-6">
+          <ReviewLink />
+          <JourneysSection />
+        </div>
+      )}
 
       <div className="mb-3 mt-5 flex min-h-11 flex-wrap items-center justify-between gap-2 px-1">
         <p className="text-sm text-muted" aria-live="polite">

@@ -358,6 +358,12 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Settings opens on Appearance & reading (reached with `#appearance`).
 - Checked, not changed: the achievement toast lasts about six seconds and follows you across screens by design.
 
+**Top-five UX sprint** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08; details in `docs/UX-AUDIT.md`).
+- Lessons (daily, Learn, Review, placement): the Check / Continue bar is pinned to the bottom while an exercise is taller than the screen, so it is always under the thumb (it was below the fold at an iPhone's 664px on two of five exercise types).
+- The Done panel hands back your Act answer as "Your one thing to try", closing the loop that tomorrow's "Your plan from yesterday" picks up; with no plan written it offers to add one (not on Quick days).
+- Journal: previews lead with your own situation and plan; entries are grouped by month. A past entry shows your reflection before the explanation.
+- Explore: search and topics come first; Review and Journeys follow and step aside while searching.
+
 **Your character: a customisable profile figure with outfits earned by level** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08).
 - The profile icon is now a small illustrated character (one inline SVG in layers, `components/character/Character.tsx`): the same head and shoulders for every outfit, with skin tone, hair style and hair colour chosen in Profile › Your character (`/profile/character`).
 - 8 outfits unlock with the existing levels (1, 2, 3, 5, 7, 9, 10, 12; `domain/character.ts`). Unlocks are worked out from the level every time, never stored, so a hand-edited choice of a locked outfit draws the default, and existing users get every outfit they qualify for at once. XP never falls, so unlocks are permanent (only Clear progress resets them).
