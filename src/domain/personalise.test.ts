@@ -105,7 +105,8 @@ describe('personalised daily selection', () => {
           expect(picks.slice(0, 30).some((id) => extras.includes(id))).toBe(false);
         }
       }
-      const plain = days(from, 80).map((d) => selectPersonalDailyId(grown, [], d, editions));
+      // New studies join the unshown rest of the current cycle, so each comes up within one cycle of the grown library.
+      const plain = days(from, grown.length).map((d) => selectPersonalDailyId(grown, [], d, editions));
       for (const id of extras) expect(plain, id).toContain(id);
     }
   });

@@ -34,6 +34,11 @@ describe('content library', () => {
       'prov-3-11-12', 'prov-9-8', 'prov-10-12', 'prov-13-12', 'prov-16-24', 'prov-17-28', 'prov-18-17',
       'prov-18-24', 'prov-19-17', 'prov-20-1', 'prov-22-24-25', 'prov-24-17-18', 'prov-24-33-34', 'prov-26-20',
       'prov-27-2', 'prov-28-1', 'prov-29-18', 'prov-30-5', 'prov-31-4-5', 'prov-31-30',
+      // S14 batch 2 (2026-12): content growth
+      'prov-1-10', 'prov-2-6', 'prov-3-9-10', 'prov-4-25-27', 'prov-5-21', 'prov-6-16-19', 'prov-8-11',
+      'prov-12-11', 'prov-12-22', 'prov-13-24', 'prov-14-15', 'prov-16-2', 'prov-17-15', 'prov-18-9',
+      'prov-18-10', 'prov-21-13', 'prov-22-3', 'prov-23-10-11', 'prov-24-3-4', 'prov-24-26', 'prov-26-11',
+      'prov-26-17', 'prov-28-20', 'prov-30-32-33', 'prov-31-25-26',
     ];
     expect(STUDY_IDS.slice(0, shipped.length)).toEqual(shipped);
   });

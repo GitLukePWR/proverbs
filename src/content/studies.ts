@@ -1765,4 +1765,566 @@ export const STUDIES: ProverbStudy[] = [
       'It does not say beauty is bad or that caring for your appearance is wrong; "vain" here means fleeting, not sinful. Nor is it only for women: the reverence it praises is the aim of the whole book, for everyone.',
     misreading: 'Caring about beauty or your appearance at all is sinful and shows a lack of faith.',
   },
+  {
+    id: 'prov-1-10',
+    book: 'Proverbs',
+    chapter: 1,
+    verseStart: 10,
+    gist: 'When others want you to join them in doing wrong, say no, even at the cost of belonging.',
+    keyword: { word: 'entice', distractors: ['praise', 'rebuke', 'visit'] },
+    topics: ['decisions', 'relationships', 'integrity'],
+    meaning:
+      'The book\'s first lesson is a father warning a young person about a gang. The pull is not described as a monster; it is friendly and exciting, an offer of easy money and belonging (1:13–14). The father\'s answer is short: don\'t consent. Wrongdoing often arrives as an invitation from people you like, and the easiest moment to refuse is at the start, before you have taken the first step with them.',
+    practice:
+      'Decide in advance on one simple sentence you can use when someone invites you into something you know is wrong, such as "I\'m going to sit this one out", so that saying no is easier in the moment.',
+    prompts: {
+      understand: 'Why might the father describe the invitation as friendly and exciting rather than obviously dangerous?',
+      reflect: 'Where do you feel the pull to go along with others, even when something in you says no?',
+      act: 'What is one situation this week where you could decide ahead of time how you will respond?',
+    },
+    context:
+      'Verses 11–19 spell out the invitation: ambush the innocent and share the spoils. The father adds that such schemes end up trapping the people who set them (1:18).',
+    judgement:
+      'This is about refusing to join in harm, not about cutting yourself off from everyone who believes or lives differently. The invitation in the passage is to ambush the innocent for gain (1:11). You can stay kind to people while declining what they are doing.',
+    misreading: 'You should cut off any friend who does not share your faith or your values.',
+  },
+  {
+    id: 'prov-2-6',
+    book: 'Proverbs',
+    chapter: 2,
+    verseStart: 6,
+    gist: 'Real insight ultimately comes from God, so it is worth asking him for it.',
+    keyword: { word: 'gives', distractors: ['hides', 'sells', 'withholds'] },
+    topics: ['wisdom', 'faith'],
+    meaning:
+      'Wisdom is not only something you work out for yourself; it is something God gives. This verse comes straight after a call to search for wisdom like hidden treasure (2:4), so the two belong together: you seek, and God gives. Knowledge and understanding come "out of his mouth", which suggests they come through what he has said. Asking God for wisdom is not a shortcut around thinking; it is the humble starting point for it.',
+    practice:
+      'Before a decision or conversation you are unsure about today, ask God plainly for wisdom in it. Then do your part: gather the facts, and ask one wise person what they think.',
+    prompts: {
+      understand: 'Why might the verse stress that wisdom is given, straight after telling readers to search hard for it?',
+      reflect: 'Where do you most need wisdom that you do not yet have?',
+      act: 'How could you both ask for wisdom and actively look for it this week?',
+    },
+    judgement:
+      'Asking God for wisdom does not replace effort. The verses before this one tell readers to search for it like hidden treasure (2:4), and Proverbs elsewhere urges listening to counsel (12:15). Prayer and hard thinking work together.',
+    misreading: 'If you pray for wisdom, you no longer need to study, think hard or ask anyone for advice.',
+  },
+  {
+    id: 'prov-3-9-10',
+    book: 'Proverbs',
+    chapter: 3,
+    verseStart: 9,
+    verseEnd: 10,
+    gist: 'Honour God with what you earn by giving to him, and look to him as the source of plenty.',
+    keyword: { word: 'first', distractors: ['last', 'spare', 'smallest'] },
+    topics: ['money', 'faith'],
+    meaning:
+      'In a farming world, the first fruits were the first and best of the harvest, given to God before anyone knew how big the rest would be. That is an act of trust: it treats God as the owner and giver of everything, not a final item on the budget. The full barns and overflowing vats picture God\'s generosity in the language of a harvest. Today it might mean giving deliberately and early, rather than from whatever happens to be left.',
+    practice:
+      'Look at how you give, whether money, time or skill. Choose one gift to set aside at the start of your next week or pay period, rather than waiting to see what is left over.',
+    prompts: {
+      understand: 'What does giving the first fruits say about who you believe owns what you have?',
+      reflect: 'Does your giving tend to come from the top, or from whatever is left over?',
+      act: 'What is one gift you could set aside at the start of this week, however small?',
+    },
+    context:
+      'Israel\'s law asked for the first fruits of the harvest to be brought to God (Exodus 23:19). Proverbs takes that practice and applies it to the heart and to everyday money.',
+    judgement:
+      'This is not a formula for getting rich by giving, and lean years are not proof that someone gave too little. Proverbs itself prefers little with the fear of Yahweh to great treasure with trouble (15:16). The promise is God\'s care, not a guaranteed return.',
+    misreading: 'If you give enough money to God, he is bound to make you wealthy in return.',
+  },
+  {
+    id: 'prov-4-25-27',
+    book: 'Proverbs',
+    chapter: 4,
+    verseStart: 25,
+    verseEnd: 27,
+    gist: 'Keep your eyes on the way ahead and refuse the side-turnings that lead to wrong.',
+    keyword: { word: 'level', distractors: ['narrow', 'hidden', 'winding'] },
+    topics: ['decisions', 'discipline', 'integrity'],
+    meaning:
+      'These verses picture life as a walk. Look ahead rather than around at every distraction; think about where your feet are going; and don\'t drift off to the right or left into wrong. Making the path smooth suggests clearing away the things that would trip you up. Much of a good life comes down to attention: what you keep looking at shapes the direction you end up taking.',
+    practice:
+      'Name one distraction that keeps pulling you away from what matters most this week, and remove one easy route to it, such as an app on your home screen or a habit at a certain time of day.',
+    prompts: {
+      understand: 'Why do you think these verses focus on eyes and feet rather than on big decisions?',
+      reflect: 'What has been drawing your attention off to the side lately?',
+      act: 'What could you clear out of your path this week so it is easier to keep going straight?',
+    },
+    context:
+      'These verses close a chapter that moves through the whole person: guard your heart (4:23), your mouth (4:24), and now your eyes and feet.',
+    judgement:
+      'Keeping to the path is not the same as refusing to rethink. Proverbs praises the one who listens to counsel (12:15), and warns that a way can seem right yet lead to death (14:12). Staying focused includes changing course when you learn you were wrong.',
+    misreading: 'Once you have chosen a path, you should never change course, even if you find out it was a mistake.',
+  },
+  {
+    id: 'prov-5-21',
+    book: 'Proverbs',
+    chapter: 5,
+    verseStart: 21,
+    gist: 'Nothing you do is out of God’s sight; every road you take lies open before him.',
+    keyword: { word: 'examines', distractors: ['forgets', 'ignores', 'blesses'] },
+    topics: ['integrity', 'faith'],
+    meaning:
+      'This verse comes in a warning against adultery, and it gives the deepest reason for faithfulness: nothing is hidden from God. What happens in secret, online or behind a closed door is as visible to him as what happens in public. That can be sobering, but it is also steadying: a life lived openly before God has nothing to manage or cover up. Integrity means being the same person whether or not anyone else is watching.',
+    practice:
+      'Think of one thing you do that you would rather no one saw. Ask yourself whether you would do it differently if it were fully seen, and take one step towards that.',
+    prompts: {
+      understand: 'Why might a reminder that God sees everything be placed in a warning about unfaithfulness?',
+      reflect: 'Is there a part of your life where you behave differently when you think no one is looking?',
+      act: 'What would it take to be the same person in private as in public this week?',
+    },
+    context:
+      'Chapter 5 warns a young man against adultery and urges him to delight in his own wife (5:15–20). This verse grounds that advice in God\'s sight of everything.',
+    judgement:
+      'God\'s seeing is not only a warning. Proverbs says his eyes keep watch on the evil and the good (15:3), so he sees faithfulness and struggle too. This verse is a call to live openly, not to fear every passing thought.',
+    misreading: 'God is watching mainly to catch you out, so you should live in fear of every slip.',
+  },
+  {
+    id: 'prov-6-16-19',
+    book: 'Proverbs',
+    chapter: 6,
+    verseStart: 16,
+    verseEnd: 19,
+    gist: 'God detests a proud look, lies, violence, scheming and setting people against each other.',
+    keyword: { word: 'mischief', distractors: ['market', 'work', 'shelter'] },
+    topics: ['justice', 'integrity', 'speech'],
+    meaning:
+      'This list uses a Hebrew pattern, "six… seven", to build to a climax. It moves through the body, from eyes and tongue to hands, heart and feet, and then names two kinds of people: the lying witness and the one who stirs up division. The last item may be the point: God especially hates what breaks apart families and communities. The list works best as a mirror rather than a weapon, asking which of these could take root in you.',
+    practice:
+      'Pick the item on the list you are most prone to, such as exaggerating, a superior look or passing on a story that divides, and watch for it deliberately today.',
+    prompts: {
+      understand: 'Why might the list end with the person who sows discord, rather than with violence?',
+      reflect: 'Which of these seven could quietly take root in your own life?',
+      act: 'Where could you help to bring people together this week rather than letting division grow?',
+    },
+    context:
+      'Counting "six… seven" is a Hebrew way of building a list to its high point. Similar numbered sayings appear in chapter 30.',
+    judgement:
+      'The list names behaviour God hates, not people beyond his mercy. Proverbs promises mercy to whoever confesses and renounces wrongdoing (28:13). Read it first as a mirror for your own heart, not as a list to hold over others.',
+    misreading: 'Anyone who has ever told a lie or stirred up trouble is hated by God for good.',
+  },
+  {
+    id: 'prov-8-11',
+    book: 'Proverbs',
+    chapter: 8,
+    verseStart: 11,
+    gist: 'Wisdom is worth more than anything money can buy or the heart could want.',
+    keyword: { word: 'rubies', distractors: ['honey', 'sleep', 'laughter'] },
+    topics: ['wisdom', 'money'],
+    meaning:
+      'Here Wisdom herself is speaking, pictured as a woman calling out in the street. Her claim is bold: nothing you could want, not even the most precious jewels, compares with her. Wealth can be lost, spent or stolen, and it cannot tell you how to live. Wisdom shapes how you use everything else you have, so it is worth seeking more eagerly than any possession.',
+    practice:
+      'Notice how much time and attention you give today to getting or managing things. Set aside a little of that time instead to read, ask advice or think through a decision you face.',
+    prompts: {
+      understand: 'Why might wisdom be worth more than wealth, even to someone who needs money?',
+      reflect: 'What do you spend more energy pursuing at the moment: wisdom or possessions?',
+      act: 'What would it look like to seek wisdom this week as eagerly as you might hunt for a bargain?',
+    },
+    context:
+      'In chapter 8 wisdom is pictured as a woman calling out in public places. The same comparison appears in 3:15, and 8:10 sets her instruction above silver and gold.',
+    judgement:
+      'Valuing wisdom above wealth does not make money unimportant. Proverbs tells readers to know well the state of their flocks (27:23), which is careful money management in a farming world. Wisdom includes handling money well; it simply refuses to let money rule.',
+    misreading: 'A wise person does not need to think about money or plan their finances at all.',
+  },
+  {
+    id: 'prov-12-11',
+    book: 'Proverbs',
+    chapter: 12,
+    verseStart: 11,
+    gist: 'Steady work on what is yours to do provides; restless chasing after quick wins does not.',
+    keyword: { word: 'fantasies', distractors: ['wisdom', 'justice', 'harvests'] },
+    topics: ['work', 'decisions', 'money'],
+    meaning:
+      'The farmer who works his own land, season after season, ends up with bread on the table. The person who chases empty schemes shows a lack of sense. The contrast is between steady, unglamorous effort on what is in front of you and the restless hunt for a shortcut. Today the shortcut might be a get-rich-quick scheme, a perfect job somewhere else or a plan that is always about to start.',
+    practice:
+      'Choose one ordinary responsibility you have been neglecting while thinking about something more exciting, and give it your full attention for half an hour today.',
+    prompts: {
+      understand: 'Why does the proverb link working your own land with having enough?',
+      reflect: 'Is there an exciting idea that keeps pulling your attention away from the work in front of you?',
+      act: 'What is one patch of your own ground you could tend faithfully this week?',
+    },
+    context:
+      'A near-identical saying appears in 28:19, which adds that the one who chases fantasies will have his fill of poverty.',
+    judgement:
+      'This is not a warning against hope or ambition. Proverbs says the plans of the diligent lead to profit (21:5). The problem is a dream that replaces steady work rather than directing it, or one that cannot survive an honest look at the facts.',
+    misreading: 'Having big dreams or planning a new venture is foolish; you should stick to what you already do.',
+  },
+  {
+    id: 'prov-12-22',
+    book: 'Proverbs',
+    chapter: 12,
+    verseStart: 22,
+    gist: 'Lies are hateful to God, and he treasures people whose lives are honest.',
+    keyword: { word: 'delight', distractors: ['servants', 'witnesses', 'students'] },
+    topics: ['integrity', 'speech', 'faith'],
+    meaning:
+      '"Abomination" is one of the strongest words in Proverbs: something God finds deeply offensive. Lies are not a harmless social habit to him. Notice the contrast, though: not those who speak the truth, but "those who do the truth". Honesty is something you live, in promises kept, figures reported straight and a life that matches your words. People like that, the proverb says, bring God joy.',
+    practice:
+      'Notice the small untruths that come easily, such as an excuse, an exaggeration or "nearly finished". For one day, replace each with the plain truth, said kindly.',
+    prompts: {
+      understand: 'What is the difference between speaking the truth and doing it?',
+      reflect: 'Where are small untruths most tempting for you: at work, at home or online?',
+      act: 'Is there a promise you could follow through on this week, so that your life matches your words?',
+    },
+    judgement:
+      'Honesty is not the same as telling everyone everything. Proverbs praises the one who keeps a secret (11:13), and some things are not yours to share. The verse condemns deceiving people, not discretion, privacy or kindness in what you choose to say.',
+    misreading: 'Keeping a confidence or choosing not to share something is just as bad as lying.',
+  },
+  {
+    id: 'prov-13-24',
+    book: 'Proverbs',
+    chapter: 13,
+    verseStart: 24,
+    gist: 'Loving a child includes the effort of guiding and correcting them, not leaving them to drift.',
+    keyword: { word: 'careful', distractors: ['afraid', 'unwilling', 'ashamed'] },
+    topics: ['relationships', 'discipline'],
+    meaning:
+      'The heart of this proverb is love. A parent who never guides or corrects a child is not being kind; they are leaving the child without the boundaries they need to grow. Loving discipline is attentive and consistent, not harsh. In the ancient world the rod stood for physical punishment, which was common then. What carries over is the principle, not the method: clear boundaries, calm consequences and patient teaching, given with warmth.',
+    practice:
+      'If you care for children, think of one boundary that matters and how you could hold it calmly and kindly this week. If you don\'t, think of a young person you could encourage with steady attention.',
+    prompts: {
+      understand: 'Why might the proverb treat a lack of guidance as a failure of love rather than a kindness?',
+      reflect: 'What does correction that feels like love look like to you?',
+      act: 'Where could you offer guidance this week that is firm, warm and for someone else\'s good?',
+    },
+    context:
+      'Proverbs returns to the rod several times (for example 22:15, 23:13–14 and 29:15). These sayings come from a culture where physical punishment of children was normal; what they share is a concern that children are not left without guidance.',
+    judgement:
+      'This verse must never be used to justify hitting, hurting or frightening a child. Its concern is loving guidance, and Proverbs warns against a child being left to himself (29:15). If a child is being harmed, or you fear you might harm one, contact your local child protection service or the emergency services.',
+    misreading: 'Parents should hit their children, because physical punishment shows that they love them.',
+  },
+  {
+    id: 'prov-14-15',
+    book: 'Proverbs',
+    chapter: 14,
+    verseStart: 15,
+    gist: 'The naive go along with every claim; the sensible check before they act.',
+    keyword: { word: 'believes', distractors: ['questions', 'doubts', 'fears'] },
+    topics: ['decisions', 'wisdom'],
+    meaning:
+      'The "simple" person in Proverbs is not unintelligent but naive: open to anything and easily led. They take every claim at face value, whether it is a rumour, an advert or an offer that is too good to be true. The prudent person pauses, checks the source and thinks about where a step will lead. In an age of forwarded messages and online scams, this is a daily skill.',
+    practice:
+      'Before you share, buy or act on something you read today, ask two questions: who is telling me this, and how could I check it?',
+    prompts: {
+      understand: 'What is the difference between being trusting and being naive?',
+      reflect: 'When were you last taken in by something that turned out not to be true?',
+      act: 'What simple habit could help you check claims before acting on them this week?',
+    },
+    judgement:
+      'Being prudent does not mean trusting nobody. Proverbs values loyal friends (17:17) and many counsellors (15:22), and the sensible person weighs a claim rather than dismissing it. If a skilled liar has deceived you, the wrong is theirs, not proof that you were foolish.',
+    misreading: 'Wise people trust nobody and assume that everyone they meet is lying to them.',
+  },
+  {
+    id: 'prov-16-2',
+    book: 'Proverbs',
+    chapter: 16,
+    verseStart: 2,
+    gist: 'You can always justify yourself to yourself, but God’s assessment goes deeper than yours.',
+    keyword: { word: 'motives', distractors: ['coins', 'crops', 'words'] },
+    topics: ['humility', 'integrity', 'faith'],
+    meaning:
+      'Almost everyone thinks their own way is clean. We are skilled at explaining our choices to ourselves in the best possible light. The proverb does not say we are always wrong; it says our self-assessment is not the final word. God looks past the action to what is driving it, such as fear, pride, love or ambition. That is humbling, and also freeing, because you no longer have to be your own final judge.',
+    practice:
+      'Pick one decision you made recently that you feel sure about. Write down honestly the two or three reasons behind it, including any you would rather not admit.',
+    prompts: {
+      understand: 'Why might people find it so easy to see their own ways as clean?',
+      reflect: 'Which of your recent choices might look different if you were honest about what drove it?',
+      act: 'Who could you ask to give you an honest outside view of something you are doing?',
+    },
+    context: 'A near-identical saying appears in 21:2, and 24:12 calls God the one who weighs the hearts.',
+    judgement:
+      'This does not mean actions stop mattering as long as your heart feels right. Proverbs says doing righteousness and justice pleases Yahweh more than sacrifice (21:3). God looks at both: what you do, and why you do it.',
+    misreading: 'What you actually do does not matter much, as long as your intentions are good.',
+  },
+  {
+    id: 'prov-17-15',
+    book: 'Proverbs',
+    chapter: 17,
+    verseStart: 15,
+    gist: 'Letting the guilty off and condemning the innocent are equally offensive to God.',
+    keyword: { word: 'justifies', distractors: ['punishes', 'warns', 'avoids'] },
+    topics: ['justice', 'integrity'],
+    meaning:
+      'Justice can be twisted in two directions: calling a guilty person innocent, or treating an innocent person as guilty. This proverb says God finds both equally offensive. It speaks first to judges and courts, but it reaches anyone who decides who is in the right: a manager handling a complaint, a parent settling an argument, or a group deciding whom to believe. Bias, favouritism and fear of powerful people all bend verdicts.',
+    practice:
+      'Next time you need to judge between two people, even in something small, write down the facts on both sides before you decide, and notice where you might be leaning because of who they are.',
+    prompts: {
+      understand: 'Why might letting the guilty off be as serious as punishing the innocent?',
+      reflect: 'When have you been tempted to take someone\'s side because you liked them, or feared them?',
+      act: 'Where do you have a say in a fair outcome this week, and how could you weigh it honestly?',
+    },
+    judgement:
+      'Condemning wrongdoing is not the opposite of mercy. You can forgive someone without pretending that what they did was right. What this verse condemns is calling harm acceptable, including excusing abuse to keep the peace.',
+    misreading: 'Forgiving someone who has wronged you is the same as declaring that they did nothing wrong.',
+  },
+  {
+    id: 'prov-18-9',
+    book: 'Proverbs',
+    chapter: 18,
+    verseStart: 9,
+    gist: 'Half-hearted work can do as much damage as wrecking things on purpose.',
+    keyword: { word: 'brother', distractors: ['enemy', 'stranger', 'servant'] },
+    topics: ['work', 'integrity'],
+    meaning:
+      'Laziness can seem harmless: nothing is broken, just not done well. This proverb disagrees. Being slack in your work is a close relative of destroying things, because the results can look much the same. A half-checked safety form, a careless repair or a sloppy handover can do as much damage as sabotage. Doing your work properly is a way of protecting the people who rely on it.',
+    practice:
+      'Choose one task today that others will depend on, such as a handover, a check or a reply, and do it fully, as though the person relying on it were watching.',
+    prompts: {
+      understand: 'Why might the proverb treat slackness as a relative of destruction rather than simply a weakness?',
+      reflect: 'Where might half-hearted effort at work or at home be quietly causing harm?',
+      act: 'Which piece of work could you finish properly this week rather than leaving it nearly done?',
+    },
+    judgement:
+      'Slackness here is choosing not to care, not the limits that come with illness, grief or exhaustion. Proverbs knows that sickness and a crushed spirit are real burdens (18:14). Doing what you honestly can is not what this verse condemns.',
+    misreading: 'Anyone who cannot keep up at work because of illness or exhaustion is as bad as a saboteur.',
+  },
+  {
+    id: 'prov-18-10',
+    book: 'Proverbs',
+    chapter: 18,
+    verseStart: 10,
+    gist: 'God himself is where his people can run in danger and find protection.',
+    keyword: { word: 'tower', distractors: ['field', 'market', 'crowd'] },
+    topics: ['faith', 'emotions'],
+    meaning:
+      'In the ancient world, a town\'s high, thick-walled stronghold was where people ran when enemies came. The proverb says God\'s "name", meaning who he is and what he has shown himself to be, is that place for his people. It is an image for times of fear and pressure: you do not have to stand in the open alone. Running to God might be a prayer under your breath, or remembering his character when you are afraid.',
+    practice:
+      'When something worries you today, pause and name one thing you know about God\'s character, such as his faithfulness or care, and tell him plainly what you are afraid of.',
+    prompts: {
+      understand: 'Why might the proverb say God\'s name is the place of safety, rather than simply God?',
+      reflect: 'Where do you usually run first when you feel under pressure?',
+      act: 'What would it look like to run to God first with one worry this week?',
+    },
+    context:
+      'The next verse offers a contrast: the rich man\'s wealth is his strong city, an unscalable wall "in his own imagination" (18:11).',
+    judgement:
+      'Being safe in God is not a promise that nothing bad will happen. Proverbs knows that the righteous fall, sometimes many times (24:16). The safety here is God\'s presence and keeping, and feeling afraid in hard times is not a sign that you have failed to trust.',
+    misreading: 'If you still feel afraid, it proves you have not really trusted God.',
+  },
+  {
+    id: 'prov-21-13',
+    book: 'Proverbs',
+    chapter: 21,
+    verseStart: 13,
+    gist: 'Turn away from people in need, and you may find no one there when your own need comes.',
+    keyword: { word: 'heard', distractors: ['fed', 'paid', 'praised'] },
+    topics: ['justice', 'money', 'relationships'],
+    meaning:
+      'Stopping your ears is a deliberate act: choosing not to take in a need you know is there. The proverb warns that this hardness comes back around. A person who shuts out the cries of the poor may find, when their own trouble comes, that no one is listening to them either. Generosity is partly about money, but it starts with attention: being willing to notice and to respond.',
+    practice:
+      'Notice one need around you today that you would normally walk past, such as an appeal, a request or a neighbour who is struggling, and respond in some practical way, however small.',
+    prompts: {
+      understand: 'Why does the proverb focus on the ears, rather than on money?',
+      reflect: 'Whose needs do you find easiest to tune out?',
+      act: 'What is one need you could choose to listen to and respond to this week?',
+    },
+    judgement:
+      'This does not mean that anyone whose cries go unanswered once ignored the poor. People suffer through injustice they did nothing to cause (13:23). The warning speaks to the comfortable about their own hearts, not to those already in need.',
+    misreading: 'If no one helps you when you are in need, it proves you once ignored someone poor.',
+  },
+  {
+    id: 'prov-22-3',
+    book: 'Proverbs',
+    chapter: 22,
+    verseStart: 3,
+    gist: 'Sensible people see what is coming and take cover; the careless carry on and pay for it.',
+    keyword: { word: 'danger', distractors: ['profit', 'friends', 'beauty'] },
+    topics: ['decisions', 'wisdom'],
+    meaning:
+      'Prudence is not fearfulness; it is paying attention. The prudent person notices warning signs, such as a storm forecast, a growing debt or a plan that is starting to go wrong, and acts before the trouble arrives. The "simple" walk straight on as if nothing could happen to them, and suffer for it. Not every trouble can be avoided, but many give notice. Wisdom is taking that notice seriously.',
+    practice:
+      'Think of one warning sign you have been ignoring, such as a noise in the car, an unopened bill or a health check you keep putting off, and take one step about it today.',
+    prompts: {
+      understand: 'What is the difference between prudence and anxiety?',
+      reflect: 'Is there a warning sign in your life that you have been walking past?',
+      act: 'What is one sensible precaution you could take this week?',
+    },
+    context: 'The same proverb appears almost word for word in 27:12, a sign that it was well known and valued.',
+    judgement:
+      'This does not mean that everyone who is harmed failed to see it coming. Proverbs knows of people who lie in wait for the innocent (1:11), and some harm gives no warning at all. The verse commends foresight; it does not blame victims.',
+    misreading: 'Anyone who gets hurt or cheated must have been naive and ignored the warning signs.',
+  },
+  {
+    id: 'prov-23-10-11',
+    book: 'Proverbs',
+    chapter: 23,
+    verseStart: 10,
+    verseEnd: 11,
+    gist: 'Quietly taking what belongs to those without protection puts you up against God himself.',
+    keyword: { word: 'Defender', distractors: ['Accuser', 'Enemy', 'Landlord'] },
+    topics: ['justice', 'money'],
+    meaning:
+      'Boundary stones marked who owned which land. Moving one was a quiet way to steal from a neighbour, and orphans, with no father to stand up for them, were easy targets. The proverb warns that they are not alone: God himself takes their side. The Hebrew word suggests a close relative who steps in to rescue family. Today the same wrong looks like exploiting people who cannot fight back, through small print, unpaid wages or quiet fraud.',
+    practice:
+      'Check one place where you hold power over someone with less, such as a tenant, a worker, a customer or someone who relies on you, and make sure you are treating them fairly.',
+    prompts: {
+      understand: 'Why might the proverb single out the fatherless?',
+      reflect: 'Who in your world has little power to stand up for themselves, and how are they treated?',
+      act: 'What is one way you could stand with someone vulnerable this week?',
+    },
+    context:
+      'Israel\'s law forbade moving a neighbour\'s boundary marker (Deuteronomy 19:14). Proverbs 22:28 gives the same command more briefly.',
+    judgement:
+      'This is not a command never to change old customs or rules. The boundary stones here protected people\'s land and livelihood. The verse condemns taking from those who cannot protect themselves, not reform or new ideas.',
+    misreading: 'Old traditions and rules must never be changed, because ancient boundaries are sacred.',
+  },
+  {
+    id: 'prov-24-3-4',
+    book: 'Proverbs',
+    chapter: 24,
+    verseStart: 3,
+    verseEnd: 4,
+    gist: 'Wisdom, understanding and knowledge are what make a household strong and rich in good things.',
+    keyword: { word: 'built', distractors: ['sold', 'burned', 'abandoned'] },
+    topics: ['wisdom', 'work', 'relationships'],
+    meaning:
+      'A house here is both a building and a household: the people and the life inside it. The proverb says what really holds a home together is not money or size but wisdom, understanding and knowledge. These are the hidden foundations, such as patience, good judgement and knowing each other well. The rooms can hold good things, but the richest treasure in a home is trust, kindness and a shared life.',
+    practice:
+      'Do one small thing today that strengthens your household or the people you live with, such as a meal together, a repair you have put off or a conversation that clears the air.',
+    prompts: {
+      understand: 'Why does the proverb name wisdom, understanding and knowledge rather than money or effort?',
+      reflect: 'What is actually holding your home or closest relationships together at the moment?',
+      act: 'What could you add to your household this week that would make it a richer place to live?',
+    },
+    judgement:
+      'This is not a promise that wise people will have a fine house full of expensive things. Proverbs prefers a dinner of herbs where there is love to a feast with hatred (15:17). And a home that struggles is not proof that the people in it lack wisdom.',
+    misreading: 'If you live wisely, you are bound to have a large, beautiful home full of fine things.',
+  },
+  {
+    id: 'prov-24-26',
+    book: 'Proverbs',
+    chapter: 24,
+    verseStart: 26,
+    gist: 'A straight, truthful reply is a gift that shows real respect for the person asking.',
+    keyword: { word: 'kiss', distractors: ['slap', 'debt', 'burden'] },
+    topics: ['speech', 'integrity', 'relationships'],
+    meaning:
+      'In the ancient world a kiss was a sign of closeness and loyalty between family and friends. The proverb says an honest answer is like that. When someone asks you a real question, a straight, truthful reply honours them; dodging, flattering or telling them what they want to hear does not. It treats them as someone who can handle the truth and deserves it. Honesty given well is a form of love.',
+    practice:
+      'The next time someone asks for your opinion today, give an honest answer, kindly framed, instead of the easy or flattering one.',
+    prompts: {
+      understand: 'Why might the proverb compare an honest answer to a sign of affection, rather than to medicine or a hard lesson?',
+      reflect: 'Who do you find it hardest to be honest with, and why?',
+      act: 'Is there a question someone has asked you where they deserve a more honest answer?',
+    },
+    context:
+      'Kissing was a common greeting between relatives and close friends in the ancient Near East (for example Genesis 33:4).',
+    judgement:
+      'Honest does not mean harsh. Proverbs warns that rash words pierce like a sword, while the tongue of the wise heals (12:18). An honest answer chooses its moment and its words, and still tells the truth.',
+    misreading: 'Being honest means saying every critical thing you think, however much it hurts.',
+  },
+  {
+    id: 'prov-26-11',
+    book: 'Proverbs',
+    chapter: 26,
+    verseStart: 11,
+    gist: 'Sliding back into a folly you know harms you is as senseless as it is ugly.',
+    keyword: { word: 'repeats', distractors: ['regrets', 'confesses', 'forgets'] },
+    topics: ['wisdom', 'discipline'],
+    meaning:
+      'This is one of the bluntest images in the Bible, and it is meant to shock. A dog goes back to what it has just brought up, as though nothing had happened. The fool does the same with folly: after the hangover, the row or the debt, they go straight back to what caused it. Experience only teaches if we learn from it. Wisdom means letting the consequences of a mistake change what you do next.',
+    practice:
+      'Think of one mistake you have made more than once. Write down what usually leads you back to it, and one change that would make the next time harder.',
+    prompts: {
+      understand: 'Why might the proverb use such a disgusting image for returning to folly?',
+      reflect: 'Is there a pattern you keep returning to, even though you know where it leads?',
+      act: 'What one change could break the cycle this week, and who could help you keep to it?',
+    },
+    context:
+      'The New Testament quotes this proverb in 2 Peter 2:22, about people who turn back to what they had left behind.',
+    judgement:
+      'This is not a sneer at people fighting addiction or hard habits. Setbacks are part of change, and Proverbs honours the righteous person who falls seven times and rises up again (24:16). Someone who keeps getting up is not the fool this verse describes.',
+    misreading: 'Anyone who relapses into an addiction or an old habit is a fool beyond help.',
+  },
+  {
+    id: 'prov-26-17',
+    book: 'Proverbs',
+    chapter: 26,
+    verseStart: 17,
+    gist: 'Jumping into a quarrel that isn’t yours is asking to get bitten.',
+    keyword: { word: 'meddles', distractors: ['laughs', 'waits', 'prays'] },
+    topics: ['relationships', 'decisions', 'speech'],
+    meaning:
+      'Grabbing a stray dog by the ears is a quick way to get bitten, and once you are holding on, letting go is dangerous too. That is what it is like to throw yourself into someone else\'s argument as you pass by. You rarely know the full story, both sides may turn on you, and you can make things worse. Sometimes the wise thing is to keep walking, or to help only when you are asked.',
+    practice:
+      'Next time you are tempted to weigh in on an argument that isn\'t yours, in person or online, pause and ask: was I asked, and will getting involved actually help?',
+    prompts: {
+      understand: 'Why might the proverb choose the image of grabbing a dog by its ears?',
+      reflect: 'When have you got involved in a quarrel that was not yours, and how did it go?',
+      act: 'Is there a conflict around you this week where the wiser path is to stay out, or to help only if asked?',
+    },
+    judgement:
+      'This is not a reason to walk past someone being harmed. Proverbs calls readers to rescue those being led away to death (24:11) and to speak up for those who cannot (31:8). The warning is about joining other people\'s quarrels, not about protecting the vulnerable.',
+    misreading: 'If you see someone being bullied or attacked, it is not your business to step in.',
+  },
+  {
+    id: 'prov-28-20',
+    book: 'Proverbs',
+    chapter: 28,
+    verseStart: 20,
+    gist: 'Living honestly and steadily brings real blessing; rushing to get rich ends badly.',
+    keyword: { word: 'faithful', distractors: ['clever', 'famous', 'busy'] },
+    topics: ['money', 'integrity'],
+    meaning:
+      'Two people pursue a good life. One is reliable, honest and steady over many years. The other is in a hurry to be rich, and the proverb says that eagerness will not go unpunished. Haste with money leads easily to cut corners, risky bets and people used along the way. The steady person may never be wealthy, but they are rich in what matters most: trust, a clear conscience and God\'s blessing.',
+    practice:
+      'Look at one money decision you are weighing, such as an investment, a side income or a purchase. Ask whether it relies on steady faithfulness or on getting rich fast, and let that shape your choice.',
+    prompts: {
+      understand: 'Why might eagerness to be rich lead to punishment, rather than simply disappointment?',
+      reflect: 'Where do you feel the pull to get ahead quickly?',
+      act: 'What is one way you could choose the slow, steady path with money this week?',
+    },
+    judgement:
+      'This is not a ban on ambition, saving or success. Proverbs commends the one who gathers by hand and makes wealth grow (13:11). The warning is against the hurry that cuts corners and uses people, not against working to provide.',
+    misreading: 'Wanting to earn more or build up savings is a sin that God will punish.',
+  },
+  {
+    id: 'prov-30-32-33',
+    book: 'Proverbs',
+    chapter: 30,
+    verseStart: 32,
+    verseEnd: 33,
+    gist: 'If you have been proud or scheming, stop talking; pushing anger only makes the fight worse.',
+    keyword: { word: 'butter', distractors: ['water', 'honey', 'wine'] },
+    topics: ['emotions', 'humility', 'speech'],
+    meaning:
+      'Agur gives practical advice for the moment you realise you have been in the wrong, whether by puffing yourself up or by plotting harm: put your hand over your mouth. Stop before it gets worse. Then come three images built on one idea, pressing. Churn milk and you get something; squeeze a nose and you get blood; keep pressing anger and you get strife. Push something hard enough and it produces a result, and with anger that result is a fight.',
+    practice:
+      'Next time you catch yourself in an argument you know you are handling badly, stop mid-sentence if you need to. Say something like "I need a minute", and step back.',
+    prompts: {
+      understand: 'What does the image of churning or pressing suggest about how arguments escalate?',
+      reflect: 'When you realise you are in the wrong in an argument, what do you tend to do?',
+      act: 'What could you do this week to stop pressing a conflict that has gone on too long?',
+    },
+    context:
+      'These are the last words of Agur, whose sayings fill chapter 30. In Hebrew the same word is used three times in verse 33, which English translates as churning, wringing and forcing.',
+    judgement:
+      'This is not a ban on feeling angry or on raising a real problem. Proverbs praises being slow to anger (14:29), not never angry. The warning is about forcing anger on, especially once you know you are in the wrong.',
+    misreading: 'Feeling angry is always wrong, so you should never raise a problem with anyone.',
+  },
+  {
+    id: 'prov-31-25-26',
+    book: 'Proverbs',
+    chapter: 31,
+    verseStart: 25,
+    verseEnd: 26,
+    gist: 'Strength and dignity let her face the future calmly and speak with kindness and wisdom.',
+    keyword: { word: 'laughs', distractors: ['trembles', 'weeps', 'frets'] },
+    topics: ['emotions', 'speech', 'wisdom'],
+    meaning:
+      'This portrait of a woman of strength shows what wisdom looks like in a life. She is clothed not just in fine fabric but in strength and dignity, and she can face the future with confidence, not because nothing can go wrong but because she has prepared and she reveres God (31:30). When she speaks, she brings wisdom and kind teaching. Calm confidence, careful preparation and gracious words are qualities anyone can grow in.',
+    practice:
+      'Choose one worry about the coming weeks and take one practical step to prepare for it today. Then, in one conversation, aim for words that are both wise and kind.',
+    prompts: {
+      understand: 'What do you think allows her to face the time to come with such confidence?',
+      reflect: 'What would help you face the future with more calm confidence?',
+      act: 'Where could you offer kind instruction rather than criticism this week?',
+    },
+    context:
+      'Proverbs 31:10–31 is an acrostic poem: each verse begins with the next letter of the Hebrew alphabet. It celebrates a capable woman and is often read as a portrait of wisdom lived out.',
+    judgement:
+      'Her confidence is not a demand never to feel anxious. In the poem her calm rests on preparation: she is not afraid of the snow because her household is warmly clothed (31:21). Worry is not failure; it can be a prompt to prepare and to pray.',
+    misreading: 'A person of real faith never feels worried or uncertain about what lies ahead.',
+  },
 ];

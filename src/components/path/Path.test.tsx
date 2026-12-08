@@ -80,7 +80,7 @@ describe('Learn path', () => {
       'aria-expanded',
       'false',
     );
-    expect(screen.getByText(/of 83 proverbs practised/)).toHaveTextContent('0 of 83 proverbs practised');
+    expect(screen.getByText(/of 108 proverbs practised/)).toHaveTextContent('0 of 108 proverbs practised');
 
     const upNext = screen.getByRole('region', { name: FIRST.nodes[0]!.title! });
     expect(upNext).toHaveTextContent('Up next');
@@ -114,7 +114,7 @@ describe('Learn path', () => {
   it('premium: every unit is open', () => {
     renderLearn('/learn', true);
     expect(screen.queryByText('Included with Wize Premium')).not.toBeInTheDocument();
-    expect(document.querySelectorAll('[data-node]')).toHaveLength(83);
+    expect(document.querySelectorAll('[data-node]')).toHaveLength(108);
   });
 
   it('a node starts its own lesson, records answers with path ids, and its mastery updates', async () => {

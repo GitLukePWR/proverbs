@@ -51,6 +51,49 @@ export const CONFUSABLE_GIST_GROUPS: readonly (readonly string[])[] = [
   ['prov-28-1', 'prov-10-9', 'prov-28-13'],
   // Trusting God and his word.
   ['prov-30-5', 'prov-3-5-6', 'prov-29-25'],
+  // S14 batch 2.
+  // Joining in with the wrong company.
+  ['prov-1-10', 'prov-13-20', 'prov-22-24-25'],
+  // Where wisdom comes from.
+  ['prov-2-6', 'prov-1-7'],
+  // Giving and God's provision.
+  ['prov-3-9-10', 'prov-11-24-25', 'prov-19-17'],
+  // God sees what is hidden, motives included.
+  ['prov-5-21', 'prov-16-2', 'prov-24-11-12'],
+  // Our own view of ourselves is not the last word.
+  ['prov-16-2', 'prov-12-15', 'prov-14-12'],
+  // What God detests: lies and dishonesty.
+  ['prov-6-16-19', 'prov-12-22', 'prov-11-1'],
+  // Honest answers.
+  ['prov-24-26', 'prov-27-6', 'prov-12-22'],
+  // Worth more than wealth.
+  ['prov-8-11', 'prov-22-1'],
+  // Steady work and honest gain over quick riches.
+  ['prov-12-11', 'prov-14-23', 'prov-10-4', 'prov-21-5', 'prov-13-11'],
+  ['prov-28-20', 'prov-12-11', 'prov-13-11', 'prov-21-5', 'prov-23-4-5', 'prov-28-6', 'prov-16-8'],
+  // Slack work does damage.
+  ['prov-18-9', 'prov-10-4', 'prov-24-33-34'],
+  // Loving correction of children.
+  ['prov-13-24', 'prov-22-6', 'prov-3-11-12', 'prov-12-1'],
+  // Checking before believing or acting.
+  ['prov-14-15', 'prov-22-3', 'prov-18-17'],
+  // God as a safe place.
+  ['prov-18-10', 'prov-29-25', 'prov-30-5'],
+  // Hearing the poor.
+  ['prov-21-13', 'prov-14-31', 'prov-29-7', 'prov-19-17', 'prov-11-24-25', 'prov-3-27'],
+  // God defends the defenceless.
+  ['prov-23-10-11', 'prov-22-22-23'],
+  // A house built well.
+  ['prov-24-3-4', 'prov-24-27'],
+  // Staying out of, and calming, quarrels.
+  ['prov-26-17', 'prov-26-20'],
+  ['prov-30-32-33', 'prov-29-11', 'prov-14-29', 'prov-15-1', 'prov-26-20'],
+  // Twisted justice and what God detests.
+  ['prov-17-15', 'prov-11-1', 'prov-6-16-19', 'prov-21-3'],
+  // Facing the future with confidence.
+  ['prov-31-25-26', 'prov-28-1', 'prov-27-1'],
+  // Keeping to a path that is truly right.
+  ['prov-4-25-27', 'prov-4-23', 'prov-14-12'],
 ];
 
 /** IDs of studies whose gists are too close to `id`'s to serve as its distractors. */
