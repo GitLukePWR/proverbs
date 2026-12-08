@@ -1,5 +1,5 @@
 import { ArrowUpRight, BookOpen, Check, ChevronDown, CircleCheck, Compass, PenLine, Signpost } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 import { services } from '../app/services';
 import { getTranslation } from '../content/translations';
 import { formatShortDate, toDateKey } from '../domain/dates';
@@ -30,6 +30,12 @@ interface Props {
   onReflect: () => void;
   /** Heading level for the section title (h1 when it is the page's main content). */
   headingLevel?: 'h1' | 'h2';
+  /**
+   * Fold the scenario to one line when it was explored before this visit
+   * (Today's Practise step), so finished work doesn't push what's left down
+   * the page. It opens again with a tap; one explored now stays open.
+   */
+  foldWhenExplored?: boolean;
 }
 
 /**
@@ -37,7 +43,7 @@ interface Props {
  * optional reflection. Progress is saved as soon as an option is chosen and
  * can be changed at any time; alternatives stay open for review.
  */
-export function WisdomInAction({ scenario, proverb, context, isToday = true, onRevisitProverb, onReflect, headingLevel = 'h2' }: Props) {
+export function WisdomInAction({ scenario, proverb, context, isToday = true, onRevisitProverb, onReflect, headingLevel = 'h2', foldWhenExplored = false }: Props) {
   const Title = headingLevel;
   const Sub = headingLevel === 'h1' ? 'h2' : 'h3';
   const progressMap = useScenarioProgress();
@@ -52,6 +58,8 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
   const selectedIndex = options.findIndex((o) => o.id === selected);
   const selectedOption = options[selectedIndex];
   const translation = getTranslation(proverb.translationId);
+  // Decided once, when the card first shows: never folds under the user mid-read.
+  const [folded, setFolded] = useState(() => foldWhenExplored && !!progress);
 
   const save = (update: () => Parameters<typeof services.scenarioProgress.save>[0]) => {
     try {
@@ -92,8 +100,39 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
         ? 'Explore how this wisdom applies to a real-life decision.'
         : `Explore how ${isToday ? 'today’s' : 'this day’s'} wisdom applies to real-life decisions.`;
 
+  if (folded && progress) {
+    const chosen = options.find((o) => o.id === progress.selectedOptionId);
+    return (
+      <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-5 py-4 md:px-7">
+        <div className="flex items-center gap-2">
+          <Signpost size={16} className="text-sage-deep" aria-hidden />
+          <Title id={`${baseId}-title`} className="eyebrow">
+            Wisdom in Action
+          </Title>
+          <span className="ml-auto inline-flex items-center gap-1 text-xs text-sage-deep">
+            <CircleCheck size={14} aria-hidden /> Explored
+          </span>
+        </div>
+        <p className="mt-2 font-serif text-title-sm leading-snug text-forest">{scenario.title}</p>
+        {chosen && <p className="mt-0.5 text-body-sm text-muted">You chose: {chosen.label}</p>}
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => {
+            setFolded(false);
+            // The button goes with the fold: keep focus on the scenario that opened.
+            requestAnimationFrame(() => document.getElementById(`wisdom-${scenario.id}`)?.focus({ preventScroll: true }));
+          }}
+          className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-medium text-forest hover:underline"
+        >
+          <ChevronDown size={16} aria-hidden /> Open the scenario again
+        </button>
+      </section>
+    );
+  }
+
   return (
-    <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 overflow-hidden">
+    <section id={`wisdom-${scenario.id}`} tabIndex={-1} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 overflow-hidden outline-none">
       <header className="px-5 pt-6 md:px-8 md:pt-7">
         <div className="flex items-center gap-2">
           <Signpost size={16} className="text-sage-deep" aria-hidden />

@@ -351,6 +351,13 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Passed without changes: Learn lessons (exit, resume, reload, back), journaling from Explore (saves even when you leave mid-typing), settings (theme applies at once and persists), Back from full pages, a return after days away (welcome back), deleting an entry, and changing focus after today's lesson (the proverb stays).
 - Known limitations: a reflection written today for a past day counts toward today's practice, so that past day stays unticked on its Done panel, as in the streak. Free-form entries not tied to a proverb don't exist; out of scope.
 
+**Human-centred UX audit** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08). Subtle friction found by using the app, fixed at the cause.
+- One rule for app chrome: the header and tab bar show wherever you browse and step aside for a task that owns the screen (a lesson's practise step, a Learn round, a review session, onboarding, the level check). Each has its own close or Back.
+- Today: "Back to today" sits in the eyebrow on past days, so the day arrows never shift. Switching between guided and one-page view starts at the top with focus on the day's heading. On Practise, Review comes before a scenario you've already explored, and that scenario opens folded ("You chose: …", "Open the scenario again"). It never folds while you're choosing.
+- Lesson finish ("See how it went"): the next step follows the takeaway in the page's own flow instead of floating over it, and a close control stays at the top.
+- Settings opens on Appearance & reading (reached with `#appearance`).
+- Checked, not changed: the achievement toast lasts about six seconds and follows you across screens by design.
+
 **UI/UX sprint** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08)
 - Focused practice: an open lesson on Today takes the whole screen at every width (no day heading, steps or proverb), and the phone tab bar slides away during any lesson or review (`isFocusedPractice` in `domain/navigation.ts`). On a 375px phone the question and all four answers now fit without scrolling (before: one answer).
 - Today session: the day heading fits one line on a phone (year left out within the current year, arrows on the same row), steps slide in from the side they come from, and Reflect on a phone keeps the proverb's words above the questions.

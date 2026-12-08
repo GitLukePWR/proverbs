@@ -107,6 +107,13 @@ describe('isFocusedPractice', () => {
     expect(isFocusedPractice('/', '?step=reflect&lesson=2026-12-08')).toBe(false);
   });
 
+  it('treats onboarding and the level check as focused', () => {
+    expect(isFocusedPractice('/welcome', '')).toBe(true);
+    expect(isFocusedPractice('/level', '')).toBe(true);
+    expect(isFocusedPractice('/level/', '')).toBe(true);
+    expect(isFocusedPractice('/journal', '')).toBe(false);
+  });
+
   it('is on for a Learn lesson only with its round', () => {
     expect(isFocusedPractice('/learn', '?lesson=prov-15-1&round=1')).toBe(true);
     expect(isFocusedPractice('/learn/', '?lesson=prov-15-1&round=1')).toBe(true);
