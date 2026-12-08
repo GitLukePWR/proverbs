@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dailyLessonRequest } from '../domain/lessonRun';
 import { buildLesson, lessonSizeFromId } from './lessons';
+import { pathLesson } from './path';
 import { STUDY_IDS } from './library';
 import { listScenarios, SCENARIO_THEMES } from './scenarioLibrary';
 import { TOPICS } from './topics';
@@ -10,6 +11,15 @@ describe('lessonSizeFromId', () => {
     for (const id of STUDY_IDS) {
       const lesson = buildLesson(dailyLessonRequest('2026-12-08', id));
       expect(lessonSizeFromId(lesson.id)).toBe(lesson.items.length);
+    }
+  });
+
+  it('matches Learn path lessons too, so finishing one counts as a lesson', () => {
+    for (const id of STUDY_IDS.slice(0, 10)) {
+      for (const round of [1, 2]) {
+        const lesson = pathLesson(id, round);
+        expect(lessonSizeFromId(lesson.id)).toBe(lesson.items.length);
+      }
     }
   });
 

@@ -1,4 +1,4 @@
-import { BookOpen, Compass, NotebookPen, Settings } from 'lucide-react';
+import { BookOpen, Compass, NotebookPen, Route, Settings } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation } from 'react-router';
 import { useCallback, useEffect } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
@@ -31,6 +31,7 @@ function useRequestPersistence(hasWritten: boolean) {
 
 const NAV = [
   { to: '/', label: 'Today', icon: BookOpen, end: true },
+  { to: '/learn', label: 'Learn', icon: Route, end: false },
   { to: '/journal', label: 'Journal', icon: NotebookPen, end: false },
   { to: '/explore', label: 'Explore', icon: Compass, end: false },
 ] as const;
@@ -124,7 +125,7 @@ export function AppShell() {
         aria-label="Primary"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-3">
+        <ul className="mx-auto grid max-w-md grid-cols-4">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
               <NavLink

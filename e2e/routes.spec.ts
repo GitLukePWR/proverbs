@@ -22,6 +22,8 @@ const ROUTES: { name: string; path: string }[] = [
   { name: 'proverb', path: '#/proverb/prov-15-1' },
   { name: 'wisdom', path: '#/wisdom/sc-unfair-criticism' },
   { name: 'journey', path: '#/journey/jr-words' },
+  { name: 'learn', path: '#/learn' },
+  { name: 'learn: lesson', path: '#/learn?lesson=prov-18-21&round=1' },
   { name: 'review', path: '#/review' },
   { name: 'progress', path: '#/progress' },
   { name: 'progress: achievements', path: '#/progress?tab=achievements' },
