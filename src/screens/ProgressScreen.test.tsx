@@ -88,7 +88,7 @@ describe('Progress screen', () => {
     expect(screen.getByText('XP in all').parentElement).toHaveTextContent('149XP in all');
     expect(screen.getByRole('progressbar', { name: /Progress to/ })).toHaveAttribute('aria-valuetext', expect.stringMatching(/XP to go/));
     const tiles = screen.getAllByRole('definition');
-    expect(tiles.map((t) => t.textContent)).toEqual(['9', '1of 1', '2of 83', '1']);
+    expect(tiles.map((t) => t.textContent)).toEqual(['9', '1of 1', '2of 108', '1']);
     expect(screen.getByText('Days in a row')).toBeInTheDocument();
     expect(screen.getByText('Proverbs mastered')).toBeInTheDocument();
     // This week: every day is described in words.

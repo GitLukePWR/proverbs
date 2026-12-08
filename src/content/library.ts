@@ -50,6 +50,8 @@ export const LIBRARY_EDITIONS: readonly LibraryEdition[] = [
   { size: 63, from: '2026-12-08' },
   // Content growth batch 1 (S14): 20 studies join the daily rotation from this date.
   { size: 83, from: '2026-12-14' },
+  // Content growth batch 2 (S14): 25 studies join the daily rotation from this date.
+  { size: 108, from: '2026-12-21' },
 ];
 
 export function getProverb(id: string, translationId?: TranslationId): Proverb | undefined {

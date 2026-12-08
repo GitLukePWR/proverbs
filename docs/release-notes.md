@@ -1,5 +1,14 @@
 # Wize release notes
 
+## 25 more proverbs to study
+
+- Wize now has 108 guided studies, up from 83. The new ones include well-known sayings such as "Yahweh's name is a strong tower", "An honest answer is like a kiss on the lips", "A prudent man sees danger and hides himself", "A simple man believes everything" and "Strength and dignity are her clothing".
+- They come from right across the book, including chapters 2, 5 and 8 for the first time, the words of the wise, Hezekiah's collection, the words of Agur and the closing poem.
+- Each one has what it means today, something to try, three questions to reflect on and, where it helps, background on where it comes from. Every one also has a short note on where it needs judgement. For example, the proverb about the rod is never a reason to hit or hurt a child, feeling afraid does not mean you have failed to trust God, and someone who relapses into an old habit is not a fool beyond help.
+- **Six new Wisdom in Action scenarios**: an urgent message claiming to be from your bank, a friend asking what you really think of their business plan, a row in a group chat, a rushed handover before a holiday, a neighbour going through a hard month and a snow warning before a family visit. Lessons on these six proverbs now include a "what would you do?" question too.
+- **Four new themes in Learn**: Looking before you leap, Fair to everyone, Truth inside and out, and Steady under pressure. Other new proverbs join the existing themes, so every proverb has its place on the path.
+- You can find the new studies in Explore and Learn straight away. From 21 December they also join the daily rotation, without changing any proverb you have already been shown.
+
 ## Wize Premium (preview)
 
 - **See what Premium adds, in one calm place.** A new Premium page lists what it includes: unlimited lessons, every lesson on the Learn path, advanced review, up to 3 streak freezes and detailed stats. It shows the price (£4.99 a month, or £34.99 a year, which saves £24.89) and everything that stays free. There are no countdowns and no pressure, and the Close button is always in view.
