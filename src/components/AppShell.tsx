@@ -16,9 +16,9 @@ import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
 import { isActiveTabTap, isFocusedPractice, isFullPage } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
+import { useTypingFocus } from '../hooks/useTypingFocus';
 import { restoreReturnFocus } from '../platform/returnFocus';
 import { scrollToTop } from '../platform/scroll';
-import { trackHeaderHeight } from '../platform/layout';
 
 let persistenceRequested = false;
 
@@ -77,6 +77,16 @@ function useTabTap(pathname: string) {
   );
 }
 
+/**
+ * The status-bar strip: fixed at the top, the height of the phone's status
+ * bar (zero elsewhere), in the page colour, on every layout. Content never
+ * shows under the status bar, and a browser that tints its bar from what is
+ * pinned at the top always finds the current theme there.
+ */
+function StatusStrip() {
+  return <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-cream" />;
+}
+
 export function AppShell() {
   const location = useLocation();
   const { pathname } = location;
@@ -84,6 +94,8 @@ export function AppShell() {
   // A lesson or review under way owns the screen: the phone's tab bar steps aside.
   const focused = isFocusedPractice(pathname, location.search);
   const onTabClick = useTabTap(pathname);
+  // Writing on a phone (a text field focused, so the keyboard is up): the tab bar steps aside too.
+  const typing = useTypingFocus();
   const headerRef = useRef<HTMLElement>(null);
   // Hidden on scroll down; never while keyboard focus is inside it (see the hook).
   const scrolledAway = useHideOnScroll(location.key, headerRef);
@@ -105,9 +117,6 @@ export function AppShell() {
     restoreReturnFocus();
   }, [location.key]);
 
-  // Its height, for what is pinned under it (`--header-h`). Full pages leave it out.
-  useEffect(() => (headerRef.current ? trackHeaderHeight(headerRef.current) : undefined), [fullPage, focused]);
-
   // Never hidden while a slow screen loads under it: its progress bar is there.
   const headerHidden = scrolledAway && slowTarget === null;
 
@@ -115,6 +124,7 @@ export function AppShell() {
     // Profile, Settings and Progress take the whole page: no header, no tab bar.
     return (
       <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">
+        <StatusStrip />
         <ScrollRestoration />
         <main id="main" aria-busy={navigating || undefined} className="pb-[env(safe-area-inset-bottom)]">
           {slowTarget !== null ? (
@@ -150,7 +160,7 @@ export function AppShell() {
         phone with a notch (the home-screen app) a strip the height of the
         status bar stays in the page colour, so content never shows under it.
       */}
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top)] bg-cream" />
+      <StatusStrip />
       {/*
         The header's rule: it is there wherever you browse (it carries the
         brand, the profile ring and, from md up, the only navigation). During
@@ -163,7 +173,7 @@ export function AppShell() {
           ref={headerRef}
           data-app-header
           data-hidden={headerHidden}
-          className="app-header relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream/92 backdrop-blur-sm pt-[env(safe-area-inset-top)]"
+          className="app-header relative top-0 z-30 border-b md:sticky [@media(min-height:30rem)]:sticky border-line/70 bg-cream pt-[env(safe-area-inset-top)]"
         >
           <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 px-5 md:px-8">
             <Wordmark />
@@ -206,12 +216,17 @@ export function AppShell() {
         {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
       </main>
 
-      {/* During focused practice it slides away (and leaves the tab order); the lesson's own close control leads out. */}
+      {/*
+        During focused practice it slides away (and leaves the tab order); the
+        lesson's own close control leads out. While you type it slides away
+        too, so it never rides on top of the keyboard or covers your words;
+        it returns when the keyboard closes (the field loses focus).
+      */}
       <nav
         aria-label="Primary"
-        data-hidden={focused}
-        inert={focused}
-        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
+        data-hidden={focused || typing}
+        inert={focused || typing}
+        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-4">
           {NAV.map(({ to, label, icon: Icon, end }) => (

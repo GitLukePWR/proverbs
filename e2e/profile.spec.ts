@@ -232,19 +232,29 @@ test('tabbing into the header keeps it shown while scrolling', async ({ page }) 
   await expect(header(page)).toHaveAttribute('data-hidden', 'false');
 });
 
-test('Explore’s section tabs sit under the header at its measured height, and follow it up', async ({ page }) => {
+test('Explore’s section tabs are part of the page: they scroll away, and nothing is pinned over the list', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.phone);
   await page.goto('#/explore');
   await settle(page);
-  const headerHeight = Math.round(await header(page).evaluate((el) => el.getBoundingClientRect().height));
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--header-h').trim())).toBe(`${headerHeight}px`);
-  const tabs = page.locator('.below-header');
+  const tabs = page.getByRole('tablist', { name: 'Explore sections' });
+  const startY = Math.round((await tabs.boundingBox())?.y ?? -1);
   await page.mouse.wheel(0, 900);
-  await expect(header(page)).toHaveAttribute('data-hidden', 'true');
   await untilStill(page);
-  expect(Math.round((await tabs.boundingBox())?.y ?? -1)).toBe(0);
-  await page.mouse.wheel(0, -30);
-  await expect(header(page)).toHaveAttribute('data-hidden', 'false');
-  await untilStill(page);
-  expect(Math.round((await tabs.boundingBox())?.y ?? -1)).toBe(headerHeight);
+  expect(Math.round((await tabs.boundingBox())?.y ?? 0)).toBeLessThan(startY - 800);
+});
+
+test('while you write, the tab bar steps aside, and it comes back when the field is left', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/?step=reflect');
+  await settle(page);
+  const bar = page.locator('nav.tab-bar');
+  await expect(bar).toHaveAttribute('data-hidden', 'false');
+  const field = page.locator('textarea').first();
+  await field.click();
+  await expect(bar).toHaveAttribute('data-hidden', 'true');
+  // Moving on to the next answer keeps it away: no flicker between fields.
+  await page.locator('textarea').nth(1).click();
+  await expect(bar).toHaveAttribute('data-hidden', 'true');
+  await page.locator('textarea').nth(1).blur();
+  await expect(bar).toHaveAttribute('data-hidden', 'false');
 });
