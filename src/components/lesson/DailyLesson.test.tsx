@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../../app/services';
 import { buildLesson } from '../../content/lessons';
+import { xpForLesson } from '../../domain/habit';
 import { dailyLessonRequest, lessonAttemptId } from '../../domain/lessonRun';
 import type { ScenarioOptionId, ScenarioProgress } from '../../domain/types';
 import * as sound from '../../platform/sound';
@@ -104,6 +105,12 @@ describe('DailyLesson', () => {
       expect(services.scenarioProgress.repository.getSnapshot()[apply.scenarioId]).toMatchObject({ completed: true, selectedOptionId: apply.options[0]!.id });
     }
     expect(services.learning.repository.getSnapshot().attempts).toHaveLength(lesson.items.length);
+
+    // The finish shows the XP this lesson earned (S7), from the same attempts the goal ring counts.
+    const xp = xpForLesson(lesson.id, services.learning.repository.getSnapshot().attempts);
+    expect(xp).toBeGreaterThanOrEqual(lesson.items.length);
+    expect(screen.getByText(`${xp} XP from this lesson`)).toBeInTheDocument();
+    expect(screen.getByText(/XP today/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Next: Reflect/ }));
     expect(onFinish).toHaveBeenCalledOnce();

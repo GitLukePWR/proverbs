@@ -1,8 +1,10 @@
 import { createBookmarkStore } from '../storage/bookmarkStore';
+import { createHabitStore } from '../storage/habitStore';
 import { createJournalStore } from '../storage/journalStore';
 import { createWebStorageStore } from '../storage/kv';
 import { createLearningStore } from '../storage/learningStore';
 import { createPreferencesStore } from '../storage/preferencesStore';
+import { createReminderLogStore } from '../storage/reminderLogStore';
 import { createReviewStore } from '../storage/reviewStore';
 import { createScenarioProgressStore } from '../storage/scenarioProgressStore';
 
@@ -20,11 +22,16 @@ export const services = {
   scenarioProgress: createScenarioProgressStore(kv),
   learning: createLearningStore(kv),
   review: createReviewStore(kv),
+  habit: createHabitStore(kv),
+  reminderLog: createReminderLogStore(kv),
 };
 
-const stores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning];
+const userStores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
+// Device bookkeeping and the short-lived review session: kept in step across
+// tabs, but never worth a warning if they had to be reset.
+const stores = [...userStores, services.review, services.reminderLog];
 
-export const storageRecoveredFromError = stores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
+export const storageRecoveredFromError = userStores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 
 // The first time the learning record exists, seed it from the journal and
 // Wisdom in Action, so progress made before it existed is kept. Runs once.
@@ -36,8 +43,7 @@ services.learning.seedIfNeeded(() => ({
 // Keep multiple open tabs in step.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (event) => {
-    // The review session is short-lived, so it is kept in step but never reported as recovered.
-    for (const store of [...stores, services.review]) {
+    for (const store of stores) {
       if (event.key === null || event.key === store.repository.key) store.repository.reload();
     }
   });

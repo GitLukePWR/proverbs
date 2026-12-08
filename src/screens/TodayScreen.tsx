@@ -1,5 +1,5 @@
 import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
@@ -11,6 +11,7 @@ import { ProverbStudyView } from '../components/ProverbStudyView';
 import { ReviewCard } from '../components/review/ReviewCard';
 import { useOpenReview } from '../components/review/useOpenReview';
 import type { JournalPrefill } from '../components/ReflectionJournal';
+import { WelcomeBackPanel } from '../components/WelcomeBackPanel';
 import { WelcomePanel, type WelcomeChoices } from '../components/WelcomePanel';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
@@ -19,13 +20,16 @@ import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatLongDate, isValidDateKey } from '../domain/dates';
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
+import { welcomeBackFor } from '../domain/habit';
 import { isEntryEmpty } from '../domain/journal';
+import { nextSessionStates } from '../domain/review';
 import { journeyNudge } from '../domain/journeys';
 import { isSessionStep, resumeStep, type SessionStep } from '../domain/session';
 import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
-import { useReview } from '../hooks/useReview';
+import { useHabit } from '../hooks/useHabit';
+import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useToday } from '../hooks/useToday';
 import type { DateKey, JournalEntry, TopicId, TranslationId } from '../domain/types';
@@ -91,6 +95,21 @@ export function TodayScreen() {
       isToday: params.date === undefined,
     }),
   );
+  const habit = useHabit();
+  // Welcome back after a missed day: also decided once when Today opens, and
+  // never alongside the first-run welcome.
+  const [welcomeBack, setWelcomeBack] = useState(() =>
+    params.date === undefined && !welcomeOpen ? welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn) : null,
+  );
+  // Shown once a day: remember it as soon as it appears, so a reload doesn't bring it back.
+  useEffect(() => {
+    if (!welcomeBack) return;
+    try {
+      services.habit.markWelcomeBackSeen(habit.today);
+    } catch {
+      // Storage unavailable: it may show again on the next visit, which is harmless.
+    }
+  }, [welcomeBack, habit.today]);
 
   const requested = params.date;
   if (requested !== undefined && (!isValidDateKey(requested) || compareDateKeys(requested, today) > 0)) {
@@ -189,6 +208,29 @@ export function TodayScreen() {
     else setView({ step: 'read' });
   };
 
+  const startFromWelcomeBack = () => {
+    setWelcomeBack(null);
+    if (fullPage || step === 'read') window.setTimeout(() => scrollToElement(`proverb-${proverb.id}`, { focus: true }), 0);
+    else setView({ step: 'read' });
+  };
+  // Up to three of the proverbs the review session takes (or the one under
+  // way holds), so the catch-up shows what "Start review" opens.
+  const catchUpIds = !welcomeBack
+    ? []
+    : review.status.kind === 'in-progress'
+      ? review.status.session.proverbs.map((p) => p.proverbId)
+      : review.status.kind === 'ready'
+        ? nextSessionStates({ mastery: learning.mastery, attempts: learning.attempts, session: null, today, isKnown: isKnownProverb }).map((s) => s.proverbId)
+        : [];
+  const catchUpReviews = catchUpIds
+    .map((id) => getProverb(id, prefs.translationId))
+    .filter((p) => p !== undefined)
+    .slice(0, 3);
+  const catchUpReview =
+    review.status.kind === 'in-progress' || review.status.kind === 'ready'
+      ? { label: review.status.kind === 'in-progress' ? 'Continue review' : 'Start review', onStart: openReview }
+      : null;
+
   const previous = addDays(date, -1);
   const next = addDays(date, 1);
   const keepView = fullPage ? '?view=full' : '';
@@ -218,7 +260,7 @@ export function TodayScreen() {
           )}
         </nav>
       </div>
-      <h1 className="font-serif text-[1.9rem] leading-tight tracking-[-0.015em] text-forest md:text-[2.4rem]">
+      <h1 id="day-heading" tabIndex={-1} className="font-serif text-[1.9rem] leading-tight tracking-[-0.015em] text-forest outline-none md:text-[2.4rem]">
         <time dateTime={date}>{formatLongDate(date)}</time>
       </h1>
       {/* Shortcuts double as the day's completion status. Only the one-page view needs them. */}
@@ -246,6 +288,23 @@ export function TodayScreen() {
       )}
       {/* After the page heading, so headings stay in order for screen readers. */}
       {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomePanel onDismiss={() => dismissWelcome()} onFinish={dismissWelcome} />}
+      {welcomeBack && isToday && (
+        <WelcomeBackPanel
+          info={welcomeBack}
+          today={today}
+          todayProverb={proverb}
+          reviews={catchUpReviews}
+          levelName={habit.level.level > 1 ? `level ${habit.level.level}, ${habit.level.name}` : null}
+          practiceDays={habit.streak.practiceDayCount}
+          onStart={startFromWelcomeBack}
+          review={catchUpReview}
+          onClose={() => {
+            setWelcomeBack(null);
+            // The panel's buttons disappear: hand focus to the day's heading above it.
+            window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
+          }}
+        />
+      )}
     </div>
   );
 
@@ -265,6 +324,7 @@ export function TodayScreen() {
   const changeStep = (s: SessionStep) => {
     // Moving on from Read means the user has started, so the welcome has done its job.
     if (welcomeOpen && s !== 'read') closeWelcome();
+    if (welcomeBack && s !== 'read') setWelcomeBack(null);
     // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
     if (s !== 'reflect') setPrefill(null);
     setView({ step: s });
@@ -291,6 +351,7 @@ export function TodayScreen() {
             open={lessonOpen}
             onOpen={() => {
               if (welcomeOpen) closeWelcome();
+              if (welcomeBack) setWelcomeBack(null);
               // Pushed, not replaced, so Back closes the lesson and returns to its card.
               setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {
                 preventScrollReset: true,

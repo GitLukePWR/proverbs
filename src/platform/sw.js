@@ -42,6 +42,26 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
+// Tapping a daily reminder (shown by the page through this worker, see
+// platform/reminders.ts) brings an open Wize window forward on Today, or
+// opens one. Windows are matched by this worker's scope, not just the
+// origin, so another app on the same host (a GitHub Pages user site) is
+// never taken over.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => client.url.startsWith(self.registration.scope));
+      if (!open) return self.clients.openWindow(target);
+      return open
+        .focus()
+        .then((focused) => (focused || open).navigate(target))
+        .catch(() => undefined);
+    }),
+  );
+});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches

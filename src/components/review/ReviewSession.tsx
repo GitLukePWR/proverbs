@@ -6,6 +6,7 @@ import { reviewAttemptId, reviewCompleteMessage, reviewRequest, type ReviewSessi
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { LessonPlayer, type PlayerLabels } from '../lesson/LessonPlayer';
+import { LessonReward } from '../lesson/LessonReward';
 import { NewerVersionError } from '../../storage/repository';
 import { useToast } from '../Toast';
 import { START_ERRORS } from './useOpenReview';
@@ -66,6 +67,7 @@ export function ReviewSession({ session, onClose, onFinish }: Props) {
       finishLabel="Done"
       onSound={sound}
       labels={REVIEW_LABELS}
+      reward={<LessonReward lessonId={session.id} noun="review" />}
     />
   );
 }

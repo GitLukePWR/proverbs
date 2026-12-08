@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { VIEWPORTS, finishLesson, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
- * A new visitor's first day, end to end: the welcome and its two choices,
+ * A new visitor's first day, end to end: the welcome and its three choices,
  * then Read → Practise (today's lesson, by keyboard) → Reflect (autosaved) →
  * Done. Reloading keeps the day done and the welcome closed.
  */
@@ -13,14 +13,16 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.goto('./');
     await settle(page);
 
-    // Welcome: two optional choices.
+    // Welcome: three optional choices.
     const welcome = page.getByRole('region', { name: 'One proverb a day, put into practice' });
     await expect(welcome).toBeVisible();
     await welcome.getByRole('button', { name: 'Make it yours' }).click();
     await page.getByRole('button', { name: 'Speech' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByText('Standard', { exact: true }).click();
-    await page.getByRole('button', { name: 'Start with today’s proverb' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByText('Steady', { exact: true }).click();
+    await page.getByRole('button', { name: 'Let’s begin' }).click();
     await expect(page.getByRole('heading', { name: /How long would you like/ })).toHaveCount(0);
 
     // Read.
@@ -48,6 +50,11 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(step).toHaveAccessibleName('Finished');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Finished today’s lesson, done');
+    // The header ring: the lesson's exercises (2 XP each, 1 if missed), 5 for its
+    // Wisdom in Action scenario and 5 for one reflection answer, toward the Steady goal.
+    await expect(
+      page.getByRole('button', { name: /^(Today: (1[5-9]) of 20 XP\.|Daily goal reached, (2\d) XP today\.) 1 day in a row\.$/ }),
+    ).toBeVisible();
 
     // A reload keeps the day done, and the welcome stays closed.
     await page.reload();

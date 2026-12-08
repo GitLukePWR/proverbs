@@ -7,6 +7,11 @@ import type { DateKey } from './types';
  * on which the user wrote at least one reflection.
  *
  * Deliberately gentle: there are no penalties or "streak lost" messages.
+ *
+ * This is the original, reflection-only streak. The app now shows the habit
+ * streak (`computeStreak` in `domain/habit.ts`), which counts any practice
+ * and adds earned freezes; it is never shorter than this for the same
+ * reflections, so no existing streak drops on upgrade (tested there).
  */
 export function currentStreak(activeDays: Iterable<DateKey>, today: DateKey): number {
   const days = new Set(activeDays);

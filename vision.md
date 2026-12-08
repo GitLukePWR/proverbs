@@ -185,6 +185,8 @@ Duolingo is the benchmark for turning learning into a daily habit people enjoy. 
 | **Habit mechanics.** Streaks, goals, reminders. | A gentle rhythm: days reflected, weekly pattern, rest days that don't "break" anything. Reminders arrive with the iOS app. | No guilt, no "streak lost", no leaderboards by default. |
 | **Visible progress.** XP, levels, achievements. | **Meaningful progress**: proverbs studied, scenarios explored, journeys completed, commitments kept, and a personal wisdom library of your own takeaways. | No meaningless points. Progress reflects real practice. |
 
+**Approved adaptation** (roadmap §3, 2026-12-07): habit mechanics now include a real streak of practice days with earned streak freezes and a daily XP goal, worded so nothing is ever "lost", and XP only for real practice.
+
 Wize wins where Duolingo can't: **depth, nuance and personal relevance**. Every session should leave the user with one idea they understand better and one thing they will actually try.
 
 ## 6. Quality bar

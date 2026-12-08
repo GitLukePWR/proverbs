@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { services } from '../../app/services';
 import { getScenario } from '../../content/scenarioLibrary';
 import { toDateKey } from '../../domain/dates';
+import { xpForLesson } from '../../domain/habit';
 import { attemptInput, type ExerciseAnswer, type ExerciseItem, type GradeResult, type Lesson } from '../../domain/exercises';
 import { lessonAttemptId, lessonMinutes, lessonPhases, lessonProgress, lessonSummary, PHASE_LABELS } from '../../domain/lessonRun';
 import { isOptionId, recordSelection, recordViewed } from '../../domain/scenarios';
@@ -10,6 +11,7 @@ import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { useToast } from '../Toast';
 import { LessonPlayer } from './LessonPlayer';
+import { LessonReward } from './LessonReward';
 
 interface Props {
   lesson: Lesson;
@@ -89,11 +91,13 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
         finishLabel={finishLabel}
         onSound={sound}
         takeaway={takeaway}
+        reward={<LessonReward lessonId={lesson.id} />}
       />
     );
   }
 
   const summary = lessonSummary(progress);
+  const xp = xpForLesson(lesson.id, record.attempts);
   const phases = lessonPhases(lesson);
 
   return (
@@ -116,7 +120,7 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
               </h2>
               <p className="mt-1.5 text-[0.98rem] leading-relaxed text-muted">
                 {summary.practised} exercises on {reference}
-                {summary.graded > 0 && `, ${summary.correct} of ${summary.graded} answered well`}.
+                {summary.graded > 0 && `, ${summary.correct} of ${summary.graded} answered well`}.{xp > 0 && ` ${xp} XP earned.`}
               </p>
             </>
           ) : (

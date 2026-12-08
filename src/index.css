@@ -261,6 +261,38 @@
   animation-delay: 120ms;
 }
 
+/* A small panel opening from the control that owns it (the habit menu). */
+@keyframes pop-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-pop-open {
+  animation: pop-open var(--motion-quick) var(--ease-calm) both;
+  transform-origin: top right;
+}
+
+/* The daily goal ring, once, when the goal is reached. */
+@keyframes goal-met {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-goal-met {
+  animation: goal-met 600ms var(--ease-calm);
+}
+
 /* With reduced motion, every animation ends at once (decorative sparks included, which end invisible). */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -1,3 +1,4 @@
+import type { ReminderPreferences } from './reminders';
 /**
  * Core content and user-data models for Wize.
  *
@@ -171,9 +172,18 @@ export interface Preferences {
   dailyTime: DailyTime;
   /** Soft synthesised sounds when answering in a lesson. Off unless turned on. */
   sounds: boolean;
+  /** How much practice (in XP) makes a full day. Shown as the ring in the header. */
+  dailyGoal: DailyGoal;
+  /** Daily reminders: on or off, and the time (see domain/reminders.ts). */
+  reminders: ReminderPreferences;
+  /** The offer of a reminder after a finished day was answered or closed. Device UI state, like welcomeDismissed. */
+  reminderOfferClosed: boolean;
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';
+
+/** The daily goal: gentle (10 XP), steady (20 XP) or full (30 XP). See `domain/habit.ts`. */
+export type DailyGoal = 'gentle' | 'steady' | 'full';
 
 export interface Bookmark {
   proverbId: string;
