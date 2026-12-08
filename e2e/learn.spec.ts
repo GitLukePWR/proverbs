@@ -86,6 +86,7 @@ test('a free user sees locked units calmly, and a locked lesson’s address show
   expect(await seriousViolations(page)).toEqual([]);
 
   // Opening a locked lesson by address does not get round the free rule.
+  const unit = await first.getAttribute('data-unit');
   const proverb = await first.locator('[data-proverb]').first().getAttribute('data-proverb');
   expect(proverb).toMatch(/^prov-/);
   await page.goto(`#/learn?lesson=${proverb}&round=1`);
@@ -93,6 +94,39 @@ test('a free user sees locked units calmly, and a locked lesson’s address show
   await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveCount(0);
   await expect(page).not.toHaveURL(/lesson=/);
+  // A calm word on why, with its unit in view.
+  await expect(page.getByRole('status')).toContainText('That lesson is included with Wize Premium');
+  await expect(page.locator(`[data-unit="${unit}"]`)).toBeInViewport();
+
+  // Further locked units are folded into one disclosure.
+  const more = page.getByRole('button', { name: /more units with Wize Premium/ });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.locator('[data-locked="true"]').count()).toBeGreaterThan(2);
+  expect(await seriousViolations(page)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('a free user gets two extra lessons a day, then a calm limit; a started one can be finished', async ({ page }) => {
+  const errors = watchForErrors(page);
+  await page.goto('#/learn');
+  await settle(page);
+  for (const id of ['prov-18-21', 'prov-18-13']) {
+    await page.locator(`[data-node="${id}"]`).click();
+    await finishLesson(page);
+    await page.getByRole('button', { name: /Back to the path/ }).click();
+    await expect(page.locator(`[data-node="${id}"]`)).toBeFocused();
+  }
+  const upNext = page.locator('[data-up-next]');
+  await expect(upNext).toHaveAttribute('data-at-limit', 'true');
+  await expect(upNext).toContainText('You’ve had today’s 2 extra lessons. More tomorrow, or unlimited with Wize Premium.');
+  // Mastery still shows on every node.
+  await expect(page.locator('[data-node="prov-18-21"]')).toHaveAccessibleName(/Mastery: Learning/);
+  await page.locator('[data-node="prov-15-1"]').click();
+  await expect(page).not.toHaveURL(/lesson=/);
+  await expect(page.getByRole('status')).toContainText('extra lessons');
+  expect(await seriousViolations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
 

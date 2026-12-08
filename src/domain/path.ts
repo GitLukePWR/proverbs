@@ -2,7 +2,7 @@ import type { Difficulty, LessonRequest } from './exercises';
 import type { Journey } from './journeys';
 import type { Attempt, MasteryLevel, MasteryState } from './learning';
 import { masteryLevel } from './learning';
-import type { TopicId } from './types';
+import type { DateKey, JournalEntry, TopicId } from './types';
 
 /**
  * The Learn path: every study in the library, once, as a sequence of units.
@@ -218,7 +218,11 @@ export interface PathState {
   units: UnitState[];
   /** The suggested next lesson, or null when every open lesson is practised. */
   next: { unitId: string; proverbId: string } | null;
-  /** The unit to bring into view: the next lesson's, else the last one worked on, else the first. */
+  /**
+   * The unit to bring into view: the next lesson's; else the furthest open
+   * unit along the path with anything practised (path order, not time);
+   * else the first unit.
+   */
   currentUnitId: string | null;
   practised: number;
   total: number;
@@ -278,9 +282,98 @@ export function pathState(path: readonly PathUnit[], input: PathStateInput): Pat
     }
   }
 
-  const lastWorked = [...units].reverse().find((u) => u.open && u.practised > 0);
-  const currentUnitId = next?.unitId ?? lastWorked?.unit.id ?? units[0]?.unit.id ?? null;
+  // The furthest open unit along the path with any practice (by position, not by when).
+  const furthestPractised = [...units].reverse().find((u) => u.open && u.practised > 0);
+  const currentUnitId = next?.unitId ?? furthestPractised?.unit.id ?? units[0]?.unit.id ?? null;
   const total = units.reduce((sum, u) => sum + u.total, 0);
   const practised = units.reduce((sum, u) => sum + u.practised, 0);
   return { units, next, currentUnitId, practised, total };
+}
+
+/* ------------------------------------------------------------------ */
+/* Free allowance of path lessons                                      */
+/* ------------------------------------------------------------------ */
+
+/** Free users can start this many path lesson rounds a day (roadmap §4: unlimited lessons are premium). */
+export const FREE_PATH_LESSONS_PER_DAY = 2;
+
+/**
+ * The path lesson rounds started on a date: each round (a path lesson id)
+ * counts on the day of its first recorded answer. Today's lesson and
+ * reviews are never path lessons, so they never count. Derived from the
+ * attempts, so nothing is stored.
+ */
+export function pathRoundsStartedOn(attempts: readonly Pick<Attempt, 'lessonId' | 'proverbId' | 'answeredAt' | 'dateKey'>[], date: DateKey): Set<string> {
+  const first = new Map<string, { at: string; day: DateKey }>();
+  for (const a of attempts) {
+    const parsed = parsePathLessonId(a.lessonId);
+    if (!parsed || parsed.proverbId !== a.proverbId || !a.lessonId) continue;
+    const prev = first.get(a.lessonId);
+    if (!prev || a.answeredAt < prev.at) first.set(a.lessonId, { at: a.answeredAt, day: a.dateKey });
+  }
+  const started = new Set<string>();
+  for (const [lessonId, { day }] of first) if (day === date) started.add(lessonId);
+  return started;
+}
+
+export interface PathLessonAllowance {
+  unlimited: boolean;
+  /** The daily limit, or null when unlimited. */
+  limit: number | null;
+  /** Rounds started today. */
+  used: number;
+  /** Rounds that can still be started today, or null when unlimited. */
+  remaining: number | null;
+  /** Whether a new round can be started now. A round already started can always be finished. */
+  canStartNew: boolean;
+}
+
+/**
+ * How many path lessons this user can still start today: the one place the
+ * free limit lives. Free users start up to FREE_PATH_LESSONS_PER_DAY rounds
+ * a day; premium users as many as they like.
+ * TODO(S11): `premium` comes from the entitlement provider.
+ */
+export function pathLessonAllowance(premium: boolean, startedToday: number): PathLessonAllowance {
+  if (premium) return { unlimited: true, limit: null, used: startedToday, remaining: null, canStartNew: true };
+  const remaining = Math.max(0, FREE_PATH_LESSONS_PER_DAY - startedToday);
+  return { unlimited: false, limit: FREE_PATH_LESSONS_PER_DAY, used: startedToday, remaining, canStartNew: remaining > 0 };
+}
+
+export const PATH_LIMIT_MESSAGE = `You’ve had today’s ${FREE_PATH_LESSONS_PER_DAY} extra lessons. More tomorrow, or unlimited with Wize Premium.`;
+
+/* ------------------------------------------------------------------ */
+/* Today's proverb, for gating                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Today's proverb for the free rule, pinned once the day has begun: the
+ * proverb of a journal entry written for today, else of today's lesson
+ * (its first recorded answer), else the day's pick as it stands now. So
+ * changing focus areas after starting the day can't open another unit.
+ * Before anything is done today the pick follows the current focus areas,
+ * as Today does; nothing is stored to pin it earlier (an accepted edge case).
+ */
+export function pinnedTodayProverbId({
+  today,
+  entries,
+  attempts,
+  pick,
+  isKnown,
+}: {
+  today: DateKey;
+  entries: readonly Pick<JournalEntry, 'dailyDate' | 'proverbId'>[];
+  attempts: readonly Pick<Attempt, 'lessonId' | 'proverbId' | 'answeredAt'>[];
+  /** The day's pick with the current focus areas. */
+  pick: string;
+  isKnown: (proverbId: string) => boolean;
+}): string {
+  const entry = entries.find((e) => e.dailyDate === today && isKnown(e.proverbId));
+  if (entry) return entry.proverbId;
+  const suffix = `:daily:${today}`;
+  let first: { at: string; proverbId: string } | null = null;
+  for (const a of attempts) {
+    if (a.lessonId?.endsWith(suffix) && isKnown(a.proverbId) && (!first || a.answeredAt < first.at)) first = { at: a.answeredAt, proverbId: a.proverbId };
+  }
+  return first?.proverbId ?? pick;
 }

@@ -17,9 +17,25 @@ export const nodeReference = (proverbId: string) => getProverb(proverbId)?.refer
 /** The DOM id of a unit, for links from the unit index and scrolling to the current unit. */
 export const unitAnchor = (unitId: string) => `unit-${unitId}`;
 
+/** Locked units shown in full before the rest are folded into one disclosure. */
+export const LOCKED_UNITS_SHOWN = 2;
+
+/**
+ * Locked units folded away for a free user: every locked unit after the
+ * first LOCKED_UNITS_SHOWN, so the path is not a long run of locks.
+ */
+export function collapsedUnitIds(state: PathState): Set<string> {
+  const locked = state.units.filter((u) => !u.open);
+  return new Set(locked.slice(LOCKED_UNITS_SHOWN).map((u) => u.unit.id));
+}
+
 interface Props {
   state: PathState;
   onStart: (proverbId: string) => void;
+  /** Units folded into the "more units" disclosure (see `collapsedUnitIds`). */
+  collapsed?: ReadonlySet<string>;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 }
 
 /**
@@ -27,16 +43,58 @@ interface Props {
  * vertical line. A unit is a landmark section with a heading, and its
  * lessons are an ordered list of buttons whose names say the reference,
  * the step, the mastery level and whether it is up next. Locked units are
- * shown, calmly, with what they hold.
+ * shown, calmly, with what they hold; for a free user, all but the first
+ * two are folded into one "N more units with Wize Premium" disclosure.
  */
-export function PathMap({ state, onStart }: Props) {
+export function PathMap({ state, onStart, collapsed = new Set(), expanded = false, onToggleExpanded }: Props) {
+  const panelId = useId();
+  const nextId = state.next?.proverbId ?? null;
+  const unit = (u: UnitState) => <Unit unit={u} current={state.currentUnitId === u.unit.id} nextId={nextId} onStart={onStart} />;
+  const folded = state.units.filter((u) => collapsed.has(u.unit.id));
   return (
     <ol aria-label="Learning path" className="space-y-10 md:space-y-12">
-      {state.units.map((u) => (
-        <li key={u.unit.id}>
-          <Unit unit={u} current={state.currentUnitId === u.unit.id} nextId={state.next?.proverbId ?? null} onStart={onStart} />
+      {state.units
+        .filter((u) => !collapsed.has(u.unit.id))
+        .map((u) => (
+          <li key={u.unit.id}>{unit(u)}</li>
+        ))}
+      {folded.length > 0 && (
+        <li>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            onClick={onToggleExpanded}
+            data-more-units
+            className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-5 py-3.5 text-left transition-colors hover:bg-sage-wash/40"
+          >
+            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+              <Lock size={16} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium text-forest">
+                {folded.length} more units with Wize Premium
+              </span>
+              <span aria-hidden className="block truncate text-sm text-muted">{folded.map((u) => u.unit.title).join(' · ')}</span>
+            </span>
+            <ChevronRight
+              size={18}
+              aria-hidden
+              className={`shrink-0 text-faint transition-transform duration-[var(--motion-base)] ease-calm ${expanded ? 'rotate-90' : ''}`}
+            />
+          </button>
+          {/* TODO(S11): a calm way into the paywall beside this disclosure. */}
+          <div id={panelId} hidden={!expanded}>
+            {expanded && (
+              <ol aria-label="More units with Wize Premium" className="animate-rise mt-6 space-y-10 md:space-y-12">
+                {folded.map((u) => (
+                  <li key={u.unit.id}>{unit(u)}</li>
+                ))}
+              </ol>
+            )}
+          </div>
         </li>
-      ))}
+      )}
     </ol>
   );
 }

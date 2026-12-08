@@ -24,14 +24,11 @@ export const THEME_UNITS: ThemeUnit[] = [
     id: 'th-wisdom',
     title: 'Wisdom in everyday life',
     topic: 'wisdom',
-    summary: 'Reading people and situations well, and knowing which way to answer.',
+    summary: 'Reading people and situations well, knowing when to answer, and who correction helps.',
     steps: [
       { proverbId: 'prov-20-5', title: 'Drawing out what lies deep' },
       { proverbId: 'prov-26-4-5', title: 'When to answer, and when not to' },
       { proverbId: 'prov-9-8', title: 'Who correction helps' },
-      { proverbId: 'prov-22-6', title: 'Shaping the young' },
-      { proverbId: 'prov-20-1', title: 'What drink does to judgement' },
-      { proverbId: 'prov-29-18', title: 'Living by what God has said' },
     ],
   },
   {
@@ -81,6 +78,17 @@ export const THEME_UNITS: ThemeUnit[] = [
       { proverbId: 'prov-31-4-5', title: 'Clear heads for those in charge' },
       { proverbId: 'prov-24-16', title: 'Fall seven times, rise again' },
       { proverbId: 'prov-31-30', title: 'What deserves praise' },
+    ],
+  },
+  {
+    id: 'th-discipline',
+    title: 'Self-control and discipline',
+    topic: 'discipline',
+    summary: 'A clear head, training that shapes a life, and the restraint that guidance brings.',
+    steps: [
+      { proverbId: 'prov-20-1', title: 'What drink does to judgement' },
+      { proverbId: 'prov-22-6', title: 'Shaping the young' },
+      { proverbId: 'prov-29-18', title: 'Living by what God has said' },
     ],
   },
 ];

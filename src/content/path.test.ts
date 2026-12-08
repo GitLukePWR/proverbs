@@ -36,15 +36,35 @@ describe('journeys (5 → 12)', () => {
     for (const [topic, count] of perTopic) expect(count, topic).toBeLessThanOrEqual(2);
   });
 
-  it('every step’s study is in a library edition, so it reaches the daily rotation by that edition’s date', () => {
-    const latest = LIBRARY_EDITIONS[LIBRARY_EDITIONS.length - 1]!.from;
+  it('every step’s study joins the daily rotation by the date its journey ships', () => {
+    // When each journey reaches users. A journey added later gets its own date
+    // here, and its studies must be in an edition that starts on or before it.
+    const ships: Record<string, string> = {
+      'jr-words': '2026-12-01',
+      'jr-anger': '2026-12-01',
+      'jr-work': '2026-12-01',
+      'jr-money': '2026-12-01',
+      'jr-teachable': '2026-12-01',
+      // S8: no earlier than the edition of 83 (2026-12-14), which several of their studies join.
+      'jr-friendship': '2026-12-14',
+      'jr-integrity': '2026-12-14',
+      'jr-decisions': '2026-12-14',
+      'jr-trust': '2026-12-14',
+      'jr-justice': '2026-12-14',
+      'jr-heart': '2026-12-14',
+      'jr-peace': '2026-12-14',
+    };
     for (const j of JOURNEYS) {
+      expect(ships[j.id], `${j.id} needs a ship date`).toBeDefined();
       for (const s of j.steps) {
         const from = joinsRotationOn(s.proverbId);
         expect(from, `${j.id} → ${s.proverbId} is in no edition`).toBeDefined();
-        expect(from! <= latest).toBe(true);
+        expect(from! <= ships[j.id]!, `${j.id} → ${s.proverbId} joins the rotation on ${from}`).toBe(true);
       }
     }
+    // The check has teeth: a study from the newest edition fails an earlier date.
+    expect(joinsRotationOn('prov-31-30')! <= '2026-12-01').toBe(false);
+    expect(LIBRARY_EDITIONS.some((e) => e.from === '2026-12-14')).toBe(true);
   });
 });
 
