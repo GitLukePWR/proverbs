@@ -337,7 +337,7 @@ export interface PathLessonAllowance {
  * How many path lessons this user can still start today: the one place the
  * free limit lives. Free users start up to FREE_PATH_LESSONS_PER_DAY rounds
  * a day; premium users as many as they like.
- * TODO(S11): `premium` comes from the entitlement provider.
+ * `premium` comes from the entitlement layer (`usePremium`, feature `unlimitedLessons`).
  */
 export function pathLessonAllowance(premium: boolean, startedToday: number): PathLessonAllowance {
   if (premium) return { unlimited: true, limit: null, used: startedToday, remaining: null, canStartNew: true };

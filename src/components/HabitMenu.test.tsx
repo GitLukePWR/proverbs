@@ -160,6 +160,8 @@ describe('HabitMenu', () => {
     expect(panel).toHaveTextContent('1 streak freeze ready');
     expect(panel).toHaveTextContent('You can hold 1 at a time.');
     expect(panel).toHaveTextContent('Any practice today adds a day.');
+    // At the free limit: one quiet way to Premium's three.
+    expect(screen.getByRole('link', { name: 'Hold up to 3 with Premium' })).toHaveAttribute('href', '/premium?from=extraFreezes');
   });
 
   it('announces the goal once when it is reached during a visit', () => {

@@ -1,5 +1,7 @@
-import { Lock } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import { useId } from 'react';
+import { Link } from 'react-router';
+import { paywallPath } from '../../domain/entitlement';
 
 const INCLUDED = [
   'XP over the last 30 days',
@@ -61,10 +63,13 @@ export function LockedStats() {
       <div className="mt-5">
         <Outline />
       </div>
-      {/* TODO(S11): open the paywall here ("See Premium"), once purchases exist. Until then there is nothing to buy, so no button. */}
-      <p className="mt-5 text-sm leading-relaxed text-muted">
-        Premium isn’t available to buy yet. Your summary and every achievement stay free, always.
-      </p>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm leading-relaxed text-muted">Your summary and every achievement stay free, always.</p>
+        <Link to={paywallPath('detailedStats')} data-premium-link="detailedStats" className="btn-quiet shrink-0 gap-1">
+          See Premium
+          <ChevronRight size={15} aria-hidden />
+        </Link>
+      </div>
     </section>
   );
 }

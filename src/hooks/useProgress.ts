@@ -192,11 +192,3 @@ export function useClaimAchievements(): AchievementStatus[] {
   }, [ids, today]);
   return missing.length ? [...shown, ...missing] : shown;
 }
-
-/**
- * Whether this user has Premium. TODO(S11): read the entitlement here.
- * Until then everyone is on the free plan.
- */
-export function usePremium(): boolean {
-  return false;
-}

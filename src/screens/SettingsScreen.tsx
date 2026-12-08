@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, BookOpen, Compass, Gauge, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Compass, Gauge, Gem, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
@@ -9,6 +9,7 @@ import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
 import { DataSettings } from '../components/DataSettings';
 import { ReminderSettings } from '../components/ReminderSettings';
+import { PremiumSettings } from '../components/premium/PremiumSettings';
 import { ChoiceCards, DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
 import { DIFFICULTY_LABELS, FAMILIARITY_LABELS } from '../domain/difficulty';
 import { DIFFICULTIES } from '../domain/exercises';
@@ -44,6 +45,8 @@ export function SettingsScreen() {
     if (hash === '#daily-goal') scrollToElement('daily-goal', { focus: true });
     // "Change the time in Settings" from the reminder offer lands on Reminders.
     if (hash === '#reminders') scrollToElement('reminders');
+    // "Manage in Settings" from the paywall lands on Premium.
+    if (hash === '#premium') scrollToElement('premium');
     // Back from the level check lands on the level.
     if (hash === '#level') scrollToElement('level');
   }, [hash]);
@@ -124,6 +127,10 @@ export function SettingsScreen() {
           <Link to="/level" className="btn-quiet">
             Take the three-question check <ArrowRight size={16} aria-hidden />
           </Link>
+        </Section>
+
+        <Section title="Premium" icon={<Gem size={18} aria-hidden />} id="premium">
+          <PremiumSettings />
         </Section>
 
         <Section title="Reminders" icon={<Bell size={18} aria-hidden />} id="reminders">

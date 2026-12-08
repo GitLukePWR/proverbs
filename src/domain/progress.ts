@@ -27,7 +27,7 @@ export interface ProgressAccess {
 /**
  * The one place the free/premium line for Progress is drawn (roadmap §4):
  * the summary and every achievement are free; the detailed stats are
- * premium. Free unless told otherwise. TODO(S11): pass the entitlement.
+ * premium (feature `detailedStats`; the screen passes the entitlement).
  */
 export function progressAccess(premium = false): ProgressAccess {
   return { detailedStats: premium === true };

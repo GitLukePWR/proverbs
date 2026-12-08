@@ -1,6 +1,6 @@
-import { Lock, Play, Sparkles } from 'lucide-react';
+import { ChevronRight, Lock, Play, Sparkles } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router';
 import { MasteryIndicator } from '../components/MasteryIndicator';
 import { PathLesson } from '../components/path/PathLesson';
 import { PathMap, collapsedUnitIds, nodeReference, nodeTitle, unitAnchor } from '../components/path/PathMap';
@@ -10,13 +10,15 @@ import { getProverb } from '../content/library';
 import { LEARNING_PATH, pathRoundStarted, pathRoundToOpen } from '../content/path';
 import type { Attempt } from '../domain/learning';
 import { canOpen, parseRound, PATH_LIMIT_MESSAGE, unitOf, type PathLessonAllowance, type PathState } from '../domain/path';
+import { paywallPath } from '../domain/entitlement';
 import { useLearnPath } from '../hooks/useLearnPath';
+import { usePremium } from '../hooks/usePremium';
 import { useLearning } from '../hooks/useStores';
 
 interface Props {
   /**
    * Whether the user has Wize Premium (every unit open, unlimited lessons).
-   * Free by default. TODO(S11): pass the entitlement from the EntitlementProvider here.
+   * Read from the entitlement (`usePremium`) unless given (tests).
    */
   premium?: boolean;
 }
@@ -40,8 +42,12 @@ const roundStarted = (attempts: readonly Attempt[], proverbId: string, round: nu
  * midnight changes today's unit, and a round already started can always be
  * finished.
  */
-export function LearnScreen({ premium = false }: Props) {
-  const { state, todayProverbId, allowance } = useLearnPath({ premium });
+export function LearnScreen({ premium: override }: Props) {
+  const { canUse } = usePremium();
+  // Every unit (`allUnits`) and unlimited lessons (`unlimitedLessons`) are separate features; `premium` overrides both (tests).
+  const premium = override ?? canUse('allUnits');
+  const unlimitedLessons = override ?? canUse('unlimitedLessons');
+  const { state, todayProverbId, allowance } = useLearnPath({ premium, unlimitedLessons });
   const record = useLearning();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -91,9 +97,9 @@ export function LearnScreen({ premium = false }: Props) {
       return;
     }
     if (addressVerdict === 'locked') {
-      toast(LOCKED_LESSON_MESSAGE);
+      toast(LOCKED_LESSON_MESSAGE, { label: 'See Premium', onClick: () => navigate(paywallPath('allUnits')) });
     } else if (addressVerdict === 'limit') {
-      toast(PATH_LIMIT_MESSAGE);
+      toast(PATH_LIMIT_MESSAGE, { label: 'See Premium', onClick: () => navigate(paywallPath('unlimitedLessons')) });
     }
     setParams(
       (prev) => {
@@ -104,14 +110,13 @@ export function LearnScreen({ premium = false }: Props) {
       },
       { replace: true, preventScrollReset: true },
     );
-  }, [lessonParam, lessonOpen, addressVerdict, round, setParams, toast]);
+  }, [lessonParam, lessonOpen, addressVerdict, round, setParams, toast, navigate]);
 
   const start = (proverbId: string) => {
     const r = pathRoundToOpen(record.attempts, proverbId);
     const v = verdict(proverbId, r);
     if (v === 'limit') {
-      // TODO(S11): offer the paywall here, calmly.
-      toast(PATH_LIMIT_MESSAGE);
+      toast(PATH_LIMIT_MESSAGE, { label: 'See Premium', onClick: () => navigate(paywallPath('unlimitedLessons')) });
       return;
     }
     if (v !== 'ok') return;
@@ -303,8 +308,8 @@ function UpNext({
           {premium || locked === 0
             ? 'Lessons come back in Review as they start to fade, and you can practise any of them again below.'
             : 'Each day’s proverb opens its unit for that day, and every unit is included with Wize Premium. You can practise any open lesson again below.'}
-          {/* TODO(S11): for free users, a calm way into the paywall here. */}
         </p>
+        {!premium && locked > 0 && <PremiumLink from="allUnits" className="mt-3">See what Premium includes</PremiumLink>}
       </section>
     );
   }
@@ -329,10 +334,10 @@ function UpNext({
       </div>
       <div className="flex flex-col gap-3 border-t border-line bg-cream/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-7">
         {atLimit ? (
-          <p className="text-[0.95rem] leading-relaxed text-muted text-pretty">
-            {PATH_LIMIT_MESSAGE}
-            {/* TODO(S11): a calm way into the paywall here. */}
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="text-[0.95rem] leading-relaxed text-muted text-pretty">{PATH_LIMIT_MESSAGE}</p>
+            <PremiumLink from="unlimitedLessons">See what Premium includes</PremiumLink>
+          </div>
         ) : (
           <>
             <span className="flex flex-col gap-1">
@@ -348,6 +353,20 @@ function UpNext({
         )}
       </div>
     </section>
+  );
+}
+
+/** A quiet text link into the paywall, saying which feature led there. */
+function PremiumLink({ from, children, className = '' }: { from: Parameters<typeof paywallPath>[0]; children: string; className?: string }) {
+  return (
+    <Link
+      to={paywallPath(from)}
+      data-premium-link={from}
+      className={`-ml-1 inline-flex min-h-11 items-center gap-1 self-start rounded-full px-1 text-sm font-medium text-forest underline decoration-1 underline-offset-4 ${className}`}
+    >
+      {children}
+      <ChevronRight size={15} aria-hidden />
+    </Link>
   );
 }
 

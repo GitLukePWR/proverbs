@@ -9,6 +9,16 @@
 - **Four new themes in Learn**: Looking before you leap, Fair to everyone, Truth inside and out, and Steady under pressure. Other new proverbs join the existing themes, so every proverb has its place on the path.
 - You can find the new studies in Explore and Learn straight away. From 21 December they also join the daily rotation, without changing any proverb you have already been shown.
 
+## Wize Premium (preview)
+
+- **See what Premium adds, in one calm place.** A new Premium page lists what it includes: unlimited lessons, every lesson on the Learn path, advanced review, up to 3 streak freezes and detailed stats. It shows the price (£4.99 a month, or £34.99 a year, which saves £24.89) and everything that stays free. There are no countdowns and no pressure, and the Close button is always in view.
+- **Reached from wherever you meet a limit.** Today's review limit, a locked unit on the Learn path, the daily limit of extra lessons, the streak freeze panel and the detailed stats each link to it. It says what led you there, for example "Unlimited review is part of Premium".
+- **More ways to review with Premium.** Review as much as you like, start with your weakest proverbs, or drill one topic. Extra practice never rushes a proverb's next review.
+- **Settings › Premium** shows your plan and Restore purchases, and Manage subscription once real payments exist.
+- **A preview for now.** Payments aren't set up yet, so choosing a plan turns on Premium on this device at no charge, and Wize says so wherever it appears. You can end it in Settings › Premium.
+- **Journeys stay free to read** in Explore; Premium opens practice on every lesson in Learn.
+- **Nothing you own is ever locked.** Your journal, reflections, backup and export stay free. If Premium ends, nothing is deleted: anything you've started can be finished, days a freeze already covered stay covered, and you go back to holding one streak freeze.
+
 ## A welcome that gets to know you, and lessons at your level
 
 - **A lighter welcome.** On your first visit, a small welcome card sits above today's proverb, so the proverb is still on your screen straight away on a phone. **Make it yours** opens a short setup; the × closes it for good.
