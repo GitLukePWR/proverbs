@@ -34,6 +34,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [pinned, setPinned] = useState<ToastState | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const nextId = useRef(0);
+  const showing = useRef<ToastState | null>(null);
+  const queued = useRef<ToastState[]>([]);
+
+  // What follows a brief toast: the next queued one, or nothing.
+  const advance = useRef<() => void>(() => {});
+
+  const present = useCallback((next: ToastState) => {
+    window.clearTimeout(timer.current);
+    showing.current = next;
+    setBrief(next);
+    timer.current = window.setTimeout(() => advance.current(), next.action ? 6000 : 2800);
+  }, []);
+
+  useEffect(() => {
+    advance.current = () => {
+      const after = queued.current.shift();
+      if (after) present(after);
+      else {
+        showing.current = null;
+        setBrief(null);
+      }
+    };
+  }, [present]);
 
   const show = useCallback<ShowToast>((message, action, options = {}) => {
     nextId.current += 1;
@@ -42,15 +65,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       setPinned(next);
       return;
     }
-    window.clearTimeout(timer.current);
-    setBrief(next);
-    timer.current = window.setTimeout(() => setBrief(null), action ? 6000 : 2800);
-  }, []);
+    // Two celebrations at once (an achievement and an outfit): the second
+    // waits its turn instead of replacing the first.
+    if (options.icon === 'award' && showing.current?.icon === 'award') {
+      queued.current.push(next);
+      return;
+    }
+    present(next);
+  }, [present]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const toast = brief ?? pinned;
-  const close = (shown: ToastState) => (shown.persistent ? setPinned(null) : setBrief(null));
+  const close = (shown: ToastState) => {
+    if (shown.persistent) return setPinned(null);
+    window.clearTimeout(timer.current);
+    advance.current();
+  };
   const Icon = toast?.icon === 'update' ? RefreshCw : toast?.icon === 'award' ? Award : Check;
 
   return (

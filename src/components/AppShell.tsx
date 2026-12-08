@@ -2,7 +2,8 @@ import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation } from 'react-router';
 import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
-import { useHabitSync } from '../hooks/useHabit';
+import { useHabit, useHabitSync } from '../hooks/useHabit';
+import { useOutfitUnlocks } from '../hooks/useCharacter';
 import { useLevelCheckpointSync } from '../hooks/useDifficulty';
 import { useReminderScheduler } from '../hooks/useReminders';
 import { useAchievementCelebration } from '../hooks/useProgress';
@@ -50,6 +51,21 @@ function useCelebrateAchievements() {
   const show = useCallback((message: string, onSee: () => void) => toast(message, { label: 'See it', onClick: onSee }, { icon: 'award' }), [toast]);
   const see = useCallback(() => navigate('/progress?tab=achievements'), [navigate]);
   useAchievementCelebration(show, see);
+}
+
+/**
+ * A calm toast when practice unlocks an outfit, with a way to see it. Held
+ * while a lesson or writing has the screen, and shown when it ends.
+ */
+function useCelebrateOutfits(quiet: boolean) {
+  const toast = useToast();
+  const navigate = useNavigate();
+  const { level } = useHabit();
+  const show = useCallback(
+    (message: string) => toast(message, { label: 'See it', onClick: () => navigate('/profile/character') }, { icon: 'award' }),
+    [toast, navigate],
+  );
+  useOutfitUnlocks(level.level, quiet, show);
 }
 
 function useHasWritten() {
@@ -111,6 +127,7 @@ export function AppShell() {
   useLevelCheckpointSync();
   useReminderScheduler();
   useCelebrateAchievements();
+  useCelebrateOutfits(focused || typing);
 
   // Back from a full page lands on the control that opened it (the profile button).
   useEffect(() => {
