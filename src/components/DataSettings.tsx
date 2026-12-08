@@ -3,8 +3,9 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { services } from '../app/services';
 import { formatDateTime, toDateKey } from '../domain/dates';
 import { entriesToMarkdown, isEntryEmpty } from '../domain/journal';
+import { totalXp } from '../domain/habit';
 import { hasLearningProgress } from '../domain/learning';
-import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { useBookmarks, useJournalEntries, useLearning, usePreferences, useRepository, useScenarioProgress } from '../hooks/useStores';
 import { downloadFile } from '../platform/download';
 import { getPersistenceState, requestPersistence, type PersistenceState } from '../platform/persistence';
 import { applyRestore, createBackup, isEmptyPlan, MAX_BACKUP_BYTES, parseBackup, type ParsedBackup, planRestore, type RestorePlan } from '../storage/backup';
@@ -26,6 +27,7 @@ export function DataSettings() {
   const preferences = usePreferences();
   const progress = useScenarioProgress();
   const learning = useLearning();
+  const habit = useRepository(services.habit.repository);
   const toast = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [restore, setRestore] = useState<RestoreState>({ step: 'idle' });
@@ -33,10 +35,11 @@ export function DataSettings() {
   const [alsoClearLearning, setAlsoClearLearning] = useState(false);
   const written = entries.filter((e) => !isEntryEmpty(e));
   const hasLearning = hasLearningProgress(learning);
-  const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0 && !hasLearning;
+  const hasXp = totalXp(habit.dailyXp) > 0;
+  const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0 && !hasLearning && !hasXp;
 
   const downloadBackup = () => {
-    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning });
+    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning, habit });
     downloadFile(`wize-backup-${toDateKey(new Date())}.json`, json, 'application/json');
     toast(`Backup downloaded: ${plural(written.length, 'entry', 'entries')}`);
   };
@@ -100,6 +103,13 @@ export function DataSettings() {
         clearReviewSession();
       } catch {
         // The journal is already gone; say plainly that progress was kept.
+      }
+    }
+    if (learningCleared) {
+      try {
+        services.habit.clear();
+      } catch {
+        // XP and streak history stay; they never block the rest.
       }
     }
     closeDelete();
@@ -179,7 +189,7 @@ export function DataSettings() {
             <p id="delete-all" className="text-ink">
               Permanently delete all {written.length} journal entries from this device? Consider downloading a backup first. This can’t be undone.
             </p>
-            {hasLearning && (
+            {(hasLearning || hasXp) && (
               <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink">
                 <input
                   type="checkbox"
@@ -188,8 +198,10 @@ export function DataSettings() {
                   onChange={(e) => setAlsoClearLearning(e.target.checked)}
                 />
                 <span>
-                  Also clear my learning progress
-                  <span className="block text-xs text-muted">Leave this unticked to keep what you’ve learned and when each proverb comes back for review.</span>
+                  Also clear my learning progress, XP and streak
+                  <span className="block text-xs text-muted">
+                    Leave this unticked to keep what you’ve learned, when each proverb comes back for review, and your XP and streak.
+                  </span>
                 </span>
               </label>
             )}
@@ -226,6 +238,7 @@ function planAgainstStored(backup: ParsedBackup): RestorePlan {
       preferences: services.preferences.repository.sync(),
       scenarioProgress: services.scenarioProgress.repository.sync(),
       learning: services.learning.repository.sync(),
+      habit: services.habit.repository.sync(),
     },
     backup,
     toDateKey(new Date()),
@@ -284,7 +297,7 @@ function LearningRecordSettings() {
         <div role="alertdialog" aria-labelledby={titleId} className="space-y-3">
           <p id={titleId} className="text-ink">
             Clear your learning progress on this device? Every proverb starts again as new. Your journal, saved proverbs and Wisdom in Action
-            choices stay as they are. This can’t be undone.
+            choices stay as they are, and so do your XP and streak. This can’t be undone.
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-quiet" onClick={() => setConfirming(false)} autoFocus>
@@ -333,6 +346,7 @@ function RestorePreview({
     s.learningAdded > 0 && `${plural(s.learningAdded, 'proverb', 'proverbs')} added to your learning record`,
     s.learningUpdated > 0 && `More recent learning progress for ${plural(s.learningUpdated, 'proverb', 'proverbs')}`,
     s.attemptsAdded > 0 && `${plural(s.attemptsAdded, 'answer', 'answers')} from past practice`,
+    s.practiceDaysAdded > 0 && `XP from ${plural(s.practiceDaysAdded, 'day', 'days')} of practice`,
     s.preferencesChanged && 'Your appearance, text size and translation settings from the backup',
   ].filter((line): line is string => !!line);
 

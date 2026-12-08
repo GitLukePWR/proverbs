@@ -5,11 +5,36 @@
 - **A new Learn tab.** Next to Today, Learn lays out every proverb in Wize as a path, unit by unit. Each unit is a journey or a theme, and each step on it is a short lesson on one proverb, in the same style as today's lesson.
 - **See how well you know each one.** Every lesson on the path shows its level (New, Learning, Familiar, Growing, Strong or Mastered), and each unit shows how many of its lessons you've practised.
 - **Always know what's next.** An "Up next" card at the top, and a highlighted step on the path, show the lesson to do next. Learn opens on the unit you're working through, and when you finish a lesson you come straight back to it on the path.
-- **Pick up where you left off.** Lessons save as you answer, so closing or reloading carries on from the next question. You can practise any lesson again for a fresh set of questions.
+- **Pick up where you left off.** Lessons save as you answer, so closing or reloading carries on from the next question. You can practise any lesson again for a fresh set of questions, and every lesson shows the XP it earned and counts toward your daily goal.
 - **Seven new journeys.** There are now 12: Friends worth keeping, Nothing to hide, Deciding well, Leaning on God, Speaking up, Guarding your heart and Making peace join the original five. You'll find them in Learn and in Explore.
 - **What's free.** The first unit, the unit that holds today's proverb and today's proverb itself are always open. The other units are shown so you can see what's in them, marked "Included with Wize Premium", which is coming soon.
 - Explore still has everything to browse, with a link to Learn. Your journal, saved proverbs and progress are untouched.
 
+## Lessons, reviews and your daily goal, together
+
+- **See what a lesson earned.** When you finish today's lesson, Wize shows the XP it earned and how close you are to your daily goal, with the same ring as the top of the page. Reviews show theirs too.
+- **Every answer counts.** Lesson and review answers both count toward your daily goal and your streak.
+- **Welcome back, straight into review.** After a break, the welcome back panel lists a few proverbs ready for review, and **Start review** takes you straight into a short review session.
+- Older backups still restore, and keep your sound, daily goal and reminder settings.
+
+## Daily reminders
+
+- **A reminder at a time that suits you.** Settings › Reminders has a new home for reminders. Choose a time (8:00am to start with) and use either kind of reminder, or both.
+- **A daily notification while Wize is open.** Turn it on and Wize reminds you at your chosen time while it's open in a tab, or installed on your device and running. Browsers can't show it when Wize is closed, and the screen says so plainly. If you've already practised that day, it stays quiet. It waits while you’re using Wize, tells you your daily goal and never mentions your streak. If several Wize tabs are open, you still get just one reminder.
+- **A daily reminder in your calendar.** **Add to calendar** downloads a small calendar file with an event at your chosen time every day. Open it to add it to Apple Calendar, Google Calendar or Outlook, and your calendar reminds you even when Wize is closed.
+- **Asked at the right moment, never on arrival.** Wize only asks your browser's permission when you turn notifications on, or when you choose "Remind me daily" in a one-time offer after you finish a day. "Not now" closes it for good. If notifications are blocked or not available in your browser, Wize explains calmly and offers the calendar instead.
+- Nothing from your journal is ever included. Your reminder settings are kept in backups; older backups keep the reminder settings you have now.
+
+## A daily goal, a streak that forgives, and welcome back
+
+- **A daily goal.** Choose how much practice makes a full day: Gentle (10 XP), Steady (20 XP) or Full (30 XP). New visitors pick one as the last of the welcome's three quick choices, and anyone can change it in Settings › Your daily practice. If you have used Wize before, your goal starts out matching your daily time.
+- **A ring at the top of every page** fills as you practise, and shows a tick when today's goal is reached. Tap it to see today's progress, your streak, any streak freezes you hold and your level.
+- **XP for real practice only.** You earn 5 XP for each reflection question you answer, 2 for each exercise (1 if you missed it, up to 40 a day from exercises), and 5 for a Wisdom in Action scenario. Nothing is ever earned for speed, and editing an entry over and over earns nothing extra. XP you have earned is never taken away, even if you later delete an entry.
+- **Levels with calm names**, from Newcomer and Listener through Gleaner and Wayfarer to Lifelong learner.
+- **A streak that counts any practice**, not only reflections, so nobody's streak goes down with this update.
+- **Streak freezes you earn.** Every 7 days of practice earns a streak freeze. If you miss a day and have one, it is used for you automatically and your streak carries on. If you are away longer than your freezes can cover, they are kept for next time. You can hold one at a time. Freezes are never sold.
+- **Welcome back.** After a day or more away, Today greets you with a short catch-up: today's proverb and up to three proverbs due for review. If a freeze covered the gap, it says so. It never talks about a lost streak.
+- Your XP and streak history are included in backups. Older backups still restore, and keep the daily goal you have now. When you delete all journal entries, you can choose to clear your XP and streak along with your learning progress; they are kept unless you tick the box.
 ## 20 new proverbs to study
 
 - Wize now has 83 guided studies, up from 63. The new ones are well-loved sayings from right across the Book of Proverbs, such as "Hope deferred makes the heart sick", "There is a friend who sticks closer than a brother", "Wine is a mocker", "Let another man praise you, and not your own mouth" and "Charm is deceitful, and beauty is vain".

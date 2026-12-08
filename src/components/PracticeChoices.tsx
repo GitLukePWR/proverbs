@@ -1,11 +1,12 @@
 import { Check } from 'lucide-react';
 import { useId } from 'react';
 import { TOPICS } from '../content/topics';
+import { DAILY_GOAL_LABELS, DAILY_GOAL_XP, DAILY_GOALS } from '../domain/habit';
 import { DAILY_TIME_LABELS, DAILY_TIMES, MAX_FOCUS_TOPICS, toggleFocusTopic } from '../domain/personalise';
-import type { DailyTime, TopicId } from '../domain/types';
+import type { DailyGoal, DailyTime, TopicId } from '../domain/types';
 
 /**
- * The two personalisation choices, shared by the welcome and Settings so
+ * The personalisation choices, shared by the welcome and Settings so
  * they always look and behave the same.
  */
 
@@ -70,6 +71,38 @@ export function DailyTimePicker({ value, onChange, legend }: { value: DailyTime;
                 {checked && <Check size={16} className="text-forest" aria-hidden />}
               </span>
               <span className="text-xs font-medium text-sage-deep">{info.minutes}</span>
+              <span className="mt-1 text-xs leading-relaxed text-muted">{info.detail}</span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+/** The daily goal in XP: the ring in the header fills as you practise. */
+export function DailyGoalPicker({ value, onChange, legend, id }: { value: DailyGoal; onChange: (next: DailyGoal) => void; legend: string; id?: string }) {
+  const name = useId();
+  return (
+    <fieldset id={id} className="scroll-mt-24">
+      <legend className="mb-3 text-sm font-medium text-ink">{legend}</legend>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {DAILY_GOALS.map((goal) => {
+          const info = DAILY_GOAL_LABELS[goal];
+          const checked = value === goal;
+          return (
+            <label
+              key={goal}
+              className={`flex min-h-11 cursor-pointer flex-col rounded-xl border px-4 py-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-forest ${
+                checked ? 'border-forest bg-sage-wash/70' : 'border-line bg-paper hover:border-line-strong'
+              }`}
+            >
+              <input type="radio" name={name} value={goal} checked={checked} onChange={() => onChange(goal)} className="sr-only" />
+              <span className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-ink">{info.label}</span>
+                {checked && <Check size={16} className="text-forest" aria-hidden />}
+              </span>
+              <span className="text-xs font-medium text-sage-deep">{DAILY_GOAL_XP[goal]} XP a day</span>
               <span className="mt-1 text-xs leading-relaxed text-muted">{info.detail}</span>
             </label>
           );

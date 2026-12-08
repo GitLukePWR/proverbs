@@ -122,6 +122,8 @@ describe('Learn path', () => {
     for (let i = 0; i < lesson.items.length; i++) await answerOne(user);
     expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Read the full study/ })).toHaveAttribute('href', `/proverb/${proverbId}`);
+    // The lesson's XP, as on today's lesson.
+    expect(screen.getByText(/\d+ XP from this lesson/)).toBeInTheDocument();
 
     const attempts = services.learning.repository.getSnapshot().attempts;
     expect(attempts.map((a) => a.id).sort()).toEqual(lesson.items.map((item) => lessonAttemptId(lesson.id, item.id)).sort());

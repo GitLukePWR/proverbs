@@ -7,6 +7,8 @@ import { bookmarksSpec, createBookmarkStore } from './bookmarkStore';
 import { isObject } from './document';
 import { createJournalStore, journalSpec } from './journalStore';
 import { createLearningStore } from './learningStore';
+import { createHabitStore } from './habitStore';
+import { emptyHabitRecord, type HabitRecord } from '../domain/habit';
 import { type Attempt, emptyLearningRecord, type LearningRecord, type MasteryState } from '../domain/learning';
 import { createMemoryStore, type KeyValueStore } from './kv';
 import { createPreferencesStore, DEFAULT_PREFERENCES, preferencesSpec } from './preferencesStore';
@@ -160,6 +162,7 @@ describe('restore planning', () => {
       learningAdded: 1,
       learningUpdated: 0,
       attemptsAdded: 0,
+      practiceDaysAdded: 0,
       preferencesChanged: false,
       skippedEntries: 0,
     });
@@ -461,5 +464,186 @@ describe('learning in backups', () => {
     );
     expect(() => applyRestore(stores, plan)).toThrow('QuotaExceededError');
     expect(storesFor(base).learning.repository.getSnapshot().mastery).toEqual({});
+  });
+});
+
+describe('backup: the habit record (XP and streak)', () => {
+  const habit: HabitRecord = { dailyXp: { '2026-11-01': 15, '2026-11-02': 4 }, reflectionXp: { '2026-11-03': 5 }, entryXp: { je_b: 5 }, frozenDays: ['2026-10-30'], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
+  const current = (h?: HabitRecord) => ({ journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord(), habit: h });
+
+  it('round-trips XP per day and covered days, but not the welcome-back day', () => {
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null, habit }));
+    expect(raw.version).toBe(BACKUP_VERSION);
+    expect(raw.habit).toEqual({ dailyXp: habit.dailyXp, reflectionXp: habit.reflectionXp, entryXp: habit.entryXp, frozenDays: habit.frozenDays, settledThrough: habit.settledThrough });
+    expect(parsed(JSON.stringify(raw)).habit).toEqual({ ...habit, welcomeBackSeenOn: null });
+  });
+
+  it('leaves the field out when there is no habit record, and reads files without it', () => {
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null }));
+    expect('habit' in raw).toBe(false);
+    expect(parsed(JSON.stringify(raw)).habit).toBeNull();
+  });
+
+  it('sanitises the habit part of a file', () => {
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null }));
+    raw.habit = { dailyXp: { '2026-11-01': 5, bad: 3, '2026-11-02': -1 }, frozenDays: ['nope'], settledThrough: 7 };
+    expect(parsed(JSON.stringify(raw)).habit).toEqual({ dailyXp: { '2026-11-01': 5 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: null, welcomeBackSeenOn: null });
+  });
+
+  it('keeps the format at version 1, so older Wize restores everything else', () => {
+    const raw = JSON.parse(createBackup({ journal: [entry({ reflect: 'x' })], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null, habit }));
+    expect(raw.version).toBe(1);
+    delete raw.habit;
+    expect(parsed(JSON.stringify(raw)).journal).toHaveLength(1);
+  });
+
+  it('merges by the higher XP per day and counts the days it adds', () => {
+    const here: HabitRecord = { dailyXp: { '2026-11-01': 20 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
+    const backup = parsed(createBackup({ journal: [], bookmarks: [], preferences: null, scenarioProgress: [], learning: null, habit }));
+    const plan = planRestore(current(here), backup, TODAY);
+    expect(plan.habit.dailyXp).toEqual({ '2026-11-01': 20, '2026-11-02': 4 });
+    expect(plan.habit.frozenDays).toEqual(['2026-10-30']);
+    expect(plan.habit.welcomeBackSeenOn).toBe(TODAY);
+    expect(plan.summary.practiceDaysAdded).toBe(2); // 2 November's exercises and 3 November's reflection
+    expect(isEmptyPlan(plan)).toBe(false);
+  });
+
+  it('keeps this device’s habit record for a file without one', () => {
+    const base = parsed(createBackup({ journal: [], bookmarks: [], preferences: null, scenarioProgress: [], learning: null }));
+    const plan = planRestore(current(habit), base, TODAY);
+    expect(plan.habit).toBe(habit);
+    expect(plan.summary.practiceDaysAdded).toBe(0);
+    expect(planRestore(current(), base, TODAY).habit).toEqual(emptyHabitRecord());
+  });
+
+  it('applies the habit record with the rest, and rolls it back if a later write fails', () => {
+    const kv = createMemoryStore();
+    const stores = { ...storesFor(kv), habit: createHabitStore(kv) };
+    const backup = parsed(createBackup({ journal: [entry({ reflect: 'x' })], bookmarks: [], preferences: null, scenarioProgress: [], learning: null, habit }));
+    applyRestore(stores, planRestore(current(stores.habit.repository.getSnapshot()), backup, TODAY));
+    expect(createHabitStore(kv).repository.getSnapshot().dailyXp).toEqual(habit.dailyXp);
+
+    const failing = createMemoryStore();
+    const failingStores = { ...storesFor(failing), habit: createHabitStore(failing) };
+    const plan = planRestore(current(failingStores.habit.repository.getSnapshot()), { ...backup, preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' } }, TODAY);
+    const set = failing.set;
+    failing.set = (k, v) => {
+      if (k === 'wize.preferences') throw new Error('quota');
+      set(k, v);
+    };
+    expect(() => applyRestore(failingStores, plan)).toThrow('quota');
+    expect(failingStores.habit.repository.getSnapshot()).toEqual(emptyHabitRecord());
+  });
+
+  it('keeps this device’s daily goal when the file was made before the daily goal existed', () => {
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, dailyGoal: 'full' as const } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
+    delete raw.preferences.dailyGoal;
+    const old = parsed(JSON.stringify(raw));
+    expect(old.noDailyGoal).toBe(true);
+    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', dailyGoal: 'full' });
+
+    const withGoal = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, dailyGoal: 'gentle' }, scenarioProgress: [], learning: null }));
+    expect(withGoal.noDailyGoal).toBeUndefined();
+    expect(planRestore(here, withGoal, TODAY).preferences?.dailyGoal).toBe('gentle');
+  });
+  it('carries reminder settings, and keeps this device’s when the file was made before reminders existed', () => {
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '07:15' } } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
+    delete raw.preferences.reminders;
+    delete raw.preferences.reminderOfferClosed;
+    const old = parsed(JSON.stringify(raw));
+    expect(old.noReminders).toBe(true);
+    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', reminders: { enabled: true, time: '07:15' } });
+
+    const withReminders = parsed(
+      createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '21:00' } }, scenarioProgress: [], learning: null }),
+    );
+    expect(withReminders.noReminders).toBeUndefined();
+    expect(withReminders.preferences?.reminders).toEqual({ enabled: true, time: '21:00' });
+    const plan = planRestore(current(), withReminders, TODAY);
+    expect(plan.summary.preferencesChanged).toBe(true);
+    expect(plan.preferences?.reminders).toEqual({ enabled: true, time: '21:00' });
+  });
+
+  it('compares reminders by value, and never counts or reopens the reminder offer flag', () => {
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' }, reminderOfferClosed: true } };
+    const same = parsed(
+      createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' } }, scenarioProgress: [], learning: null }),
+    );
+    const plan = planRestore(here, same, TODAY);
+    expect(plan.summary.preferencesChanged).toBe(false);
+    expect(isEmptyPlan(plan)).toBe(true);
+    const changed = parsed(
+      createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark', reminders: { enabled: true, time: '08:00' } }, scenarioProgress: [], learning: null }),
+    );
+    expect(planRestore(here, changed, TODAY).preferences?.reminderOfferClosed).toBe(true);
+  });
+});
+
+describe('backup: every part together (version 1)', () => {
+  const learning: LearningRecord = {
+    attempts: [{ id: 'lesson:2026-11-01#i1', proverbId: 'prov-15-1', kind: 'meaning', correct: true, answeredAt: AT_ISO, dateKey: '2026-11-01' }],
+    mastery: {
+      'prov-15-1': { proverbId: 'prov-15-1', box: 1, due: '2026-11-02', lastPractisedOn: '2026-11-01', correctCount: 1, missedCount: 0, updatedAt: AT_ISO },
+    },
+    seed: null,
+  };
+  const habit: HabitRecord = { ...emptyHabitRecord(), dailyXp: { '2026-11-01': 7 }, settledThrough: '2026-11-01' };
+  const fullStores = (kv: KeyValueStore) => ({ ...storesFor(kv), habit: createHabitStore(kv) });
+  const currentOf = (s: ReturnType<typeof fullStores>) => ({
+    journal: s.journal.repository.getSnapshot(),
+    bookmarks: s.bookmarks.repository.getSnapshot(),
+    preferences: s.preferences.repository.getSnapshot(),
+    scenarioProgress: s.scenarioProgress.repository.getSnapshot(),
+    learning: s.learning.repository.getSnapshot(),
+    habit: s.habit.repository.getSnapshot(),
+  });
+
+  it('carries learning, habit, sounds, the daily goal and reminders to a new device', () => {
+    const preferences = { ...DEFAULT_PREFERENCES, sounds: true, dailyGoal: 'full' as const, reminders: { enabled: true, time: '07:30' } };
+    const raw = JSON.parse(createBackup({ journal: [entry({ reflect: 'x' })], bookmarks: [], preferences, scenarioProgress: [], learning, habit }));
+    expect(raw.version).toBe(1);
+    expect(raw.preferences).toMatchObject({ sounds: true, dailyGoal: 'full', reminders: { enabled: true, time: '07:30' } });
+
+    const kv = createMemoryStore();
+    const target = fullStores(kv);
+    applyRestore(target, planRestore(currentOf(target), parsed(JSON.stringify(raw)), TODAY));
+
+    const reopened = fullStores(kv);
+    expect(reopened.preferences.repository.getSnapshot()).toMatchObject({ sounds: true, dailyGoal: 'full', reminders: { enabled: true, time: '07:30' } });
+    expect(reopened.learning.repository.getSnapshot().attempts.map((a) => a.id)).toEqual(['lesson:2026-11-01#i1']);
+    expect(reopened.learning.repository.getSnapshot().mastery['prov-15-1']?.box).toBe(1);
+    expect(reopened.habit.repository.getSnapshot().dailyXp['2026-11-01']).toBe(7);
+  });
+
+  it('restores an older backup (no learning, habit, sounds, goal or reminders) without losing this device’s choices', () => {
+    const kv = createMemoryStore();
+    const target = fullStores(kv);
+    target.preferences.update({ sounds: true, dailyGoal: 'gentle', reminders: { enabled: true, time: '21:00' } });
+    const old = JSON.stringify({
+      app: 'wize',
+      kind: 'wize-backup',
+      version: 1,
+      journal: [entry({ reflect: 'from an older Wize' })],
+      bookmarks: [],
+      preferences: { translationId: 'web', readingSize: 'large', theme: 'dark' },
+      scenarioProgress: [],
+    });
+    const backup = parsed(old);
+    expect(backup).toMatchObject({ learning: null, habit: null, noSounds: true, noDailyGoal: true, noReminders: true });
+    applyRestore(target, planRestore(currentOf(target), backup, TODAY));
+
+    const reopened = fullStores(kv);
+    expect(reopened.preferences.repository.getSnapshot()).toMatchObject({
+      theme: 'dark',
+      readingSize: 'large',
+      sounds: true,
+      dailyGoal: 'gentle',
+      reminders: { enabled: true, time: '21:00' },
+    });
+    expect(reopened.journal.list()).toHaveLength(1);
+    // The entry it brought in is seeded into the learning record.
+    expect(Object.keys(reopened.learning.repository.getSnapshot().mastery)).toContain('prov-15-1');
   });
 });

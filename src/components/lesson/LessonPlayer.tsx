@@ -35,7 +35,7 @@ interface Props {
   onSound?: (sound: SoundName) => void;
   /** Shown on the finish screen (Live It Today). */
   takeaway?: ReactNode;
-  /** Reserved for S7's XP on the finish screen. */
+  /** XP earned, shown on the finish screen (LessonReward). */
   reward?: ReactNode;
   /** Words that name what is being played (a lesson by default; a review passes its own). */
   labels?: Partial<PlayerLabels>;

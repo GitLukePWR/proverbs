@@ -1,11 +1,13 @@
 import { ArrowRight, CircleCheck, GraduationCap, Play } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
+import { xpForLesson } from '../../domain/habit';
 import type { ExerciseAnswer, ExerciseItem, GradeResult, Lesson } from '../../domain/exercises';
 import { lessonMinutes, lessonPhases, lessonProgress, lessonSummary, PHASE_LABELS } from '../../domain/lessonRun';
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { useToast } from '../Toast';
 import { LessonPlayer } from './LessonPlayer';
+import { LessonReward } from './LessonReward';
 import { recordLessonAnswer } from './recordAnswer';
 
 interface Props {
@@ -62,11 +64,13 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
         finishLabel={finishLabel}
         onSound={sound}
         takeaway={takeaway}
+        reward={<LessonReward lessonId={lesson.id} />}
       />
     );
   }
 
   const summary = lessonSummary(progress);
+  const xp = xpForLesson(lesson.id, record.attempts);
   const phases = lessonPhases(lesson);
 
   return (
@@ -89,7 +93,7 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
               </h2>
               <p className="mt-1.5 text-[0.98rem] leading-relaxed text-muted">
                 {summary.practised} exercises on {reference}
-                {summary.graded > 0 && `, ${summary.correct} of ${summary.graded} answered well`}.
+                {summary.graded > 0 && `, ${summary.correct} of ${summary.graded} answered well`}.{xp > 0 && ` ${xp} XP earned.`}
               </p>
             </>
           ) : (

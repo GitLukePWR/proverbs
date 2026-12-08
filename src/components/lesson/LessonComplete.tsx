@@ -11,7 +11,7 @@ interface Props {
   /** Play the celebration (when the lesson has just been finished, not on a later look). */
   celebrate: boolean;
   /**
-   * Reserved for rewards earned by the lesson (S7 adds XP here). Rendered
+   * Rewards earned by the lesson (S7: XP and today’s goal). Rendered
    * between the results and what comes next.
    */
   reward?: ReactNode;
@@ -66,7 +66,7 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
         </p>
       )}
 
-      {/* Slot for S7: XP and level progress earned by this lesson. */}
+      {/* XP earned by this lesson and today’s goal (S7). */}
       {reward && <div className="mt-6">{reward}</div>}
 
       {children && <div className="mt-7 text-left">{children}</div>}

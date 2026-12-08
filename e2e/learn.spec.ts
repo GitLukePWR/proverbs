@@ -54,6 +54,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await finishLesson(page);
       await settle(page);
       await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeFocused();
+      await expect(page.getByText(/\d+ XP from this lesson/)).toBeVisible();
       expect(await seriousViolations(page)).toEqual([]);
 
       // Path attempts never use a daily or review lesson id.

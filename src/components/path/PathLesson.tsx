@@ -6,6 +6,7 @@ import type { ExerciseAnswer, ExerciseItem, GradeResult } from '../../domain/exe
 import { playSound, type SoundName } from '../../platform/sound';
 import { useLearning, usePreferences } from '../../hooks/useStores';
 import { LessonPlayer } from '../lesson/LessonPlayer';
+import { LessonReward } from '../lesson/LessonReward';
 import { recordLessonAnswer } from '../lesson/recordAnswer';
 import { useToast } from '../Toast';
 
@@ -56,6 +57,7 @@ export function PathLesson({ proverbId, round, reference, unitTitle, onClose, on
         finishLabel="Back to the path"
         onSound={sound}
         labels={{ region: `Lesson on ${reference}` }}
+        reward={<LessonReward lessonId={lesson.id} />}
         takeaway={
           <Link
             to={`/proverb/${proverbId}`}

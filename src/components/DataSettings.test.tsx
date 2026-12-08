@@ -68,7 +68,7 @@ describe('DataSettings: learning record', () => {
 
     await user.click(screen.getByRole('button', { name: 'Clear learning progress' }));
     const dialog = screen.getByRole('alertdialog', { name: /Clear your learning progress/ });
-    expect(dialog).toHaveTextContent('Your journal, saved proverbs and Wisdom in Action choices stay as they are.');
+    expect(dialog).toHaveTextContent('Your journal, saved proverbs and Wisdom in Action choices stay as they are, and so do your XP and streak.');
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();
 
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
