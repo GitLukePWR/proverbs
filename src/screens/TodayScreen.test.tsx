@@ -1,8 +1,9 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { ToastProvider } from '../components/Toast';
+import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { TodayScreen } from './TodayScreen';
 
 function renderAt(path: string) {
@@ -20,7 +21,7 @@ const shownDate = () => screen.getByRole('heading', { level: 1 }).querySelector(
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   services.learning.clear();
-  services.preferences.update({ welcomeDismissed: true });
+  services.preferences.repository.commit({ ...DEFAULT_PREFERENCES, focusTopics: [], welcomeDismissed: true });
 });
 
 afterEach(() => {
@@ -49,5 +50,73 @@ describe('Today with the lesson open', () => {
     renderAt('/?step=practise');
     expect(shownDate()).toBe('2026-12-07');
     expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeInTheDocument();
+  });
+});
+
+describe('Today: the first-run welcome', () => {
+  beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 11, 8, 9, 0, 0));
+    services.preferences.repository.commit({ ...services.preferences.repository.getSnapshot(), welcomeDismissed: false });
+  });
+
+  it('shows a compact welcome that invites onboarding, above the proverb', () => {
+    renderAt('/');
+    const welcome = screen.getByRole('region', { name: 'One proverb a day, put into practice' });
+    expect(within(welcome).getByRole('link', { name: /Make it yours/ })).toHaveAttribute('href', '/welcome');
+    expect(within(welcome).getByText(/Your reflections stay on this device/)).toBeInTheDocument();
+    // The proverb is still on the page with it.
+    expect(screen.getByText('Proverb of the day')).toBeInTheDocument();
+  });
+
+  it('closes for good with ×, handing focus to the day’s heading', async () => {
+    renderAt('/');
+    fireEvent.click(screen.getByRole('button', { name: 'Close welcome' }));
+    await vi.waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    expect(screen.queryByRole('region', { name: 'One proverb a day, put into practice' })).toBeNull();
+    expect(services.preferences.repository.getSnapshot().welcomeDismissed).toBe(true);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('is not shown to someone who has already onboarded', () => {
+    services.preferences.update({ welcomeDismissed: true });
+    renderAt('/');
+    expect(screen.queryByRole('region', { name: 'One proverb a day, put into practice' })).toBeNull();
+  });
+});
+
+describe('Today: the lesson’s difficulty', () => {
+  const optionCount = () => document.querySelectorAll('[data-lesson-option]').length;
+  const today = '2026-12-08';
+
+  beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 11, 8, 9, 0, 0));
+  });
+
+  it('follows the starting level before the lesson is started', () => {
+    services.preferences.update({ startingDifficulty: 1 });
+    renderAt(`/?step=practise&lesson=${today}`);
+    // Gentle: three options for the meaning question.
+    expect(optionCount()).toBe(3);
+    cleanup();
+    services.preferences.update({ startingDifficulty: 3 });
+    renderAt(`/?step=practise&lesson=${today}`);
+    expect(optionCount()).toBe(4);
+  });
+
+  it('keeps the difficulty it started at when the level changes mid-lesson', () => {
+    services.preferences.update({ startingDifficulty: 1 });
+    renderAt(`/?step=practise&lesson=${today}`);
+    fireEvent.click(document.querySelector('[data-lesson-option]') as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    const recorded = services.learning.repository.getSnapshot().attempts;
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]?.lessonId).toMatch(/^lesson:[^:]+:1:daily:2026-12-08$/);
+
+    // The level moves up (Settings, or another tab): the lesson stays as it started.
+    act(() => services.preferences.update({ startingDifficulty: 3 }));
+    cleanup();
+    renderAt(`/?step=practise&lesson=${today}`);
+    expect(screen.getByRole('progressbar', { name: 'Lesson progress' })).toHaveAttribute('aria-valuenow', '1');
+    expect(services.learning.repository.getSnapshot().attempts.every((a) => a.lessonId === recorded[0]?.lessonId)).toBe(true);
   });
 });

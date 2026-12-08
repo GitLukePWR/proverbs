@@ -566,6 +566,23 @@ describe('backup: the habit record (XP and streak)', () => {
     expect(plan.preferences?.reminders).toEqual({ enabled: true, time: '21:00' });
   });
 
+  it('carries onboarding answers and the starting level, and keeps this device’s when the file was made before them (S10)', () => {
+    const level = { goal: 'character', familiarity: 'some', startingDifficulty: 3, startingDifficultySetAt: '2026-12-01T09:00:00.000Z' } as const;
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, ...level } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
+    for (const key of ['goal', 'familiarity', 'startingDifficulty', 'startingDifficultySetAt']) delete raw.preferences[key];
+    const old = parsed(JSON.stringify(raw));
+    expect(old.noLevel).toBe(true);
+    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', ...level });
+
+    const withLevel = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, ...level }, scenarioProgress: [], learning: null }));
+    expect(withLevel.noLevel).toBeUndefined();
+    expect(withLevel.preferences).toMatchObject(level);
+    const plan = planRestore(current(), withLevel, TODAY);
+    expect(plan.summary.preferencesChanged).toBe(true);
+    expect(plan.preferences).toMatchObject(level);
+  });
+
   it('compares reminders by value, and never counts or reopens the reminder offer flag', () => {
     const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' }, reminderOfferClosed: true } };
     const same = parsed(

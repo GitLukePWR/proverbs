@@ -59,17 +59,18 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
 
   await expect(page.getByRole('button', { name: 'Today: 0 of 20 XP.' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Make it yours' }).click();
+  await page.getByRole('link', { name: 'Make it yours' }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your daily rhythm' })).toBeFocused();
   await page.getByText('Quick', { exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Set a daily goal' })).toBeFocused();
   // Quick suggests the Gentle goal.
   await expect(page.getByRole('radio', { name: /Gentle/ })).toBeChecked();
   await settle(page);
   expect(await seriousViolations(page)).toEqual([]);
   await page.getByText('Full', { exact: true }).click();
-  await page.getByRole('button', { name: 'Let’s begin' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip and begin' }).click();
 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
   expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });

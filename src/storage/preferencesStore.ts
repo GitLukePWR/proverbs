@@ -1,5 +1,6 @@
 import { DEFAULT_TRANSLATION_ID, isTranslationId } from '../content/translations';
 import { TOPICS } from '../content/topics';
+import { isDifficulty, isFamiliarity, isLearningGoal } from '../domain/difficulty';
 import { defaultGoalFor, isDailyGoal } from '../domain/habit';
 import { DEFAULT_DAILY_TIME, isDailyTime, sanitizeFocusTopics } from '../domain/personalise';
 import { DEFAULT_REMINDERS, sanitizeReminders } from '../domain/reminders';
@@ -8,7 +9,7 @@ import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null };
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -38,6 +39,12 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       // Reminders (S12), also without a version bump: off at 08:00 until chosen.
       reminders: sanitizeReminders(d.reminders),
       reminderOfferClosed: d.reminderOfferClosed === true,
+      // Onboarding answers and the starting level (S10), also without a version
+      // bump: older documents have none, so lessons start at standard and adapt.
+      goal: isLearningGoal(d.goal) ? d.goal : null,
+      familiarity: isFamiliarity(d.familiarity) ? d.familiarity : null,
+      startingDifficulty: isDifficulty(d.startingDifficulty) ? d.startingDifficulty : null,
+      startingDifficultySetAt: typeof d.startingDifficultySetAt === 'string' && !Number.isNaN(Date.parse(d.startingDifficultySetAt)) ? d.startingDifficultySetAt : null,
     };
   },
 };

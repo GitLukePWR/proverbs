@@ -25,6 +25,8 @@ const loaders = {
   journey: () => import('./screens/JourneyScreen').then((m) => ({ Component: m.JourneyScreen })),
   review: () => import('./screens/ReviewScreen').then((m) => ({ Component: m.ReviewScreen })),
   settings: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsScreen })),
+  welcome: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.WelcomeScreen })),
+  level: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.LevelCheckScreen })),
 };
 
 const screens = Object.fromEntries(
@@ -68,6 +70,8 @@ const router = createHashRouter([
           // Saved now lives inside Explore; keep the old address working.
           { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },
           { path: 'settings', lazy: screens.settings },
+          { path: 'welcome', lazy: screens.welcome },
+          { path: 'level', lazy: screens.level },
           { path: '*', element: <NotFoundScreen /> },
         ],
       },

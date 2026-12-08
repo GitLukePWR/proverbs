@@ -1,3 +1,5 @@
+import type { Familiarity, LearningGoal } from './difficulty';
+import type { Difficulty } from './exercises';
 import type { ReminderPreferences } from './reminders';
 /**
  * Core content and user-data models for Wize.
@@ -178,6 +180,14 @@ export interface Preferences {
   reminders: ReminderPreferences;
   /** The offer of a reminder after a finished day was answered or closed. Device UI state, like welcomeDismissed. */
   reminderOfferClosed: boolean;
+  /** "What brings you here?" from onboarding, or null if not answered. It suggested the focus areas. */
+  goal: LearningGoal | null;
+  /** "How well do you know Proverbs?" from onboarding, or null if not answered. Sets the starting level when there is no placement. */
+  familiarity: Familiarity | null;
+  /** The starting level from the placement check or Settings › Lesson level; null to start from familiarity. */
+  startingDifficulty: Difficulty | null;
+  /** ISO time the starting level was last set: only lesson answers from then on move it. Null to use every answer. */
+  startingDifficultySetAt: string | null;
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';
