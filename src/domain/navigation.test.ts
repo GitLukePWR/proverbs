@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHOWN_AT_TOP, isActiveTabTap, isFullPage, nextHeaderScroll, profileLabel, type HeaderScroll } from './navigation';
+import { SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, nextHeaderScroll, profileLabel, type HeaderScroll } from './navigation';
 
 const MAX = 5000;
 /** Run a series of scroll positions through the decision, from the top. */
@@ -92,5 +92,35 @@ describe('profileLabel', () => {
     expect(profileLabel(0, 20, false, 0)).toBe('Profile: 0 of 20 XP today');
     expect(profileLabel(16, 20, false, 2)).toBe('Profile: 16 of 20 XP today, 2-day streak');
     expect(profileLabel(25, 20, true, 1)).toBe('Profile: daily goal reached, 25 XP today, 1-day streak');
+  });
+});
+
+describe('isFocusedPractice', () => {
+  it('is on while a daily lesson is open, today or on a past day', () => {
+    expect(isFocusedPractice('/', '?step=practise&lesson=2026-12-08')).toBe(true);
+    expect(isFocusedPractice('/day/2026-12-01', '?step=practise&lesson=2026-12-01')).toBe(true);
+  });
+
+  it('is off on Today without an open lesson', () => {
+    expect(isFocusedPractice('/', '')).toBe(false);
+    expect(isFocusedPractice('/', '?step=practise')).toBe(false);
+    expect(isFocusedPractice('/', '?step=reflect&lesson=2026-12-08')).toBe(false);
+  });
+
+  it('is on for a Learn lesson only with its round', () => {
+    expect(isFocusedPractice('/learn', '?lesson=prov-15-1&round=1')).toBe(true);
+    expect(isFocusedPractice('/learn/', '?lesson=prov-15-1&round=1')).toBe(true);
+    expect(isFocusedPractice('/learn', '?lesson=prov-15-1')).toBe(false);
+    expect(isFocusedPractice('/learn', '?unit=speech')).toBe(false);
+  });
+
+  it('is on for a review session', () => {
+    expect(isFocusedPractice('/review', '?session=r1')).toBe(true);
+    expect(isFocusedPractice('/review', '')).toBe(false);
+  });
+
+  it('is off everywhere else, whatever the query', () => {
+    expect(isFocusedPractice('/journal', '?lesson=x&round=1')).toBe(false);
+    expect(isFocusedPractice('/explore', '?session=x')).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, compareDateKeys, dayNumber, fromDateKey, isValidDateKey, toDateKey } from './dates';
+import { addDays, compareDateKeys, dayNumber, formatDayHeading, formatLongDate, fromDateKey, isValidDateKey, toDateKey } from './dates';
 
 describe('date keys', () => {
   it('formats the local calendar date, not the UTC date', () => {
@@ -42,5 +42,16 @@ describe('date keys', () => {
     expect(compareDateKeys('2026-01-09', '2026-01-10')).toBe(-1);
     expect(compareDateKeys('2026-01-10', '2026-01-10')).toBe(0);
     expect(compareDateKeys('2027-01-01', '2026-12-31')).toBe(1);
+  });
+});
+
+describe('formatDayHeading', () => {
+  it('leaves the year out within the current year', () => {
+    expect(formatDayHeading('2026-12-08', '2026-12-08', 'en-GB')).toBe('Tuesday 8 December');
+    expect(formatDayHeading('2026-01-01', '2026-12-08', 'en-GB')).toBe('Thursday 1 January');
+  });
+
+  it('shows the year for a day in an earlier year', () => {
+    expect(formatDayHeading('2025-12-31', '2026-01-02', 'en-GB')).toBe(formatLongDate('2025-12-31', 'en-GB'));
   });
 });

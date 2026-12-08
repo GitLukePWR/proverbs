@@ -14,7 +14,7 @@ import { NavigationProgress, useSlowNavigation } from './NavigationProgress';
 import { ScreenSkeleton, skeletonFor } from './Skeleton';
 import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
-import { isActiveTabTap, isFullPage } from '../domain/navigation';
+import { isActiveTabTap, isFocusedPractice, isFullPage } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { restoreReturnFocus } from '../platform/returnFocus';
 import { scrollToTop } from '../platform/scroll';
@@ -81,6 +81,8 @@ export function AppShell() {
   const location = useLocation();
   const { pathname } = location;
   const fullPage = isFullPage(pathname);
+  // A lesson or review under way owns the screen: the phone's tab bar steps aside.
+  const focused = isFocusedPractice(pathname, location.search);
   const onTabClick = useTabTap(pathname);
   const headerRef = useRef<HTMLElement>(null);
   // Hidden on scroll down; never while keyboard focus is inside it (see the hook).
@@ -191,13 +193,16 @@ export function AppShell() {
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
-      <main id="main" aria-busy={navigating || undefined} className="mx-auto max-w-6xl px-5 pb-32 pt-6 md:px-8 md:pb-20 md:pt-10">
+      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 pt-6 md:px-8 md:pb-20 md:pt-10 ${focused ? 'pb-12' : 'pb-32'}`}>
         {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
       </main>
 
+      {/* During focused practice it slides away (and leaves the tab order); the lesson's own close control leads out. */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
+        data-hidden={focused}
+        inert={focused}
+        className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-4">
           {NAV.map(({ to, label, icon: Icon, end }) => (

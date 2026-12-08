@@ -68,7 +68,26 @@ export function isFullPage(pathname: string): boolean {
   return FULL_PAGE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/**
+ * Screens in focused practice: a lesson or a review under way. Like a
+ * Duolingo lesson, the exercise owns the screen, so the tab bar steps aside
+ * (the lesson's own close control leaves it). An address is focused when it
+ * carries an open lesson or review:
+ * - Today or a past day with `?lesson=<date>` (the daily lesson);
+ * - Learn with `?lesson=<proverb>&round=<n>`;
+ * - Review with `?session=<id>`.
+ * Screens drop parameters that open nothing, so a stale one is short-lived.
+ */
+export function isFocusedPractice(pathname: string, search: string): boolean {
+  const params = new URLSearchParams(search);
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (path === '/' || path.startsWith('/day/')) return params.has('lesson') && params.get('step') === 'practise';
+  if (path === '/learn') return params.has('lesson') && params.has('round');
+  if (path === '/review') return params.has('session');
+  return false;
+}
+
+const plural =(n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * The profile button's accessible name: one sentence with today's goal and

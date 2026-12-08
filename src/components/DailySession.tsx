@@ -1,7 +1,7 @@
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CircleCheck, EyeOff, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { fromDateKey } from '../domain/dates';
+import { formatLongDate, fromDateKey } from '../domain/dates';
 import type { Intention } from '../domain/followThrough';
 import {
   isSessionComplete,
@@ -41,8 +41,14 @@ interface Props {
    * Live It Today and the activity.
    */
   practise?: ReactNode;
-  /** A lesson is under way on Practise: the session's Back/Next give way to the lesson's own controls. */
+  /**
+   * A lesson is under way on Practise. It owns the screen (focused practice):
+   * the day's heading, the steps and the session's Back/Next give way to the
+   * lesson's own progress and close control.
+   */
   lessonOpen?: boolean;
+  /** The page heading while the lesson is open, for screen readers: "Today’s lesson", then the date. */
+  lessonHeading?: string;
   /** Today's lesson is finished (for the Done panel). */
   lessonDone?: boolean;
   prefill: JournalPrefill | null;
@@ -76,6 +82,8 @@ const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
   practise: 'A short lesson to make it stick, then one thing to try today.',
   reflect: 'A line or two is plenty. It saves as you type.',
 };
+/** The session's order, for which way a step change moves. */
+const STEP_ORDER: readonly SessionStep[] = ['read', 'practise', 'reflect', 'done'];
 const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if you want them.';
 
 /**
@@ -83,7 +91,7 @@ const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if
  * One step at a time, with a clear finish. The full page stays one tap away.
  */
 export function DailySession(props: Props) {
-  const { proverb, entry, date, isToday, editorKey, label, intro, activity, practise, lessonOpen = false, prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
+  const { proverb, entry, date, isToday, editorKey, label, intro, activity, practise, lessonOpen = false, lessonHeading = 'Lesson', prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
   // Decided once per visit: a check-in already followed up stays away, and one
   // followed up now stays put (showing it's done) so the journal never jumps
   // while you type. Hiding it lasts for this visit only; nothing is stored.
@@ -92,6 +100,11 @@ export function DailySession(props: Props) {
   const stepRef = useRef<HTMLDivElement>(null);
   const wide = useWideLayout();
   const shownStep = useRef(step);
+  // Which way the session last moved, so a new step slides in from the side
+  // it comes from (forward from the right, back from the left). Nothing
+  // slides on first show: the screen's own entrance covers that.
+  const [motion, setMotion] = useState<{ step: SessionStep; direction: 'forward' | 'back' | null }>({ step, direction: null });
+  if (motion.step !== step) setMotion({ step, direction: STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(motion.step) ? 'forward' : 'back' });
 
   // A resumed step is pinned straight away. Otherwise the first autosave on
   // Reflect would mark the day done and swap the journal out mid-sentence.
@@ -112,19 +125,41 @@ export function DailySession(props: Props) {
   const index = SESSION_PROGRESS_STEPS.indexOf(step as (typeof SESSION_PROGRESS_STEPS)[number]);
   const stepName = step === 'done' ? 'Finished' : `Step ${index + 1} of ${SESSION_PROGRESS_STEPS.length}: ${SESSION_STEP_LABELS[step]}`;
 
+  // Focused practice: the lesson alone, in one column at every width (as on
+  // Learn and Review). Its exercises ask you to recall the words, so the
+  // proverb is out of view until it ends. The page keeps one heading.
+  if (step === 'practise' && lessonOpen) {
+    return (
+      <div className="animate-rise mx-auto max-w-[44rem]">
+        <h1 id="day-heading" tabIndex={-1} className="sr-only">
+          {lessonHeading}, <time dateTime={date}>{formatLongDate(date)}</time>
+        </h1>
+        <div ref={stepRef} tabIndex={-1} role="region" aria-label={stepName} className="outline-none">
+          {practise}
+        </div>
+      </div>
+    );
+  }
+
   // On a wide screen the proverb stays beside the session at every step, so
-  // you can practise and reflect with it in view. During a lesson, whose
-  // exercises ask you to recall the words, a quiet placeholder stands in for
-  // it, so the layout does not jump when the lesson opens or ends.
+  // you can practise and reflect with it in view. On a phone, Reflect keeps
+  // the words in view in a quiet reminder above the questions.
   const sideBySide = wide;
-  const hideProverb = step === 'practise' && lessonOpen;
+  const stepMotion = motion.direction === 'forward' ? 'animate-step-in' : motion.direction === 'back' ? 'animate-step-back' : '';
 
   const session = (
     <div className="min-w-0">
       <StepIndicator step={step} progress={progress} onStepChange={onStepChange} />
 
-      <div ref={stepRef} tabIndex={-1} role="region" aria-label={stepName} className="mt-5 space-y-6 outline-none md:mt-6 md:space-y-8">
-        {step !== 'done' && !(step === 'practise' && lessonOpen) && <p className="px-1 text-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
+      <div
+        key={step}
+        ref={stepRef}
+        tabIndex={-1}
+        role="region"
+        aria-label={stepName}
+        className={`mt-5 space-y-6 outline-none md:mt-6 md:space-y-8 ${stepMotion}`}
+      >
+        {step !== 'done' && <p className="px-1 text-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
 
         {step === 'read' && (
           <>
@@ -140,6 +175,8 @@ export function DailySession(props: Props) {
               {activity}
             </>
           ))}
+
+        {step === 'reflect' && !sideBySide && <ProverbReminder proverb={proverb} onOpen={() => onStepChange('read')} />}
 
         {step === 'reflect' && intention && onFollowUp && !checkInHidden && (
           <IntentionCheckIn
@@ -165,7 +202,7 @@ export function DailySession(props: Props) {
         {step === 'done' && <DonePanel {...props} />}
         {step === 'done' && props.review}
 
-        {step !== 'done' && !(step === 'practise' && lessonOpen) && (
+        {step !== 'done' && (
           <nav aria-label="Session" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             {step === 'read' ? (
               <span />
@@ -213,20 +250,32 @@ export function DailySession(props: Props) {
         {intro}
         {session}
       </div>
-      {hideProverb ? (
-        <div data-proverb-hidden className="sticky top-24 col-start-1 row-start-1 flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-12 text-center lg:mt-1">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sage-wash text-forest">
-            <EyeOff size={20} aria-hidden />
-          </div>
-          <p className="mt-3 font-serif text-title-sm text-forest">Hidden while you practise</p>
-          <p className="mt-1.5 max-w-[16rem] text-body-sm leading-relaxed text-muted">The proverb comes back when the lesson ends.</p>
-        </div>
-      ) : (
-        <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
-          <ProverbCard proverb={proverb} label={label} />
-        </aside>
-      )}
+      <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
+        <ProverbCard proverb={proverb} label={label} />
+      </aside>
     </div>
+  );
+}
+
+/**
+ * The proverb's words above the reflection questions on a phone, where the
+ * card itself is on Read: you write with the words in view. Quiet, so the
+ * questions stay the focus; the reference leads back to the full card.
+ */
+function ProverbReminder({ proverb, onOpen }: { proverb: Proverb; onOpen: () => void }) {
+  return (
+    <figure className="border-l-2 border-sage pl-4" aria-label={`${proverb.reference}, the words you are reflecting on`}>
+      <blockquote className="font-serif text-lead leading-relaxed text-ink text-pretty">
+        {proverb.verses.map((v) => v.text).join(' ')}
+      </blockquote>
+      <figcaption className="mt-1">
+        <button type="button" onClick={onOpen} className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-xs font-medium text-sage-deep hover:text-forest hover:underline">
+          {proverb.reference}
+          <span className="sr-only">: read the full card</span>
+          <ChevronRight size={14} aria-hidden />
+        </button>
+      </figcaption>
+    </figure>
   );
 }
 
