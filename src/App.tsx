@@ -28,6 +28,7 @@ const loaders = {
   review: () => import('./screens/ReviewScreen').then((m) => ({ Component: m.ReviewScreen })),
   progress: () => import('./screens/ProgressScreen').then((m) => ({ Component: m.ProgressScreen })),
   profile: () => import('./screens/ProfileScreen').then((m) => ({ Component: m.ProfileScreen })),
+  character: () => import('./screens/CharacterScreen').then((m) => ({ Component: m.CharacterScreen })),
   settings: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsScreen })),
   premium: () => import('./screens/PremiumScreen').then((m) => ({ Component: m.PremiumScreen })),
   welcome: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.WelcomeScreen })),
@@ -79,6 +80,7 @@ const router = createHashRouter([
           { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },
           // Profile, Settings and Progress open as full pages (no header or tab bar; see FullPage).
           { path: 'profile', lazy: screens.profile },
+          { path: 'profile/character', lazy: screens.character },
           { path: 'settings', lazy: screens.settings },
           { path: 'premium', lazy: screens.premium },
           { path: 'welcome', lazy: screens.welcome },

@@ -589,6 +589,25 @@ describe('backup: the habit record (XP and streak)', () => {
     expect(plan.preferences).toMatchObject(level);
   });
 
+  it('carries the character’s look, keeps this device’s when the file was made before it, and never forgets outfits already looked at', () => {
+    const look = { outfit: 'cloak', skinTone: 'tone-4', hairStyle: 'curly', hairColour: 'grey' } as const;
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, ...look, outfitsSeenLevel: 3 } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
+    for (const key of ['outfit', 'skinTone', 'hairStyle', 'hairColour', 'outfitsSeenLevel']) delete raw.preferences[key];
+    const old = parsed(JSON.stringify(raw));
+    expect(old.noCharacter).toBe(true);
+    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', ...look, outfitsSeenLevel: 3 });
+
+    const withLook = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, outfit: 'shawl', outfitsSeenLevel: 1 }, scenarioProgress: [], learning: null }));
+    expect(withLook.noCharacter).toBeUndefined();
+    const plan = planRestore(here, withLook, TODAY);
+    expect(plan.preferences).toMatchObject({ outfit: 'shawl', skinTone: 'tone-2', outfitsSeenLevel: 3 });
+
+    // The "looked at" mark alone is not a change worth restoring.
+    const onlySeen = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, outfitsSeenLevel: 5 }, scenarioProgress: [], learning: null }));
+    expect(planRestore(current(), onlySeen, TODAY).summary.preferencesChanged).toBe(false);
+  });
+
   it('compares reminders by value, and never counts or reopens the reminder offer flag', () => {
     const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' }, reminderOfferClosed: true } };
     const same = parsed(

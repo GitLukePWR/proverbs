@@ -121,7 +121,9 @@ describe('ProfileButton', () => {
     const dailyXp = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [addDays(day, -1 - i), 5]));
     act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp }));
     setup();
-    expect(profileButton()).toHaveAccessibleName('Profile: 0 of 20 XP today, 7-day streak');
+    expect(profileButton()).toHaveAccessibleName('Profile: 0 of 20 XP today, 7-day streak, a new outfit to try');
+    // 35 XP reaches level 2, which unlocks the Morning scarf: a quiet dot until it is looked at.
+    expect(document.querySelector('[data-profile-new-outfit]')).not.toBeNull();
   });
 
   it('opens Profile', async () => {

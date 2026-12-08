@@ -1,9 +1,12 @@
-import { BarChart3, ChevronRight, Gem, Milestone, Settings, ShieldCheck, Snowflake, Sprout, Target, UserRound } from 'lucide-react';
+import { BarChart3, ChevronRight, Gem, Milestone, Settings, ShieldCheck, Snowflake, Sprout, Target } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
 import { GoalRing } from '../components/GoalRing';
-import { PROFILE_BUTTON_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
+import { Character } from '../components/character/Character';
+import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
+import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
+import { useCharacter } from '../hooks/useCharacter';
 import { DAILY_GOAL_LABELS, PRACTICE_DAYS_PER_FREEZE, XP } from '../domain/habit';
 import { PLAN_LABELS, paywallPath } from '../domain/entitlement';
 import { daysInARow } from '../domain/navigation';
@@ -25,6 +28,8 @@ export function ProfileScreen() {
   const { dailyGoal } = usePreferences();
   const { premium, demo, entitlement, canUse } = usePremium();
   const isNew = habit.totalXp === 0 && streak.streak === 0;
+  const character = useCharacter();
+  const upcoming = nextOutfit(character.level);
 
   return (
     <FullPage
@@ -42,9 +47,7 @@ export function ProfileScreen() {
     >
       <header className="flex items-center gap-4 md:gap-5">
         <GoalRing fraction={goal.fraction} met={goal.met} size={72} stroke={4}>
-          <span className="absolute flex h-14 w-14 items-center justify-center rounded-full bg-sage-wash text-forest">
-            <UserRound size={30} strokeWidth={1.6} aria-hidden />
-          </span>
+          <Character look={character.look} size={56} className="absolute" />
         </GoalRing>
         <div className="min-w-0">
           <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your profile</h1>
@@ -140,6 +143,30 @@ export function ProfileScreen() {
             and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
           </p>
         </section>
+
+        <Link
+          id={PROFILE_CHARACTER_ID}
+          to="/profile/character"
+          className="card group flex items-center gap-4 px-5 py-4 transition-colors duration-200 ease-calm hover:bg-sage-wash/60 md:px-6"
+          data-profile-character
+        >
+          <Character look={character.look} size={64} className="shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-ink">Your character</span>
+              {character.fresh.length > 0 && (
+                <span className="rounded-full bg-clay px-2 py-0.5 text-micro font-semibold text-cream" data-profile-new-outfits>
+                  {character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`}
+                </span>
+              )}
+            </span>
+            <span className="mt-0.5 block text-body-sm text-ink">{outfitById(character.look.outfit).name}</span>
+            <span className="block text-body-sm text-muted">
+              {upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP, at level ${upcoming.level}` : 'Every outfit unlocked'}
+            </span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
+        </Link>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
           <Row to="/progress" icon={<BarChart3 size={18} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />

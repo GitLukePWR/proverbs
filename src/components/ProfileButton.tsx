@@ -1,13 +1,17 @@
-import { Sprout, UserRound } from 'lucide-react';
+import { Sprout } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { profileLabel } from '../domain/navigation';
 import { useHabit } from '../hooks/useHabit';
+import { useCharacter } from '../hooks/useCharacter';
+import { Character } from './character/Character';
 import { GoalRing } from './GoalRing';
 
 export const PROFILE_BUTTON_ID = 'profile-button';
 /** Profile's Settings button, where focus lands on Back from Settings. */
 export const PROFILE_SETTINGS_ID = 'profile-settings';
+/** Profile's "Your character" link, where focus lands on Back from the outfit screen. */
+export const PROFILE_CHARACTER_ID = 'profile-character';
 
 /**
  * The one control at the top right: your profile, with today's goal ring
@@ -17,6 +21,7 @@ export const PROFILE_SETTINGS_ID = 'profile-settings';
  */
 export function ProfileButton() {
   const { goal, streak } = useHabit();
+  const { look, fresh } = useCharacter();
   const [celebrate, setCelebrate] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const wasMet = useRef(goal.met);
@@ -32,7 +37,7 @@ export function ProfileButton() {
     wasMet.current = goal.met;
   }, [goal.met]);
 
-  const label = profileLabel(goal.xp, goal.target, goal.met, streak.streak);
+  const label = `${profileLabel(goal.xp, goal.target, goal.met, streak.streak)}${fresh.length ? `, ${fresh.length === 1 ? 'a new outfit' : 'new outfits'} to try` : ''}`;
 
   return (
     <>
@@ -45,9 +50,10 @@ export function ProfileButton() {
         data-streak={streak.streak > 0}
       >
         <GoalRing fraction={goal.fraction} met={goal.met} size={36} stroke={3} className={celebrate ? 'animate-goal-met' : ''}>
-          <span className="absolute flex h-7 w-7 items-center justify-center rounded-full bg-sage-wash text-forest">
-            <UserRound size={17} strokeWidth={1.9} aria-hidden />
-          </span>
+          <Character look={look} size={28} className="absolute" />
+          {fresh.length > 0 && (
+            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-cream bg-clay" aria-hidden data-profile-new-outfit />
+          )}
         </GoalRing>
         {streak.streak > 0 && (
           <span className="inline-flex items-center gap-1 tabular-nums" aria-hidden data-profile-streak>

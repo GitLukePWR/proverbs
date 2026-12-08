@@ -1,3 +1,4 @@
+import { DEFAULT_LOOK, isHairColour, isHairStyle, isOutfitId, isSkinTone } from '../domain/character';
 import { DEFAULT_TRANSLATION_ID, isTranslationId } from '../content/translations';
 import { TOPICS } from '../content/topics';
 import { isDifficulty, isFamiliarity, isLearningGoal, sanitizeLevelCheckpoint } from '../domain/difficulty';
@@ -9,7 +10,7 @@ import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null, outfit: DEFAULT_LOOK.outfit, skinTone: DEFAULT_LOOK.skinTone, hairStyle: DEFAULT_LOOK.hairStyle, hairColour: DEFAULT_LOOK.hairColour, outfitsSeenLevel: 1 };
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -46,6 +47,13 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       startingDifficulty: isDifficulty(d.startingDifficulty) ? d.startingDifficulty : null,
       startingDifficultySetAt: typeof d.startingDifficultySetAt === 'string' && !Number.isNaN(Date.parse(d.startingDifficultySetAt)) ? d.startingDifficultySetAt : null,
       levelCheckpoint: sanitizeLevelCheckpoint(d.levelCheckpoint),
+      // The character, also without a version bump: older documents get the
+      // default look. Only the choice is stored; the level decides what can be worn.
+      outfit: isOutfitId(d.outfit) ? d.outfit : DEFAULT_LOOK.outfit,
+      skinTone: isSkinTone(d.skinTone) ? d.skinTone : DEFAULT_LOOK.skinTone,
+      hairStyle: isHairStyle(d.hairStyle) ? d.hairStyle : DEFAULT_LOOK.hairStyle,
+      hairColour: isHairColour(d.hairColour) ? d.hairColour : DEFAULT_LOOK.hairColour,
+      outfitsSeenLevel: typeof d.outfitsSeenLevel === 'number' && Number.isInteger(d.outfitsSeenLevel) && d.outfitsSeenLevel >= 1 ? d.outfitsSeenLevel : 1,
     };
   },
 };

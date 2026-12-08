@@ -358,6 +358,14 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Settings opens on Appearance & reading (reached with `#appearance`).
 - Checked, not changed: the achievement toast lasts about six seconds and follows you across screens by design.
 
+**Your character: a customisable profile figure with outfits earned by level** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08).
+- The profile icon is now a small illustrated character (one inline SVG in layers, `components/character/Character.tsx`): the same head and shoulders for every outfit, with skin tone, hair style and hair colour chosen in Profile › Your character (`/profile/character`).
+- 8 outfits unlock with the existing levels (1, 2, 3, 5, 7, 9, 10, 12; `domain/character.ts`). Unlocks are worked out from the level every time, never stored, so a hand-edited choice of a locked outfit draws the default, and existing users get every outfit they qualify for at once. XP never falls, so unlocks are permanent (only Clear progress resets them).
+- The outfit screen: one preview, a grid of outfits with Wearing / New / Unlocked / Level N stated in words and icons (not colour alone), Wear this for unlocked outfits, and what unlocks a locked one with the XP to go.
+- Unlock feedback: a toast with See it when practice reaches an unlocking level, held during lessons and while writing; a quiet dot on the profile button and a "new outfits" badge in Profile until the outfit screen is opened. Toasts for two celebrations at once now queue instead of replacing each other.
+- Stored as preferences fields (outfit, skinTone, hairStyle, hairColour, outfitsSeenLevel), so backups carry the look; a backup made before the character keeps this device's look. Device-only, like everything in Wize: no cross-device sync.
+- Theme: the disc and outline are tokens (`--color-avatar`, `--color-avatar-edge`); outfits keep their own mid-tone colours in both themes. Also fixed: the field outline token was missing from the explicit dark theme.
+
 **UX refinement: navigation, keyboard, scrolling, theme** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08).
 - Learn's scroll policy: the tab or a link opens at the top (Up next leads in); Back/Forward restores; closing a lesson returns to what started it (Up next, or its node), scrolling only if it is out of view; `?unit=` and a locked lesson's address go to that unit. Before, every arrival jumped to the current unit.
 - While a text field has focus (the keyboard is up on a phone), the tab bar steps aside (`useTypingFocus`), so it never rides above the keyboard; it returns when the field is left, with no flicker between fields.

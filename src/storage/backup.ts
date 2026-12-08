@@ -68,6 +68,8 @@ export interface ParsedBackup extends BackupContents {
   noReminders?: boolean;
   /** The file's settings were saved before onboarding asked about level (S10), so this device's answers and level are kept. */
   noLevel?: boolean;
+  /** The file's settings were saved before the character existed, so this device's look is kept. */
+  noCharacter?: boolean;
 }
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
@@ -148,6 +150,7 @@ export function parseBackup(text: string): ParseResult {
         ...(isObject(raw.preferences) && !('dailyGoal' in raw.preferences) ? { noDailyGoal: true } : {}),
         ...(isObject(raw.preferences) && !('reminders' in raw.preferences) ? { noReminders: true } : {}),
         ...(isObject(raw.preferences) && !('familiarity' in raw.preferences) ? { noLevel: true } : {}),
+        ...(isObject(raw.preferences) && !('outfit' in raw.preferences) ? { noCharacter: true } : {}),
       },
     };
   }
@@ -302,6 +305,17 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
           levelCheckpoint: current.preferences.levelCheckpoint,
         }
       : {}),
+    // A file from before the character has only the default look: keep this device's.
+    ...(backup.noCharacter
+      ? {
+          outfit: current.preferences.outfit,
+          skinTone: current.preferences.skinTone,
+          hairStyle: current.preferences.hairStyle,
+          hairColour: current.preferences.hairColour,
+        }
+      : {}),
+    // Like the welcome: outfits looked at on either side stay looked at.
+    outfitsSeenLevel: Math.max(backup.preferences.outfitsSeenLevel, current.preferences.outfitsSeenLevel),
   };
   const preferencesChanged =
     incoming !== null &&
@@ -337,7 +351,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
 }
 
 /** Device UI state carried with preferences that the user wouldn't recognise as a setting. */
-const DEVICE_FLAGS = new Set<keyof Preferences>(['welcomeDismissed', 'reminderOfferClosed']);
+const DEVICE_FLAGS = new Set<keyof Preferences>(['welcomeDismissed', 'reminderOfferClosed', 'outfitsSeenLevel']);
 
 /** True when restoring would change nothing on this device. */
 export function isEmptyPlan({ summary: s }: RestorePlan): boolean {

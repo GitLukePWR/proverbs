@@ -48,6 +48,13 @@
   --color-chart-strong: #536747;
   --color-chart-soft: #8fa07c;
   --color-chart-track: #e6eadb;
+  /*
+   * The character (components/character): the disc it sits on and the fine
+   * outline around the figure. Its outfits keep their own colours in both
+   * themes; these make sure they always stand clear of the page.
+   */
+  --color-avatar: #e3e8d5;
+  --color-avatar-edge: rgb(29 39 33 / 0.5);
 
   /*
    * Motion tokens (vision.md §6.1). Easings are Tailwind theme values, so
@@ -90,7 +97,6 @@
     --color-sage-wash: #243028;
     --color-line: #2a342d;
     --color-line-strong: #3b473e;
-  --color-control: #66756a;
     --color-control: #66756a;
     --color-clay: #e08f71;
     --color-panel: #1f3127;
@@ -99,6 +105,8 @@
     --color-chart-strong: #adc298;
     --color-chart-soft: #6f8460;
     --color-chart-track: #2a342d;
+    --color-avatar: #2f3d33;
+    --color-avatar-edge: rgb(6 9 7 / 0.75);
     color-scheme: dark;
   }
 }
@@ -115,6 +123,7 @@
   --color-sage-wash: #243028;
   --color-line: #2a342d;
   --color-line-strong: #3b473e;
+  --color-control: #66756a;
   --color-clay: #e08f71;
   --color-panel: #1f3127;
   --color-panel-ink: #ece8dc;
@@ -122,6 +131,8 @@
   --color-chart-strong: #adc298;
   --color-chart-soft: #6f8460;
   --color-chart-track: #2a342d;
+  --color-avatar: #2f3d33;
+  --color-avatar-edge: rgb(6 9 7 / 0.75);
   color-scheme: dark;
 }
 
