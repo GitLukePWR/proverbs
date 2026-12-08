@@ -104,7 +104,7 @@ export function HabitMenu() {
         <section
           id={panelId}
           aria-labelledby={headingId}
-          className="animate-pop fixed inset-x-4 top-[calc(4.5rem+env(safe-area-inset-top))] z-40 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] border border-line bg-paper p-5 text-left shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
+          className="animate-pop-open fixed inset-x-4 top-[calc(4.5rem+env(safe-area-inset-top))] z-40 max-h-[calc(100dvh-10rem)] overflow-y-auto rounded-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-[22rem] border border-line bg-paper p-5 text-left shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]"
         >
           <h2 ref={headingRef} id={headingId} tabIndex={-1} className="font-serif text-lg text-forest outline-none">
             Your practice

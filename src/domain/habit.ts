@@ -69,6 +69,15 @@ export function xpForAttempts(attempts: readonly Pick<Attempt, 'correct'>[]): nu
   return total;
 }
 
+/**
+ * XP earned by one lesson or review session: its recorded attempts (matched
+ * by `lessonId`). Shown on the finish screen. Before the daily exercise cap,
+ * which a lesson plus a review never reach (see EXERCISE_XP_PER_DAY).
+ */
+export function xpForLesson(lessonId: string, attempts: readonly Pick<Attempt, 'correct' | 'lessonId'>[]): number {
+  return xpForAttempts(attempts.filter((a) => a.lessonId === lessonId));
+}
+
 /** XP for one journal entry: 5 per answered question, or 5 for notes alone. */
 export function xpForEntry(entry: Pick<JournalEntry, 'answers' | 'notes'>): number {
   if (isEntryEmpty(entry)) return 0;

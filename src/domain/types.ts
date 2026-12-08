@@ -103,6 +103,14 @@ export interface ProverbStudy extends ScriptureReference {
    * quotes must come from this study's own verses.
    */
   judgement?: string;
+  /**
+   * A tempting over-reading of the proverb that the `judgement` note
+   * explicitly corrects, for "Does the proverb say this?" exercises (the
+   * answer is always no). One sentence of at most 140 characters, original
+   * Wize writing that never quotes the verse. Present exactly when
+   * `judgement` is.
+   */
+  misreading?: string;
 }
 
 export interface Verse {
@@ -162,6 +170,8 @@ export interface Preferences {
   focusTopics: TopicId[];
   /** How long a typical day should take. Shapes the session; never hides content. */
   dailyTime: DailyTime;
+  /** Soft synthesised sounds when answering in a lesson. Off unless turned on. */
+  sounds: boolean;
   /** How much practice (in XP) makes a full day. Shown as the ring in the header. */
   dailyGoal: DailyGoal;
   /** Daily reminders: on or off, and the time (see domain/reminders.ts). */

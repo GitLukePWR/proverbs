@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { VIEWPORTS, seriousViolations, settle, watchForErrors } from './helpers';
+import { VIEWPORTS, finishLesson, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
  * A new visitor's first day, end to end: the welcome and its three choices,
- * then Read → Practise (a Wisdom in Action choice) → Reflect (autosaved) →
+ * then Read → Practise (today's lesson, by keyboard) → Reflect (autosaved) →
  * Done. Reloading keeps the day done and the welcome closed.
  */
 for (const [size, viewport] of Object.entries(VIEWPORTS)) {
@@ -13,7 +13,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.goto('./');
     await settle(page);
 
-    // Welcome: two optional choices.
+    // Welcome: three optional choices.
     const welcome = page.getByRole('region', { name: 'One proverb a day, put into practice' });
     await expect(welcome).toBeVisible();
     await welcome.getByRole('button', { name: 'Make it yours' }).click();
@@ -31,14 +31,12 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(page.getByRole('heading', { name: 'In Today’s Words' })).toBeVisible();
     await page.getByRole('button', { name: 'Next: Practise' }).click();
 
-    // Practise: choose a response in Wisdom in Action.
+    // Practise: today's lesson, answered by keyboard to the finish.
     await expect(step).toHaveAccessibleName('Step 2 of 3: Practise');
-    const options = page.getByRole('group').filter({ has: page.getByRole('list') }).first();
-    const firstOption = options.getByRole('button').first();
-    await firstOption.click();
-    await expect(firstOption).toHaveAttribute('aria-pressed', 'true');
-    await expect(options.getByText('Your choice')).toBeVisible();
-    await settle(page); // let the revealed outcome finish fading in
+    await page.getByRole('button', { name: 'Start the lesson' }).click();
+    const answered = await finishLesson(page);
+    expect(answered).toBeGreaterThanOrEqual(5);
+    await settle(page);
     expect(await seriousViolations(page)).toEqual([]);
     await page.getByRole('button', { name: 'Next: Reflect' }).click();
 
@@ -51,9 +49,12 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // Done.
     await expect(step).toHaveAccessibleName('Finished');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Practised it in Wisdom in Action, done');
-    // The header ring: 5 XP for the scenario and 5 for one reflection answer, toward the Steady goal.
-    await expect(page.getByRole('button', { name: 'Today: 10 of 20 XP. 1 day in a row.' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Finished today’s lesson, done');
+    // The header ring: the lesson's exercises (2 XP each, 1 if missed), 5 for its
+    // Wisdom in Action scenario and 5 for one reflection answer, toward the Steady goal.
+    await expect(
+      page.getByRole('button', { name: /^(Today: (1[5-9]) of 20 XP\.|Daily goal reached, (2\d) XP today\.) 1 day in a row\.$/ }),
+    ).toBeVisible();
 
     // A reload keeps the day done, and the welcome stays closed.
     await page.reload();

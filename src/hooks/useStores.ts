@@ -30,3 +30,8 @@ export function useScenarioProgress() {
 export function useLearning() {
   return useRepository(services.learning.repository);
 }
+
+/** The current review session (see `storage/reviewStore.ts`). */
+export function useReviewState() {
+  return useRepository(services.review.repository);
+}

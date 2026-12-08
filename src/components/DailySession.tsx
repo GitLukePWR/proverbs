@@ -35,6 +35,15 @@ interface Props {
   intro: ReactNode;
   /** Wisdom in Action for the day, if there is one. */
   activity?: ReactNode;
+  /**
+   * The Practise step's content: today's lesson. Without it, Practise shows
+   * Live It Today and the activity.
+   */
+  practise?: ReactNode;
+  /** A lesson is under way on Practise: the session's Back/Next give way to the lesson's own controls. */
+  lessonOpen?: boolean;
+  /** Today's lesson is finished (for the Done panel). */
+  lessonDone?: boolean;
   prefill: JournalPrefill | null;
   step: SessionStep;
   /** False when the step was worked out from progress rather than chosen (no step in the URL yet). */
@@ -56,12 +65,14 @@ interface Props {
   journey?: JourneyNudge | null;
   /** What tomorrow brings, shown once today is done (today only). */
   tomorrow?: TomorrowPreview | null;
+  /** A review to do, shown after the Done panel (today only). */
+  review?: ReactNode;
   translationId: TranslationId;
 }
 
 const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
   read: 'Read slowly, then see what it means today.',
-  practise: 'Turn it into something you could actually do.',
+  practise: 'A short lesson to make it stick, then one thing to try today.',
   reflect: 'A line or two is plenty. It saves as you type.',
 };
 const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if you want them.';
@@ -71,7 +82,7 @@ const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if
  * One step at a time, with a clear finish. The full page stays one tap away.
  */
 export function DailySession(props: Props) {
-  const { proverb, entry, date, isToday, editorKey, label, intro, activity, prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
+  const { proverb, entry, date, isToday, editorKey, label, intro, activity, practise, lessonOpen = false, prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
   // Decided once per visit: a check-in already followed up stays away, and one
   // followed up now stays put (showing it's done) so the journal never jumps
   // while you type. Hiding it lasts for this visit only; nothing is stored.
@@ -105,7 +116,7 @@ export function DailySession(props: Props) {
       <StepIndicator step={step} progress={progress} onStepChange={onStepChange} />
 
       <div ref={stepRef} tabIndex={-1} role="region" aria-label={stepName} className="mt-5 space-y-6 outline-none md:mt-6 md:space-y-8">
-        {step !== 'done' && <p className="px-1 text-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
+        {step !== 'done' && !(step === 'practise' && lessonOpen) && <p className="px-1 text-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
 
         {step === 'read' && (
           <>
@@ -114,12 +125,13 @@ export function DailySession(props: Props) {
           </>
         )}
 
-        {step === 'practise' && (
-          <>
-            <PracticeSection proverb={proverb} />
-            {activity}
-          </>
-        )}
+        {step === 'practise' &&
+          (practise ?? (
+            <>
+              <PracticeSection proverb={proverb} />
+              {activity}
+            </>
+          ))}
 
         {step === 'reflect' && intention && onFollowUp && !checkInHidden && (
           <IntentionCheckIn
@@ -143,8 +155,9 @@ export function DailySession(props: Props) {
         )}
 
         {step === 'done' && <DonePanel {...props} />}
+        {step === 'done' && props.review}
 
-        {step !== 'done' && (
+        {step !== 'done' && !(step === 'practise' && lessonOpen) && (
           <nav aria-label="Session" className="flex items-center justify-between gap-3 border-t border-line pt-5">
             {step === 'read' ? (
               <span />
@@ -220,7 +233,7 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
 
 const WEEKDAY_INITIALS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange, journey, tomorrow, translationId }: Props) {
+function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false }: Props) {
   const complete = isSessionComplete(progress);
   const week = weekRhythm(activeDays, date, today);
   const reflectedThisWeek = week.filter((d) => d.reflected).length;
@@ -242,7 +255,11 @@ function DonePanel({ proverb, date, today, isToday, progress, activeDays, dailyT
       <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm" aria-label="What you did">
         <DoneItem done>Read {proverb.reference}</DoneItem>
         <DoneItem done={progress.practised} optional>
-          Practised it in Wisdom in Action
+          {lessonDone
+            ? `Finished ${isToday ? 'today’s' : 'the day’s'} lesson`
+            : progress.practised || !practise
+              ? 'Practised it in Wisdom in Action'
+              : `${isToday ? 'Today’s' : 'The day’s'} lesson`}
         </DoneItem>
         <DoneItem done={progress.reflected}>Wrote a reflection</DoneItem>
       </ul>

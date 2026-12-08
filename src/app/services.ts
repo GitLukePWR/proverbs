@@ -5,6 +5,7 @@ import { createWebStorageStore } from '../storage/kv';
 import { createLearningStore } from '../storage/learningStore';
 import { createPreferencesStore } from '../storage/preferencesStore';
 import { createReminderLogStore } from '../storage/reminderLogStore';
+import { createReviewStore } from '../storage/reviewStore';
 import { createScenarioProgressStore } from '../storage/scenarioProgressStore';
 
 /**
@@ -20,13 +21,15 @@ export const services = {
   preferences: createPreferencesStore(kv),
   scenarioProgress: createScenarioProgressStore(kv),
   learning: createLearningStore(kv),
+  review: createReviewStore(kv),
   habit: createHabitStore(kv),
   reminderLog: createReminderLogStore(kv),
 };
 
 const userStores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
-// Device bookkeeping: kept in step across tabs, but never worth a warning if it had to be reset.
-const stores = [...userStores, services.reminderLog];
+// Device bookkeeping and the short-lived review session: kept in step across
+// tabs, but never worth a warning if they had to be reset.
+const stores = [...userStores, services.review, services.reminderLog];
 
 export const storageRecoveredFromError = userStores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 

@@ -60,6 +60,8 @@ export interface ParsedBackup extends BackupContents {
   exportedAt: string | null;
   /** Journal entries in the file that were unreadable and skipped. */
   skippedEntries: number;
+  /** The file's settings were saved before lesson sounds existed, so this device's sound choice is kept. */
+  noSounds?: boolean;
   /** The file's settings were saved before the daily goal existed, so this device's goal is kept. */
   noDailyGoal?: boolean;
   /** The file's settings were saved before reminders existed, so this device's reminder choice is kept. */
@@ -140,6 +142,7 @@ export function parseBackup(text: string): ParseResult {
         learning: isObject(raw.learning) ? sanitizeLearning(raw.learning) : null,
         habit: isObject(raw.habit) ? { ...sanitizeHabit(raw.habit), welcomeBackSeenOn: null } : null,
         skippedEntries: entries.length - journal.length,
+        ...(isObject(raw.preferences) && !('sounds' in raw.preferences) ? { noSounds: true } : {}),
         ...(isObject(raw.preferences) && !('dailyGoal' in raw.preferences) ? { noDailyGoal: true } : {}),
         ...(isObject(raw.preferences) && !('reminders' in raw.preferences) ? { noReminders: true } : {}),
       },
@@ -276,6 +279,8 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
   const incoming = backup.preferences && {
     ...backup.preferences,
     welcomeDismissed: backup.preferences.welcomeDismissed || current.preferences.welcomeDismissed,
+    // A file from before lesson sounds only has the default (off), not a choice: keep this device's.
+    sounds: backup.noSounds ? current.preferences.sounds : backup.preferences.sounds,
     // A file from before the daily goal only has the default, not a choice: keep this device's.
     dailyGoal: backup.noDailyGoal ? current.preferences.dailyGoal : backup.preferences.dailyGoal,
     // Likewise a file from before reminders: keep this device's reminder choice.

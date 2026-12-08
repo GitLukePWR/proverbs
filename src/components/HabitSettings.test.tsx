@@ -64,19 +64,20 @@ describe('WelcomeBackPanel', () => {
   function renderPanel(info: Parameters<typeof WelcomeBackPanel>[0]['info'], reviews = [review]) {
     const onStart = vi.fn();
     const onClose = vi.fn();
+    const onReview = vi.fn();
     const user = userEvent.setup();
     const router = createMemoryRouter(
       [
         {
           path: '/',
-          element: <WelcomeBackPanel info={info} today={TODAY} todayProverb={proverb} reviews={reviews} levelName="level 3, Seeker" practiceDays={12} onStart={onStart} onClose={onClose} />,
+          element: <WelcomeBackPanel info={info} today={TODAY} todayProverb={proverb} reviews={reviews} levelName="level 3, Seeker" practiceDays={12} onStart={onStart} review={{ label: 'Start review', onStart: onReview }} onClose={onClose} />,
         },
         { path: '/proverb/:id', element: <p>Proverb page</p> },
       ],
       { initialEntries: ['/'] },
     );
     render(<RouterProvider router={router} />);
-    return { user, onStart, onClose, router };
+    return { user, onStart, onClose, onReview, router };
   }
 
   it('says a freeze covered the missed day and the streak carries on', () => {
@@ -102,20 +103,23 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('region', { name: 'Good to see you again' })).toHaveTextContent('Everything you’ve done is still here: 2 days of practice. Here’s a short way back in.');
   });
 
-  it('offers a short catch-up: today’s proverb, then reviews as links', async () => {
-    const { user, onStart, router } = renderPanel({ daysAway: 2, coveredDays: [], streakKept: false, streak: 0 });
+  it('offers a short catch-up: today’s proverb, then what the review session takes, with a button that opens it', async () => {
+    const { user, onStart, onReview } = renderPanel({ daysAway: 2, coveredDays: [], streakKept: false, streak: 0 });
     const list = screen.getByRole('list');
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
     expect(list).toHaveTextContent(`Today’s proverb · ${proverb.reference}`);
+    expect(list).toHaveTextContent(`${review.reference}Due for review`);
+    expect(within(list).queryByRole('link')).toBeNull();
     await user.click(screen.getByRole('button', { name: /Start with today’s proverb/ }));
     expect(onStart).toHaveBeenCalledOnce();
-    await user.click(within(list).getByRole('link', { name: new RegExp(`Review ${review.reference}`) }));
-    expect(router.state.location.pathname).toBe(`/proverb/${review.id}`);
+    await user.click(screen.getByRole('button', { name: 'Start review' }));
+    expect(onReview).toHaveBeenCalledOnce();
   });
 
   it('shows only today’s proverb when nothing is due, and closes', async () => {
     const { user, onClose } = renderPanel({ daysAway: 2, coveredDays: [], streakKept: false, streak: 0 }, []);
     expect(within(screen.getByRole('list')).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Start review' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Close welcome back' }));
     expect(onClose).toHaveBeenCalledOnce();
   });

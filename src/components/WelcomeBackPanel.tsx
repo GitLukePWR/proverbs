@@ -1,6 +1,5 @@
-import { ArrowRight, BookOpen, RotateCcw, Snowflake, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Play, RotateCcw, Snowflake, X } from 'lucide-react';
 import { useId } from 'react';
-import { Link } from 'react-router';
 import { addDays, dayNumber, fromDateKey } from '../domain/dates';
 import type { WelcomeBack } from '../domain/habit';
 import type { DateKey, Proverb } from '../domain/types';
@@ -18,7 +17,8 @@ export function coveredPhrase(days: readonly DateKey[], today: DateKey, locale =
 
 /**
  * "Welcome back" after at least one missed day, with a short catch-up:
- * today's proverb, then up to three proverbs due for review. Never says a
+ * today's proverb, then up to three of the proverbs the next review session
+ * takes, with a button that opens that session (S6). Never says a
  * streak was lost: if freezes covered the gap it says so; otherwise it
  * simply welcomes the user back.
  */
@@ -30,6 +30,7 @@ export function WelcomeBackPanel({
   levelName,
   practiceDays,
   onStart,
+  review = null,
   onClose,
 }: {
   info: WelcomeBack;
@@ -40,6 +41,8 @@ export function WelcomeBackPanel({
   levelName: string | null;
   practiceDays: number;
   onStart: () => void;
+  /** Open the review session: "Start review", or "Continue review" for one under way. Null when there is no review to do today. */
+  review?: { label: string; onStart: () => void } | null;
   onClose: () => void;
 }) {
   const titleId = useId();
@@ -78,20 +81,17 @@ export function WelcomeBackPanel({
           </p>
         </li>
         {reviews.map((p) => (
-          <li key={p.id}>
-            <Link to={`/proverb/${p.id}`} aria-label={`Review ${p.reference}: ${p.gist}`} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-sage-wash/50">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
-                <RotateCcw size={15} aria-hidden />
+          <li key={p.id} className="flex items-start gap-3 px-4 py-3">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
+              <RotateCcw size={15} aria-hidden />
+            </span>
+            <p className="min-w-0 flex-1 text-sm leading-relaxed">
+              <span className="block font-semibold text-ink">
+                {p.reference}
+                <span className="ml-2 text-xs font-medium text-sage-deep">Due for review</span>
               </span>
-              <span className="min-w-0 flex-1 text-sm leading-relaxed">
-                <span className="block font-semibold text-ink">
-                  {p.reference}
-                  <span className="ml-2 text-xs font-medium text-sage-deep">Due for review</span>
-                </span>
-                <span className="block text-muted">{p.gist}</span>
-              </span>
-              <ArrowRight size={16} className="mt-1 shrink-0 text-faint" aria-hidden />
-            </Link>
+              <span className="block text-muted">{p.gist}</span>
+            </p>
           </li>
         ))}
       </ol>
@@ -100,6 +100,11 @@ export function WelcomeBackPanel({
         <button type="button" onClick={onStart} className="btn-primary">
           Start with today’s proverb <ArrowRight size={16} aria-hidden />
         </button>
+        {review && reviews.length > 0 && (
+          <button type="button" onClick={review.onStart} className="btn-quiet min-h-11">
+            <Play size={15} aria-hidden /> {review.label}
+          </button>
+        )}
       </div>
     </section>
   );

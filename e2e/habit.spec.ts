@@ -149,7 +149,7 @@ test('welcome back after a missed day: a streak freeze covers it and the streak 
   expect(errors).toEqual([]);
 });
 
-test('welcome back after a longer break never mentions a lost streak, and offers up to three reviews', async ({ page }) => {
+test('welcome back after a longer break never mentions a lost streak, and offers up to three reviews in a review session', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.desktop);
   const errors = watchForErrors(page);
   const due = dayKey(daysAgo(1));
@@ -170,8 +170,28 @@ test('welcome back after a longer break never mentions a lost streak, and offers
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('Everything you’ve done is still here: 3 days of practice. Here’s a short way back in.');
   await expect(panel).not.toContainText(/lost|lose|broke/i);
-  await expect(panel.getByRole('link', { name: /^Review Proverbs/ })).toHaveCount(3);
+  await expect(panel.getByRole('listitem').filter({ hasText: 'Due for review' })).toHaveCount(3);
   expect(await seriousViolations(page)).toEqual([]);
+
+  // "Start review" opens the review session (S6), and Back returns to Today.
+  await panel.getByRole('button', { name: 'Start review' }).click();
+  await expect(page).toHaveURL(/#\/review\?session=/);
+  await expect(page.locator('[data-item-type]')).toBeVisible();
+  await page.goBack();
+  await settle(page);
+  // Welcome back is shown once a day, so it is gone after the review.
+  await expect(panel).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('welcome back closes, handing focus to the day', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.desktop);
+  const errors = watchForErrors(page);
+  await seed(page, journalOn([12, 11, 10]));
+  await page.goto('./');
+  await settle(page);
+  const panel = page.getByRole('region', { name: 'Good to see you again' });
+  await expect(panel).toBeVisible();
 
   await panel.getByRole('button', { name: 'Close welcome back' }).click();
   await expect(panel).toHaveCount(0);

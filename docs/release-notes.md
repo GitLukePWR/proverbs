@@ -1,5 +1,12 @@
 # Wize release notes
 
+## Lessons, reviews and your daily goal, together
+
+- **See what a lesson earned.** When you finish today's lesson, Wize shows the XP it earned and how close you are to your daily goal, with the same ring as the top of the page. Reviews show theirs too.
+- **Every answer counts.** Lesson and review answers both count toward your daily goal and your streak.
+- **Welcome back, straight into review.** After a break, the welcome back panel lists a few proverbs ready for review, and **Start review** takes you straight into a short review session.
+- Older backups still restore, and keep your sound, daily goal and reminder settings.
+
 ## Daily reminders
 
 - **A reminder at a time that suits you.** Settings › Reminders has a new home for reminders. Choose a time (8:00am to start with) and use either kind of reminder, or both.
@@ -18,6 +25,40 @@
 - **Streak freezes you earn.** Every 7 days of practice earns a streak freeze. If you miss a day and have one, it is used for you automatically and your streak carries on. If you are away longer than your freezes can cover, they are kept for next time. You can hold one at a time. Freezes are never sold.
 - **Welcome back.** After a day or more away, Today greets you with a short catch-up: today's proverb and up to three proverbs due for review. If a freeze covered the gap, it says so. It never talks about a lost streak.
 - Your XP and streak history are included in backups. Older backups still restore, and keep the daily goal you have now. When you delete all journal entries, you can choose to clear your XP and streak along with your learning progress; they are kept unless you tick the box.
+## 20 new proverbs to study
+
+- Wize now has 83 guided studies, up from 63. The new ones are well-loved sayings from right across the Book of Proverbs, such as "Hope deferred makes the heart sick", "There is a friend who sticks closer than a brother", "Wine is a mocker", "Let another man praise you, and not your own mouth" and "Charm is deceitful, and beauty is vain".
+- They come from every part of the book: the opening chapters, the proverbs of Solomon, the words of the wise, the sayings copied by King Hezekiah's men, the words of Agur, King Lemuel's mother's advice and the closing poem.
+- Each one has the same care as the others: what it means, something to try today, three questions to reflect on and, where it helps, background on where it comes from.
+- Most also have a short note on where the proverb needs judgement, for sayings that are easily misread. For example, "love covers all wrongs" is never a reason to keep quiet about abuse, and feeling anxious is not proof that you have done something wrong.
+- You can find the new studies in Explore straight away. From 14 December they also join the daily rotation, without changing any proverb you have already been shown.
+
+## Review and mastery
+
+- **Review what you've learned.** Proverbs you've practised now come back for a quick review just as they start to fade: one short question each, in the same style as the daily lesson. Get one right and it comes back later, further apart; if it slips, it comes back tomorrow for another look.
+- **Find it on Today.** When something is due, a "3 to review" card appears after today's lesson and on the Done step. When nothing is due, it stays out of the way. There's also a Review page, reached from the card or from Explore.
+- **Up to five a day, free.** You can review up to five proverbs each day. If more are waiting, Wize says so calmly ("5 reviewed today. More will come round tomorrow.") and keeps them for the next day.
+- **See how well you know each proverb.** Every proverb now shows how well it has settled: New, Learning, Familiar, Growing, Strong or Mastered. You'll see it on each study page, on study cards in Explore and Saved, and in "Your proverbs" on the Review page.
+- **Pick up where you left off.** Reviews save as you answer, so closing or reloading the page carries on from the next question with the same set of proverbs.
+- The old "Remember this one?" card on Today has been replaced by the review. Your journal, saved proverbs and progress are untouched.
+
+## Today's lesson
+
+- **Practise is now a short lesson.** Each day's proverb comes with five to eight quick exercises, one at a time: choose the line that sums it up, where it comes from in the Book of Proverbs, whether it really says something, fill in a missing word, match proverbs to their meanings, and a real-life scenario to finish. It takes about three minutes.
+- **Instant, friendly feedback.** After each answer a panel slides up to say "That's it" or "Not quite", with the answer and a short explanation. Nothing is ever called wrong, and scenario choices are never marked: you see how your choice might play out and a wiser way through.
+- **A calm finish.** The end of the lesson shows how many exercises you practised and how many you answered well, then today's "Live It Today" and on to Reflect.
+- **Pick up where you left off.** Your answers are saved as you go, so if you close the lesson or reload the page, you carry on from the next question. Today's lesson stays the same all day.
+- **Quicker with a keyboard.** Number keys choose an answer and Enter checks and continues. Screen readers hear each result.
+- **Optional sounds.** Soft tones for answers and finishing a lesson. They're off unless you turn them on in Settings › Lesson sounds.
+- **Smoother movement.** Exercises glide in, the feedback slides up, and finishing gets a brief celebration. If your device is set to reduce motion, everything simply appears.
+- Wisdom in Action is still there: once the lesson is done, the full scenario (compare the responses, read the Scripture, take it to your journal) follows it. Your journal, saved proverbs and progress are untouched.
+
+## Lessons are taking shape
+
+- Behind the scenes: Wize can now put together a short lesson for any proverb, ready for the lesson screens that are coming soon. A lesson starts with what the proverb means and where it comes from, moves on to remembering it (filling in a missing word, matching proverbs to their meanings) and ends by putting it into practice with a Wisdom in Action scenario.
+- Every answer comes with a short explanation. Wisdom in Action choices are never marked right or wrong, just as now.
+- Many proverbs now come with a common misreading to watch for, such as reading a proverb about hard work as a verdict on people who are struggling. Lessons will ask whether the proverb really says it, and explain why not.
+- Nothing changes on screen yet, and your journal, saved proverbs and progress are untouched.
 
 ## Your progress is kept
 

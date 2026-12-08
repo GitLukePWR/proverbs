@@ -8,7 +8,7 @@ import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false };
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -30,6 +30,8 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       // Personalisation (R5), also added without a version bump.
       focusTopics: sanitizeFocusTopics(d.focusTopics, TOPIC_IDS),
       dailyTime,
+      // Lesson sounds (S5), added without a version bump. Only an explicit `true` turns them on.
+      sounds: d.sounds === true,
       // The habit system (S7), also without a version bump. Until a goal is
       // chosen, it follows the daily time (Quick → Gentle, Standard → Steady, Deep → Full).
       dailyGoal: isDailyGoal(d.dailyGoal) ? d.dailyGoal : defaultGoalFor(dailyTime),
