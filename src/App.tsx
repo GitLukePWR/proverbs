@@ -28,6 +28,8 @@ const loaders = {
   progress: () => import('./screens/ProgressScreen').then((m) => ({ Component: m.ProgressScreen })),
   settings: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsScreen })),
   premium: () => import('./screens/PremiumScreen').then((m) => ({ Component: m.PremiumScreen })),
+  welcome: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.WelcomeScreen })),
+  level: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.LevelCheckScreen })),
 };
 
 const screens = Object.fromEntries(
@@ -74,6 +76,8 @@ const router = createHashRouter([
           { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },
           { path: 'settings', lazy: screens.settings },
           { path: 'premium', lazy: screens.premium },
+          { path: 'welcome', lazy: screens.welcome },
+          { path: 'level', lazy: screens.level },
           { path: '*', element: <NotFoundScreen /> },
         ],
       },

@@ -290,7 +290,8 @@ describe('Learn path: free allowance, locked links and folding', () => {
     const daily = 'lesson:x:2:daily:2026-12-08';
     for (let i = 0; i < 20; i++) services.learning.record({ id: `${daily}#${i}`, proverbId: TODAY_ID, kind: 'meaning', correct: true, lessonId: daily }, new Date(NOW.getTime() - 3600_000));
     renderLearn(`/learn?lesson=${FIRST.nodes[0]!.proverbId}&round=1`);
-    for (let i = 0; i < pathLesson(FIRST.nodes[0]!.proverbId, 1).items.length; i++) await answerOne(user);
+    // Twenty right answers move the adaptive level up (S10), so the lesson is built at Stretching.
+    for (let i = 0; i < pathLesson(FIRST.nodes[0]!.proverbId, 1, 3).items.length; i++) await answerOne(user);
     expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeInTheDocument();
     expect(screen.getByText(XP_FULL_MESSAGE)).toBeInTheDocument();
     expect(screen.queryByText(/XP from this lesson/)).not.toBeInTheDocument();

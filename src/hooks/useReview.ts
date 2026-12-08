@@ -6,6 +6,7 @@ import { createReviewSession, drillStates, nextSessionStates, reviewStatus, sess
 import { STUDIES } from '../content/studies';
 import { usePremium } from './usePremium';
 import type { DateKey } from '../domain/types';
+import { useAdaptiveLevel } from './useDifficulty';
 import { useLearning, useReviewState } from './useStores';
 import { useToday } from './useToday';
 
@@ -54,6 +55,8 @@ export function useReview({ unlimited: override }: { unlimited?: boolean } = {})
   const today = useToday();
   const record = useLearning();
   const { session } = useReviewState();
+  // A new session keeps the learner's level when it starts (stored with it).
+  const difficulty = useAdaptiveLevel();
   const status = useMemo(
     () => reviewStatus({ mastery: record.mastery, attempts: record.attempts, session, today, unlimited, isKnown: isKnownProverb }),
     [record, session, today, unlimited],
@@ -72,12 +75,12 @@ export function useReview({ unlimited: override }: { unlimited?: boolean } = {})
       const stored = services.review.repository.sync().session;
       if (services.review.repository.readStatus === 'newer') return { session: null, error: 'newer' };
       if (chosen.length === 0 && !(stored && stored.date === today && unfinished(stored))) return { session: null, error: 'nothing-due' };
-      const started = services.review.start(today, unfinished, () => createReviewSession(today, chosen, new Date().toISOString()));
+      const started = services.review.start(today, unfinished, () => createReviewSession(today, chosen, new Date().toISOString(), difficulty));
       return { session: started };
     } catch (error) {
       return { session: null, error: error instanceof NewerVersionError ? 'newer' : 'storage' };
     }
-  }, [today, unlimited]);
+  }, [today, unlimited, difficulty]);
 
   const startDrill = useCallback<UseReview['startDrill']>(
     (drill) => {

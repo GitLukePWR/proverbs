@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Compass, Gem, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Compass, Gauge, Gem, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
@@ -10,7 +10,10 @@ import type { ReadingSize, ThemePreference, TranslationId } from '../domain/type
 import { DataSettings } from '../components/DataSettings';
 import { ReminderSettings } from '../components/ReminderSettings';
 import { PremiumSettings } from '../components/premium/PremiumSettings';
-import { DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
+import { ChoiceCards, DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../components/PracticeChoices';
+import { DIFFICULTY_LABELS, FAMILIARITY_LABELS } from '../domain/difficulty';
+import { DIFFICULTIES } from '../domain/exercises';
+import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import { scrollToElement } from '../platform/scroll';
 import { usePreferences, useScenarioProgress } from '../hooks/useStores';
@@ -34,6 +37,7 @@ export function SettingsScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const explored = Object.keys(useScenarioProgress()).length;
   const translations = listTranslations();
+  const level = useAdaptiveLevel();
   const { hash } = useLocation();
 
   // "Change daily goal" from the header's progress panel lands on the goal.
@@ -43,6 +47,8 @@ export function SettingsScreen() {
     if (hash === '#reminders') scrollToElement('reminders');
     // "Manage in Settings" from the paywall lands on Premium.
     if (hash === '#premium') scrollToElement('premium');
+    // Back from the level check lands on the level.
+    if (hash === '#level') scrollToElement('level');
   }, [hash]);
 
   const updatePrefs = (patch: Parameters<typeof services.preferences.update>[0]) => {
@@ -96,6 +102,31 @@ export function SettingsScreen() {
               See your progress and achievements
             </Link>
           </p>
+        </Section>
+
+        <Section title="Your level" icon={<Gauge size={18} aria-hidden />} id="level">
+          <p>
+            Lessons are on <strong className="font-semibold text-ink">{DIFFICULTY_LABELS[level].label}</strong> now.{' '}
+            {prefs.startingDifficulty !== null
+              ? 'They started from your level check or choice, and adjust as you go.'
+              : prefs.familiarity !== null
+                ? `They started from “${FAMILIARITY_LABELS[prefs.familiarity].label}”, and adjust as you go.`
+                : 'They adjust as you go.'}
+          </p>
+          <ChoiceCards
+            legend="Adjust your level"
+            value={level}
+            columns={3}
+            onChange={(d) => updatePrefs({ startingDifficulty: d, startingDifficultySetAt: new Date().toISOString(), levelCheckpoint: null })}
+            options={DIFFICULTIES.map((d) => ({ value: d, ...DIFFICULTY_LABELS[d] }))}
+          />
+          <p className="text-xs">
+            A run of strong answers moves lessons up a level; a run of tricky ones eases them back. Choosing a level starts again from there. A lesson
+            you’ve already started keeps its level.
+          </p>
+          <Link to="/level" className="btn-quiet">
+            Take the three-question check <ArrowRight size={16} aria-hidden />
+          </Link>
         </Section>
 
         <Section title="Premium" icon={<Gem size={18} aria-hidden />} id="premium">

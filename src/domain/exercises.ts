@@ -39,7 +39,7 @@ export interface ExerciseLibrary {
 }
 
 /**
- * How demanding a lesson is (S10 will choose it from level and mastery).
+ * How demanding a lesson is (chosen by `chooseDifficulty` in `domain/difficulty.ts`).
  *
  * | | 1 (gentle) | 2 (standard) | 3 (stretching) |
  * | --- | --- | --- | --- |
@@ -571,8 +571,11 @@ export function buildLessonFrom(library: ExerciseLibrary, request: LessonRequest
   }
 
   const items = [...understand, ...seededOrder(recall, random), ...(apply ? [apply] : [])];
-  return { id: `lesson:${proverbId}:${difficulty}:${String(seed)}`, proverbId, difficulty, items };
+  return { id: lessonIdFor(proverbId, difficulty, seed), proverbId, difficulty, items };
 }
+
+/** A lesson's id: `lesson:<proverb>:<difficulty>:<seed>`. Its answers are recorded against it. */
+export const lessonIdFor = (proverbId: string, difficulty: Difficulty, seed: number | string) => `lesson:${proverbId}:${difficulty}:${String(seed)}`;
 
 /**
  * A review: one item for each proverb, in the order given (the most in need

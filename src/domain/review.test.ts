@@ -133,7 +133,16 @@ describe('sessions', () => {
 
   it('fixes the proverbs and their boxes when it starts, without repeats', () => {
     const session = createReviewSession(TODAY, [state('a', 2, TODAY), state('b', 4, TODAY), state('a', 3, TODAY)], AT);
-    expect(session).toEqual({ id: reviewSessionId(TODAY, ['a', 'b']), date: TODAY, startedAt: AT, proverbs: [{ proverbId: 'a', box: 2 }, { proverbId: 'b', box: 4 }] });
+    expect(session).toEqual({ id: reviewSessionId(TODAY, ['a', 'b']), date: TODAY, startedAt: AT, proverbs: [{ proverbId: 'a', box: 2 }, { proverbId: 'b', box: 4 }], difficulty: 2 });
+  });
+
+  it('keeps the difficulty it started at, and builds its items at that difficulty', () => {
+    const session = createReviewSession(TODAY, [state('prov-15-1', 2, TODAY)], AT, 3);
+    expect(session.difficulty).toBe(3);
+    expect(reviewRequest(session).difficulty).toBe(3);
+    // A session stored before S10 has none, and stays standard.
+    const { difficulty: _ignored, ...older } = session;
+    expect(reviewRequest(older).difficulty).toBe(2);
   });
 
   it('uses the same attempt ids as lessons, so the player resumes it', () => {

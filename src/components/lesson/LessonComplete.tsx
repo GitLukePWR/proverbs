@@ -19,6 +19,8 @@ interface Props {
   children?: ReactNode;
   finishLabel: string;
   onFinish: () => void;
+  /** Show the practised, answered-well and accuracy figures (default). The placement check hides them. */
+  stats?: boolean;
 }
 
 const SPARKS = 10;
@@ -29,7 +31,7 @@ const SPARKS = 10;
  * next. With reduced motion everything is simply there.
  */
 export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function LessonComplete(
-  { summary, title = 'Lesson complete', message = completeMessage, celebrate, reward, children, finishLabel, onFinish },
+  { summary, title = 'Lesson complete', message = completeMessage, celebrate, reward, children, finishLabel, onFinish, stats = true },
   headingRef,
 ) {
   const headingId = useId();
@@ -55,12 +57,14 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
       </h2>
       <p className="mx-auto mt-2 max-w-sm text-[0.98rem] leading-relaxed text-muted text-pretty">{message(summary)}</p>
 
-      <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2.5">
-        <Stat label="Practised" value={String(summary.practised)} />
-        <Stat label="Answered well" value={`${summary.correct} of ${summary.graded}`} />
-        <Stat label="Accuracy" value={summary.accuracy === null ? '—' : `${summary.accuracy}%`} />
-      </dl>
-      {summary.reflections > 0 && (
+      {stats && (
+        <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2.5">
+          <Stat label="Practised" value={String(summary.practised)} />
+          <Stat label="Answered well" value={`${summary.correct} of ${summary.graded}`} />
+          <Stat label="Accuracy" value={summary.accuracy === null ? '—' : `${summary.accuracy}%`} />
+        </dl>
+      )}
+      {stats && summary.reflections > 0 && (
         <p className="mt-3 text-xs text-muted">
           Scenario choices are judgement calls, so they aren’t scored.
         </p>

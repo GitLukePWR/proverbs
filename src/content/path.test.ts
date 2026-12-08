@@ -7,7 +7,7 @@ import { isPathLessonId } from '../domain/path';
 import { JOURNEYS } from './journeys';
 import { getProverb, LIBRARY_EDITIONS, STUDY_IDS } from './library';
 import { buildLesson } from './lessons';
-import { LEARNING_PATH, pathLesson, pathLessonsInProgress, pathRoundToOpen, THEME_UNITS } from './path';
+import { LEARNING_PATH, pathLesson, pathLessonsInProgress, pathRoundStarted, pathRoundToOpen, THEME_UNITS } from './path';
 import { TOPICS } from './topics';
 
 /** The date a study joins the daily rotation: the first edition large enough to include it. */
@@ -165,5 +165,31 @@ describe('path lessons', () => {
     const all = answer(lesson.items, 0);
     expect(pathRoundToOpen(all, proverbId)).toBe(2);
     expect(pathLessonsInProgress(all).size).toBe(0);
+  });
+
+  it('judges a round by the difficulty it was started at (S10)', () => {
+    for (const difficulty of [1, 3] as const) {
+      const lesson = pathLesson(proverbId, 1, difficulty);
+      expect(lesson.id).toBe(`lesson:${proverbId}:${difficulty}:path:${proverbId}:1`);
+      const answer = (items: typeof lesson.items): Attempt[] =>
+        items.map((item, i) => {
+          const options = 'options' in item ? item.options : [];
+          const choice = item.type === 'complete' ? item.bank[0]! : item.type === 'match' ? {} : options[0]!.id;
+          return attemptFor(item, grade(item, choice), {
+            id: lessonAttemptId(lesson.id, item.id),
+            answeredAt: new Date(Date.UTC(2026, 11, 8, 9, i)).toISOString(),
+            dateKey: '2026-12-08',
+            lessonId: lesson.id,
+          });
+        });
+      const half = answer(lesson.items.slice(0, 1));
+      expect(pathRoundStarted(half, proverbId, 1)).toBe(true);
+      expect(pathRoundToOpen(half, proverbId)).toBe(1);
+      expect(pathLessonsInProgress(half).has(proverbId)).toBe(true);
+      const all = answer(lesson.items);
+      expect(pathRoundToOpen(all, proverbId)).toBe(2);
+      expect(pathLessonsInProgress(all).size).toBe(0);
+    }
+    expect(pathRoundStarted([], proverbId, 1)).toBe(false);
   });
 });

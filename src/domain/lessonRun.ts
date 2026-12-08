@@ -14,8 +14,11 @@ import type { DateKey } from './types';
  * are read back from the record after a reload.
  */
 
-/** Today's lessons are standard difficulty until S10 chooses it from level and mastery. */
+/** Standard: the difficulty when none is given. The app passes the one `chooseDifficulty` picks. */
 export const DAILY_LESSON_DIFFICULTY: Difficulty = 2;
+
+/** The seed of a day's lesson. With the proverb and the difficulty it makes the lesson id. */
+export const dailyLessonSeed = (date: DateKey) => `daily:${date}`;
 
 /**
  * The request for a day's lesson, seeded by the date (the engine adds the
@@ -23,9 +26,11 @@ export const DAILY_LESSON_DIFFICULTY: Difficulty = 2;
  * same lesson. Review items and preferred match partners are deliberately
  * left out: they depend on the learning record, which changes as the lesson
  * is answered, and a lesson must not change under the learner mid-way.
+ * The difficulty is kept the same way: once the lesson has an answer, the
+ * caller passes the difficulty it was started at (`startedDifficulty`).
  */
-export function dailyLessonRequest(date: DateKey, proverbId: string): LessonRequest {
-  return { proverbId, seed: `daily:${date}`, difficulty: DAILY_LESSON_DIFFICULTY };
+export function dailyLessonRequest(date: DateKey, proverbId: string, difficulty: Difficulty = DAILY_LESSON_DIFFICULTY): LessonRequest {
+  return { proverbId, seed: dailyLessonSeed(date), difficulty };
 }
 
 /**

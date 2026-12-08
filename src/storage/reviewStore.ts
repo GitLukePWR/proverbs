@@ -1,4 +1,5 @@
 import { isValidDateKey } from '../domain/dates';
+import { isDifficulty } from '../domain/difficulty';
 import { isMasteryBox } from '../domain/learning';
 import type { ReviewItemSpec, ReviewSession } from '../domain/review';
 import { NAMESPACE, type DocumentSpec, isObject, str } from './document';
@@ -31,7 +32,8 @@ function sanitizeSession(raw: unknown): ReviewSession | null {
     if (proverbs.length >= MAX_SESSION_PROVERBS) break;
   }
   if (proverbs.length === 0) return null;
-  return { id, date: raw.date, proverbs, startedAt };
+  // Added in S10 without a version bump: older sessions have none and stay standard.
+  return { id, date: raw.date, proverbs, startedAt, ...(isDifficulty(raw.difficulty) ? { difficulty: raw.difficulty } : {}) };
 }
 
 /**
