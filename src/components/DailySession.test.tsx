@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { getProverb } from '../content/library';
 import { STUDIES } from '../content/studies';
 import type { SessionProgress, SessionStep } from '../domain/session';
-import type { DailyTime } from '../domain/types';
+import { createEntry } from '../domain/journal';
+import type { DailyTime, JournalEntry } from '../domain/types';
 import { thisWeek } from '../domain/progress';
 import { DailySession } from './DailySession';
 
@@ -24,15 +25,16 @@ interface HarnessProps {
   dailyTime?: DailyTime;
   onPinStep?: (step: SessionStep) => void;
   onShowFull?: () => void;
+  entry?: JournalEntry;
 }
 
 /** Holds the step like TodayScreen does (there it lives in the URL). */
-function Harness({ practise, lessonOpen, lessonDone, initialStep = 'read', progress = { reflected: false, practised: false }, isToday = true, stepPinned = true, dailyTime = 'standard', onPinStep = () => {}, onShowFull = () => {} }: HarnessProps) {
+function Harness({ entry, practise, lessonOpen, lessonDone, initialStep = 'read', progress = { reflected: false, practised: false }, isToday = true, stepPinned = true, dailyTime = 'standard', onPinStep = () => {}, onShowFull = () => {} }: HarnessProps) {
   const [step, setStep] = useState<SessionStep>(initialStep);
   return (
     <DailySession
       proverb={proverb}
-      entry={undefined}
+      entry={entry}
       date={TODAY}
       today={TODAY}
       isToday={isToday}
@@ -161,6 +163,28 @@ describe('DailySession', () => {
   it('keeps Back/Next on Practise while the lesson is closed', () => {
     setup({ initialStep: 'practise', practise: <p>Today’s lesson here</p> });
     expect(within(sessionNav()).getByRole('button', { name: /Next: Reflect/ })).toBeInTheDocument();
+  });
+
+  it('hands back the plan you wrote as the day ends', () => {
+    const entry = createEntry({ proverb, dailyDate: TODAY, writtenOn: TODAY, now: new Date(), answers: { reflect: 'A hard week.', act: 'Call Mum on Thursday.' } });
+    setup({ initialStep: 'done', progress: { reflected: true, practised: false }, entry });
+    const plan = screen.getByRole('figure');
+    expect(plan).toHaveTextContent('Your one thing to try');
+    expect(plan).toHaveTextContent('Call Mum on Thursday.');
+  });
+
+  it('offers to add a plan when the day is done without one, except on Quick days', async () => {
+    const entry = createEntry({ proverb, dailyDate: TODAY, writtenOn: TODAY, now: new Date(), answers: { reflect: 'A hard week.' } });
+    const { user } = setup({ initialStep: 'done', progress: { reflected: true, practised: false }, entry });
+    expect(screen.queryByRole('figure')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Add one small thing to try' }));
+    expect(stepRegion()).toHaveAccessibleName(/Reflect/);
+  });
+
+  it('does not offer a plan on a Quick day, where Reflect asks one question', () => {
+    const entry = createEntry({ proverb, dailyDate: TODAY, writtenOn: TODAY, now: new Date(), answers: { reflect: 'A hard week.' } });
+    setup({ initialStep: 'done', progress: { reflected: true, practised: false }, entry, dailyTime: 'quick' });
+    expect(screen.queryByRole('button', { name: 'Add one small thing to try' })).toBeNull();
   });
 
   it('names a finished lesson on the Done panel', () => {

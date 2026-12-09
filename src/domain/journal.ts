@@ -64,13 +64,32 @@ export function entryExcerpt(entry: Pick<JournalEntry, 'answers' | 'notes'>, ord
   return null;
 }
 
+/**
+ * The order a preview reads an entry in: your own situation (Reflect) and
+ * what you meant to do (Act) before your reading of the proverb
+ * (Understand), so a list of entries shows what made each day yours.
+ */
+const PREVIEW_ORDER = ['reflect', 'act', 'understand'] as const satisfies readonly (typeof PROMPT_KEYS)[number][];
+
 export function entryPreview(entry: JournalEntry, maxLength = 160): string {
-  const text = [...PROMPT_KEYS.map((k) => entry.answers[k]), entry.notes]
+  const text = [...PREVIEW_ORDER.map((k) => entry.answers[k]), entry.notes]
     .map((s) => s.trim())
     .filter(Boolean)
     .join(' · ')
     .replace(/\s+/g, ' ');
   return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+}
+
+/** Entries (already sorted) in runs by the month of the day they belong to, e.g. "2026-12". */
+export function groupByMonth(entries: readonly JournalEntry[]): { month: string; entries: JournalEntry[] }[] {
+  const groups: { month: string; entries: JournalEntry[] }[] = [];
+  for (const entry of entries) {
+    const month = entryDay(entry).slice(0, 7);
+    const last = groups[groups.length - 1];
+    if (last && last.month === month) last.entries.push(entry);
+    else groups.push({ month, entries: [entry] });
+  }
+  return groups;
 }
 
 /** Newest first, by the day it belongs to, then by last edit. */

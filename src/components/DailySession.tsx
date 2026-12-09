@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, Footprints, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { formatLongDate } from '../domain/dates';
@@ -324,8 +324,9 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
   );
 }
 
-function DonePanel({ proverb, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false }: Props) {
+function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false }: Props) {
   const complete = isSessionComplete(progress);
+  const plan = entry?.answers.act.trim() ?? '';
   const practisedThisWeek = week.filter((d) => d.state === 'practised').length;
 
   return (
@@ -353,6 +354,15 @@ function DonePanel({ proverb, date, isToday, progress, week, dailyTime, onStepCh
         </DoneItem>
         <DoneItem done={progress.reflected}>Wrote a reflection</DoneItem>
       </ul>
+
+      {complete && plan && <PlanNote plan={plan} />}
+      {complete && !plan && dailyTime !== 'quick' && (
+        <p className="mx-auto mt-5 max-w-xs text-sm text-muted">
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline decoration-1 underline-offset-4" onClick={() => onStepChange('reflect')} data-plan-add>
+            <Footprints size={15} aria-hidden /> Add one small thing to try
+          </button>
+        </p>
+      )}
 
       <div className="mt-7 border-t border-line pt-6">
         <h3 className="eyebrow">This week</h3>
@@ -392,6 +402,22 @@ function DonePanel({ proverb, date, isToday, progress, week, dailyTime, onStepCh
         </p>
       )}
     </section>
+  );
+}
+
+/**
+ * What you said you'd try (your Act answer), handed back as the session
+ * ends: the one concrete thing the day leaves you with. Tomorrow's Reflect
+ * step asks how it went, so the plan closes the loop it opens.
+ */
+function PlanNote({ plan }: { plan: string }) {
+  return (
+    <figure className="mx-auto mt-6 max-w-sm rounded-2xl bg-sage-wash px-5 py-4 text-left" data-done-plan>
+      <figcaption className="eyebrow flex items-center gap-1.5">
+        <Footprints size={14} aria-hidden /> Your one thing to try
+      </figcaption>
+      <blockquote className="mt-2 line-clamp-4 whitespace-pre-line font-serif text-title-sm leading-snug text-forest">{plan}</blockquote>
+    </figure>
   );
 }
 
