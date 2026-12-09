@@ -5,8 +5,8 @@ import { getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
 import { DailyLesson } from '../components/lesson/DailyLesson';
 import { PracticeSection } from '../components/StudySections';
-import { buildLesson } from '../content/lessons';
-import { dailyLessonRequest, dailyLessonSeed, lessonProgress, openLessonDate } from '../domain/lessonRun';
+import { buildLesson, originSectionOf } from '../content/lessons';
+import { dailyLessonRequest, dailyLessonSeedFor, lessonProgress, openLessonDate } from '../domain/lessonRun';
 import type { Difficulty } from '../domain/exercises';
 import { difficultyForLesson } from '../domain/difficulty';
 import { ProverbStudyView } from '../components/ProverbStudyView';
@@ -180,15 +180,19 @@ export function TodayScreen() {
   const reflected = !!dayEntry && !isEntryEmpty(dayEntry);
   // The day's lesson: seeded by the date, so it is the same lesson all day and on every return.
   // Its difficulty adapts to the learner until it has an answer, then stays as it started.
+  // Once the question on where this proverb sits in the book is answered (on
+  // an earlier day), the day's lesson leaves it out rather than repeating it.
+  const lessonSeed = dailyLessonSeedFor({ date, proverbId: proverb.id, attempts: learning.attempts, sectionOf: originSectionOf });
   const difficulty = difficultyForLesson({
     level: adaptiveLevel,
     attempts: learning.attempts,
     mastery: learning.mastery,
     proverbId: proverb.id,
-    seed: dailyLessonSeed(date),
+    seed: lessonSeed,
   });
-  const lesson = lessonFor(date, proverb.id, difficulty);
-  const lessonDone = lessonProgress(lesson, learning.attempts).complete;
+  const lesson = lessonFor(date, proverb.id, difficulty, lessonSeed);
+  const lessonRun = lessonProgress(lesson, learning.attempts);
+  const lessonDone = lessonRun.complete;
   const progress = { reflected, practised: lessonDone || !!scenarioProgress[scenario.id] };
 
   // The guided session is the default. The step and the one-page view live in
@@ -307,41 +311,46 @@ export function TodayScreen() {
   const intro = (
     <div className="mb-6 md:mb-8">
       {/*
-        The day and its arrows share one row, so the proverb starts higher on a
-        phone. The row never changes shape between days: the arrows are always
-        the same two buttons (the next one dimmed on today), and the way back
-        to today sits in the label line, so nothing moves when it appears.
+        The row never changes shape between days: the arrows are always the
+        same two buttons (the next one dimmed on today), and the way back to
+        today sits in the label line, so nothing moves when it appears.
+        On a phone the arrows sit on the label line, so a long day
+        ("Wednesday, December 9") keeps the heading on one line and the
+        proverb starts higher. Their 44px targets reach above and below that
+        line without making it taller. From md, they sit beside the heading.
       */}
-      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <div className="min-w-0">
-          <p className="eyebrow flex items-center gap-2">
-            {isToday ? (
-              'Today'
-            ) : (
-              <>
-                Looking back
-                <span aria-hidden className="text-faint">
-                  ·
-                </span>
-                {/* A 44px target in a label-height line: the padding reaches out without growing the row. */}
-                <Link
-                  to={`/${keepView}`}
-                  className="-my-3.5 inline-flex min-h-11 items-center rounded-md px-1 -mx-1 normal-case tracking-normal text-caption font-semibold text-forest underline underline-offset-2 hover:no-underline"
-                >
-                  Back to today
-                </Link>
-              </>
-            )}
-          </p>
-          <h1
-            id="day-heading"
-            tabIndex={-1}
-            className="mt-1 font-serif text-display-sm leading-tight tracking-[-0.015em] text-forest outline-none text-balance md:text-display-lg"
-          >
-            <time dateTime={date}>{formatDayHeading(date, today)}</time>
-          </h1>
-        </div>
-        <nav aria-label="Change day" className="-mr-2 ml-auto flex shrink-0 items-center gap-1">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 md:items-end">
+        <p className="eyebrow col-start-1 row-start-1 flex items-center gap-2">
+          {isToday ? (
+            'Today'
+          ) : (
+            <>
+              {/* On the narrowest phones "Back to today" says it alone, so the label line stays one line beside the arrows. */}
+              <span className="max-[22.5rem]:sr-only">Looking back</span>
+              <span aria-hidden className="text-faint max-[22.5rem]:hidden">
+                ·
+              </span>
+              {/* A 44px target in a label-height line: the padding reaches out without growing the row. */}
+              <Link
+                to={`/${keepView}`}
+                className="-my-3.5 inline-flex min-h-11 items-center rounded-md px-1 -mx-1 normal-case tracking-normal text-caption font-semibold text-forest underline underline-offset-2 hover:no-underline"
+              >
+                Back to today
+              </Link>
+            </>
+          )}
+        </p>
+        <h1
+          id="day-heading"
+          tabIndex={-1}
+          className="col-span-2 row-start-2 mt-1 font-serif text-display-sm leading-tight tracking-[-0.015em] text-forest outline-none text-balance md:col-span-1 md:text-display-lg"
+        >
+          <time dateTime={date}>{formatDayHeading(date, today)}</time>
+        </h1>
+        <nav
+          aria-label="Change day"
+          className="col-start-2 row-start-1 -my-3.5 -mr-2 flex items-center gap-1 md:row-span-2 md:my-0"
+        >
           <Link to={`/day/${previous}${keepView}`} className="icon-btn" aria-label={`Previous day, ${formatLongDate(previous)}`}>
             <ChevronLeft size={20} aria-hidden />
           </Link>
@@ -421,6 +430,15 @@ export function TodayScreen() {
     setView({ step: s });
   };
   const lessonOpen = step === 'practise' && heldDate !== undefined;
+  const openLesson = () => {
+    if (welcomeOpen) closeWelcome();
+    if (welcomeBack) setWelcomeBack(null);
+    // Pushed, not replaced, so Back closes the lesson and returns to where it was opened.
+    setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {
+      preventScrollReset: true,
+      state: { lessonPushed: true },
+    });
+  };
 
   if (!fullPage) {
     return (
@@ -440,21 +458,14 @@ export function TodayScreen() {
             lesson={lesson}
             reference={proverb.reference}
             open={lessonOpen}
-            onOpen={() => {
-              if (welcomeOpen) closeWelcome();
-              if (welcomeBack) setWelcomeBack(null);
-              // Pushed, not replaced, so Back closes the lesson and returns to its card.
-              setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {
-                preventScrollReset: true,
-                state: { lessonPushed: true },
-              });
-            }}
+            onOpen={openLesson}
             onClose={() => {
               if ((location.state as { lessonPushed?: boolean } | null)?.lessonPushed) navigate(-1);
               else setView({ lesson: false });
             }}
-            onFinish={() => changeStep('reflect')}
-            finishLabel="Next: Reflect"
+            // Opened from Done after reflecting, the lesson hands back to Done, not to a finished Reflect.
+            onFinish={() => changeStep(reflected ? 'done' : 'reflect')}
+            finishLabel={reflected ? 'Back to your day' : 'Next: Reflect'}
             takeaway={<PracticeSection proverb={proverb} />}
             extras={practiseExtras}
           />
@@ -462,6 +473,8 @@ export function TodayScreen() {
         lessonOpen={lessonOpen}
         lessonHeading={isToday ? 'Today’s lesson' : 'Lesson'}
         lessonDone={lessonDone}
+        lessonStarted={lessonRun.started}
+        onStartLesson={openLesson}
         prefill={prefill?.editorKey === editorKey ? prefill : null}
         step={step}
         progress={progress}
@@ -500,11 +513,11 @@ export function TodayScreen() {
 
 const lessonCache = new Map<string, ReturnType<typeof buildLesson>>();
 /** Building a lesson is pure, so build each day's once. */
-function lessonFor(date: DateKey, proverbId: string, difficulty: Difficulty) {
-  const key = `${date}|${proverbId}|${difficulty}`;
+function lessonFor(date: DateKey, proverbId: string, difficulty: Difficulty, seed: string) {
+  const key = `${seed}|${proverbId}|${difficulty}`;
   let hit = lessonCache.get(key);
   if (!hit) {
-    hit = buildLesson(dailyLessonRequest(date, proverbId, difficulty));
+    hit = buildLesson(dailyLessonRequest(date, proverbId, difficulty, seed));
     lessonCache.set(key, hit);
   }
   return hit;

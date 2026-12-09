@@ -67,6 +67,14 @@ export interface LessonRequest {
   learnedProverbIds?: readonly string[];
 }
 
+/**
+ * A seed that starts with this builds the lesson without its origin item.
+ * Most studies share one part of the book (Proverbs 10:1–22:16), so its one
+ * question would otherwise come back in nearly every lesson. The lesson id
+ * carries the seed, so the lesson can always be rebuilt from its id alone.
+ */
+export const ORIGIN_KNOWN_PREFIX = 'origin-known:';
+
 /** The fewest and most items a lesson holds. */
 export const MIN_LESSON_ITEMS = 5;
 export const MAX_LESSON_ITEMS = 8;
@@ -554,7 +562,9 @@ export function buildLessonFrom(library: ExerciseLibrary, request: LessonRequest
   const learned = new Set(request.learnedProverbIds ?? []);
 
   const understand: ExerciseItem[] = [meaningItem(target, own)];
-  const later = [originItem(target, own), misreadingItem(target, own)].filter((i): i is OriginItem | MisreadingItem => i !== null);
+  // Whether the learner already answered this part of the book's origin question (see ORIGIN_KNOWN_PREFIX).
+  const originKnown = String(seed).startsWith(ORIGIN_KNOWN_PREFIX);
+  const later = [originKnown ? null : originItem(target, own), misreadingItem(target, own)].filter((i): i is OriginItem | MisreadingItem => i !== null);
   understand.push(...shuffle(later, random));
 
   const recall: ExerciseItem[] = [completeItem(target, own), matchItem(target, own, learned)];

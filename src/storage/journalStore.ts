@@ -1,4 +1,5 @@
 import { isValidDateKey } from '../domain/dates';
+import { isFollowThroughOutcome } from '../domain/followThrough';
 import { isTranslationId } from '../content/translations';
 import type { JournalEntry, ReflectionPrompts } from '../domain/types';
 import { NAMESPACE, type DocumentSpec, isObject, str } from './document';
@@ -19,8 +20,9 @@ function sanitizeEntry(raw: unknown): JournalEntry | null {
   const snapshot = isObject(raw.snapshot) ? raw.snapshot : {};
   const prompts = isObject(snapshot.prompts) ? snapshot.prompts : {};
   const updatedAt = str(raw.updatedAt, createdAt);
+  const followThrough = isObject(raw.followThrough) ? raw.followThrough : null;
 
-  return {
+  const entry: JournalEntry = {
     id,
     proverbId,
     proverbReference: str(raw.proverbReference, proverbId),
@@ -40,6 +42,11 @@ function sanitizeEntry(raw: unknown): JournalEntry | null {
     answers: { understand: str(answers.understand), reflect: str(answers.reflect), act: str(answers.act) },
     notes: str(raw.notes),
   };
+  // Kept only when it is well formed and the entry still has a plan to speak of.
+  if (followThrough && isFollowThroughOutcome(followThrough.outcome) && isValidDateKey(followThrough.on) && entry.answers.act.trim()) {
+    entry.followThrough = { outcome: followThrough.outcome, on: followThrough.on };
+  }
+  return entry;
 }
 
 export const journalSpec: DocumentSpec<JournalData> = {

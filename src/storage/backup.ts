@@ -233,6 +233,11 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
       journal[entry.id] = entry;
       arrivedEntries.push(entry);
       entriesUpdated++;
+    } else if (entry.updatedAt === existing.updatedAt && entry.followThrough && !existing.followThrough) {
+      // Saying how a plan went leaves updatedAt alone, so the same writing can
+      // arrive with an answer this device doesn't have yet: keep the answer.
+      journal[entry.id] = { ...existing, followThrough: entry.followThrough };
+      entriesUpdated++;
     } else {
       entriesUnchanged++;
     }

@@ -24,6 +24,12 @@ export function lessonLibrary(): ExerciseLibrary {
   return library;
 }
 
+/** The part of the book (origin section id) a proverb in the library belongs to. */
+export function originSectionOf(proverbId: string): string | undefined {
+  const study = lessonLibrary().studies.find((s) => s.id === proverbId);
+  return study ? originFor(study.chapter, study.verseStart)?.id : undefined;
+}
+
 /** Build a lesson of 5–8 items for a proverb. Deterministic for the same request. */
 export function buildLesson(request: LessonRequest): Lesson {
   return buildLessonFrom(lessonLibrary(), request);

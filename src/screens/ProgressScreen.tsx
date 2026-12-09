@@ -1,4 +1,4 @@
-import { Award, BarChart3, BookOpen, Milestone, Snowflake, Sprout, Star } from 'lucide-react';
+import { Award, BarChart3, BookOpen, Footprints, Milestone, PenLine, Snowflake, Sprout, Star } from 'lucide-react';
 import { useId, useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { FullPage } from '../components/FullPage';
@@ -14,6 +14,7 @@ import { STUDY_COUNT } from '../content/library';
 import { STUDIES } from '../content/studies';
 import { TOPICS } from '../content/topics';
 import type { AchievementStatus } from '../domain/achievements';
+import { followThroughSummary, type FollowThroughSummary } from '../domain/followThrough';
 import { DAILY_GOAL_XP, type HabitSummary } from '../domain/habit';
 import {
   accuracyByWeek,
@@ -105,6 +106,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
 
   const counts = useMemo(() => proverbCounts(learning.mastery, isKnownProverb), [learning.mastery]);
   const week = useMemo(() => thisWeek(daily, covered, today), [daily, covered, today]);
+  const writing = useMemo(() => followThroughSummary(journal), [journal]);
   const isNew = habit.totalXp === 0 && counts.practised === 0;
   const reached = statuses.filter((a) => a.earned);
 
@@ -113,7 +115,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
       {isNew ? (
         <FirstSteps />
       ) : (
-        <Summary habit={habit} practised={counts.practised} mastered={counts.mastered} week={week} />
+        <Summary habit={habit} practised={counts.practised} mastered={counts.mastered} week={week} writing={writing} />
       )}
 
       <AchievementsTeaser reached={reached.length} total={statuses.length} latest={reached[reached.length - 1]} onOpen={onAchievements} />
@@ -153,7 +155,19 @@ function FirstSteps() {
   );
 }
 
-function Summary({ habit, practised, mastered, week }: { habit: HabitSummary; practised: number; mastered: number; week: ReturnType<typeof thisWeek> }) {
+function Summary({
+  habit,
+  practised,
+  mastered,
+  week,
+  writing,
+}: {
+  habit: HabitSummary;
+  practised: number;
+  mastered: number;
+  week: ReturnType<typeof thisWeek>;
+  writing: FollowThroughSummary;
+}) {
   const { level, streak } = habit;
   const daysThisWeek = week.filter((d) => d.state === 'practised').length;
   const headingId = useId();
@@ -197,6 +211,9 @@ function Summary({ habit, practised, mastered, week }: { habit: HabitSummary; pr
         <Tile icon={<Snowflake size={17} aria-hidden />} label="Streak freezes held" value={streak.freezesHeld} of={habit.maxFreezes} />
         <Tile icon={<BookOpen size={17} aria-hidden />} label="Proverbs practised" value={practised} of={STUDY_COUNT} />
         <Tile icon={<Star size={17} aria-hidden />} label="Proverbs mastered" value={mastered} />
+        {/* Reflection is half the practice: it counts here as lessons do. */}
+        <Tile icon={<PenLine size={17} aria-hidden />} label={writing.reflections === 1 ? 'Reflection written' : 'Reflections written'} value={writing.reflections} />
+        <Tile icon={<Footprints size={17} aria-hidden />} label={writing.tried === 1 ? 'Plan you tried' : 'Plans you tried'} value={writing.tried} />
       </dl>
 
       <div className="card px-5 py-5 md:px-6">

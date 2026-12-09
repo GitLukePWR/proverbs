@@ -1,14 +1,16 @@
-import { ArrowUpRight, Trash2 } from 'lucide-react';
+import { ArrowUpRight, Footprints, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { services } from '../../app/services';
 import { getProverb } from '../../content/library';
 import { getTranslation } from '../../content/translations';
-import { formatLongDate } from '../../domain/dates';
+import { compareDateKeys, formatLongDate } from '../../domain/dates';
 import { entryDay } from '../../domain/journal';
 import type { JournalEntry, Proverb } from '../../domain/types';
 import { ReflectionJournal } from '../ReflectionJournal';
 import { MeaningSection } from '../StudySections';
+import { useToday } from '../../hooks/useToday';
+import { FollowThroughChoice, useAnswerFollowThrough } from '../IntentionCheckIn';
 import { useToast } from '../Toast';
 
 /**
@@ -44,6 +46,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
         topics: [],
       };
   const day = entryDay(entry);
+  const today = useToday();
   const Title = titleLevel === 1 ? 'h1' : 'h2';
 
   const remove = () => {
@@ -94,6 +97,9 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
         {/* Coming back to an entry is coming back to your own words: they come first, the explanation after. */}
         <ReflectionJournal key={entry.id} proverb={proverb} entry={entry} dailyDate={entry.dailyDate} prompts={entry.snapshot.prompts} />
 
+        {/* A plan from an earlier day can say how it went, here as on Today. */}
+        {entry.answers.act.trim() && compareDateKeys(day, today) < 0 && <PlanOutcome entry={entry} />}
+
         {live && <MeaningSection proverb={live} />}
 
         <div className="rounded-2xl border border-line px-5 py-4">
@@ -119,5 +125,18 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
         </div>
       </div>
     </>
+  );
+}
+
+/** How the entry's plan (its Act answer) went: answered on Today's check-in, or here at any time. */
+function PlanOutcome({ entry }: { entry: JournalEntry }) {
+  const answer = useAnswerFollowThrough();
+  return (
+    <section aria-labelledby="entry-plan" className="card px-5 py-5 md:px-6" data-entry-plan>
+      <h2 id="entry-plan" className="eyebrow flex items-center gap-1.5">
+        <Footprints size={14} aria-hidden /> Your plan
+      </h2>
+      <FollowThroughChoice outcome={entry.followThrough?.outcome ?? null} onAnswer={(o) => answer(entry.id, o)} className="mt-2" />
+    </section>
   );
 }

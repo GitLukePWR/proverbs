@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from './followThrough';
+import {
+  FOLLOW_THROUGH_LABELS,
+  FOLLOW_THROUGH_OUTCOMES,
+  FOLLOW_THROUGH_REPLIES,
+  followThroughSummary,
+  followUpStarter,
+  hasFollowedUp,
+  intentionDayName,
+  isFollowThroughOutcome,
+  latestIntention,
+  withFollowThrough,
+} from './followThrough';
 import { createEntry } from './journal';
 import type { DateKey } from './types';
 
@@ -73,5 +84,57 @@ describe('intention wording', () => {
     expect(hasFollowedUp('How yesterday’s plan went: I paused first.', 'yesterday')).toBe(true);
     expect(hasFollowedUp('How yesterday’s plan went:', 'yesterday')).toBe(true);
     expect(hasFollowedUp('How yesterday’s plan went: fine', 'Tuesday')).toBe(false);
+  });
+});
+
+describe('saying how a plan went', () => {
+  const plan = entry('2026-11-11', 'Ask Sam how the interview went.');
+
+  it('records the answer and the day it was given, and leaves updatedAt (and so the journal order) alone', () => {
+    const answered = withFollowThrough(plan, 'tried', today);
+    expect(answered.followThrough).toEqual({ outcome: 'tried', on: today });
+    expect(answered.updatedAt).toBe(plan.updatedAt);
+    expect(answered.answers).toEqual(plan.answers);
+  });
+
+  it('changes an answer, and takes it back with null', () => {
+    const answered = withFollowThrough(withFollowThrough(plan, 'not-yet', '2026-11-12'), 'partly', '2026-11-13');
+    expect(answered.followThrough).toEqual({ outcome: 'partly', on: '2026-11-13' });
+    expect(withFollowThrough(answered, null, today)).not.toHaveProperty('followThrough');
+  });
+
+  it('never gives an answer to an entry with no plan', () => {
+    expect(withFollowThrough(entry('2026-11-11', '   '), 'tried', today)).not.toHaveProperty('followThrough');
+  });
+
+  it('brings the answer back with the intention, so the check-in shows it', () => {
+    const answered = withFollowThrough(plan, 'partly', today);
+    expect(latestIntention([answered], today)?.followThrough).toEqual({ outcome: 'partly', on: today });
+    expect(latestIntention([plan], today)).not.toHaveProperty('followThrough');
+  });
+
+  it('every outcome has a label and a calm reply, and the outcome guard matches them', () => {
+    for (const o of FOLLOW_THROUGH_OUTCOMES) {
+      expect(isFollowThroughOutcome(o)).toBe(true);
+      expect(FOLLOW_THROUGH_LABELS[o]).toBeTruthy();
+      expect(FOLLOW_THROUGH_REPLIES[o]).not.toMatch(/fail|should|lost|behind/i);
+    }
+    expect(isFollowThroughOutcome('done')).toBe(false);
+    expect(isFollowThroughOutcome(undefined)).toBe(false);
+  });
+});
+
+describe('followThroughSummary', () => {
+  it('counts reflections, the plans among them, and plans tried fully or in part; empty entries count for nothing', () => {
+    const entries = [
+      withFollowThrough(entry('2026-11-08', 'a'), 'tried', today),
+      withFollowThrough(entry('2026-11-09', 'b'), 'partly', today),
+      withFollowThrough(entry('2026-11-10', 'c'), 'not-yet', today),
+      entry('2026-11-11', 'd'),
+      createEntry({ proverb, dailyDate: '2026-11-07', writtenOn: '2026-11-07', now: new Date('2026-11-07T09:00:00Z'), answers: { reflect: 'only a reflection' } }),
+      createEntry({ proverb, dailyDate: '2026-11-06', writtenOn: '2026-11-06', now: new Date('2026-11-06T09:00:00Z'), answers: {} }),
+    ];
+    expect(followThroughSummary(entries)).toEqual({ reflections: 5, plans: 4, tried: 2 });
+    expect(followThroughSummary([])).toEqual({ reflections: 0, plans: 0, tried: 0 });
   });
 });
