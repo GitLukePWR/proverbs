@@ -689,3 +689,40 @@ describe('backup: every part together (version 1)', () => {
     expect(Object.keys(reopened.learning.repository.getSnapshot().mastery)).toContain('prov-15-1');
   });
 });
+
+describe('how a plan went, in storage and backups', () => {
+  const planned = entry({ act: 'Call Sam back.' });
+  const answered: JournalEntry = { ...planned, followThrough: { outcome: 'tried', on: '2026-11-02' } };
+
+  it('is kept when well formed, and dropped when malformed or the entry has no plan', () => {
+    const clean = journalSpec.sanitize({ [answered.id]: answered });
+    expect(clean[answered.id]?.followThrough).toEqual({ outcome: 'tried', on: '2026-11-02' });
+    const odd = journalSpec.sanitize({
+      a: { ...answered, id: 'a', followThrough: { outcome: 'done', on: '2026-11-02' } },
+      b: { ...answered, id: 'b', followThrough: { outcome: 'tried', on: 'yesterday' } },
+      c: { ...answered, id: 'c', answers: { ...answered.answers, act: '  ' } },
+    });
+    expect(Object.values(odd).map((e) => e.followThrough)).toEqual([undefined, undefined, undefined]);
+    // An entry from before follow-through still loads as it was.
+    expect(journalSpec.sanitize({ [planned.id]: planned })[planned.id]).toEqual(planned);
+  });
+
+  it('travels in a backup, and a restore adds an answer this device does not have without touching the writing', () => {
+    const backup = parsed(createBackup({ journal: [answered], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: emptyLearningRecord() }));
+    expect(backup.journal[0]?.followThrough).toEqual(answered.followThrough);
+
+    const plan = planRestore(
+      { journal: { [planned.id]: planned }, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord() },
+      backup,
+      TODAY,
+    );
+    expect(plan.journal[planned.id]).toEqual(answered);
+    // An answer already here is never replaced by an older copy without one.
+    const keep = planRestore(
+      { journal: { [answered.id]: answered }, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord() },
+      { ...backup, journal: [planned] },
+      TODAY,
+    );
+    expect(keep.journal[answered.id]).toEqual(answered);
+  });
+});

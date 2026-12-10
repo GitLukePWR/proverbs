@@ -1,6 +1,6 @@
 import { formatLongDate, formatDateTime } from './dates';
 import { getTranslationName } from './translationNames';
-import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionAnswers } from './types';
+import type { DateKey, FollowThroughOutcome, JournalEntry, PromptKey, Proverb, ReflectionAnswers } from './types';
 import { PROMPT_KEYS } from './types';
 
 export const EMPTY_ANSWERS: ReflectionAnswers = { understand: '', reflect: '', act: '' };
@@ -125,6 +125,13 @@ export function filterEntries(entries: readonly JournalEntry[], filter: EntryFil
   });
 }
 
+/** How the journal names a plan's outcome, once the user has said (see followThrough.ts). */
+export const FOLLOW_THROUGH_STATUS: Record<FollowThroughOutcome, string> = {
+  tried: 'Plan tried',
+  partly: 'Plan partly tried',
+  'not-yet': 'Plan not tried yet',
+};
+
 export function entriesToMarkdown(entries: readonly JournalEntry[]): string {
   const lines: string[] = ['# Wize journal', '', `Exported ${new Date().toISOString()}`, ''];
   for (const e of sortEntries(entries)) {
@@ -135,6 +142,7 @@ export function entriesToMarkdown(entries: readonly JournalEntry[]): string {
       lines.push(`**${PROMPT_LABELS[k]}: ${e.snapshot.prompts[k]}**`, '', e.answers[k].trim(), '');
     }
     if (e.notes.trim()) lines.push('**Notes**', '', e.notes.trim(), '');
+    if (e.followThrough) lines.push(`_${FOLLOW_THROUGH_STATUS[e.followThrough.outcome]} (said ${formatLongDate(e.followThrough.on, 'en-GB')})_`, '');
     lines.push(`_Last edited ${formatDateTime(e.updatedAt, 'en-GB')}_`, '', '---', '');
   }
   return lines.join('\n');

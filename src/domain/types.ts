@@ -156,6 +156,21 @@ export interface JournalEntry {
   updatedAt: string; // ISO timestamp
   answers: ReflectionAnswers;
   notes: string;
+  /**
+   * How the entry's Act answer (its plan) went, as the user said at a later
+   * check-in. Absent until they answer. Saying so is not an edit of the
+   * writing, so it leaves `updatedAt` alone.
+   */
+  followThrough?: FollowThrough;
+}
+
+/** The user's own word on a plan: tried, partly, or not yet. Never inferred. */
+export type FollowThroughOutcome = 'tried' | 'partly' | 'not-yet';
+
+export interface FollowThrough {
+  outcome: FollowThroughOutcome;
+  /** The day the user said so. */
+  on: DateKey;
 }
 
 export type ReadingSize = 'standard' | 'large';

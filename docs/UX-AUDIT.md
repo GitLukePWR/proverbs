@@ -147,3 +147,17 @@ Ranked by user impact × frequency × reach, with evidence from using the app in
 | 5 | **Explore's search was below the fold** (y≈710 at 375×812, lower in Safari) under Review and Journeys, though the tab's promise is "Find a proverb". | Search and topics come first; Review and Journeys follow and step aside while you search or filter, so results start under the field, which never moves. | Low. |
 
 Checked and not changed: achievement toasts already wait while you write (`useFocusCelebrationHold`); one probe only seemed to show otherwise because it screenshotted after leaving the field.
+
+## Five-change sprint (2026-12-09)
+
+Walked as a new user, a user three weeks in and a user back after two weeks, at 390×664 (Safari's visible area), 375×812, 320px and 1366×900, light and dark.
+
+| # | Problem and evidence | Change | Risk |
+| --- | --- | --- | --- |
+| 1 | **The plan loop never closed.** Yesterday's plan came back on Reflect, but the only response was "Note how it went", which put a starter line in the notes at the bottom of the page. Nothing recorded whether the plan was tried. | One tap: I tried it / Partly / Not yet, with a calm reply for each, saved on the plan's entry (`followThrough`). It can be changed from that entry at any time, and the journal marks tried plans. | Low: an optional field, sanitised; old data loads unchanged; restore keeps an answer this device lacks. |
+| 2 | **Progress ignored reflection.** A user who read and reflected daily but skipped lessons saw "0 of 108 proverbs practised", and nothing about their writing. | "Reflections written" and "Plans you tried" tiles. | Low. |
+| 3 | **Today's day arrows wrapped onto their own row** at 375 and 390px for long dates (heading 258px + arrows 92px > 335–350px), pushing the proverb down 48px on the most-seen screen. | On phones the arrows sit on the label line. Their 44px targets extend above and below it without growing the row. | Low: md and up unchanged. |
+| 4 | **Done listed "Today's lesson (optional)" with no way to start it.** | "Start it · about 3 minutes" opens the lesson. Closing or finishing it returns to Done. | Low. |
+| 5 | **Daily lessons repeated one question.** Most studies are in Proverbs 10:1–22:16, and every daily lesson included that section's single origin question. | Left out once it has been answered correctly on an earlier day. The choice is in the lesson's seed, so ids, resume and "finished" stay exact. | Low: a started lesson keeps its seed; unit-tested. |
+
+Verified: typecheck, lint, 2,825 unit tests and all 516 Playwright tests (including axe on every route and state) pass; a new `e2e/sprint-five.spec.ts` covers the plan loop, the day row at 320/375/390px and starting the lesson from Done.

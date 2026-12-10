@@ -1,5 +1,5 @@
 import type { Attempt } from './learning';
-import type { Difficulty, ExerciseAnswer, ExerciseItem, GradeResult, Lesson, LessonPhase, LessonRequest } from './exercises';
+import { DIFFICULTIES, lessonIdFor, ORIGIN_KNOWN_PREFIX, type Difficulty, type ExerciseAnswer, type ExerciseItem, type GradeResult, type Lesson, type LessonPhase, type LessonRequest } from './exercises';
 import { compareDateKeys, isValidDateKey } from './dates';
 import type { DateKey } from './types';
 
@@ -29,8 +29,44 @@ export const dailyLessonSeed = (date: DateKey) => `daily:${date}`;
  * The difficulty is kept the same way: once the lesson has an answer, the
  * caller passes the difficulty it was started at (`startedDifficulty`).
  */
-export function dailyLessonRequest(date: DateKey, proverbId: string, difficulty: Difficulty = DAILY_LESSON_DIFFICULTY): LessonRequest {
-  return { proverbId, seed: dailyLessonSeed(date), difficulty };
+export function dailyLessonRequest(date: DateKey, proverbId: string, difficulty: Difficulty = DAILY_LESSON_DIFFICULTY, seed: string = dailyLessonSeed(date)): LessonRequest {
+  return { proverbId, seed, difficulty };
+}
+
+/**
+ * The seed for a day's lesson. The question about where the proverb sits in
+ * the book is the same for every proverb in that part of it, so once the
+ * learner has answered it correctly on an earlier day, the day's lesson
+ * leaves it out (`ORIGIN_KNOWN_PREFIX`). Only earlier days count, so the
+ * lesson never changes during its own day, and a lesson already started
+ * keeps the seed it started with. Answers drop out of the record after some
+ * weeks, so the question returns now and then as a refresher.
+ */
+export function dailyLessonSeedFor({
+  date,
+  proverbId,
+  attempts,
+  sectionOf,
+}: {
+  date: DateKey;
+  proverbId: string;
+  attempts: readonly Pick<Attempt, 'lessonId' | 'proverbId' | 'kind' | 'correct' | 'dateKey'>[];
+  /** The part of the book a proverb belongs to (its origin section id). */
+  sectionOf: (proverbId: string) => string | undefined;
+}): string {
+  const plain = dailyLessonSeed(date);
+  const known = `${ORIGIN_KNOWN_PREFIX}${plain}`;
+  const idsFor = (seed: string) => new Set(DIFFICULTIES.map((d) => lessonIdFor(proverbId, d, seed)));
+  const knownIds = idsFor(known);
+  const plainIds = idsFor(plain);
+  if (attempts.some((a) => a.lessonId !== undefined && knownIds.has(a.lessonId))) return known;
+  if (attempts.some((a) => a.lessonId !== undefined && plainIds.has(a.lessonId))) return plain;
+  const section = sectionOf(proverbId);
+  if (section === undefined) return plain;
+  const answered = attempts.some(
+    (a) => a.kind === 'origin' && a.correct === true && compareDateKeys(a.dateKey, date) < 0 && sectionOf(a.proverbId) === section,
+  );
+  return answered ? known : plain;
 }
 
 /**

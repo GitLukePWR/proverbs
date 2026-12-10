@@ -1,6 +1,6 @@
 import { addDays, compareDateKeys, dayNumber, fromDateKey } from './dates';
-import { entryDay } from './journal';
-import type { DateKey, JournalEntry } from './types';
+import { entryDay, isEntryEmpty } from './journal';
+import type { DateKey, FollowThrough, FollowThroughOutcome, JournalEntry } from './types';
 
 /**
  * Act → follow-through: the "Act" answer from a recent reflection comes back
@@ -19,6 +19,8 @@ export interface Intention {
   proverbReference: string;
   /** The user's own Act answer, trimmed. */
   text: string;
+  /** What the user has already said about how it went, if anything. */
+  followThrough?: FollowThrough;
 }
 
 /**
@@ -41,7 +43,9 @@ export function latestIntention(entries: readonly JournalEntry[], today: DateKey
     if (byDay > 0 || (byDay === 0 && e.updatedAt > best.updatedAt)) best = e;
   }
   if (!best) return null;
-  return { entryId: best.id, day: entryDay(best), proverbReference: best.proverbReference, text: best.answers.act.trim() };
+  const intention: Intention = { entryId: best.id, day: entryDay(best), proverbReference: best.proverbReference, text: best.answers.act.trim() };
+  if (best.followThrough) intention.followThrough = best.followThrough;
+  return intention;
 }
 
 /** "yesterday", or the weekday name ("Tuesday") for an intention a few days old. */
@@ -59,4 +63,70 @@ export function followUpStarter(dayName: string): string {
 /** True once today's notes already hold the follow-up line, so the check-in has done its job. */
 export function hasFollowedUp(notes: string | undefined, dayName: string): boolean {
   return !!notes && notes.includes(followUpStarter(dayName).trim());
+}
+
+/* ------------------------------------------------------------------ */
+/* Saying how a plan went                                              */
+/* ------------------------------------------------------------------ */
+
+export const FOLLOW_THROUGH_OUTCOMES: readonly FollowThroughOutcome[] = ['tried', 'partly', 'not-yet'];
+
+export function isFollowThroughOutcome(value: unknown): value is FollowThroughOutcome {
+  return typeof value === 'string' && (FOLLOW_THROUGH_OUTCOMES as readonly string[]).includes(value);
+}
+
+/** The words on each choice, in the user's voice. */
+export const FOLLOW_THROUGH_LABELS: Record<FollowThroughOutcome, string> = {
+  tried: 'I tried it',
+  partly: 'Partly',
+  'not-yet': 'Not yet',
+};
+
+/** How the journal names a plan's outcome afterwards (kept with the journal's own words). */
+export { FOLLOW_THROUGH_STATUS } from './journal';
+
+/**
+ * A calm word back once the user answers. Every outcome is fine: the point is
+ * noticing, not scoring, so "not yet" gets no less warmth than "tried".
+ */
+export const FOLLOW_THROUGH_REPLIES: Record<FollowThroughOutcome, string> = {
+  tried: 'Good. Following through is how wisdom becomes habit.',
+  partly: 'A start still counts. What got in the way is worth a line.',
+  'not-yet': 'That’s fine. It can still happen, or today’s plan can take its place.',
+};
+
+/**
+ * The entry with the user's word on its plan, or without it (`null`, to take
+ * an answer back). Only an entry with a plan can have one. `updatedAt` stays:
+ * answering is not an edit of what was written, so the journal's order and
+ * the day's practice are unchanged.
+ */
+export function withFollowThrough(entry: JournalEntry, outcome: FollowThroughOutcome | null, today: DateKey): JournalEntry {
+  const { followThrough: _previous, ...rest } = entry;
+  if (outcome === null || !entry.answers.act.trim()) return rest;
+  return { ...rest, followThrough: { outcome, on: today } };
+}
+
+export interface FollowThroughSummary {
+  /** Reflections with something written in them. */
+  reflections: number;
+  /** Of those, how many hold a plan (an Act answer). */
+  plans: number;
+  /** Plans the user said they tried, fully or in part. */
+  tried: number;
+}
+
+/** What the user's reflections add up to, for Progress. Counts only; no rate, so nothing reads as a score. */
+export function followThroughSummary(entries: readonly JournalEntry[]): FollowThroughSummary {
+  let reflections = 0;
+  let plans = 0;
+  let tried = 0;
+  for (const e of entries) {
+    if (isEntryEmpty(e)) continue;
+    reflections++;
+    if (!e.answers.act.trim()) continue;
+    plans++;
+    if (e.followThrough && e.followThrough.outcome !== 'not-yet') tried++;
+  }
+  return { reflections, plans, tried };
 }

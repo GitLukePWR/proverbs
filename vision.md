@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, a record of what has shipped and open owner decisions, and **must be updated** whenever work is completed. There is no roadmap: each run chooses its own work (§13). Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-05 (commit `066bdc4`, after PR #6). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
+> Last reviewed: 2026-12-09 (five-change sprint on `claude/ultracode-ui-ux-audit-xmninu`). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
 
 > **North star in one line:** a daily wisdom app people open because it genuinely helps them, would pay for without hesitation, and admire for its craft.
 
@@ -343,6 +343,14 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Polish: designed layouts from 1024px, a splash with a load-failure state, skeletons, a rem type scale that holds at 200% text, related proverbs.
 - Content: 108 studies (from 63), 50 scenarios (from 44), and a misreading for every study with a judgement note.
 - Known limitations: payments are a demo; reminders work only while Wize is open or installed; very large text on the narrowest phones overflows slightly; nothing has been tested on a real iPhone. The full deferred list is in `docs/roadmap.md`.
+
+**Five-change sprint: closing the plan loop** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-09; details in `docs/UX-AUDIT.md`).
+- Plan follow-through in one tap: yesterday's check-in on Reflect asks "Did you get to try it?" with I tried it / Partly / Not yet. The answer is stored on the plan's own entry (`followThrough`, optional, sanitised, carried in backups and the Markdown export; `updatedAt` is left alone so the journal's order and XP don't change). Answered check-ins stay away on the next visit. Any past entry with a plan can answer or change it ("Your plan"), and the journal list marks tried plans.
+- Progress counts reflection: "Reflections written" and "Plans you tried" sit beside the lesson tiles (`followThroughSummary`). Counts only, no rate, so nothing reads as a score.
+- Today's day row: on a phone the day arrows sit on the label line, so "Wednesday, December 9" no longer pushes them onto a row of their own at 375–390px (the proverb starts 48px higher). Below 360px a past day's label shortens to "Back to today".
+- Done: a day finished without its lesson offers "Start it · about 3 minutes" (or Continue) straight into the lesson. Closing it returns to Done, and finishing it after reflecting returns to Done instead of Reflect.
+- Daily lessons stop repeating the origin question: once a part of the book's question is answered correctly on an earlier day, the day's lesson leaves it out (`dailyLessonSeedFor`, seed prefix `origin-known:`, so the lesson id still rebuilds the same lesson). Before, nearly every daily lesson asked "What form do most sayings in Proverbs 10:1–22:16 take?". Answers leave the record after some weeks, so it returns now and then as a refresher. A lesson already started keeps its seed.
+- Known limitations: Learn path lessons still include the origin item every time; Today's check-in only covers plans from the last three days (older plans are answered from the journal); not tested on a real iPhone.
 
 **Journey audit** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08). Seven journeys walked in a browser with a mocked clock: daily, journaling, Learn lessons, progress, settings, navigation, interrupted and returning sessions.
 - One definition of a practised day: Today's Done panel now shows the week from the same practice record as the streak and Progress (`thisWeek`, shared `WeekStrip`). Before, a lesson-only day counted for the streak and Progress but showed empty on Done. `weekRhythm` was removed.

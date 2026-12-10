@@ -1,7 +1,7 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Footprints } from 'lucide-react';
 import { Link } from 'react-router';
 import { formatShortDate } from '../domain/dates';
-import { entryDay, entryPreview } from '../domain/journal';
+import { entryDay, entryPreview, FOLLOW_THROUGH_STATUS } from '../domain/journal';
 import type { JournalEntry } from '../domain/types';
 
 /**
@@ -42,6 +42,12 @@ export function EntryCard({
           </span>
         </div>
         <p className="mt-1.5 line-clamp-2 text-body-sm leading-relaxed text-ink/80">{preview || 'No text yet'}</p>
+        {/* Only a plan that was tried is marked: the list notes follow-through, it doesn't keep score. */}
+        {entry.followThrough && entry.followThrough.outcome !== 'not-yet' && (
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-wash px-2.5 py-0.5 text-xs font-medium text-sage-deep" data-entry-tried>
+            <Footprints size={12} aria-hidden /> {FOLLOW_THROUGH_STATUS[entry.followThrough.outcome]}
+          </p>
+        )}
       </div>
       <ChevronRight size={18} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>

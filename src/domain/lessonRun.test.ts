@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLesson } from '../content/lessons';
+import { buildLesson, lessonSizeFromId, originSectionOf } from '../content/lessons';
 import { STUDIES } from '../content/studies';
 import { attemptFor, grade, type ExerciseItem, type Lesson } from './exercises';
 import type { Attempt } from './learning';
@@ -8,6 +8,7 @@ import {
   checkLabel,
   completeMessage,
   dailyLessonRequest,
+  dailyLessonSeedFor,
   feedbackFor,
   isAnswerReady,
   lessonAttemptId,
@@ -76,6 +77,48 @@ describe('the daily lesson request', () => {
   it('never brings in review items, so answering cannot change the lesson mid-way', () => {
     expect(dailyLessonRequest(DATE, 'prov-15-1')).not.toHaveProperty('reviewProverbIds');
     expect(dailyLessonRequest(DATE, 'prov-15-1')).not.toHaveProperty('learnedProverbIds');
+  });
+});
+
+describe('the day’s lesson leaves out an origin question already answered', () => {
+  // prov-15-1 and prov-16-8 are both in Proverbs 10:1–22:16; prov-1-7 is in the prologue.
+  const origin = (proverbId: string, dateKey: string, correct: boolean | null = true, lessonId?: string): Attempt => ({
+    id: `${proverbId}-${dateKey}-${String(correct)}`,
+    proverbId,
+    kind: 'origin',
+    correct,
+    answeredAt: `${dateKey}T09:00:00.000Z`,
+    dateKey,
+    ...(lessonId ? { lessonId } : {}),
+  });
+  const seedFor = (attempts: Attempt[], proverbId = 'prov-15-1') => dailyLessonSeedFor({ date: DATE, proverbId, attempts, sectionOf: originSectionOf });
+
+  it('asks it until it has been answered correctly for that part of the book on an earlier day', () => {
+    expect(originSectionOf('prov-15-1')).toBe(originSectionOf('prov-16-8'));
+    expect(originSectionOf('prov-1-7')).not.toBe(originSectionOf('prov-15-1'));
+    expect(seedFor([])).toBe('daily:2026-12-07');
+    expect(seedFor([origin('prov-16-8', '2026-12-01', false)])).toBe('daily:2026-12-07');
+    expect(seedFor([origin('prov-1-7', '2026-12-01')])).toBe('daily:2026-12-07');
+    // Answered today: today's lesson never changes under the learner.
+    expect(seedFor([origin('prov-16-8', DATE)])).toBe('daily:2026-12-07');
+    expect(seedFor([origin('prov-16-8', '2026-12-01')])).toBe('origin-known:daily:2026-12-07');
+  });
+
+  it('keeps the seed a lesson was started with', () => {
+    const plainId = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 3)).id;
+    expect(seedFor([origin('prov-16-8', '2026-12-01'), { ...origin('prov-15-1', DATE, true, plainId), kind: 'meaning' }])).toBe('daily:2026-12-07');
+  });
+
+  it('builds the lesson without the origin item, still a full lesson, and its size can be read back from its id', () => {
+    const plain = buildLesson(dailyLessonRequest(DATE, 'prov-15-1'));
+    const known = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 2, 'origin-known:daily:2026-12-07'));
+    expect(plain.items.some((i) => i.type === 'origin')).toBe(true);
+    expect(known.items.some((i) => i.type === 'origin')).toBe(false);
+    expect(known.items.length).toBeGreaterThanOrEqual(5);
+    expect(known.id).toBe('lesson:prov-15-1:2:origin-known:daily:2026-12-07');
+    // Still recognised as that day's lesson, and its size is right for "finished".
+    expect(known.id.endsWith(':daily:2026-12-07')).toBe(true);
+    expect(lessonSizeFromId(known.id)).toBe(known.items.length);
   });
 });
 

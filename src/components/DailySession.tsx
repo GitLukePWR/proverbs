@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, Footprints, History, NotebookPen, PenLine, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, Footprints, History, NotebookPen, PenLine, Play, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { formatLongDate } from '../domain/dates';
@@ -18,7 +18,7 @@ import type { TomorrowPreview } from '../domain/tomorrow';
 import { topicLabel } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
 import { useWideLayout } from '../hooks/useWideLayout';
-import { IntentionCheckIn } from './IntentionCheckIn';
+import { IntentionCheckIn, useAnswerFollowThrough } from './IntentionCheckIn';
 import { WeekStrip } from './progress/PracticeCalendar';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
 import { ProverbCard } from './ProverbCard';
@@ -52,6 +52,10 @@ interface Props {
   lessonHeading?: string;
   /** Today's lesson is finished (for the Done panel). */
   lessonDone?: boolean;
+  /** Some of the day's lesson is answered already (for "Continue" rather than "Start"). */
+  lessonStarted?: boolean;
+  /** Open the day's lesson straight from Done, when it was skipped. */
+  onStartLesson?: () => void;
   prefill: JournalPrefill | null;
   step: SessionStep;
   /** False when the step was worked out from progress rather than chosen (no step in the URL yet). */
@@ -96,10 +100,12 @@ const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if
  */
 export function DailySession(props: Props) {
   const { proverb, entry, date, isToday, editorKey, label, intro, activity, practise, lessonOpen = false, lessonHeading = 'Lesson', prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
-  // Decided once per visit: a check-in already followed up stays away, and one
-  // followed up now stays put (showing it's done) so the journal never jumps
+  // Decided once per visit: a check-in already answered or followed up stays
+  // away (its entry in the journal keeps the answer, and can change it), and
+  // one answered now stays put (showing it's done) so the journal never jumps
   // while you type. Hiding it lasts for this visit only; nothing is stored.
-  const [checkInHidden, setCheckInHidden] = useState(() => !!intention?.followedUp);
+  const [checkInHidden, setCheckInHidden] = useState(() => !!intention?.followedUp || !!intention?.intention.followThrough);
+  const answerFollowThrough = useAnswerFollowThrough();
   const [followUpAdded, setFollowUpAdded] = useState(false);
   const stepRef = useRef<HTMLDivElement>(null);
   const wide = useWideLayout();
@@ -187,6 +193,7 @@ export function DailySession(props: Props) {
             intention={intention.intention}
             dayName={intention.dayName}
             added={followUpAdded}
+            onAnswer={(outcome) => answerFollowThrough(intention.intention.entryId, outcome)}
             onFollowUp={() => {
               setFollowUpAdded(true);
               onFollowUp();
@@ -324,7 +331,7 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
   );
 }
 
-function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false }: Props) {
+function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false, lessonStarted = false, onStartLesson }: Props) {
   const complete = isSessionComplete(progress);
   const plan = entry?.answers.act.trim() ?? '';
   const practisedThisWeek = week.filter((d) => d.state === 'practised').length;
@@ -345,7 +352,20 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
 
       <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm" aria-label="What you did">
         <DoneItem done>Read {proverb.reference}</DoneItem>
-        <DoneItem done={progress.practised} optional>
+        <DoneItem
+          done={progress.practised}
+          optional
+          action={
+            // A day finished without its lesson can still take it: one tap, straight in.
+            !progress.practised && practise && onStartLesson ? (
+              <button type="button" className="group -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-forest" onClick={onStartLesson} data-done-lesson>
+                <Play size={14} aria-hidden />
+                <span className="font-medium underline decoration-1 underline-offset-4 group-hover:no-underline">{lessonStarted ? 'Continue the lesson' : 'Start it'}</span>
+                <span className="text-muted">· about 3 minutes</span>
+              </button>
+            ) : null
+          }
+        >
           {lessonDone
             ? `Finished ${isToday ? 'today’s' : 'the day’s'} lesson`
             : progress.practised || !practise
@@ -448,7 +468,7 @@ function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
   );
 }
 
-function DoneItem({ done, optional = false, children }: { done: boolean; optional?: boolean; children: ReactNode }) {
+function DoneItem({ done, optional = false, action = null, children }: { done: boolean; optional?: boolean; action?: ReactNode; children: ReactNode }) {
   return (
     <li className="flex items-start gap-2.5">
       <span
@@ -461,6 +481,7 @@ function DoneItem({ done, optional = false, children }: { done: boolean; optiona
         {children}
         {!done && optional && <span className="text-faint"> (optional)</span>}
         <span className="sr-only">{done ? ', done' : ', not yet'}</span>
+        {action && <span className="-mb-2 block">{action}</span>}
       </span>
     </li>
   );
