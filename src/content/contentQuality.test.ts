@@ -47,6 +47,11 @@ describe('study lengths', () => {
     for (const p of prompts(s)) expect(words(p), p).toBeLessThanOrEqual(30);
   });
 
+  it('does not grow the library’s reading load (ratchets)', () => {
+    expect(STUDIES.reduce((n, s) => n + words(s.meaning), 0)).toBeLessThanOrEqual(7460);
+    expect(STUDIES.reduce((n, s) => n + words(s.practice), 0)).toBeLessThanOrEqual(3130);
+  });
+
   it('keeps meanings short on the whole (median at most 70 words)', () => {
     const sorted = STUDIES.map((s) => words(s.meaning)).sort((a, b) => a - b);
     expect(sorted[Math.floor(sorted.length / 2)]).toBeLessThanOrEqual(70);
@@ -122,6 +127,9 @@ describe('voice', () => {
     expect(count(/\bthis is not a\b/g)).toBeLessThanOrEqual(20);
     expect(STUDIES.filter((s) => /^what is one\b/i.test(s.prompts.act)).length).toBeLessThanOrEqual(30);
     expect(STUDIES.filter((s) => /this week\?$/.test(s.prompts.act)).length).toBeLessThanOrEqual(40);
+    // The replacements must not become the new template.
+    expect(STUDIES.filter((s) => / will you\b/i.test(s.prompts.act)).length).toBeLessThanOrEqual(15);
+    expect(STUDIES.filter((s) => /^think of\b/i.test(s.prompts.reflect)).length).toBeLessThanOrEqual(6);
   });
 
   it('keeps God in the faith studies (the count may only rise)', () => {

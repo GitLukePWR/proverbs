@@ -49,7 +49,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       '"The fear of Yahweh" is reverence, not terror: the settled recognition that God is God and you are not. That is why it comes first. If you are not the final authority on how life works, you can still be taught, and knowledge has somewhere to start. The fool in the second half lacks willingness rather than intelligence, having already decided they know enough.',
     practice:
-      'Read one chapter of Proverbs today and mark the instruction you would most rather not hear. Then ask God, in your own words, to make you willing to learn from it.',
+      'Read a few verses of Proverbs today and pick out the instruction you would most rather not hear. Then ask God, in your own words, to make you willing to learn from it.',
     prompts: {
       understand: 'Why would reverence be the starting point for knowledge rather than intelligence or experience?',
       reflect: 'In what area of your life have you quietly stopped being willing to learn?',
@@ -73,7 +73,7 @@ export const STUDIES: ProverbStudy[] = [
     prompts: {
       understand: 'Why does the proverb describe the heart as a "wellspring" rather than, say, a container?',
       reflect: 'What is flowing into your heart most often at the moment — through your phone, conversations, or habits of thought?',
-      act: 'Of the things flowing into your heart most often, which one will you limit, and from when?',
+      act: 'Of the things flowing into your heart most often, which one will you limit, and starting when?',
     },
   },
   {
@@ -108,7 +108,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Just as one iron blade can be used to sharpen another, people sharpen each other. The image involves friction: sharpening only happens through contact, honest disagreement and challenge. The WEB\'s "countenance" literally means "face" — the whole person is shaped by the friendship. Friends who only ever agree with you can be pleasant but leave you dull; the ones who push back make you better.',
     practice:
-      'Message one friend who tends to challenge you and ask their honest opinion on something you are thinking through. If no one comes to mind, put to someone you trust the question you would normally avoid asking.',
+      'Ask a friend who tends to challenge you, or anyone you trust, for an honest opinion on something you are thinking through, especially the part you would rather not hear.',
     prompts: {
       understand: 'What does the image of iron on iron suggest about the role of friction in good friendships?',
       reflect: 'Who in your life sharpens you? Who do you avoid because they might?',
@@ -147,7 +147,7 @@ export const STUDIES: ProverbStudy[] = [
       'Pick one person you speak to most days and look back over the past month. What have your usual words to them been growing: trust, ease or wariness? Write the answer down.',
     prompts: {
       understand: 'What does it mean to "eat its fruit" when the fruit is your own words, and why might it take time to ripen?',
-      reflect: 'What kind of harvest are your recent words producing at home or at work?',
+      reflect: 'Whose words to you, said over years, have grown something in you, for good or ill?',
       act: 'Which phrase you use often would you least want to be living with a year from now, and what will you say in its place?',
     },
     judgement:
@@ -328,7 +328,7 @@ export const STUDIES: ProverbStudy[] = [
     prompts: {
       understand: 'Why might the proverb emphasise "walking with" people rather than simply knowing them?',
       reflect: 'Whose influence is shaping you most right now, for better or worse?',
-      act: 'Which regular arrangement, such as a weekly call, a shared walk or a group you join, would put you in wise company often rather than once?',
+      act: 'Which regular habit, such as a weekly call or a shared walk, would put you in wise company often rather than once?',
     },
   },
   {
@@ -444,11 +444,11 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Self-control is a greater achievement than military victory. Taking a city was the height of power and glory. The proverb says that ruling your own spirit, your temper and your reactions, is greater still. It is harder to conquer yourself than to conquer others, and it is a quieter, more lasting kind of strength.',
     practice:
-      'Next time anger rises today, name it to yourself plainly instead of pushing it down. Then choose your next words yourself, rather than letting the anger choose them.',
+      'Today, when anger rises, neither swallow it nor let it speak first. Decide your next words yourself, as the one ruling your spirit rather than ruled by it.',
     prompts: {
       understand: 'Why might ruling your own spirit be harder than taking a city?',
       reflect: 'Where in your life does your "spirit" currently rule you, rather than the other way round?',
-      act: 'In which situation does anger most often rule you, and what will you decide now to do when it next arises there?',
+      act: 'Where does anger most often rule you, and what will you do differently the next time it rises there?',
     },
     judgement:
       'Slow to anger is not never angry. Anger at injustice can be right, and pushing every feeling down is not the same as ruling your spirit. The strength here is choosing what you do with anger, including when and how you speak, rather than letting it choose for you.',
@@ -526,7 +526,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'overlook', distractors: ['punish', 'expose', 'repay'] },
     topics: ['relationships', 'emotions', 'humility'],
     meaning:
-      'Discretion is the good sense to see a slight at its real size, and most are small: a forgotten message, a curt reply, a joke that misfired. Seeing that clearly is what makes patience possible. The verse goes further and calls overlooking an offence a person\'s glory. Letting a fresh slight pass without a response is not weakness but a kind of honour, and wise people let many small things go on the day they happen.',
+      'Discretion is the good sense to see a slight at its real size, and most are small: a forgotten message, a curt reply, a joke that misfired. Seeing that clearly is what makes patience possible. The verse goes further and calls overlooking an offence a person\'s glory. Letting a fresh slight pass without a response is not weakness but a kind of honour, and wise people let many small things go.',
     practice:
       'When someone slights you in a small way today, decide on the spot to let it pass: no sharp reply now, and no mention of it later.',
     prompts: {
@@ -568,7 +568,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'name', distractors: ['meal', 'horse', 'house'] },
     topics: ['integrity', 'money'],
     meaning:
-      'Money can be lost and earned back; a damaged name is far harder to repair. "Loving favour" means being held in goodwill by others, and no amount of money can buy it. In a culture that often measures success by income, the proverb insists that character is the more valuable asset: being known as someone whose word holds, who is honest and kind, even when that costs something.',
+      'Money can be lost and earned back; a damaged name is far harder to repair. The \'loving favour\' of the second line means being held in goodwill by others, and no amount of money can buy it. In a culture that often measures success by income, the proverb insists that character is the more valuable asset: being known as someone whose word holds, who is honest and kind, even when that costs something.',
     practice:
       'Keep one promise today exactly as you made it, even if it costs you some convenience.',
     prompts: {
@@ -734,7 +734,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'confesses', distractors: ['excuses', 'forgets', 'repeats'] },
     topics: ['integrity', 'humility', 'faith'],
     meaning:
-      'A hidden wrong needs upkeep. A mistake at work left uncorrected has to be guarded, explained around and worried over, while the person it affected cannot be put right. That is part of why concealment does not prosper. The proverb asks for two moves: confessing, which brings the wrong into the light, and renouncing, which leaves it behind. That is the difference between a cover-up and a fresh start, and it is where the verse says mercy is found.',
+      'A hidden wrong needs upkeep. A mistake at work left uncorrected has to be guarded, explained around and worried over, while the person it affected is left without a remedy. That is part of why concealment does not prosper. The proverb asks for two moves: confessing, which brings the wrong into the light, and renouncing, which leaves it behind. That is the difference between a cover-up and a fresh start, and it is where the verse says mercy is found.',
     practice:
       'If there is something you have been hiding — from God, from someone close or from yourself — bring it into the open today in one honest step.',
     prompts: {
@@ -757,7 +757,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Being controlled by what other people think is a trap. It makes us say yes when we mean no, hide our convictions and live for approval. The alternative is trusting God, which brings a security that doesn\'t depend on anyone\'s opinion. When your worth is anchored somewhere stable, you can be honest and kind without being held hostage by others.',
     practice:
-      'Before a conversation today where you usually tell people what they want to hear, remind yourself in a short prayer that your standing rests with God. Then say what you actually think, kindly.',
+      'Before a conversation today with someone safe, where you usually say what they want to hear, remind yourself in a short prayer that your standing rests with God. Then say what you actually think, kindly.',
     prompts: {
       understand: 'Why does the proverb describe the fear of man as a "snare"?',
       reflect: 'Where do you notice yourself shaping what you say to keep someone\'s approval?',
@@ -1141,7 +1141,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one safe, practical kindness you could show someone you are at odds with this week?',
     },
     context:
-      'Interpreters disagree about the coals image; suggestions include a burning shame that leads to repentance, and an Egyptian ritual, known from a later text, in which a penitent carried burning coals on the head. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
+      'Interpreters disagree about the coals image; suggestions include a burning shame that leads to repentance, and an Egyptian ritual, known from a later text, in which a penitent carried burning coals on the head. Paul quotes these verses in Romans 12:20 and follows them with "Don\'t be overcome by evil, but overcome evil with good" (12:21).',
     judgement:
       'Kindness meant to humiliate an enemy is revenge by another route. Whatever the coals mean, they are not the goal; the proverb asks for the food and water, given for the other person\'s sake.',
     misreading: 'Being kind to an enemy is a clever way to humiliate them and get your own back.',
@@ -1690,7 +1690,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Guilt makes people jumpy. Someone hiding wrongdoing reacts to threats that are not there: a ringing phone, an email from the boss, a knock at the door. Someone with nothing to hide can stand firm when real pressure comes. The contrast is not between anxious and confident personalities, but between a life with something to conceal and one with a clear conscience. Integrity brings a freedom that a cover-up never can.',
     practice:
-      'Notice one moment today when you feel jumpy or defensive. Without assuming the worst, ask yourself whether anything you are hiding lies behind it that you could put right.',
+      'If something you have hidden is making you jumpy, take one step today towards putting it right: owning it to someone, returning something or making a call you have been avoiding.',
     prompts: {
       understand: 'Why might wrongdoing make someone afraid even when no one is chasing them?',
       reflect: 'Where in your life would a clear conscience let you face pressure with more courage?',
@@ -1711,7 +1711,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'The word "revelation" here means a message from God, the kind a prophet receives. Where that guidance is missing or ignored, people "cast off restraint": they do whatever they like, and a community starts to come apart. The second line turns to the individual: the one who keeps God\'s teaching is blessed. Clear, trusted guidance about what is good holds people and communities together.',
     practice:
-      'Pick one area where you tend to make up the rules as you go, such as money, screens or how you speak about others. Find what Proverbs says about it, and set yourself one limit for today.',
+      'Pick one area where you tend to make up your own rules, such as money or how you speak about others, and set yourself one limit there for today.',
     prompts: {
       understand: 'Why might people cast off restraint when there is no word from God to guide them?',
       reflect: 'Where in your life do you tend to make up the rules as you go?',
@@ -2189,7 +2189,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'Who near you has no one to notice if their share is quietly taken, and what will you watch out for on their behalf?',
     },
     context:
-      'Israel\'s law forbade moving a neighbour\'s boundary marker (Deuteronomy 19:14). Proverbs 22:28 gives the same command more briefly. Amenemope likewise warns against moving field boundaries, including a widow\'s.',
+      'Israel\'s law forbade moving a neighbour\'s boundary marker (Deuteronomy 19:14). Proverbs 22:28 gives the same command more briefly. The Egyptian Instruction of Amenemope, which many scholars compare with this section, likewise warns against moving field boundaries, including a widow\'s.',
     judgement:
       'This is not a command never to change old customs or rules. The boundary stones here protected people\'s land and livelihood. The verse condemns taking from those who cannot protect themselves, not reform or new ideas.',
     misreading: 'Old traditions and rules must never be changed, because ancient boundaries are sacred.',
@@ -2323,7 +2323,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What could you do this week to stop pressing a conflict that has gone on too long?',
     },
     context:
-      'Chapter 30 opens with "The words of Agur the son of Jakeh" (30:1); scholars differ on how far his words run, and these closing verses may belong to him or to the collection that follows. In Hebrew the same word is used three times in verse 33, which English translates as churning, wringing and forcing.',
+      'Chapter 30 opens with "The words of Agur the son of Jakeh" (30:1). Scholars differ on how far his words run, so these closing verses may be his or part of the unnamed sayings that make up the rest of the chapter. In Hebrew the same word is used three times in verse 33, which English translates as churning, wringing and forcing.',
     judgement:
       'This is not a ban on feeling angry or on raising a real problem. Proverbs praises being slow to anger (14:29), not never angry. The warning is about forcing anger on, especially once you know you are in the wrong.',
     misreading: 'Feeling angry is always wrong, so you should never raise a problem with anyone.',

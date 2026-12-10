@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, a record of what has shipped and open owner decisions, and **must be updated** whenever work is completed. There is no roadmap: each run chooses its own work (§13). Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-09 (five-change sprint on `claude/ultracode-ui-ux-audit-xmninu`). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
+> Last reviewed: 2026-12-10 (Proverbs content overhaul on `claude/ultracode-ui-ux-audit-xmninu`). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
 
 > **North star in one line:** a daily wisdom app people open because it genuinely helps them, would pay for without hesitation, and admire for its craft.
 
@@ -333,6 +333,13 @@ Test every premium candidate against these questions:
 ## 10. What has shipped
 
 There is **no roadmap**. Each run decides what to build next using its own judgement against §1.1, §6.1 and §15 (owner direction, 2026-12-05). This section is a record of past work. It is not a plan, and its order implies no priority. It exists so runs don't repeat work and can see known limitations.
+
+**Proverbs content overhaul: depth over breadth** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-10; details in `docs/CONTENT-AUDIT.md`, rules in `docs/CONTENT-STANDARD.md`).
+- Four-lens audit of all 108 studies (editorial, accuracy, learning, critical review), a debate on the standard, a revision by cluster, then a second review. 67 studies changed (27 materially, 40 lightly), 41 left as they were; IDs, order and keywords untouched.
+- 7 new "Where it needs judgement" notes on commonly misused verses (3:5–6, 18:21, 17:17, 16:9, 29:25, 30:8–9, 23:4–5). Accuracy fixes: the 1:7 section label, Agur's authorship of chapter 30 (also in `origins.ts`), 26:4–5, 13:24, 3:11–12, 8:11, 16:24, 25:21–22, and two misquoted prompts.
+- Each member of a cluster (anger, correction, counsel, money…) now pulls its own lever; duplicate practices and prompts removed; faith steps kept where the verse moves toward God.
+- `src/content/contentQuality.test.ts`: length budgets, clean rendering, cross-study repetition, stock phrases, and ratchets that may only fall.
+- Known limitations: 30 act prompts still open "What is one" and 40 end "this week?" (left where nothing else in the study needed work); four claims remain flagged for verification (`docs/CONTENT-AUDIT.md` §5).
 
 **Duolingo-class learning programme** (`docs/roadmap.md`, PRs #21–#35, 2026-12-07 to 2026-12-08)
 - Quality gates: ESLint, component tests, Playwright e2e with axe on every route and state in CI, a versioned service worker with an update notice.
