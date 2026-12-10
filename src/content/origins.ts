@@ -89,12 +89,12 @@ export const ORIGINS: readonly OriginSection[] = [
     end: { chapter: 30, verse: 33 },
     title: 'The words of Agur',
     summary:
-      'Chapter 30 is headed "The words of Agur the son of Jakeh", a teacher not mentioned anywhere else in the Bible. He begins by confessing how little he understands, then prays for "neither poverty nor riches". Many of his sayings are numbered lists, naming things in threes and fours.',
+      'Chapter 30 is headed "The words of Agur the son of Jakeh", a teacher not mentioned anywhere else in the Bible. He begins by confessing how little he understands, then prays for "neither poverty nor riches". Scholars differ on where his words end; the chapter goes on to group many observations in numbered lists, naming things in threes and fours.',
     question: {
       prompt: 'What is distinctive about many sayings in Proverbs 30?',
       options: ['They are written as letters to a king', 'They retell stories from Israel’s history', 'They group observations in numbered lists'],
       answerIndex: 2,
-      explanation: 'Agur often uses a numbered pattern, such as three things and then four, to point to wonders and warnings in everyday life.',
+      explanation: 'Much of chapter 30 uses a numbered pattern, such as three things and then four, to point to wonders and warnings in everyday life.',
     },
   },
   {
