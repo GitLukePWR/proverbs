@@ -23,5 +23,6 @@ npm run build      # typecheck + production build into dist/
 - Prioritise work that carries to the iOS app (`vision.md` §2.1). Web-only infrastructure is not a run's main work unless it fixes a real problem.
 - Layers: `domain/` and `content/` stay free of React and browser APIs; browser APIs go in `platform/`; persistence goes through the stores; only `app/services.ts` knows about localStorage.
 - Never rename or reuse study or scenario IDs. Append new studies to the end of `STUDIES`, then append an edition to `LIBRARY_EDITIONS` (`src/content/library.ts`) with the new total and a `from` date at least two days after deploy, and add it to `MERGED_EDITIONS` in `editions.test.ts`. Never edit an existing edition.
+- Write and revise studies to `docs/CONTENT-STANDARD.md`; `src/content/contentQuality.test.ts` enforces its checkable rules, and its ratchets may only tighten.
 - Never put journal text in URLs, share text or logs.
 - Architecture details: `README.md`. Latest usability audit: `docs/UX-AUDIT.md`.

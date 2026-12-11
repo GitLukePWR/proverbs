@@ -24,16 +24,19 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'Trust', distractors: ['Doubt', 'Hide', 'Despair'] },
     topics: ['faith', 'decisions', 'humility'],
     meaning:
-      'Lean your full weight on God rather than on your own read of the situation. This is not a call to stop thinking; it is a warning against treating your own perspective as the final word. "Acknowledge him in all your ways" means bringing every area of life, not just the religious parts, under God\'s direction. A "straight path" is a life that holds together and keeps moving forward instead of looping back on itself.',
+      'Leaning means resting your full weight on something. The proverb asks you to rest that weight on God rather than on your own read of a situation: you still use your mind, but it is not what holds you up. "In all your ways acknowledge him" brings every area of life under God\'s direction, not only the religious parts. Paths made "straight" describe a life that holds together and keeps moving forward instead of looping back on itself.',
     practice:
-      'Before one decision you face today, pause and name out loud (or on paper) what you are assuming. Then ask honestly whether you would still choose the same way if you held those assumptions more loosely.',
+      'Choose one part of today you usually run on your own judgement alone, such as money, work or a hard relationship. Name what you are assuming there, then bring it to God in a short, honest prayer.',
     prompts: {
       understand: 'Why might the proverb set "all your heart" against "your own understanding"? What is the difference between using your mind and leaning on it?',
       reflect: 'Where are you currently relying most on your own reading of a situation — a relationship, a career move, a worry?',
-      act: 'What would it look like to "acknowledge him" in one ordinary part of your day tomorrow?',
+      act: 'Which decision ahead are you treating as settled by your own reading alone, and when will you bring it to God before you act?',
     },
     context:
       '"Yahweh" is the personal name of God in the Hebrew Bible. Many English translations render it "the LORD" in small capitals.',
+    judgement:
+      'Not leaning on your own understanding does not mean turning down medical advice, expert help or good counsel; Proverbs praises seeking advice (15:22). Nor do straight paths mean that plans always work out. They describe a life God keeps on course, including over hard ground.',
+    misreading: 'Trusting God fully means you should turn down medical advice and expert help.',
   },
   {
     id: 'prov-1-7',
@@ -44,16 +47,16 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'beginning', distractors: ['ruin', 'enemy', 'opposite'] },
     topics: ['wisdom', 'faith', 'humility'],
     meaning:
-      'This is the thesis statement of the whole book. "The fear of Yahweh" is not terror; it is the deep respect that comes from recognising God is God and you are not. That posture is where real knowledge starts, because it makes you teachable. The contrast is the fool, who is not unintelligent but unwilling — someone who refuses instruction because they have already decided they know enough.',
+      '"The fear of Yahweh" is reverence, not terror: the settled recognition that God is God and you are not. That is why it comes first. If you are not the final authority on how life works, you can still be taught, and knowledge has somewhere to start. The fool in the second half lacks willingness rather than intelligence, having already decided they know enough.',
     practice:
-      'Ask someone you respect for honest feedback on one thing you do regularly — your work, your parenting, your listening — and receive it without defending yourself.',
+      'Read a few verses of Proverbs today and pick out the instruction you would most rather not hear. Then ask God, in your own words, to make you willing to learn from it.',
     prompts: {
       understand: 'Why would reverence be the starting point for knowledge rather than intelligence or experience?',
       reflect: 'In what area of your life have you quietly stopped being willing to learn?',
-      act: 'What is one piece of instruction or correction you have been resisting that you could take seriously this week?',
+      act: 'In the area where you most consider yourself an expert, whom will you let teach you something this month?',
     },
     context:
-      'Proverbs 1:7 functions as a motto for the book. The same idea frames the end of the main collection (9:10) and the final poem (31:30).',
+      'Proverbs 1:7 works as a motto for the book. A close echo, "The fear of Yahweh is the beginning of wisdom" (9:10), closes the opening poems of chapters 1–9, and the book’s final poem returns to the fear of Yahweh (31:30).',
   },
   {
     id: 'prov-4-23',
@@ -70,7 +73,7 @@ export const STUDIES: ProverbStudy[] = [
     prompts: {
       understand: 'Why does the proverb describe the heart as a "wellspring" rather than, say, a container?',
       reflect: 'What is flowing into your heart most often at the moment — through your phone, conversations, or habits of thought?',
-      act: 'What is one boundary you could set this week to guard what shapes you?',
+      act: 'Of the things flowing into your heart most often, which one will you limit, and starting when?',
     },
   },
   {
@@ -82,12 +85,12 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'gentle', distractors: ['clever', 'quick', 'loud'] },
     topics: ['speech', 'relationships', 'emotions'],
     meaning:
-      'How you respond often decides where a conflict goes next. A calm, gentle reply can take the heat out of someone\'s anger, while a sharp word adds fuel. Gentle does not mean weak or dishonest; you can say something hard in a soft way. Think of a tense email thread at work: the person who replies calmly and specifically usually ends the fight, while the one who replies in kind prolongs it.',
+      'How you respond often decides where a conflict goes next. A calm, gentle reply can take the heat out of someone\'s anger, while a sharp word adds fuel. Gentle does not mean weak or dishonest; you can say something hard in a soft way. Think of a complaint at a shop counter: a reply that is calm and specific often cools things down, while one that answers in kind tends to keep the row going.',
     practice:
       'The next time someone speaks to you with irritation today, lower your voice and slow down your reply on purpose, even if what you need to say is firm.',
     prompts: {
       understand: 'Why does a gentle answer have power over anger, rather than appearing to lose the argument?',
-      reflect: 'Think of a recent conflict. Did your words turn it down or stir it up?',
+      reflect: 'Think of a recent conflict. Which of your words turned it down or stirred it up, and what made you choose them?',
       act: 'Is there a conversation you need to have where you could plan a gentle opening line?',
     },
     judgement:
@@ -105,7 +108,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Just as one iron blade can be used to sharpen another, people sharpen each other. The image involves friction: sharpening only happens through contact, honest disagreement and challenge. The WEB\'s "countenance" literally means "face" — the whole person is shaped by the friendship. Friends who only ever agree with you can be pleasant but leave you dull; the ones who push back make you better.',
     practice:
-      'Message one friend who tends to challenge you and ask their honest opinion on something you are currently thinking through.',
+      'Ask a friend who tends to challenge you, or anyone you trust, for an honest opinion on something you are thinking through, especially the part you would rather not hear.',
     prompts: {
       understand: 'What does the image of iron on iron suggest about the role of friction in good friendships?',
       reflect: 'Who in your life sharpens you? Who do you avoid because they might?',
@@ -121,13 +124,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'Pride', distractors: ['Patience', 'Kindness', 'Honesty'] },
     topics: ['humility', 'wisdom'],
     meaning:
-      'Pride tends to come right before a collapse. When we become arrogant, we stop listening, stop checking our work and start taking risks we would once have questioned. The fall is not always a dramatic punishment; often it is the natural consequence of blind spots that pride refused to see. Many failed businesses, relationships and careers can trace their unravelling to a season of "I don\'t need anyone\'s input."',
+      'Arrogance switches off the alarms. Once we are sure of ourselves, we stop listening, stop checking our work and take risks we would once have questioned. The fall is not always a dramatic punishment; often it follows from blind spots that pride would not look at. It tends to be the expert who no longer reads the small print, or the leader who waves away a junior’s question, who misses what was coming.',
     practice:
-      'Identify one area where you feel most confident right now, and ask someone to point out what you might be missing there.',
+      'Pick the area where you feel most sure of yourself right now, the work you no longer double-check. Today, check one thing there as carefully as a beginner would.',
     prompts: {
       understand: 'Why does pride make a fall more likely, not just more embarrassing?',
       reflect: 'Where might confidence have quietly turned into a refusal to be questioned in your life?',
-      act: 'What is one safeguard you could put in place against your own blind spots?',
+      act: 'What would warn you that your confidence had stopped listening, and who would you trust to tell you?',
     },
   },
   {
@@ -139,14 +142,18 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'tongue', distractors: ['sword', 'stars', 'crowd'] },
     topics: ['speech'],
     meaning:
-      'Words carry enormous power — they can build someone up or break them down. The second line adds a twist: those who "love" the tongue, people who talk a lot, will live with the results of their words, good or bad. Speech is like planting: what you say comes back as a harvest. A habit of encouragement grows trust; a habit of sarcasm or gossip grows something else.',
+      'Speech works like planting. Each remark is small, but over months a habit of words grows a harvest you then have to live among: encouragement grows trust, while sarcasm or gossip grows wariness and hurt. The second line is read in two ways. Those who love the tongue may be people who give it free rein, or anyone fond of using it, for good or ill. Either way, they eat what it has grown.',
     practice:
-      'Choose one person today and say something specific and true that gives them life — a word of thanks, encouragement or recognition.',
+      'Pick one person you speak to most days and look back over the past month. What have your usual words to them been growing: trust, ease or wariness? Write the answer down.',
     prompts: {
-      understand: 'What does it mean to "eat the fruit" of your tongue?',
-      reflect: 'What kind of harvest are your recent words producing at home or at work?',
-      act: 'What is one habit of speech you want to stop, and one you want to start?',
+      understand: 'What does it mean to "eat its fruit" when the fruit is your own words, and why might it take time to ripen?',
+      reflect: 'Whose words to you, said over years, have grown something in you, for good or ill?',
+      act: 'Which phrase you use often would you least want to be living with a year from now, and what will you say in its place?',
     },
+    judgement:
+      'The power here is the effect words have on people, relationships and the speaker\'s own life. It is not a power to make events happen by declaring them: saying good things aloud will not bring them about, and a careless word is not a curse.',
+    misreading:
+      'Saying something positive out loud makes it come true, and a careless negative word can bring disaster.',
   },
   {
     id: 'prov-6-6-8',
@@ -181,11 +188,11 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'diligent', distractors: ['idle', 'careless', 'greedy'] },
     topics: ['work', 'money', 'discipline'],
     meaning:
-      'Careless, half-hearted work tends to lead to poverty, while consistent effort tends to build up resources over time. Like much of Proverbs, this describes a general pattern, not a guarantee — elsewhere the book acknowledges injustice and hardship that hard work cannot fix. But it remains true that steady diligence usually compounds, while a "lazy hand" slowly erodes what you have.',
+      'The proverb pictures two hands. A lazy hand stays loose: it touches the job without closing on it, so the work often has to be done again. A diligent hand grips and finishes. Over months the difference adds up: a repair holds or fails, a customer returns or drifts away. Want tends to arrive not in one disaster but through work done just well enough to pass.',
     practice:
-      'Choose the most important task on your list today and give it your full attention for one uninterrupted block of time.',
+      'Choose one routine job you usually do on autopilot, such as the washing-up or a reply you tend to skim, and today do it properly from start to finish.',
     prompts: {
-      understand: 'Why might Proverbs present this as a general pattern rather than a promise?',
+      understand: 'If someone works hard and still struggles, what does that tell you about what this proverb can and cannot claim?',
       reflect: 'Where in your work or responsibilities is your hand currently "lazy"?',
       act: 'What would diligence look like in one small, unglamorous task this week?',
     },
@@ -204,13 +211,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'blamelessly', distractors: ['carelessly', 'secretly', 'proudly'] },
     topics: ['integrity'],
     meaning:
-      'A person of integrity can walk through life with security, because they have nothing to hide and no story to keep straight. Someone who takes crooked shortcuts lives with the constant risk of being found out — and eventually, the proverb says, they will be. Honesty is not only right; it is lighter to carry. There is freedom in having the same character in private as in public.',
+      'A person of integrity can walk with a steady step, because there is no story to keep straight: what they said yesterday still matches what happened. Someone taking crooked shortcuts has to remember which version they told to whom, and every innocent question becomes a risk. The proverb warns that such ways come to light, and in time they often do, sometimes through the strain of keeping track. Honesty is lighter to carry.',
     practice:
       'If there is a small dishonesty you are maintaining — an inflated claim, a hidden expense, an excuse — correct it today.',
     prompts: {
       understand: 'Why does the proverb connect integrity with walking "surely" or securely?',
-      reflect: 'Is there anything in your life you would be uncomfortable having "found out"?',
-      act: 'What is one step toward living the same way in private and in public?',
+      reflect: 'Think of a time you had to remember which version of a story you had told. What did keeping track cost you?',
+      act: 'Next time you are tempted to shade the truth, what plain sentence will you say instead, so there is nothing to keep track of?',
     },
   },
   {
@@ -227,7 +234,7 @@ export const STUDIES: ProverbStudy[] = [
       'In a conversation today, say "I don\'t know" or "I was wrong" when it is true, instead of bluffing.',
     prompts: {
       understand: 'How does humility lead to wisdom in practical terms?',
-      reflect: 'When did pride last lead you into an embarrassing moment?',
+      reflect: 'Where are you most reluctant to say ‘I don’t know’, and what do you fear would happen if you did?',
       act: 'Where could you choose to ask a question rather than pretend to know the answer?',
     },
   },
@@ -240,7 +247,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'correction', distractors: ['praise', 'comfort', 'flattery'] },
     topics: ['discipline', 'wisdom', 'humility'],
     meaning:
-      'This proverb is blunt: if you want to grow, you have to welcome correction. Hating to be told you are wrong is not a personality quirk; the proverb calls it "stupid" — the Hebrew suggests something almost animal-like, unable to learn. Feedback stings, but it is one of the fastest routes to knowledge. People who love learning learn to love being corrected.',
+      'Correction and knowledge come as a pair: you rarely gain the second without putting up with the first. The proverb’s word for the person who hates reproof is blunt; it can mean brutish, like an animal that cannot be taught. Loving correction does not mean believing every criticism. It means being willing to hear it and weigh it, because the part that stings is often the part you could not see for yourself.',
     practice:
       'The next time someone corrects you today, thank them before you explain or defend anything.',
     prompts: {
@@ -258,13 +265,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'counsel', distractors: ['gossip', 'flattery', 'praise'] },
     topics: ['decisions', 'humility', 'wisdom'],
     meaning:
-      'Fools are convinced their own way is right; they do not see the need for anyone else\'s input. Wise people listen to advice. The difference is not how clever someone is, but whether they are open. Everyone feels right from the inside. That is exactly why outside perspective matters — it shows us what we cannot see from where we are standing.',
+      'Everyone feels right from the inside. That is the trap the proverb names: the fool’s way looks right to the fool, and from there no other view seems necessary. What separates the fool from the wise is not cleverness but openness. Someone standing elsewhere can see what you cannot see from where you stand, which is why the wise person listens to counsel even when sure.',
     practice:
-      'Before finalising a plan this week, share it with someone whose judgement you trust and genuinely ask what they would change.',
+      'Take a view you hold firmly today and ask someone to make the best case against it. Hear them out fully before you reply.',
     prompts: {
       understand: 'Why is "right in his own eyes" such a dangerous position to be in?',
       reflect: 'What decision are you making right now without asking anyone else?',
-      act: 'Whose counsel do you tend to avoid, and why? Could you seek it this week?',
+      act: 'Whose counsel do you tend to avoid, and what question could you put to them the next time you speak?',
     },
   },
   {
@@ -276,12 +283,12 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'heals', distractors: ['wounds', 'boasts', 'flatters'] },
     topics: ['speech', 'relationships'],
     meaning:
-      'Careless words can wound like a sword — especially when spoken quickly, in frustration or as a "joke". But the same tongue, used wisely, can heal. The contrast is between speaking rashly and speaking with thought. A wise person considers the effect of their words before saying them, and can use them to repair damage rather than cause it.',
+      'Careless words can wound like a sword, especially when they come out fast, in frustration or as a \'joke\'. Rash words are spoken before their effect has been weighed, and they often land where the other person is most exposed. Yet the same tongue can do the healing. A plain apology, or naming what you got wrong without excuses, is the tongue of the wise at work.',
     practice:
       'If you have recently said something that hurt someone, go back today and acknowledge it plainly, without excuses.',
     prompts: {
       understand: 'What makes rash speech so damaging, even when it is not intended to hurt?',
-      reflect: 'Have your words recently wounded or healed someone close to you?',
+      reflect: 'Think of a time you said something sharp more quickly than you meant to. What was going on just before?',
       act: 'What is one healing word you could say to someone this week?',
     },
   },
@@ -315,13 +322,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'companion', distractors: ['rival', 'judge', 'ruler'] },
     topics: ['relationships', 'wisdom', 'decisions'],
     meaning:
-      'You become like the people you spend time with. Walk with wise people and their wisdom rubs off; keep company with fools and you share in the damage. This is not about snobbery or abandoning people who struggle. It is a realistic observation about influence: our habits, attitudes and choices are shaped by the people we let closest.',
+      'The verb is "walks": influence comes through shared time and direction, not mere acquaintance. Spend your days with wise people and you pick up their sense of what is normal, such as how they spend, talk about others and handle setbacks. Keep company with fools and you share in the damage. This is not about snobbery or abandoning people who struggle; it is a realistic observation that we are shaped by the people we let closest.',
     practice:
       'Look at who you spend the most time with this week, and deliberately arrange a conversation with someone whose wisdom you admire.',
     prompts: {
       understand: 'Why might the proverb emphasise "walking with" people rather than simply knowing them?',
       reflect: 'Whose influence is shaping you most right now, for better or worse?',
-      act: 'Is there a wise person you could intentionally spend more time with?',
+      act: 'Which regular habit, such as a weekly call or a shared walk, would put you in wise company often rather than once?',
     },
   },
   {
@@ -333,13 +340,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'slow', distractors: ['eager', 'prone', 'swift'] },
     topics: ['emotions', 'wisdom'],
     meaning:
-      'Being slow to anger is a sign of deep understanding — of yourself, other people and situations. A quick temper puts foolishness on display for everyone to see. The proverb does not say anger is always wrong; it says that a wise person takes time before acting on it. That pause is where understanding has room to work.',
+      'Anger moves fastest when we know least. The slow person leaves room to understand: what actually happened, what the other person meant, what pressure they were under and what in you has been touched. That understanding often changes what you are angry about, or whether you are angry at all. A quick temper skips all of it, and puts its folly on show for everyone to see.',
     practice:
-      'When you feel irritation rise today, take three slow breaths before you speak or type anything.',
+      'When irritation rises today, name to yourself one thing you might not know about why the other person acted as they did. Then ask whether you are still angry, and at what.',
     prompts: {
       understand: 'What kind of "understanding" makes someone slow to anger?',
       reflect: 'What situations most often trigger a quick temper in you?',
-      act: 'What practical pause could you build in before reacting this week?',
+      act: 'Whose recent behaviour angered you before you knew the full story, and what could you find out before deciding how you feel?',
     },
   },
   {
@@ -353,7 +360,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'A peaceful heart brings life to the whole person, but envy eats away at you from the inside, like decay in the bones. Envy promises that getting what someone else has will make you happy, but it mostly makes you miserable while you wait. The proverb treats inner peace and physical wellbeing as connected — what goes on inside affects everything.',
     practice:
-      'When you notice envy today — scrolling, in conversation, at work — name one specific thing you are grateful for instead.',
+      'When envy flares today, name exactly what the other person has that you want. Then ask whether you would take the whole of their life to get it.',
     prompts: {
       understand: 'Why is envy described as rotting the bones — something deep and hidden?',
       reflect: 'Who or what do you find yourself envying at the moment?',
@@ -372,13 +379,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'established', distractors: ['forgotten', 'delayed', 'divided'] },
     topics: ['decisions', 'wisdom', 'work'],
     meaning:
-      'Plans made alone often fail, but plans that have been tested by several wise advisers tend to succeed. Other people notice risks you missed and options you did not consider. This is not about decision-by-committee; you still decide. It is about humility in the planning stage. Big decisions — a move, a job, a purchase — benefit from more than one perspective.',
+      'One person planning alone sees from one angle. A friend who has moved house spots the cost you forgot; someone who knows your work sees a clash with what you have already promised; someone else asks what happens if it goes wrong. Each adviser catches a different risk, which is why the proverb speaks of many. Big decisions, such as a move, a job or a large purchase, are where those extra angles matter most.',
     practice:
       'Take one plan you are working on and ask two different people for their honest input before acting on it.',
     prompts: {
-      understand: 'Why do plans fail "where there is no counsel"?',
+      understand: 'When might gathering more advice make a decision worse rather than better?',
       reflect: 'What plan are you currently making mostly on your own?',
-      act: 'Who are two people you could ask for counsel, and what would you ask them?',
+      act: 'Who sees things differently from you, and which part of your plan would you most want them to challenge?',
     },
     judgement:
       'More voices are not always better. Advisers who share your blind spots add numbers, not counsel. Look for people who know the matter and will tell you the truth, and remember that taking advice is different from handing over the decision.',
@@ -389,17 +396,17 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 16,
     verseStart: 3,
-    gist: 'Hand your work over to God, and your plans are steadied by that trust.',
+    gist: 'Entrust your work to God, and he will see your plans through.',
     keyword: { word: 'Commit', distractors: ['Hide', 'Boast', 'Deny'] },
     topics: ['faith', 'work', 'decisions'],
     meaning:
-      'The word "commit" here literally means "roll" — as if rolling a heavy load onto someone stronger. Hand your work over to God. This is not a formula for getting whatever you want. When your work is genuinely offered to God, your plans themselves tend to be shaped and steadied by that trust, and you are freed from carrying the whole weight alone.',
+      'The word "commit" here literally means \'roll\', like rolling a heavy load onto someone stronger. The verse makes a promise: work handed over to Yahweh will succeed. Elsewhere the book adds that Yahweh\'s purpose prevails over ours (19:21), so this is no formula for getting whatever you want. But the promise stands, and rolling the weight onto him means you no longer carry all of it alone.',
     practice:
-      'Before you start your main task today, take a moment to consciously hand it over — the outcome, the pressure and the worry.',
+      'Before you start your main task today, roll it onto God in a short prayer: name the outcome you are anxious about and hand it to him. Then make a start on the first step.',
     prompts: {
       understand: 'What is the difference between committing your work to God and asking God to bless your plans?',
       reflect: 'What work are you carrying as though everything depends on you?',
-      act: 'What would it look like to "roll" one specific burden onto God this week?',
+      act: 'What would you do differently tomorrow if the outcome of your work were no longer yours to carry?',
     },
     judgement:
       'When plans fail, this is not a verdict on how sincerely you trusted. Proverbs also expects careful planning and good advice, so committing your work to Yahweh is not a substitute for doing it well. It changes who carries the weight, not whether you do the work.',
@@ -414,14 +421,17 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'directs', distractors: ['forgets', 'blocks', 'ignores'] },
     topics: ['faith', 'decisions', 'humility'],
     meaning:
-      'We make plans — and we should. But God is the one who ultimately guides each step. The proverb holds two truths together: human responsibility to plan, and divine direction of how things actually unfold. It frees us from both laziness ("why bother planning?") and anxiety ("everything depends on me"). Plans are held with open hands.',
+      'We make plans, and we should. But God is the one who ultimately guides each step. The proverb holds two truths together: human responsibility to plan, and divine direction of how things actually unfold. It frees us from both laziness (\'why bother planning?\') and anxiety (\'everything depends on me\'). Planning is your part; the route your feet actually take is not yours alone to set.',
     practice:
-      'When something today does not go to plan, pause before frustration sets in and ask what this unexpected step might be teaching you.',
+      'When something does not go to plan today, name one thing still in your hands and one you can leave with God. Then take the next step on the first.',
     prompts: {
       understand: 'How does this proverb balance human planning with God\'s direction?',
       reflect: 'Where are you holding your plans too tightly at the moment?',
       act: 'How could you plan carefully this week while holding the outcome more loosely?',
     },
+    judgement:
+      'Yahweh directing the steps does not make every setback a message to decode. Nor does it make harm that someone did to you good, or excuse them for it: people still answer for what they choose.',
+    misreading: 'When something goes wrong, God must be sending you a lesson you need to work out.',
   },
   {
     id: 'prov-16-32',
@@ -432,13 +442,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'rules', distractors: ['praises', 'frees', 'follows'] },
     topics: ['emotions', 'discipline'],
     meaning:
-      'Self-control is a greater achievement than military victory. In the ancient world, capturing a city was the height of power and glory. The proverb says that ruling your own spirit — your temper, impulses and reactions — is greater still. It is harder to conquer yourself than to conquer others, and it is a quieter, more lasting kind of strength.',
+      'Self-control is a greater achievement than military victory. Taking a city was the height of power and glory. The proverb says that ruling your own spirit, your temper and your reactions, is greater still. It is harder to conquer yourself than to conquer others, and it is a quieter, more lasting kind of strength.',
     practice:
-      'Identify one impulse you usually give in to (a sharp reply, a purchase, a snack, a scroll) and practise saying no to it once today.',
+      'Today, when anger rises, neither swallow it nor let it speak first. Decide your next words yourself, as the one ruling your spirit rather than ruled by it.',
     prompts: {
       understand: 'Why might ruling your own spirit be harder than taking a city?',
       reflect: 'Where in your life does your "spirit" currently rule you, rather than the other way round?',
-      act: 'What is one small act of self-mastery you could practise daily this week?',
+      act: 'Where does anger most often rule you, and what will you do differently the next time it rises there?',
     },
     judgement:
       'Slow to anger is not never angry. Anger at injustice can be right, and pushing every feeling down is not the same as ruling your spirit. The strength here is choosing what you do with anger, including when and how you speak, rather than letting it choose for you.',
@@ -449,18 +459,21 @@ export const STUDIES: ProverbStudy[] = [
     book: 'Proverbs',
     chapter: 17,
     verseStart: 17,
-    gist: 'True friends love in every season, and family stands by you in hard times.',
+    gist: 'Loyal love holds steady in every season, and shows its worth when trouble comes.',
     keyword: { word: 'adversity', distractors: ['pleasure', 'profit', 'comfort'] },
     topics: ['relationships'],
     meaning:
-      'A true friend\'s love does not depend on circumstances — it holds steady in good times and bad. The second line adds that family, a "brother", is especially there for times of trouble. Together they describe the kind of loyalty that shows up when life gets hard, not just when it is fun. You find out who your real friends are in a crisis.',
+      'Love "at all times" is proven by consistency, not intensity: it holds when you are good company and when you are not. The second line is read in two ways: that family is there especially for times of trouble, or that a true friend proves to be a brother when adversity comes. Either way, it describes the loyalty that turns up for the hospital visit or the house move, not only the celebration.',
     practice:
       'Reach out today to someone you know is going through a hard season, and offer something concrete — a meal, a call, your time.',
     prompts: {
       understand: 'What distinguishes love "at all times" from friendship of convenience?',
-      reflect: 'Who has been a friend to you "for adversity"? How have you shown up for others?',
+      reflect: 'Think of a hard time, yours or someone else\'s: what did someone do that showed what loyal love looks like?',
       act: 'Who needs you to be a steady friend right now, and what could you do?',
     },
+    judgement:
+      'The verse describes what friendship and family are for, not what everyone has. Many people find their brother for hard times outside their family (18:24). And loving at all times never means putting up with harm: steady love can keep its distance from someone who is hurting you.',
+    misreading: 'Loving someone at all times means staying loyal however badly they treat you.',
   },
   {
     id: 'prov-17-22',
@@ -471,12 +484,12 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'cheerful', distractors: ['restless', 'proud', 'greedy'] },
     topics: ['emotions'],
     meaning:
-      'Joy is good medicine: a cheerful heart brings health and resilience. A crushed spirit, by contrast, leaves a person dry and depleted — the "bones" stand for a person\'s inner strength. This is not a demand to always be happy, but an observation that our emotional state matters for our whole wellbeing, and that laughter and gladness are worth cultivating rather than dismissing.',
+      'Joy is good medicine: a cheerful heart brings strength and resilience. A crushed spirit does the opposite, drying a person out the way drought dries the land, and the "bones" stand for their inner strength. So laughter and gladness are not frivolous extras. They are worth making room for, because they feed the strength that harder seasons draw on.',
     practice:
       'Do one thing today purely because it brings you or someone else genuine joy — and give yourself permission to enjoy it.',
     prompts: {
       understand: 'What does this proverb suggest about the link between emotional and physical health?',
-      reflect: 'Is your spirit currently cheerful, crushed or somewhere in between? Why?',
+      reflect: 'What tends to lift your spirit, and what tends to wear it down?',
       act: 'What is one source of healthy joy you could make more room for this week?',
     },
     judgement:
@@ -492,7 +505,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'folly', distractors: ['wisdom', 'honour', 'glory'] },
     topics: ['speech', 'relationships', 'humility'],
     meaning:
-      'Answering before you have actually heard someone out is foolish and ends up embarrassing you. We often listen just long enough to start forming our reply, then stop listening. The proverb calls that folly: you respond to what you assumed they meant, not what they said. Real listening means waiting until you understand before you speak.',
+      'We often listen just long enough to start forming our reply, then stop listening. The proverb calls that folly: you respond to what you assumed they meant, not what they said. The shame comes later, when the real point finally emerges and your answer turns out to fit a different question. Real listening means waiting until you understand before you speak.',
     practice:
       'In your next important conversation, summarise what the other person said back to them before giving your own view.',
     prompts: {
@@ -513,12 +526,12 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'overlook', distractors: ['punish', 'expose', 'repay'] },
     topics: ['relationships', 'emotions', 'humility'],
     meaning:
-      'Good sense makes a person patient, and there is real honour in letting an offence go. Not every slight needs a response. Overlooking something is not the same as pretending it did not happen or excusing serious wrong; it is choosing not to hold minor grievances against people. Wise people pick their battles and let many small things pass.',
+      'Discretion is the good sense to see a slight at its real size, and most are small: a forgotten message, a curt reply, a joke that misfired. Seeing that clearly is what makes patience possible. The verse goes further and calls overlooking an offence a person\'s glory. Letting a fresh slight pass without a response is not weakness but a kind of honour, and wise people let many small things go.',
     practice:
-      'Choose one small irritation or slight from someone today and consciously decide to let it go, without mentioning it.',
+      'When someone slights you in a small way today, decide on the spot to let it pass: no sharp reply now, and no mention of it later.',
     prompts: {
       understand: 'Why would overlooking an offence be described as someone\'s "glory"?',
-      reflect: 'Is there a minor grievance you are still holding onto?',
+      reflect: 'Think of a small slight from the past few days. What made it feel bigger than it was, or smaller?',
       act: 'What is the difference between overlooking an offence and avoiding a necessary conversation in your situation?',
     },
     judgement:
@@ -534,7 +547,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'deep', distractors: ['shallow', 'bitter', 'frozen'] },
     topics: ['relationships', 'wisdom', 'speech'],
     meaning:
-      'A person\'s real thoughts and intentions are often hidden deep inside, like water at the bottom of a well. A person of understanding knows how to draw them out — through patient questions, attentive listening and creating a safe space. This is the skill of a good friend, counsellor or leader: helping people discover and express what they really think.',
+      'A person\'s real thoughts and intentions are often hidden deep inside, like water at the bottom of a well. A person of understanding knows how to draw them out, through patient questions, attentive listening and making it easy to speak. This is the skill of a good friend, counsellor or leader: helping people discover and express what they really think.',
     practice:
       'In a conversation today, ask a follow-up question — "What makes you say that?" or "How did that feel?" — instead of moving on.',
     prompts: {
@@ -555,13 +568,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'name', distractors: ['meal', 'horse', 'house'] },
     topics: ['integrity', 'money'],
     meaning:
-      'A good reputation — being known as trustworthy, honest and kind — is worth more than great wealth. Money can be lost and regained, but a damaged name is hard to repair. "Loving favour" means being held in genuine goodwill by others. In a culture that often measures success by income, the proverb insists character is the more valuable asset.',
+      'Money can be lost and earned back; a damaged name is far harder to repair. The \'loving favour\' of the second line means being held in goodwill by others, and no amount of money can buy it. In a culture that often measures success by income, the proverb insists that character is the more valuable asset: being known as someone whose word holds, who is honest and kind, even when that costs something.',
     practice:
       'Keep one promise today exactly as you made it, even if it costs you some convenience.',
     prompts: {
       understand: 'Why might a good name be more valuable than riches?',
       reflect: 'What are you known for among the people around you?',
-      act: 'Is there a decision ahead where you might be tempted to trade character for gain?',
+      act: 'Which choice ahead of you could set your name against your gain, and what will you decide before it arrives?',
     },
     judgement:
       'A good name is not the same as being liked by everyone. Doing right can cost you favour with some people, and chasing approval for its own sake bends your choices towards whoever is watching. The proverb means the trust that character earns over time, not managing an image.',
@@ -576,18 +589,18 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'depart', distractors: ['learn', 'profit', 'recover'] },
     topics: ['relationships', 'discipline', 'wisdom'],
     meaning:
-      'Early training shapes a person for life. The habits, values and direction given to a child tend to stay with them. This is a proverb, not an iron-clad promise — it describes a general pattern, and the book elsewhere recognises that people make their own choices. Some read "the way he should go" as fitting training to each child\'s character, which the Hebrew can allow.',
+      'The habits, values and direction given to a young person tend to stay with them, because what is learned early becomes the starting point for later choices. "The way he should go" is read in two ways: the right way for anyone, or the way that fits this particular child, which the Hebrew can allow. On the second reading, good training notices who a child is rather than pressing every child into one mould.',
     practice:
       'Take one intentional moment today to pass on something you value — a skill, a habit or a story — to a younger person in your life.',
     prompts: {
-      understand: 'Why does Proverbs present this as a general pattern rather than a guarantee?',
+      understand: 'Why might the proverb measure training by what remains "when he is old", rather than by how a child behaves now?',
       reflect: 'Which habits and values from your own upbringing are still shaping you today?',
       act: 'Who are you influencing — children, younger colleagues, friends — and what are you passing on?',
     },
     context:
-      'Readers should not treat this verse as blame for parents of children who later go their own way; proverbs express typical outcomes, not guarantees.',
+      'The Hebrew word translated "child" covers anyone from infancy to young adulthood; the same word describes Joseph at seventeen (Genesis 37:2). "In the way he should go" is literally \'according to his way\'.',
     judgement:
-      'This is about a child\'s early years, not a ruling on who someone becomes. People from loving homes sometimes wander, and people from hard starts can find their way. It is not too late for an adult, including you, to grow and change.',
+      'This is about how a young person is set on their way, not a ruling on who they become. People from loving homes sometimes wander, and people from hard starts can find their way. It is not too late for an adult, including you, to grow and change.',
     misreading: 'If a grown child goes astray, it proves their parents did not raise them properly.',
   },
   {
@@ -640,9 +653,9 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'restraint', distractors: ['friends', 'money', 'fear'] },
     topics: ['discipline', 'emotions'],
     meaning:
-      'In the ancient world, a city\'s walls were its protection. Without them, it was open to any attacker. A person without self-control is in the same position — exposed to every impulse, temptation and passing mood. Self-control is not a cage; it is a wall that keeps what matters safe.',
+      'A city\'s walls were its protection. Without them, it was open to any attacker. A person without self-control is in the same position: exposed to every impulse, temptation and passing mood. Self-control is not a cage; it is a wall that keeps what matters safe.',
     practice:
-      'Name one area where your "walls" are down — spending, eating, screen time, temper — and set one simple limit for today.',
+      'Name the one situation where your walls are most often down, such as late at night, when tired or when bored, and set one limit for it in advance today.',
     prompts: {
       understand: 'How does the image of a broken-down city help explain the value of self-control?',
       reflect: 'Where in your life do you feel most exposed or vulnerable to your impulses?',
@@ -668,7 +681,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What question could help you decide when to engage and when to let something go?',
     },
     context:
-      'Placing these sayings next to each other is intentional. Ancient readers understood proverbs as tools that require judgement to apply, not universal laws.',
+      'Placing these sayings side by side looks deliberate. Ancient readers noticed the tension too: the Talmud (Shabbat 30b) resolves it by applying the verses to different kinds of case.',
   },
   {
     id: 'prov-27-1',
@@ -679,13 +692,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'boast', distractors: ['pray', 'learn', 'ask'] },
     topics: ['humility', 'decisions'],
     meaning:
-      'Don\'t brag about what you will do tomorrow, because you do not know what tomorrow holds. This is not a warning against planning, but against arrogant certainty about the future. Life is unpredictable. Holding plans humbly keeps us grounded, grateful for today and less crushed when things change.',
+      'The warning is about boasting: talking as if tomorrow already belongs to you. Announcing a deal before it is signed, or telling colleagues you are leaving before the offer arrives, spends credit you have not yet earned and draws others into your certainty. When the day brings something else, the boast has to be taken back, and an ordinary change of plan starts to feel like a public failure.',
     practice:
-      'Replace one confident "I will…" statement today with "I hope to…" or "I plan to…", and notice how it shifts your attitude.',
+      'When a plan comes up in conversation today, describe it as it actually stands (‘I’ve applied’, not ‘I’ve got it’) rather than as a done deal.',
     prompts: {
       understand: 'What is the difference between planning for tomorrow and boasting about it?',
       reflect: 'What future plans are you treating as certain?',
-      act: 'How could you live more fully in today while still preparing for tomorrow?',
+      act: 'Which plan have you been talking about as certain, and how will you describe it the next time someone asks?',
     },
     judgement:
       'This is not a call to dread what a day may bring, or a reason to stop making promises. Holding a plan lightly is different from holding your word lightly: if you said you would, do it, or say so early when you cannot.',
@@ -705,7 +718,7 @@ export const STUDIES: ProverbStudy[] = [
       'If a friend has recently told you something hard, thank them for it today — even if you are still processing it.',
     prompts: {
       understand: 'Why are a friend\'s wounds called "faithful"?',
-      reflect: 'Do you surround yourself with honest friends or with flatterers?',
+      reflect: 'Think of a time someone’s honesty stung but helped you. How did you respond at the time?',
       act: 'Is there someone who needs you to be honest with them, lovingly, this week?',
     },
     judgement:
@@ -721,12 +734,12 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'confesses', distractors: ['excuses', 'forgets', 'repeats'] },
     topics: ['integrity', 'humility', 'faith'],
     meaning:
-      'Hiding wrongdoing does not lead anywhere good — secrets tend to fester. But confessing and turning away from what we have done wrong opens the door to mercy. The proverb asks for two things: admitting it and leaving it behind. It is the difference between a cover-up and a genuine fresh start.',
+      'A hidden wrong needs upkeep. A mistake at work left uncorrected has to be guarded, explained around and worried over, while the person it affected is left without a remedy. That is part of why concealment does not prosper. The proverb asks for two moves: confessing, which brings the wrong into the light, and renouncing, which leaves it behind. That is the difference between a cover-up and a fresh start, and it is where the verse says mercy is found.',
     practice:
       'If there is something you have been hiding — from God, from someone close or from yourself — bring it into the open today in one honest step.',
     prompts: {
       understand: 'Why does the proverb require both confessing and renouncing, not just one?',
-      reflect: 'Is there anything in your life you are currently concealing?',
+      reflect: 'What makes it hard for you to admit a wrong, even when you suspect it would bring relief?',
       act: 'Who could you trust with an honest confession, and what would turning away from it look like?',
     },
     judgement:
@@ -744,12 +757,15 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Being controlled by what other people think is a trap. It makes us say yes when we mean no, hide our convictions and live for approval. The alternative is trusting God, which brings a security that doesn\'t depend on anyone\'s opinion. When your worth is anchored somewhere stable, you can be honest and kind without being held hostage by others.',
     practice:
-      'Notice one moment today where you are tempted to say or do something just to please someone, and choose honesty instead.',
+      'Before a conversation today with someone safe, where you usually say what they want to hear, remind yourself in a short prayer that your standing rests with God. Then say what you actually think, kindly.',
     prompts: {
       understand: 'Why does the proverb describe the fear of man as a "snare"?',
-      reflect: 'Whose approval do you most crave at the moment?',
+      reflect: 'Where do you notice yourself shaping what you say to keep someone\'s approval?',
       act: 'What is one decision this week you could make based on conviction rather than approval?',
     },
+    judgement:
+      'The snare is living for approval, not taking danger seriously. If someone is threatening or controlling you, fear is a warning to heed, and trusting Yahweh does not mean staying somewhere unsafe. Caring what others think is not wrong either; it becomes a trap when their verdict rules you.',
+    misreading: 'Trusting God means you should ignore your fear of someone who is threatening you.',
   },
   {
     id: 'prov-30-8-9',
@@ -761,16 +777,20 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'needful', distractors: ['costly', 'pleasant', 'plentiful'] },
     topics: ['money', 'faith', 'integrity'],
     meaning:
-      'This is a prayer for "enough": neither poverty nor riches. Too much can make us self-sufficient and forget God; too little can push us toward desperate choices. The writer asks to be kept honest and to have what is needed. It is a strikingly modern prayer about contentment, recognising that both extremes carry their own temptations.',
+      'The prayer names a danger at each end. With too much, a person can grow self-sufficient and ask, in effect, who needs God; with too little, the pressure to steal can bring shame on God\'s name. So the writer asks to be kept from lies and given what he needs. Rather than resolving to be content, he brings the question of \'enough\' to God.',
     practice:
-      'Before a purchase or financial decision today, ask yourself: "Do I need this, or am I chasing more than enough?"',
+      'Put the two requests of this prayer into your own words and pray them today, naming one area, such as spending, work or food, where you find \'enough\' hard to judge.',
     prompts: {
       understand: 'Why might both poverty and riches be dangerous to someone\'s character and faith?',
-      reflect: 'What does "enough" look like for you right now?',
-      act: 'What is one way you could practise contentment this week?',
+      reflect: 'What does \'enough\' look like for you right now?',
+      act: 'The prayer names two dangers: forgetting God when full, and dishonesty when short. Which is nearer for you now, and what guard will you put in place?',
     },
     context:
-      'Proverbs 30 is attributed to Agur son of Jakeh (30:1). Verses 7–9 form a short prayer with two requests: honesty and enough.',
+      'Proverbs 30 opens with "The words of Agur the son of Jakeh" (30:1). Verses 7–9 form a short prayer with two requests: honesty and enough.',
+    judgement:
+      'The writer is praying about his own temptations, not describing other people: the verse does not call the poor thieves or the rich godless. Nor does it make poverty holy or wealth a sin. It asks God for what is "needful", and leaves the measure in his hands.',
+    misreading:
+      'The prayer shows that poor people are prone to steal and rich people are prone to forget God.',
   },
   {
     id: 'prov-31-8-9',
@@ -826,13 +846,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'dishonestly', distractors: ['slowly', 'honestly', 'patiently'] },
     topics: ['money', 'work', 'integrity'],
     meaning:
-      'Money gained through shortcuts or dishonesty tends to slip away, while wealth built gradually, "by hand", tends to grow. The contrast is between quick gain and patient effort. Get-rich-quick schemes promise fast results but rarely last; steady saving and honest work compound over time, like small deposits that slowly add up.',
+      'Money taken by deceit tends to leak. It has to be hidden, defended and topped up with more corner-cutting, and the trust it cost is hard to buy back. Wealth gathered "by hand" grows differently, in steps you can see and explain. Small, honest additions look unimpressive in any one week, but they do not need guarding.',
     practice:
-      'Set aside a small amount today — money, time or effort — toward a long-term goal, even if it feels insignificant.',
+      'Add something small, by hand, to a goal that matters to you today: a coin in a jar, a page of practice, an hour on a repair. Keep a tally so you can watch it grow.',
     prompts: {
-      understand: 'Why does quickly gained wealth tend to dwindle?',
+      understand: 'Why might money gained dishonestly dwindle, even when no one ever finds out?',
       reflect: 'Are you drawn to shortcuts anywhere in your finances or work?',
-      act: 'What is one small, steady habit you could begin that would compound over time?',
+      act: 'Before the next tempting offer arrives, what sign will tell you that a gain is too easy to be honest?',
     },
     judgement:
       'Some dishonest fortunes last a lifetime, and some honest savings are lost through no fault of their own. The proverb describes how each way of gaining tends to turn out, not a guarantee. And slow is not automatically honest: gradual gain can still be crooked.',
@@ -847,7 +867,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'knowledge', distractors: ['money', 'friends', 'noise'] },
     topics: ['decisions', 'wisdom'],
     meaning:
-      'Enthusiasm without knowledge is not a good thing, and rushing ahead means missing the way. Passion is valuable, but on its own it can lead you confidently in the wrong direction. The proverb pairs zeal with understanding and haste with error. Taking time to learn before acting is not a lack of commitment; it is wisdom.',
+      'Excitement is a poor map. Someone who throws themselves into a new diet, a cause or a business idea before learning how it works can pour great energy into the wrong thing, and excitement tends to quieten the doubts that might have warned them. The second image makes the same point with the feet: rush, and you can miss the path entirely. Taking time to learn is what keeps commitment pointed the right way.',
     practice:
       'Before you act on something you are excited about today, spend ten minutes learning more about it first.',
     prompts: {
@@ -868,7 +888,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'Wait', distractors: ['Fight', 'Plot', 'Strive'] },
     topics: ['justice', 'faith', 'emotions'],
     meaning:
-      'Don\'t make it your mission to pay people back for the wrong they have done to you. Instead, wait for God to bring justice and rescue. This is not passivity in the face of evil; it is refusing to become the avenger. Revenge tends to escalate harm and keeps you tied to the person who hurt you. Trusting God with justice sets you free.',
+      'Don\'t make it your mission to pay people back for the wrong they have done to you. Instead, wait for God to bring justice and rescue. This is not passivity in the face of evil; it is refusing to become the avenger. Revenge tends to escalate harm and keeps you tied to the person who hurt you. The rescue the verse promises comes from God, not from getting even.',
     practice:
       'If you are nursing a desire to get back at someone, write down the wrong done to you and consciously hand it over to God.',
     prompts: {
@@ -890,14 +910,19 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'wings', distractors: ['roots', 'branches', 'fruit'] },
     topics: ['money', 'work', 'wisdom'],
     meaning:
-      'Don\'t exhaust yourself chasing wealth. Riches are fragile — in a vivid image, they sprout wings and fly away like an eagle. This is not a rejection of work or financial responsibility, but a warning against making money your driving goal. What you wear yourself out to gain can vanish, so invest your energy in things that last.',
+      'The verse asks for wisdom in the form of restraint: knowing when to stop striving. Riches are "that which is not", something you fix your eyes on as if it were solid, though it can be gone overnight like a bird lifting off. A pay rise is absorbed, savings go on a crisis. Wearing yourself out for something so flighty is a poor exchange.',
     practice:
-      'Notice one way you are overworking or overspending energy chasing more today, and choose rest or relationship instead.',
+      'Name one thing you are straining after mainly to have more. Beside it, write what it is costing you now, in hours, sleep or attention, and what you would have left if it flew away tomorrow.',
     prompts: {
       understand: 'What does the image of wealth flying away like an eagle suggest?',
-      reflect: 'Where are you wearing yourself out in pursuit of more?',
-      act: 'What would "showing restraint" look like in your work or spending this week?',
+      reflect: 'If you are wearing yourself out for more, what do you hope the money will give you?',
+      act: 'Where will you "show restraint" in your work or spending, and what limit will you set?',
     },
+    context:
+      'These verses belong to the words of the wise (22:17–24:22). The Egyptian Instruction of Amenemope, which many scholars compare with this section, pictures riches that \'made themselves wings like geese\'.',
+    judgement:
+      'This warns against making riches the goal, not against working hard to provide or seeking better pay. For many people long hours are a necessity, not greed. The restraint the verse asks for lies in what you set your eyes on, not in refusing to earn.',
+    misreading: 'Working long hours to pay the bills shows that you love money too much.',
   },
   {
     id: 'prov-29-11',
@@ -908,13 +933,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'vents', distractors: ['hides', 'denies', 'forgets'] },
     topics: ['emotions', 'speech', 'discipline'],
     meaning:
-      'A fool lets all their anger out, immediately and completely. A wise person holds it back and brings it under control. The proverb is not saying anger must be denied; it is saying it should not be in charge. Venting everything can feel good in the moment, but it often causes damage that is hard to undo.',
+      'The trouble the verse names is all of it. A fool lets every bit of anger out, at once, at whoever is nearest. The wise person brings it back under control and then chooses: what actually needs saying, to whom and when. Venting everything can feel good in the moment, but it tends to bury the one point that mattered under words that are hard to take back.',
     practice:
       'When you feel the urge to vent today, write it down first in private, then decide what, if anything, needs to be said.',
     prompts: {
       understand: 'What is the difference between expressing anger and venting all of it?',
-      reflect: 'When did you last "vent all of your anger"? What happened as a result?',
-      act: 'What is one healthy way to process anger you could practise this week?',
+      reflect: 'When did you last let all of your anger out at once? What happened as a result?',
+      act: 'If someone tends to get the full force of your anger, who is it, and what will you hold back from them next time?',
     },
   },
   {
@@ -958,7 +983,7 @@ export const STUDIES: ProverbStudy[] = [
       'The same link between the poor and their Maker appears in 17:5 and 22:2 ("Yahweh is the maker of them all"). Proverbs grounds care for the poor in creation, not in pity alone.',
     judgement:
       'Generosity in one place does not make up for exploiting people in another; the proverb ties both to how you treat their Maker. Help that treats people as projects, or takes away their choices, falls short of honouring them.',
-    misreading: 'Helping the poor is just kindness; it has nothing to do with God.',
+    misreading: 'Being generous to the needy makes up for exploiting poor people elsewhere.',
   },
   {
     id: 'prov-21-3',
@@ -969,7 +994,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'sacrifice', distractors: ['kindness', 'mercy', 'honesty'] },
     topics: ['justice', 'integrity', 'faith'],
     meaning:
-      'Doing what is right and fair matters more to God than religious ritual. Sacrifice was central to worship in ancient Israel, so this is a striking claim. The proverb does not dismiss worship; it says worship cannot stand in for how you treat people. It is easy to let visible faithfulness quietly excuse unfairness at work or at home. God looks at the whole life, not only its religious moments.',
+      'Sacrifice was central to worship in ancient Israel, so ranking anything above it is a striking claim. Righteousness and justice here reach beyond private kindness: Proverbs applies them to honest weights (11:1), fair courts (18:5) and paying what is due (3:27). It is easy to let visible faithfulness quietly excuse unfairness at work or at home. God looks at the whole life, not only its religious moments.',
     practice:
       'Name one way you are faithful in a visible way. Then choose one fair or right action, somewhere less visible, and do it today.',
     prompts: {
@@ -980,8 +1005,8 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The prophets make the same point in Hosea 6:6 and Micah 6:6–8, and 1 Samuel 15:22 makes a related one about obedience. Jesus quotes Hosea 6:6 in Matthew 9:13 and 12:7.',
     judgement:
-      'Righteousness and justice reach beyond private kindness. Proverbs applies the same concern to honest weights (11:1), fair courts (18:5) and paying what is due (3:27): how you use whatever power you hold.',
-    misreading: 'Doing right is only about private kindness, not about fair dealing in business or the courts.',
+      'Ranking justice above sacrifice does not make worship optional or set faith against action. What the verse refuses is worship used as cover, as though devotion in one place could balance out unfair dealing in another.',
+    misreading: 'Worship and religious practice do not matter to God, only good deeds do.',
   },
   {
     id: 'prov-11-24-25',
@@ -995,7 +1020,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Generosity defies the usual arithmetic. Some give freely and end up richer; others hold on tighter than they should and end up poorer. Whoever waters others will be watered too. This is not a formula for getting rich by giving: Proverbs describes how life usually works, not a guaranteed return. Generous people tend to build trust and friendship, while tight-fisted living tends to shrink a person\'s world.',
     practice:
-      'Give something small today without calculating what you will get back — time, attention, a meal, a little money — and notice how it feels.',
+      'Give something small today without calculating what you will get back — time, attention, a meal, a little money.',
     prompts: {
       understand: 'What does "he who waters shall be watered" suggest about how generosity works?',
       reflect: 'Where do you hold on "more than is appropriate" — to money, time, credit or praise?',
@@ -1085,7 +1110,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'This is one of the most urgent commands in Proverbs: rescue people who are being led away to death. It also closes an easy escape route, because God, who weighs hearts, sees past "we didn\'t know". The original setting may have been people facing unjust death or violence. Today it can mean speaking up for someone being harmed, or not looking away when looking would be inconvenient.',
     practice:
-      'Choose one situation of harm you already know about and take one safe, concrete step: learn the facts, give, speak up, or tell someone who can act, such as a safeguarding lead or the police, rather than stepping in alone.',
+      'Choose one situation of harm you already know about and take one safe, concrete step: learn the facts, give, speak up, or tell someone with the authority to act, rather than stepping in alone.',
     prompts: {
       understand: 'Why does the proverb anticipate the excuse "we didn\'t know"?',
       reflect: 'Is there a situation near you that you would find easier not to know more about? What makes it hard to look?',
@@ -1116,7 +1141,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What is one safe, practical kindness you could show someone you are at odds with this week?',
     },
     context:
-      'Interpreters disagree about the coals image; suggestions include burning shame that leads to repentance and an ancient gesture of contrition. Paul quotes these verses in Romans 12:20, followed by "Don\'t be overcome by evil, but overcome evil with good."',
+      'Interpreters disagree about the coals image; suggestions include a burning shame that leads to repentance, and an Egyptian ritual, known from a later text, in which a penitent carried burning coals on the head. Paul quotes these verses in Romans 12:20 and follows them with "Don\'t be overcome by evil, but overcome evil with good" (12:21).',
     judgement:
       'Kindness meant to humiliate an enemy is revenge by another route. Whatever the coals mean, they are not the goal; the proverb asks for the food and water, given for the other person\'s sake.',
     misreading: 'Being kind to an enemy is a clever way to humiliate them and get your own back.',
@@ -1130,9 +1155,9 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'death', distractors: ['life', 'wisdom', 'peace'] },
     topics: ['decisions', 'humility', 'wisdom'],
     meaning:
-      'A path can feel completely right and still lead somewhere terrible. The danger is not obvious foolishness but confident self-deception: a plan that makes sense because we want it to. A risky investment, a slow drift away from someone, or a habit that "isn\'t a problem" can look reasonable at every step. Test what seems right against honest counsel and where the path actually ends.',
+      'The danger here is not obvious foolishness but confident self-deception: a plan that makes sense because we want it to. A risky investment, a slow drift away from someone, or a habit that ‘isn’t a problem’ can look reasonable at every step. The proverb asks where the road comes out, so test what seems right by following it to its end, however good the next step feels.',
     practice:
-      'Take one path you feel sure about and ask someone who will be honest with you: "Where do you think this leads?" Listen without arguing.',
+      'Take one path you feel sure about and write a few lines on where it leads in five years if nothing changes. Read it back as if a friend had written it.',
     prompts: {
       understand: 'Why might a way that "seems right" be more dangerous than one that is obviously wrong?',
       reflect: 'Is there a direction in your life you have stopped questioning because it feels right?',
@@ -1340,7 +1365,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'The letter to the Hebrews quotes these verses (Hebrews 12:5–6) to encourage readers facing hardship, adding that discipline is painful at the time but bears good fruit later.',
     judgement:
-      'This does not mean every illness, loss or setback is God punishing you; Proverbs itself knows that people suffer through no fault of their own (13:23). Nor does the picture of a father excuse harsh treatment of children. The correction it describes comes from love and leads to life.',
+      'This does not mean every illness, loss or setback is God punishing you; Proverbs itself knows that people can lose what they have through others’ injustice (13:23). Nor does the picture of a father excuse harsh treatment of children. The correction it describes comes from love and leads to life.',
     misreading: 'Every illness or setback in your life is God punishing you for something you did wrong.',
   },
   {
@@ -1354,11 +1379,11 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'How someone receives correction says a lot about them. A scoffer, someone who mocks wisdom and anyone offering it, tends to resent being corrected; a wise person tends to value both the honesty and the one who offered it. The proverb is practical: think before spending effort correcting someone who has shown they will only throw it back. It is also a mirror. Which of the two do you sound like when someone corrects you?',
     practice:
-      'Before giving someone advice or correction today, ask yourself whether they are likely to hear it. And the next time someone corrects you, notice your first reaction, and thank them before you answer the point.',
+      'Before giving someone advice or correction today, ask yourself whether they are likely to hear it. If they have shown they will only throw it back, consider whether this is the moment to speak.',
     prompts: {
       understand: 'Why might a scoffer end up hating the person who corrects them, while a wise person ends up loving them?',
       reflect: 'When were you last corrected, and did you respond more like the scoffer or the wise person?',
-      act: 'Who could you thank this week for being honest with you, even when it stung?',
+      act: 'If someone keeps throwing your advice back at you, what will you do differently the next time you are tempted to correct them?',
     },
     context:
       'The next verse continues the thought: "Instruct a wise person, and he will be still wiser." The mocker who will not be taught is a recurring figure in chapters 1–9 (1:22, 9:7).',
@@ -1420,13 +1445,13 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'honeycomb', distractors: ['fortress', 'treasure', 'furnace'] },
     topics: ['speech', 'relationships', 'emotions'],
     meaning:
-      'Gracious words are compared to honey from the comb, a rare sweetness in the ancient world and a food thought to strengthen the body. Kind speech is not just pleasant; it does people good, inside and out. "Bones" in Hebrew poetry stand for a person\'s whole frame. A specific word of thanks, a gentle greeting at the end of a hard day or a sincere compliment can genuinely restore someone.',
+      'Gracious words are compared to honey from the comb, a prized sweetness that could revive someone who was weary (compare 1 Samuel 14:27). Kind speech is not just pleasant; it does people good, inside and out. In Hebrew poetry the bones often stand for a person\'s whole frame. A word of thanks or a warm greeting can restore someone, and a habit of such words changes the feel of a place.',
     practice:
       'Say one specific, true and kind thing to someone today that you would normally only think: what they did well, or what you appreciate about them.',
     prompts: {
       understand: 'What does comparing words to honey suggest about their effect on people?',
       reflect: 'Whose kind words have done you good, and what did they say?',
-      act: 'Who around you could do with a pleasant word this week?',
+      act: 'Where in an ordinary day do your words tend to turn sharp, and what pleasant word could become your habit there instead?',
     },
     context: 'Honey is a picture again in 24:13–14, this time for how good wisdom is for the soul.',
   },
@@ -1483,10 +1508,10 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Having lots of companions is not the same as having friends. The first line warns that a wide circle of shallow connections can leave a person let down, even ruined, when trouble comes. The second points to something rarer: a friend whose loyalty runs deeper than family ties. Hundreds of contacts or followers can sit alongside real loneliness. One faithful friend who stays when things go wrong is worth far more.',
     practice:
-      'Think of one friend who has stood by you. Get in touch today, not to ask for anything, but to tell them what their loyalty has meant.',
+      'Tell one friend who has stood by you what their loyalty has meant, asking for nothing in return. If no one comes to mind, take one step today to deepen a friendship that could grow that close.',
     prompts: {
       understand: 'What is the difference between a companion and a friend who sticks close?',
-      reflect: 'Who would you call if things went badly wrong for you tonight?',
+      reflect: 'What makes a friendship one that would hold in a crisis, and which of yours are growing that way?',
       act: 'How could you be a friend who sticks close to someone this week?',
     },
     context:
@@ -1577,7 +1602,7 @@ export const STUDIES: ProverbStudy[] = [
       'If you notice yourself enjoying someone\'s misfortune today, perhaps a rival, an ex or a public figure, pause. Instead of commenting, pray for them or simply let the moment pass.',
     prompts: {
       understand: 'Why might God turn his anger away from an enemy when someone gloats over them?',
-      reflect: 'Whose downfall would you secretly enjoy, and what does that reveal?',
+      reflect: 'When someone you dislike struggles, what is your first reaction, and where does it come from?',
       act: 'How could you respond to a rival\'s setback this week without gloating?',
     },
     context:
@@ -1598,7 +1623,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'These lines close a short scene: the teacher walks past a lazy man\'s field, overgrown with thorns and its wall broken down, and draws a lesson. No single nap ruined the field. It was "a little" sleep, again and again, until need arrived like an intruder, suddenly and with force. Small postponements feel harmless, but neglected work, repairs or bills tend to catch up all at once.',
     practice:
-      'Pick one small task you keep putting off, such as a form, a repair or a bill to check, and do it today, before you allow yourself the next little delay.',
+      'Today, when you hear yourself say \'just a minute\' or \'later\' to a small job such as a form or a bill, take that phrase as your cue to start it there and then.',
     prompts: {
       understand: 'Why does the proverb stress "a little" rather than a lot?',
       reflect: 'What have you been putting off a little at a time?',
@@ -1668,8 +1693,8 @@ export const STUDIES: ProverbStudy[] = [
       'If something you have hidden is making you jumpy, take one step today towards putting it right: owning it to someone, returning something or making a call you have been avoiding.',
     prompts: {
       understand: 'Why might wrongdoing make someone afraid even when no one is chasing them?',
-      reflect: 'Is there anything you have kept hidden that makes you uneasy when it comes up?',
-      act: 'If something needs bringing into the open, what is one step you could take this week?',
+      reflect: 'Where in your life would a clear conscience let you face pressure with more courage?',
+      act: 'Which call, message or conversation have you been dodging out of unease, and when will you face it?',
     },
     judgement:
       'Feeling anxious or easily startled is not proof that you have done something wrong. Anxiety has many causes, and many fearful people have nothing to hide. The proverb describes what guilt does, not what every fear means.',
@@ -1686,7 +1711,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'The word "revelation" here means a message from God, the kind a prophet receives. Where that guidance is missing or ignored, people "cast off restraint": they do whatever they like, and a community starts to come apart. The second line turns to the individual: the one who keeps God\'s teaching is blessed. Clear, trusted guidance about what is good holds people and communities together.',
     practice:
-      'Spend ten minutes today with a passage of Scripture, and write down one way it could shape what you do tomorrow.',
+      'Pick one area where you tend to make up your own rules, such as money or how you speak about others, and set yourself one limit there for today.',
     prompts: {
       understand: 'Why might people cast off restraint when there is no word from God to guide them?',
       reflect: 'Where in your life do you tend to make up the rules as you go?',
@@ -1806,7 +1831,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'How could you both ask for wisdom and actively look for it this week?',
     },
     judgement:
-      'Asking God for wisdom does not replace effort. The verses before this one tell readers to search for it like hidden treasure (2:4), and Proverbs elsewhere urges listening to counsel (12:15). Prayer and hard thinking work together.',
+      'Praying for wisdom does not make other people\'s advice unnecessary. Proverbs urges listening to counsel (12:15) and says the wise keep adding to their learning (1:5). God\'s gift often comes through those means, not around them.',
     misreading: 'If you pray for wisdom, you no longer need to study, think hard or ask anyone for advice.',
   },
   {
@@ -1843,9 +1868,9 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'level', distractors: ['narrow', 'hidden', 'winding'] },
     topics: ['decisions', 'discipline', 'integrity'],
     meaning:
-      'These verses picture life as a walk. Look ahead rather than around at every distraction; think about where your feet are going; and don\'t drift off to the right or left into wrong. Making the path smooth suggests clearing away the things that would trip you up. Much of a good life comes down to attention: what you keep looking at shapes the direction you end up taking.',
+      'These verses picture life as a walk. Look ahead rather than around at every distraction; think about where your feet are going; and don\'t drift off to the right or left into wrong. Making the path "level" suggests clearing away what would trip you up. Many wrong turns begin not as a leap but as a small step to one side, and the verses ask you to notice that step before you take it.',
     practice:
-      'Name one distraction that keeps pulling you away from what matters most this week, and remove one easy route to it, such as an app on your home screen or a habit at a certain time of day.',
+      'Name one side-turning that tends to lead you toward something wrong, such as a conversation, a place or a time of night, and decide today how you will walk past it.',
     prompts: {
       understand: 'Why do you think these verses focus on eyes and feet rather than on big decisions?',
       reflect: 'What has been drawing your attention off to the side lately?',
@@ -1901,7 +1926,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Counting "six… seven" is a Hebrew way of building a list to its high point. Similar numbered sayings appear in chapter 30.',
     judgement:
-      'The list names behaviour God hates, not people beyond his mercy. Proverbs promises mercy to whoever confesses and renounces wrongdoing (28:13). Read it first as a mirror for your own heart, not as a list to hold over others.',
+      'The list names behaviour God hates, not people beyond his mercy. Proverbs promises mercy to whoever confesses and renounces wrongdoing (28:13), so the list is a warning to turn back, not a sentence already passed.',
     misreading: 'Anyone who has ever told a lie or stirred up trouble is hated by God for good.',
   },
   {
@@ -1913,7 +1938,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'rubies', distractors: ['honey', 'sleep', 'laughter'] },
     topics: ['wisdom', 'money'],
     meaning:
-      'Here Wisdom herself is speaking, pictured as a woman calling out in the street. Her claim is bold: nothing you could want, not even the most precious jewels, compares with her. Wealth can be lost, spent or stolen, and it cannot tell you how to live. Wisdom shapes how you use everything else you have, so it is worth seeking more eagerly than any possession.',
+      'This verse sits inside Wisdom\'s own speech in chapter 8, though for a moment it speaks of her in the third person, echoing 3:15. Its claim is bold: nothing you could want, not even the most precious jewels, compares with her. Wealth can be lost, spent or stolen, and it cannot tell you how to live. Wisdom shapes how you use everything else you have, so it is worth seeking more eagerly than any possession.',
     practice:
       'Notice how much time and attention you give today to getting or managing things. Set aside a little of that time instead to read, ask advice or think through a decision you face.',
     prompts: {
@@ -1922,7 +1947,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What would it look like to seek wisdom this week as eagerly as you might hunt for a bargain?',
     },
     context:
-      'In chapter 8 wisdom is pictured as a woman calling out in public places. The same comparison appears in 3:15, and 8:10 sets her instruction above silver and gold.',
+      'In chapter 8 wisdom is pictured as a woman calling out in public places, and 8:10 sets her instruction above silver and gold.',
     judgement:
       'Valuing wisdom above wealth does not make money unimportant. Proverbs tells readers to know well the state of their flocks (27:23), which is careful money management in a farming world. Wisdom includes handling money well; it simply refuses to let money rule.',
     misreading: 'A wise person does not need to think about money or plan their finances at all.',
@@ -1991,7 +2016,7 @@ export const STUDIES: ProverbStudy[] = [
     context:
       'Proverbs returns to the rod several times (for example 22:15, 23:13–14 and 29:15). These sayings come from a culture where physical punishment of children was normal; what they share is a concern that children are not left without guidance.',
     judgement:
-      'This verse must never be used to justify hitting, hurting or frightening a child. Its concern is loving guidance, and Proverbs warns against a child being left to himself (29:15). If a child is being harmed, or you fear you might harm one, contact your local child protection service or the emergency services.',
+      'This verse must never be used to justify hitting, hurting or frightening a child. The rod belonged to its time; what carries over is the fear of a child left without guidance (29:15). If a child is being harmed, or you fear you might harm one, contact your local child protection service or the emergency services.',
     misreading: 'Parents should hit their children, because physical punishment shows that they love them.',
   },
   {
@@ -2030,7 +2055,7 @@ export const STUDIES: ProverbStudy[] = [
     prompts: {
       understand: 'Why might people find it so easy to see their own ways as clean?',
       reflect: 'Which of your recent choices might look different if you were honest about what drove it?',
-      act: 'Who could you ask to give you an honest outside view of something you are doing?',
+      act: 'Which decision coming up will you bring to God in prayer, asking him to show you why you really want it?',
     },
     context: 'A near-identical saying appears in 21:2, and 24:12 calls God the one who weighs the hearts.',
     judgement:
@@ -2088,7 +2113,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'tower', distractors: ['field', 'market', 'crowd'] },
     topics: ['faith', 'emotions'],
     meaning:
-      'In the ancient world, a town\'s high, thick-walled stronghold was where people ran when enemies came. The proverb says God\'s "name", meaning who he is and what he has shown himself to be, is that place for his people. It is an image for times of fear and pressure: you do not have to stand in the open alone. Running to God might be a prayer under your breath, or remembering his character when you are afraid.',
+      'A town\'s high, thick-walled stronghold was where people ran when enemies came. The proverb says God\'s "name", meaning who he is and what he has shown himself to be, is that place for his people. It is an image for times of fear and pressure: you do not have to stand in the open alone. Running to God might be a prayer under your breath, or remembering his character when you are afraid.',
     practice:
       'When something worries you today, pause and name one thing you know about God\'s character, such as his faithfulness or care, and tell him plainly what you are afraid of.',
     prompts: {
@@ -2140,7 +2165,7 @@ export const STUDIES: ProverbStudy[] = [
       reflect: 'Is there a warning sign in your life that you have been walking past?',
       act: 'What is one sensible precaution you could take this week?',
     },
-    context: 'The same proverb appears almost word for word in 27:12, a sign that it was well known and valued.',
+    context: 'The same proverb appears almost word for word in 27:12, in a different collection within the book, which suggests it circulated widely.',
     judgement:
       'This does not mean that everyone who is harmed failed to see it coming. Proverbs knows of people who lie in wait for the innocent (1:11), and some harm gives no warning at all. The verse commends foresight; it does not blame victims.',
     misreading: 'Anyone who gets hurt or cheated must have been naive and ignored the warning signs.',
@@ -2155,16 +2180,16 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'Defender', distractors: ['Accuser', 'Enemy', 'Landlord'] },
     topics: ['justice', 'money'],
     meaning:
-      'Boundary stones marked who owned which land. Moving one was a quiet way to steal from a neighbour, and orphans, with no father to stand up for them, were easy targets. The proverb warns that they are not alone: God himself takes their side. The Hebrew word suggests a close relative who steps in to rescue family. Today the same wrong looks like exploiting people who cannot fight back, through small print, unpaid wages or quiet fraud.',
+      'Boundary stones marked who owned which land. Moving one was a quiet way to steal from a neighbour, and orphans, with no father to stand up for them, were easy targets. The proverb warns that they are not alone: God himself takes their side. The Hebrew word suggests a close relative who steps in to rescue family. Today the same wrong is quiet, gradual taking: a deposit kept back, a shared fence nudged over, credit claimed for someone else\'s work.',
     practice:
-      'Check one place where you hold power over someone with less, such as a tenant, a worker, a customer or someone who relies on you, and make sure you are treating them fairly.',
+      'Check whether you are holding on to anything that is not quite yours, such as a deposit, a borrowed item, credit for someone else\'s work or money owed, and take the first step to return it today.',
     prompts: {
       understand: 'Why might the proverb single out the fatherless?',
       reflect: 'Who in your world has little power to stand up for themselves, and how are they treated?',
-      act: 'What is one way you could stand with someone vulnerable this week?',
+      act: 'Who near you has no one to notice if their share is quietly taken, and what will you watch out for on their behalf?',
     },
     context:
-      'Israel\'s law forbade moving a neighbour\'s boundary marker (Deuteronomy 19:14). Proverbs 22:28 gives the same command more briefly.',
+      'Israel\'s law forbade moving a neighbour\'s boundary marker (Deuteronomy 19:14). Proverbs 22:28 gives the same command more briefly. The Egyptian Instruction of Amenemope, which many scholars compare with this section, likewise warns against moving field boundaries, including a widow\'s.',
     judgement:
       'This is not a command never to change old customs or rules. The boundary stones here protected people\'s land and livelihood. The verse condemns taking from those who cannot protect themselves, not reform or new ideas.',
     misreading: 'Old traditions and rules must never be changed, because ancient boundaries are sacred.',
@@ -2179,7 +2204,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'built', distractors: ['sold', 'burned', 'abandoned'] },
     topics: ['wisdom', 'work', 'relationships'],
     meaning:
-      'A house here is both a building and a household: the people and the life inside it. The proverb says what really holds a home together is not money or size but wisdom, understanding and knowledge. These are the hidden foundations, such as patience, good judgement and knowing each other well. The rooms can hold good things, but the richest treasure in a home is trust, kindness and a shared life.',
+      'A house here is both a building and a household: the people and the life inside it. The proverb traces three stages: wisdom builds it, understanding makes it stand, and knowledge fills its rooms. That covers the practical side, such as sound decisions and repairs done well, as well as the hidden foundations of patience, good judgement and knowing each other well.',
     practice:
       'Do one small thing today that strengthens your household or the people you live with, such as a meal together, a repair you have put off or a conversation that clears the air.',
     prompts: {
@@ -2200,7 +2225,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'kiss', distractors: ['slap', 'debt', 'burden'] },
     topics: ['speech', 'integrity', 'relationships'],
     meaning:
-      'In the ancient world a kiss was a sign of closeness and loyalty between family and friends. The proverb says an honest answer is like that. When someone asks you a real question, a straight, truthful reply honours them; dodging, flattering or telling them what they want to hear does not. It treats them as someone who can handle the truth and deserves it. Honesty given well is a form of love.',
+      'Between family and friends, a kiss was a sign of closeness and loyalty. The proverb says an honest answer is like that. When someone asks you a real question, a straight, truthful reply honours them; dodging, flattering or telling them what they want to hear does not. It treats them as someone who can handle the truth and deserves it. Honesty given well is a form of love.',
     practice:
       'The next time someone asks for your opinion today, give an honest answer, kindly framed, instead of the easy or flattering one.',
     prompts: {
@@ -2269,7 +2294,7 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'Two people pursue a good life. One is reliable, honest and steady over many years. The other is in a hurry to be rich, and the proverb says that eagerness will not go unpunished. Haste with money leads easily to cut corners, risky bets and people used along the way. The steady person may never be wealthy, but they are rich in what matters most: trust, a clear conscience and God\'s blessing.',
     practice:
-      'Look at one money decision you are weighing, such as an investment, a side income or a purchase. Ask whether it relies on steady faithfulness or on getting rich fast, and let that shape your choice.',
+      'Pick one long-standing commitment you keep faithfully, such as a job, a friendship or a promise. Today, give it the time or care you might otherwise spend chasing a faster gain.',
     prompts: {
       understand: 'Why might eagerness to be rich lead to punishment, rather than simply disappointment?',
       reflect: 'Where do you feel the pull to get ahead quickly?',
@@ -2289,7 +2314,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'butter', distractors: ['water', 'honey', 'wine'] },
     topics: ['emotions', 'humility', 'speech'],
     meaning:
-      'Agur gives practical advice for the moment you realise you have been in the wrong, whether by puffing yourself up or by plotting harm: put your hand over your mouth. Stop before it gets worse. Then come three images built on one idea, pressing. Churn milk and you get something; squeeze a nose and you get blood; keep pressing anger and you get strife. Push something hard enough and it produces a result, and with anger that result is a fight.',
+      'The chapter closes with practical advice for the moment you realise you have been in the wrong, whether by puffing yourself up or by plotting harm: put your hand over your mouth. Stop before it gets worse. Then come three images built on one idea, pressing. Churn milk and you get something; squeeze a nose and you get blood; keep pressing anger and you get strife. Push something hard enough and it produces a result, and with anger that result is a fight.',
     practice:
       'Next time you catch yourself in an argument you know you are handling badly, stop mid-sentence if you need to. Say something like "I need a minute", and step back.',
     prompts: {
@@ -2298,7 +2323,7 @@ export const STUDIES: ProverbStudy[] = [
       act: 'What could you do this week to stop pressing a conflict that has gone on too long?',
     },
     context:
-      'These are the last words of Agur, whose sayings fill chapter 30. In Hebrew the same word is used three times in verse 33, which English translates as churning, wringing and forcing.',
+      'Chapter 30 opens with "The words of Agur the son of Jakeh" (30:1). Scholars differ on how far his words run, so these closing verses may be his or part of the unnamed sayings that make up the rest of the chapter. In Hebrew the same word is used three times in verse 33, which English translates as churning, wringing and forcing.',
     judgement:
       'This is not a ban on feeling angry or on raising a real problem. Proverbs praises being slow to anger (14:29), not never angry. The warning is about forcing anger on, especially once you know you are in the wrong.',
     misreading: 'Feeling angry is always wrong, so you should never raise a problem with anyone.',
@@ -2315,10 +2340,10 @@ export const STUDIES: ProverbStudy[] = [
     meaning:
       'This portrait of a woman of strength shows what wisdom looks like in a life. She is clothed not just in fine fabric but in strength and dignity, and she can face the future with confidence, not because nothing can go wrong but because she has prepared and she reveres God (31:30). When she speaks, she brings wisdom and kind teaching. Calm confidence, careful preparation and gracious words are qualities anyone can grow in.',
     practice:
-      'Choose one worry about the coming weeks and take one practical step to prepare for it today. Then, in one conversation, aim for words that are both wise and kind.',
+      'Choose one worry about the coming weeks and take one practical step today to prepare for it.',
     prompts: {
       understand: 'What do you think allows her to face the time to come with such confidence?',
-      reflect: 'What would help you face the future with more calm confidence?',
+      reflect: 'What about the coming months do you find hardest to face calmly?',
       act: 'Where could you offer kind instruction rather than criticism this week?',
     },
     context:

@@ -581,7 +581,7 @@ export const SCENARIOS: Scenario[] = [
     wiserPath:
       'Protect what you depend on and build wealth patiently. Treat promises of quick returns with caution, keep emergency savings untouched, and only invest money you understand and can afford to lose. Slow and steady is less exciting, but it tends to last.',
     connection:
-      'Proverbs 13:11 contrasts wealth that dwindles with wealth gathered "by hand". Patient, honest growth tends to endure where quick gain slips away.',
+      'Proverbs 13:11 contrasts wealth gained "dishonestly", which dwindles, with wealth gathered "by hand". The Hebrew pictures the first as gain from thin air, and some translations read \'hastily\'. Gain with nothing solid behind it tends to slip away; patient, understood growth tends to last.',
     followUp: 'Where are you tempted by a shortcut, in money or elsewhere? What would the slower path look like?',
   },
   {
