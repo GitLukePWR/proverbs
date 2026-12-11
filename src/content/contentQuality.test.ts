@@ -49,7 +49,7 @@ describe('study lengths', () => {
   });
 
   it('does not grow the library’s reading load (ratchets)', () => {
-    expect(STUDIES.reduce((n, s) => n + words(s.meaning), 0)).toBeLessThanOrEqual(7460);
+    expect(STUDIES.reduce((n, s) => n + words(s.meaning), 0)).toBeLessThanOrEqual(7384);
     expect(STUDIES.reduce((n, s) => n + words(s.practice), 0)).toBeLessThanOrEqual(3130);
   });
 
@@ -141,9 +141,9 @@ describe('voice', () => {
   });
 
   it('keeps tics at or below the audit’s count (ratchets)', () => {
-    expect(count(/what matters most/g)).toBeLessThanOrEqual(3);
-    expect(count(/\b(genuinely|truly|deeply)\b/g)).toBeLessThanOrEqual(6);
-    expect(count(/in the ancient world/g)).toBeLessThanOrEqual(1);
+    expect(count(/what matters most/g)).toBeLessThanOrEqual(0);
+    expect(count(/\b(genuinely|truly|deeply)\b/g)).toBeLessThanOrEqual(2);
+    expect(count(/in the ancient world/g)).toBeLessThanOrEqual(0);
     expect(count(/\bthis is not a\b/g)).toBeLessThanOrEqual(20);
     expect(STUDIES.filter((s) => /^what is one\b/i.test(s.prompts.act)).length).toBeLessThanOrEqual(30);
     expect(STUDIES.filter((s) => /this week\?$/.test(s.prompts.act)).length).toBeLessThanOrEqual(40);

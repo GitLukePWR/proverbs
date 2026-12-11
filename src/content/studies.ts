@@ -283,7 +283,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'heals', distractors: ['wounds', 'boasts', 'flatters'] },
     topics: ['speech', 'relationships'],
     meaning:
-      'Careless words can wound like a sword, especially when they come out fast, in frustration or as a \'joke\'. Rash words are spoken before their effect has been weighed, and they often land where the other person is most exposed. Yet the same tongue can do the healing. A plain apology, or naming what you got wrong without excuses, is the tongue of the wise at work.',
+      'The sword here goes in almost by accident. To speak "rashly" is to blurt, the word used for a careless oath in Leviticus 5:4, so the words land before anyone has checked where. That is why they so often hit where the other person is most exposed. Healing is slower and more deliberate. A plain apology that names what you said, with no \'but you started it\' attached, is the wise tongue at work.',
     practice:
       'If you have recently said something that hurt someone, go back today and acknowledge it plainly, without excuses.',
     prompts: {
@@ -421,7 +421,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'directs', distractors: ['forgets', 'blocks', 'ignores'] },
     topics: ['faith', 'decisions', 'humility'],
     meaning:
-      'We make plans, and we should. But God is the one who ultimately guides each step. The proverb holds two truths together: human responsibility to plan, and divine direction of how things actually unfold. It frees us from both laziness (\'why bother planning?\') and anxiety (\'everything depends on me\'). Planning is your part; the route your feet actually take is not yours alone to set.',
+      'The verse splits a journey in two: the heart plans the "course", the whole route, while Yahweh "directs his steps", each footfall along it. Both are real. Planning is expected, not faithless, but the ground you actually cover is not yours alone to set. Someone maps out a year with care and finds the turning point was a conversation they never scheduled. The plan was still worth making; it got them walking.',
     practice:
       'When something does not go to plan today, name one thing still in your hands and one you can leave with God. Then take the next step on the first.',
     prompts: {
@@ -526,7 +526,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'overlook', distractors: ['punish', 'expose', 'repay'] },
     topics: ['relationships', 'emotions', 'humility'],
     meaning:
-      'Discretion is the good sense to see a slight at its real size, and most are small: a forgotten message, a curt reply, a joke that misfired. Seeing that clearly is what makes patience possible. The verse goes further and calls overlooking an offence a person\'s glory. Letting a fresh slight pass without a response is not weakness but a kind of honour, and wise people let many small things go.',
+      'Discretion is the good sense to see a slight at its real size, and most are small: a forgotten message, a curt reply, a joke that misfired. Seeing that clearly is what makes patience possible. The verse then calls passing over an offence a person\'s "glory", a word that also means beauty or adornment. Letting the small thing go is not merely endured; it is something that becomes a person.',
     practice:
       'When someone slights you in a small way today, decide on the spot to let it pass: no sharp reply now, and no mention of it later.',
     prompts: {
@@ -713,7 +713,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'faithful', distractors: ['cruel', 'foolish', 'useless'] },
     topics: ['relationships', 'integrity', 'speech'],
     meaning:
-      'Flattery is cheap, which is why the proverb puts it on the enemy\'s side: "profuse" kisses (some translations read \'deceitful\') cost nothing and prove nothing. A friend\'s hard word costs something, because they risk your annoyance to tell you what you need to hear. One friend who says your plan has a hole is worth more than ten who say it looks great.',
+      'Flattery costs nothing, which is what sets a friend\'s hard word apart: they risk your annoyance to tell you what you need to hear, and that risk is what makes the wound "faithful". An enemy\'s kisses are "profuse" (some translations read \'deceitful\'): plenty of warmth, nothing at stake. So weigh words by what they cost the speaker. The friend who points out the hole in your plan has paid for saying so.',
     practice:
       'If a friend has recently told you something hard, thank them for it today — even if you are still processing it.',
     prompts: {
@@ -1087,7 +1087,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'integrity', distractors: ['comfort', 'anger', 'shame'] },
     topics: ['integrity', 'money'],
     meaning:
-      'Proverbs often treats wealth as a blessing and poverty as a hardship, so this comparison is deliberate: a poor person with integrity is better than a rich person whose ways are crooked. Money cannot buy back a compromised character. The proverb does not romanticise poverty; it ranks character above comfort. When a deal or shortcut would mean bending the truth, it asks which kind of rich you want to be.',
+      'Proverbs usually counts wealth a blessing, so ranking a poor man above a rich one is deliberate. In Hebrew, "ways" here is a form meaning \'two ways\': the rich man walks two roads at once, saying one thing and doing another. The poor man has one road, and he "walks in his integrity": what you see is what there is. Double-dealing can pay well, but it never lets you stop keeping watch.',
     practice:
       'Before any decision today that involves money, ask: "Would I be comfortable explaining exactly how I gained this?"',
     prompts: {
@@ -1132,7 +1132,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'enemy', distractors: ['master', 'servant', 'guest'] },
     topics: ['relationships', 'emotions'],
     meaning:
-      'The proverb picks the plainest needs, food and water, so no one can debate whether help is owed. Kindness to an opponent is not weakness; it refuses to let their hostility decide how you behave. It never means staying in harm\'s way. The "coals of fire" are a puzzling image, often read as the shame that undeserved kindness can stir. However it is read, the proverb ends with Yahweh rewarding this costly kindness.',
+      'The proverb picks the plainest needs, food and water, so no one can debate whether help is owed, and the moment an enemy is weakest, when revenge would be easiest. Helping never means staying in harm\'s way. However the puzzling "coals of fire" are read, the verse\'s last word is that Yahweh will reward this costly kindness, so it is not wasted even if the enemy never changes.',
     practice:
       'Think of someone you are at odds with and do one small, safe good for them today, or simply choose to let go of a wish to get even. If someone has abused you, this does not ask you to contact them or speak well of them.',
     prompts: {
@@ -1225,7 +1225,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'riches', distractors: ['walls', 'sorrows', 'debts'] },
     topics: ['work', 'money', 'discipline'],
     meaning:
-      'A shepherd\'s wealth walked around on four legs, so knowing the condition of each animal was how you knew where you stood. The reason given is sobering: riches do not last, and even a crown is not secure for ever. Nothing looks after itself. Today it means paying regular attention to whatever you are responsible for — your money, your team, your home — rather than assuming it will hold.',
+      'A shepherd\'s wealth walked around on four legs, so knowing each animal\'s condition was how you knew where you stood. The Hebrew says, literally, know the \'face\' of your flock: close, first-hand looking, not a report. The reason is sobering: riches and even a crown do not last on their own. Opening the letter you have been avoiding, or noticing that a friendship has gone quiet, is the same habit.',
     practice:
       'Spend ten minutes today checking one thing you are responsible for but have not looked at closely in a while: a bank balance, a list of subscriptions, a colleague you manage, a repair at home.',
     prompts: {
@@ -1268,7 +1268,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'righteousness', distractors: ['pride', 'worry', 'haste'] },
     topics: ['money', 'justice', 'integrity'],
     meaning:
-      'A small income gained fairly is better than a large one that someone else quietly pays for. How you gain matters more than how much. Injustice here is rarely dramatic: underpaying people, cutting corners that others have to put right, or passing costs on to people who never agreed to them. The "great revenues" look like success, but the bill has simply landed on someone else.',
+      'The "great revenues" look like success because only half the ledger is visible. Injustice here is rarely dramatic: underpaying people, cutting corners that others must put right, or passing costs to people who never agreed to them. The bill has not gone away; it has landed on someone else. "A little with righteousness" has no hidden column, which is why the proverb counts it the better income.',
     practice:
       'Look at one way you earn, save or spend money and ask who else bears its cost. If someone is treated unfairly along the way, take one step today to put it right.',
     prompts: {
@@ -1422,7 +1422,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'deferred', distractors: ['shared', 'spoken', 'renewed'] },
     topics: ['emotions'],
     meaning:
-      'The proverb describes a particular kind of tiredness: hope put off again and again, each delay renewing the strain. Waiting for a diagnosis, a job, a child, a reconciliation or a home can make the heart sick. When the longing is finally met, it is like "a tree of life", a source of fresh strength. The proverb is honest about both: how heavy waiting is, and how much fulfilment restores.',
+      'What sickens the heart is not hope itself but hope "deferred", drawn out: waiting on a diagnosis, a job, a child, a reconciliation or a home, while the date keeps moving. Each postponement asks you to brace again, and the repeated bracing, more than any single disappointment, wears a person down. So fulfilment, when it comes, restores more than the one thing waited for: it gives back the strength the waiting used.',
     practice:
       'If you are waiting on something that matters to you, tell one trusted person how the wait is really affecting you. If someone you know is waiting, ask them how they are holding up, and listen.',
     prompts: {
@@ -1776,7 +1776,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'Charm', distractors: ['Kindness', 'Courage', 'Patience'] },
     topics: ['faith', 'integrity'],
     meaning:
-      'Near the end of the poem about the "worthy woman" (31:10), after praising her work, wisdom and kindness, the book names their root. Charm can mislead and beauty fades, but reverence for God lasts and deserves praise. In a culture that rewards appearance and image, this is a reminder to value, in others and in yourself, the character that will still be there in forty years.',
+      'The poem has spent twenty verses on what this woman does: trading, planning, giving, teaching (31:10–29). Here it names what lies under all of it. Charm can be put on for an audience, and looks change with every year; neither tells you what someone will do when no one is watching. Reverence for Yahweh does, and it will still be there in forty years.',
     practice:
       'When you notice yourself judging someone, or yourself, by appearance today, name one quality of character you value in them instead, and if it fits, tell them.',
     prompts: {
@@ -1891,7 +1891,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'examines', distractors: ['forgets', 'ignores', 'blesses'] },
     topics: ['integrity', 'faith'],
     meaning:
-      'This verse comes in a warning against adultery, and it gives the deepest reason for faithfulness: nothing is hidden from God. What happens in secret, online or behind a closed door is as visible to him as what happens in public. That can be sobering, but it is also steadying: a life lived openly before God has nothing to manage or cover up.',
+      'The verb carries the point. The Hebrew behind "examines" is the word used just before for making your path level (4:26) and, of the adulteress, for never weighing the path of life (5:6). Someone drifting into an affair has stopped weighing where their feet go; Yahweh has not. What happens behind a closed door or on a private phone is still being weighed.',
     practice:
       'Think of one thing you do that you would rather no one saw. Ask yourself whether you would do it differently if it were fully seen, and take one step towards that.',
     prompts: {
@@ -1915,7 +1915,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'mischief', distractors: ['market', 'work', 'shelter'] },
     topics: ['justice', 'integrity', 'speech'],
     meaning:
-      'This list uses a Hebrew pattern, "six… seven", to build to a climax. It moves through the body, from eyes and tongue to hands, heart and feet, and then names two kinds of people: the lying witness and the one who stirs up division. The last item may be the point: God especially hates what breaks apart families and communities. The list works best as a mirror rather than a weapon, asking which of these could take root in you.',
+      'The list moves through the body, from eyes and tongue to hands, heart and feet, and then names two kinds of people: the lying witness and the one who stirs up division. Ending there may be the point: God especially hates what breaks apart families and communities. The list works best as a mirror rather than a weapon, asking which of these could take root in you.',
     practice:
       'Pick the item on the list you are most prone to, such as exaggerating, a superior look or passing on a story that divides, and watch for it deliberately today.',
     prompts: {
@@ -2005,7 +2005,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'careful', distractors: ['afraid', 'unwilling', 'ashamed'] },
     topics: ['relationships', 'discipline'],
     meaning:
-      'The heart of this proverb is love. A parent who never guides or corrects a child is not being kind; they are leaving the child without the boundaries they need to grow. Loving discipline is attentive and consistent, not harsh. The rod stood for the physical punishment common in its day. What carries over is the principle, not the method: clear boundaries, calm consequences and patient teaching, given with warmth.',
+      'The shock is in the word "hates". Sparing a child correction can feel like kindness, yet the proverb calls it the opposite, because the parent\'s comfort has quietly come first: correcting is tiring and risks a scene, while letting things slide is easy. Love takes the harder road and is "careful to discipline him", paying attention early and steadily, so that guidance comes as part of being cared for, not as an outburst.',
     practice:
       'If you care for children, think of one boundary that matters and how you could hold it calmly and kindly this week. If you don\'t, think of a young person you could encourage with steady attention.',
     prompts: {
@@ -2049,7 +2049,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'motives', distractors: ['coins', 'crops', 'words'] },
     topics: ['humility', 'integrity', 'faith'],
     meaning:
-      'Almost everyone thinks their own way is clean. We are skilled at explaining our choices to ourselves in the best possible light. The proverb does not say we are always wrong; it says our self-assessment is not the final word. God looks past the action to what is driving it, such as fear, pride, love or ambition. That is humbling, and also freeing, because you no longer have to be your own final judge.',
+      'Notice what is weighed: not the ways, which may well look clean, but the motives behind them. The same act can carry very different freight. A generous gift can be love or a bid for leverage; a hard word to a colleague can be honesty or a settling of scores. We judge ourselves by the act, which is visible and easy to defend. Yahweh puts the reason on the scales.',
     practice:
       'Pick one decision you made recently that you feel sure about. Write down honestly the two or three reasons behind it, including any you would rather not admit.',
     prompts: {
@@ -2071,7 +2071,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'justifies', distractors: ['punishes', 'warns', 'avoids'] },
     topics: ['justice', 'integrity'],
     meaning:
-      'Justice can be twisted in two directions: calling a guilty person innocent, or treating an innocent person as guilty. This proverb says God finds both equally offensive. It speaks first to judges and courts, but it reaches anyone who decides who is in the right: a manager handling a complaint, a parent settling an argument, or a group deciding whom to believe. Bias, favouritism and fear of powerful people all bend verdicts.',
+      'Most people rank these two wrongs differently. Condemning the innocent feels monstrous; letting the guilty off can feel almost generous. The proverb refuses that ranking: "both of them alike" are an abomination. A verdict is a public statement about what is true, so a false one in either direction teaches everyone watching that right and wrong can be bargained over, and the next person who is wronged notices.',
     practice:
       'Next time you need to judge between two people, even in something small, write down the facts on both sides before you decide, and notice where you might be leaning because of who they are.',
     prompts: {
@@ -2292,7 +2292,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'faithful', distractors: ['clever', 'famous', 'busy'] },
     topics: ['money', 'integrity'],
     meaning:
-      'Two people pursue a good life. One is reliable, honest and steady over many years. The other is in a hurry to be rich, and the proverb says that eagerness will not go unpunished. Haste with money leads easily to cut corners, risky bets and people used along the way. The steady person may never be wealthy, but the proverb calls them rich all the same: in trust, a clear conscience and God\'s blessing.',
+      'The "faithful man" is, in Hebrew, a man of faithfulness: someone others can rely on. The contrast is not rich against poor but steady against hurried. Eagerness to be rich narrows every decision to one question, how fast, and the people involved become obstacles or tools: the customer oversold, the partner cut out. Reliability is already "rich with blessings"; the hurry "will not go unpunished".',
     practice:
       'Pick one long-standing commitment you keep faithfully, such as a job, a friendship or a promise. Today, give it the time or care you might otherwise spend chasing a faster gain.',
     prompts: {
@@ -2338,7 +2338,7 @@ export const STUDIES: ProverbStudy[] = [
     keyword: { word: 'laughs', distractors: ['trembles', 'weeps', 'frets'] },
     topics: ['emotions', 'speech', 'wisdom'],
     meaning:
-      'This portrait of a woman of strength shows what wisdom looks like in a life. Earlier the poem shows her making clothes for her household and to sell (31:21–24); now her own clothing is strength and dignity. She can face the future with confidence, not because nothing can go wrong but because she has prepared and she reveres God (31:30). When she speaks, she brings wisdom and kind teaching.',
+      'Earlier the poem shows her making clothes for her household and to sell (31:21–24); now her own clothing is strength and dignity, which no market sells. The verses join her future and her speech: someone not afraid of tomorrow has no need to talk anxiously or sharply today. "Kind instruction" pairs two weighty Hebrew words, torah, teaching, and hesed, loyal love. Her wisdom comes as faithfulness, not point-scoring.',
     practice:
       'Choose one worry about the coming weeks and take one practical step today to prepare for it.',
     prompts: {
