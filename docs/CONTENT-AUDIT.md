@@ -132,3 +132,26 @@ Meanings and practices grew by about 3% and 5%. Most of the growth comes from re
 2. **Gists:** only two changed. A and D noted some confusable sets that are handled by `confusableGists.ts` rather than by rewording: 14:29/29:11, 13:11/28:20 and 14:30/17:22.
 3. **A few practices in studies all four auditors rated "keep" lean on stock moves.** Review them with the paste test (standard §5) on the next content batch.
 4. **New studies** should be written to `docs/CONTENT-STANDARD.md` from the start, aimed at the thinnest clusters (strategy review, priority 2).
+
+## 8. Modern meaning audit (2026-12-11)
+
+**Rule:** a meaning interprets the verse; it does not restate it (`docs/CONTENT-STANDARD.md` §2, items 7–9).
+
+**Coverage (verified by per-study logs):** all 108 meanings reviewed. The editors kept 56, lightly edited 25 and rewrote 27. An adversarial QA pass then flagged 27 and rewrote 17, of which 8 had been kept by the editors. The final result is 60 meanings changed and 48 unchanged. Only `meaning` changed; IDs, order and every other field are untouched.
+
+**What was wrong:** openings that paraphrased the verse or gist (about 20), caveats copied from the judgement or context (7), stock closers ("what matters most"), near-twins within a cluster (16:2/12:15, 17:15/18:17, 5:21/10:9), and two double-quoted paraphrases presented as WEB text.
+
+**Angles used** (editor logs): mechanism 26, social dynamics 19, human tendency 16, misconception 14, hidden consequence 12, trade-off 11, long view 7, modern case 3.
+
+**Before → after**
+- **25:28.** *Before:* "A city's walls were its protection. Without them, it was open to any attacker." *After:* "A city without walls is not attacked once; it is open every day, to anyone… Walls are what let a city choose what enters."
+- **29:25.** *Before:* "Being controlled by what other people think is a trap." *After:* "A snare does not chase anything; it waits for the animal's own step. Fear of people works like that…"
+- **20:22.** *Before:* "Don't make it your mission to pay people back…" *After:* "The proverb forbids a sentence before it forbids an act… The verse does not promise that God will punish them for you; it promises that he will save you."
+
+**Measurements:** library meaning words 7,460 → 7,384, median 69 → 69, range 54–81. "What matters most" 3 → 0; genuinely/truly/deeply 6 → 2 (all fields). The highest overlap between an opening sentence and its verse fell from 0.86 to 0.50.
+
+**New check:** `contentQuality.test.ts` fails a meaning whose opening sentence takes 55% or more of its content words from the verse. The ratchets above were tightened.
+
+**Word-study claims added** (checked against standard lexicon readings, not against a cited source): the root of "rashly" as in Lev 5:4 (12:18), the dual "ways" (28:6), "deferred" meaning drawn out (13:12), the same verb in 5:21/4:26/5:6, "nose"/anger (30:33), "mocker" as in 9:7 (20:1), and "above everything you guard" (4:23). The 11:24 "scatters" as sowing reading is hedged with "may be".
+
+**Left as noted:** 13:20 and 17:28 keep a caveat in the meaning, since 13:20 has no judgement note. 31:8–9 uses an office example. 18:9 and 24:17–18 share "The proverb disagrees."

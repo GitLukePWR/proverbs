@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STUDIES } from './studies';
+import { listProverbs } from './library';
 import type { ProverbStudy } from '../domain/types';
 
 /**
@@ -48,7 +49,7 @@ describe('study lengths', () => {
   });
 
   it('does not grow the library’s reading load (ratchets)', () => {
-    expect(STUDIES.reduce((n, s) => n + words(s.meaning), 0)).toBeLessThanOrEqual(7460);
+    expect(STUDIES.reduce((n, s) => n + words(s.meaning), 0)).toBeLessThanOrEqual(7384);
     expect(STUDIES.reduce((n, s) => n + words(s.practice), 0)).toBeLessThanOrEqual(3130);
   });
 
@@ -107,6 +108,25 @@ describe('no repetition across the library', () => {
       expect(shared / gist.size, `${s.id}: the meaning opens with its gist`).toBeLessThan(0.95);
     }
   });
+
+  // A meaning interprets the verse; it does not open by restating it
+  // (docs/CONTENT-STANDARD.md §2). This flags a paraphrase: most of the
+  // opening sentence's content words taken from the verse itself.
+  it('does not open a meaning by paraphrasing its verse', () => {
+    const stop = new Set(
+      'a an and are as be but by for from has have he her his in is it not of on or she that the their they this to was who will with you your'.split(' '),
+    );
+    const content = (s: string) =>
+      s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w && !stop.has(w));
+    const verses = new Map(listProverbs().map((p) => [p.id, p.text]));
+    for (const s of STUDIES) {
+      const verse = new Set(content(verses.get(s.id) ?? ''));
+      const first = content(s.meaning.split(/(?<=[.!?])\s+/)[0] ?? '');
+      if (first.length < 6) continue;
+      const shared = first.filter((w) => verse.has(w)).length;
+      expect(shared / first.length, `${s.id}: the meaning opens by restating its verse`).toBeLessThan(0.55);
+    }
+  });
 });
 
 describe('voice', () => {
@@ -121,9 +141,9 @@ describe('voice', () => {
   });
 
   it('keeps tics at or below the audit’s count (ratchets)', () => {
-    expect(count(/what matters most/g)).toBeLessThanOrEqual(3);
-    expect(count(/\b(genuinely|truly|deeply)\b/g)).toBeLessThanOrEqual(6);
-    expect(count(/in the ancient world/g)).toBeLessThanOrEqual(1);
+    expect(count(/what matters most/g)).toBeLessThanOrEqual(0);
+    expect(count(/\b(genuinely|truly|deeply)\b/g)).toBeLessThanOrEqual(2);
+    expect(count(/in the ancient world/g)).toBeLessThanOrEqual(0);
     expect(count(/\bthis is not a\b/g)).toBeLessThanOrEqual(20);
     expect(STUDIES.filter((s) => /^what is one\b/i.test(s.prompts.act)).length).toBeLessThanOrEqual(30);
     expect(STUDIES.filter((s) => /this week\?$/.test(s.prompts.act)).length).toBeLessThanOrEqual(40);

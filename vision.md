@@ -2,7 +2,7 @@
 
 > **How to use this file.** Read it at the start of every development session. Part A holds enduring principles and changes rarely. Part B holds the current state, a record of what has shipped and open owner decisions, and **must be updated** whenever work is completed. There is no roadmap: each run chooses its own work (§13). Part C is the operating mandate: how to choose, build, validate and report work.
 >
-> Last reviewed: 2026-12-10 (Proverbs content overhaul on `claude/ultracode-ui-ux-audit-xmninu`). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
+> Last reviewed: 2026-12-11 (Modern meaning audit on `claude/ultracode-ui-ux-audit-xmninu`). Direction updated by the owner: every run moves Wize toward **two outcomes** — a product worth paying for, and a world-class experience (§1.1). Claude chooses how.
 
 > **North star in one line:** a daily wisdom app people open because it genuinely helps them, would pay for without hesitation, and admire for its craft.
 
@@ -333,6 +333,8 @@ Test every premium candidate against these questions:
 ## 10. What has shipped
 
 There is **no roadmap**. Each run decides what to build next using its own judgement against §1.1, §6.1 and §15 (owner direction, 2026-12-05). This section is a record of past work. It is not a plan, and its order implies no priority. It exists so runs don't repeat work and can see known limitations.
+
+**Modern meaning audit** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-11; details in `docs/CONTENT-AUDIT.md` §8). All 108 "In Today's Words" meanings reviewed against one rule: interpret, don't restate. 60 rewritten or edited (editor pass, then adversarial QA), 48 kept. Meaning words 7,460 → 7,384. A new test fails meanings that open by paraphrasing their verse; tic ratchets tightened. Standard §2 gains the two tests and the angle list.
 
 **Proverbs content overhaul: depth over breadth** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-10; details in `docs/CONTENT-AUDIT.md`, rules in `docs/CONTENT-STANDARD.md`).
 - Four-lens audit of all 108 studies (editorial, accuracy, learning, critical review), a debate on the standard, a revision by cluster, then a second review. 67 studies changed (27 materially, 40 lightly), 41 left as they were; IDs, order and keywords untouched.
