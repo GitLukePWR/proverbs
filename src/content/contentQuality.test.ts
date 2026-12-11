@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STUDIES } from './studies';
+import { listProverbs } from './library';
 import type { ProverbStudy } from '../domain/types';
 
 /**
@@ -105,6 +106,25 @@ describe('no repetition across the library', () => {
       let shared = 0;
       for (const t of gist) if (first.has(t)) shared++;
       expect(shared / gist.size, `${s.id}: the meaning opens with its gist`).toBeLessThan(0.95);
+    }
+  });
+
+  // A meaning interprets the verse; it does not open by restating it
+  // (docs/CONTENT-STANDARD.md §2). This flags a paraphrase: most of the
+  // opening sentence's content words taken from the verse itself.
+  it('does not open a meaning by paraphrasing its verse', () => {
+    const stop = new Set(
+      'a an and are as be but by for from has have he her his in is it not of on or she that the their they this to was who will with you your'.split(' '),
+    );
+    const content = (s: string) =>
+      s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter((w) => w && !stop.has(w));
+    const verses = new Map(listProverbs().map((p) => [p.id, p.text]));
+    for (const s of STUDIES) {
+      const verse = new Set(content(verses.get(s.id) ?? ''));
+      const first = content(s.meaning.split(/(?<=[.!?])\s+/)[0] ?? '');
+      if (first.length < 6) continue;
+      const shared = first.filter((w) => verse.has(w)).length;
+      expect(shared / first.length, `${s.id}: the meaning opens by restating its verse`).toBeLessThan(0.55);
     }
   });
 });
