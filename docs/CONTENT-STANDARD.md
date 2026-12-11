@@ -45,6 +45,9 @@ Hard limits are enforced by tests: `src/content/library.test.ts`, `exerciseConte
 4. **Where readers genuinely disagree, say so in one clause** ("read in two ways…"). Don't build the meaning on only one reading.
 5. **Don't put the caveat here as well.** Limits and misreadings belong in `judgement`. The meaning spends its words on insight.
 6. **State faith claims as the text states them, then let `judgement` add the nuance.** Don't turn a promise about God into a psychological benefit. Don't stretch it into "everything happens for a reason" either.
+7. **Two tests before it ships.** If the reader already understood the verse, does this teach them something they didn't know? Could it sit, nearly unchanged, under another proverb? A yes to the second means rewrite.
+8. **Pick one angle per verse, not a formula:** the mechanism (why it works), a hidden consequence, a behavioural insight, a modern case, a misreading corrected, the trade-off, the long view, or the social effect. Vary the angle across a cluster.
+9. **A word-study claim must be one the major lexicons support.** Hedge a contested reading ("may be") or leave it out.
 
 ## 3. Where it needs judgement (`judgement` + `misreading`)
 
