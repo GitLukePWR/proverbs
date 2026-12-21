@@ -206,3 +206,53 @@ describe('deleting an entry', () => {
     expect(services.journal.list().map((e) => e.answers.reflect).sort()).toEqual(['I answered too fast.', 'New words.']);
   });
 });
+
+describe('finding an entry', () => {
+  const day = (i: number) => `2026-${i % 2 ? '11' : '12'}-${String(i + 1).padStart(2, '0')}`;
+  function fill(count: number) {
+    for (let i = 0; i < count; i++) {
+      services.journal.save(entry(`je_f${i}`, { dailyDate: day(i), ...(i % 3 ? {} : { proverbId: 'prov-18-21', proverbReference: 'Proverbs 18:21' }) }));
+    }
+  }
+  const month = () => screen.queryByRole('combobox', { name: 'Filter by month' });
+  const proverb = () => screen.queryByRole('combobox', { name: 'Filter by proverb' });
+  const search = () => screen.getByRole('searchbox', { name: 'Search your journal' });
+
+  it('keeps search alone until there are enough entries to filter', () => {
+    fill(7);
+    open('/journal');
+    expect(search()).toBeInTheDocument();
+    expect(month()).toBeNull();
+    expect(proverb()).toBeNull();
+    act(() => services.journal.save(entry('je_f7', { dailyDate: day(7) })));
+    expect(month()).toBeInTheDocument();
+    expect(proverb()).toBeInTheDocument();
+  });
+
+  it('never hides a filter in use, and keeps it in place once it is cleared', async () => {
+    fill(2);
+    const { user } = open('/journal?month=2026-12');
+    expect(month()).toHaveValue('2026-12');
+    expect(proverb()).toBeNull();
+    await user.selectOptions(month()!, '');
+    expect(month()).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Your plan:\s*Pause first/ })).toHaveLength(2);
+  });
+
+  it('shows the month in use even when it has no entries left', () => {
+    fill(2);
+    open('/journal?month=2026-10');
+    expect(month()).toHaveValue('2026-10');
+  });
+
+  it('a search with no matches says so and clears from the message', async () => {
+    fill(2);
+    const { user } = open('/journal');
+    await user.type(search(), 'zzzz');
+    const message = screen.getByText('No reflections match that search.');
+    await user.click(within(message.parentElement!).getByRole('button', { name: 'Clear search' }));
+    expect(search()).toHaveValue('');
+    expect(screen.queryByText(/No reflections match/)).toBeNull();
+    expect(document.getElementById('journal-entries-heading')).toHaveFocus();
+  });
+});

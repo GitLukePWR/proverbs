@@ -136,6 +136,14 @@ export function filterEntries(entries: readonly JournalEntry[], filter: EntryFil
   });
 }
 
+/** Fewer entries than this fit in a couple of screens: search is enough, and filters would only be clutter. */
+export const FILTERS_FROM_ENTRIES = 8;
+
+/** Whether a filter is worth offering: enough entries, and more than one thing to choose between. */
+export function filterIsUseful(entryCount: number, choices: number): boolean {
+  return entryCount >= FILTERS_FROM_ENTRIES && choices > 1;
+}
+
 /** How the journal names a plan's outcome, once the user has said (see followThrough.ts). */
 export const FOLLOW_THROUGH_STATUS: Record<FollowThroughOutcome, string> = {
   tried: 'Plan tried',

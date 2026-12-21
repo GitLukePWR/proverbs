@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, groupByMonth, isEntryEmpty, sortEntries, writtenParts } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, sortEntries, writtenParts } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -86,6 +86,14 @@ describe('share text', () => {
     expect(plain).toContain('Proverbs 15:1 (WEB)');
     expect(plain).not.toContain(proverb.meaning);
     expect(buildShareText(proverb, { includeMeaning: true })).toContain(proverb.meaning);
+  });
+});
+
+describe('filterIsUseful', () => {
+  it('waits for enough entries and a real choice', () => {
+    expect(filterIsUseful(FILTERS_FROM_ENTRIES - 1, 5)).toBe(false);
+    expect(filterIsUseful(FILTERS_FROM_ENTRIES, 2)).toBe(true);
+    expect(filterIsUseful(100, 1)).toBe(false);
   });
 });
 

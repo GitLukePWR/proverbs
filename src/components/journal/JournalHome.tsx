@@ -99,7 +99,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
                 <NotebookPen size={24} aria-hidden />
               </div>
               <p className="mt-4 font-serif text-title text-forest">Nothing to show here</p>
-              <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">No reflection matches those filters. Clear them to see every entry.</p>
+              <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">{filters.month || filters.proverbId ? 'No reflection matches those filters. Clear them to see every entry.' : 'No reflection matches that search. Clear it to see every entry.'}</p>
             </div>
           )}
         </section>
