@@ -1,4 +1,5 @@
-import { Bookmark, BookmarkCheck } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
+import { useState } from 'react';
 import { services } from '../app/services';
 import { useBookmarks } from '../hooks/useStores';
 import { useNavigate } from 'react-router';
@@ -9,10 +10,13 @@ export function BookmarkButton({ proverbId, reference }: { proverbId: string; re
   const toast = useToast();
   const navigate = useNavigate();
   const saved = ids.has(proverbId);
+  // Only a save made here pops, never one that was there when the screen opened.
+  const [popped, setPopped] = useState(false);
 
   const toggle = () => {
     try {
       const nowSaved = services.bookmarks.toggle(proverbId);
+      setPopped(nowSaved);
       if (nowSaved) toast(`${reference} saved`, { label: 'View saved', onClick: () => navigate('/explore?tab=saved') });
       else toast(`${reference} removed from saved`, { label: 'Undo', onClick: () => services.bookmarks.toggle(proverbId) });
     } catch {
@@ -28,11 +32,12 @@ export function BookmarkButton({ proverbId, reference }: { proverbId: string; re
       aria-label={saved ? `Remove ${reference} from saved` : `Save ${reference}`}
       className="icon-btn"
     >
-      {saved ? (
-        <BookmarkCheck size={20} strokeWidth={1.75} className="fill-sage-wash text-forest" aria-hidden />
-      ) : (
-        <Bookmark size={20} strokeWidth={1.75} aria-hidden />
-      )}
+      <Bookmark
+        size={20}
+        strokeWidth={1.75}
+        className={`fill-current transition-[fill-opacity] duration-[var(--motion-quick)] ease-calm ${saved ? '[fill-opacity:1]' : '[fill-opacity:0]'} ${saved && popped ? 'animate-pop' : ''}`}
+        aria-hidden
+      />
     </button>
   );
 }
