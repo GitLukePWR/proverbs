@@ -32,7 +32,7 @@ describe('UpdateNotice', () => {
 
   it('shows nothing until a new version is ready', () => {
     setup();
-    await waitFor(() => expect(screen.getByRole('status')).toBeEmptyDOMElement());
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('announces a ready update politely and refreshes on request', async () => {
