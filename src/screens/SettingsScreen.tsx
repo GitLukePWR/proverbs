@@ -233,8 +233,9 @@ export function SettingsScreen() {
 
         <Section title="Wisdom in Action" icon={<Signpost size={18} aria-hidden />}>
           <p>
-            You’ve explored <strong className="font-semibold text-ink">{explored}</strong> {explored === 1 ? 'scenario' : 'scenarios'}. Your choices are saved on this
-            device alongside your journal, but separately from it, so clearing them never touches your reflections.
+            You’ve explored <strong className="font-semibold text-ink">{explored}</strong> {explored === 1 ? 'scenario' : 'scenarios'}. Your choices are{' '}
+            {services.storageIsPersistent ? 'saved on this device alongside your journal, but separately from it' : 'kept separately from your journal while this tab is open'},
+            so clearing them never touches your reflections.
           </p>
           {confirmReset ? (
             <div role="alertdialog" aria-labelledby="reset-wia" className="space-y-3">

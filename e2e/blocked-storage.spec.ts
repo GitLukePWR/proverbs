@@ -17,6 +17,8 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
     const editor = page.locator('#today-journal');
     await expect(editor.getByText(/will be lost when you close or reload this tab/)).toBeVisible();
 
+    await expect(page.getByText(/saves as you type/)).toHaveCount(0);
+
     await editor.getByRole('textbox').first().fill('A gentle answer.');
     await editor.getByRole('textbox').first().blur();
     await expect(editor.getByRole('status')).toHaveText('Not saved. Kept only while this tab is open.');

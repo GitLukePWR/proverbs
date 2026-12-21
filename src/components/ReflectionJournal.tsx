@@ -47,6 +47,7 @@ interface Props {
 export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false }: Props) {
   const draft = useReflectionDraft({ proverb, entry, dailyDate });
   const baseId = useId();
+  const warningId = services.storageIsPersistent ? undefined : `${baseId}-warning`;
   const toast = useToast();
   const sectionRef = useRef<HTMLElement>(null);
   // An achievement reached by writing waits until the writer leaves the editor.
@@ -118,7 +119,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
 
-      {!services.storageIsPersistent && <StorageWarning className="mt-5" />}
+      {!services.storageIsPersistent && <StorageWarning id={warningId} className="mt-5" />}
 
       <ol className="mt-7 space-y-7">
         {visibleKeys.map((key, index) => {
@@ -137,6 +138,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               <AutoTextarea
                 id={fieldId}
                 rows={3}
+                aria-describedby={warningId}
                 value={draft.answers[key]}
                 onChange={(e) => draft.setAnswer(key, e.target.value)}
                 onBlur={draft.flush}
@@ -155,6 +157,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
             <AutoTextarea
               id={`${baseId}-notes`}
               rows={2}
+              aria-describedby={warningId}
               value={draft.notes}
               onChange={(e) => draft.setNotes(e.target.value)}
               onBlur={draft.flush}

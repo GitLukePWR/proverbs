@@ -86,7 +86,8 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
 
   const schedule = useCallback(() => {
     dirtyRef.current = true;
-    setStatus('pending');
+    // In memory only, "Saving…" would be a false promise.
+    setStatus(services.storageIsPersistent ? 'pending' : 'unsaved');
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(persist, AUTOSAVE_DELAY_MS);
   }, [persist]);

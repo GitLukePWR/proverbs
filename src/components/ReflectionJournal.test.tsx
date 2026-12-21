@@ -40,6 +40,8 @@ describe('ReflectionJournal', () => {
     it('says writing is not saved, then and on coming back to it', async () => {
       const { user, unmount } = setup(<ReflectionJournal proverb={proverbAt(21)} entry={undefined} dailyDate="2026-11-21" />);
       await user.type(reflect()!, 'Listen first');
+      expect(screen.queryByText(/Saving/)).not.toBeInTheDocument();
+      expect(reflect()).toHaveAccessibleDescription(/will be lost/);
       await user.tab();
       expect(screen.getByText(/Not saved\. Kept only while this tab is open\./)).toBeInTheDocument();
       expect(screen.queryByText(/Saved on this device/)).not.toBeInTheDocument();
