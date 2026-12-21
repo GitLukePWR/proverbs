@@ -21,13 +21,23 @@ describe('journal entries', () => {
   it('builds previews and detects content', () => {
     const e = createEntry({ proverb, dailyDate: null, writtenOn: '2026-11-01', now, answers: { reflect: 'A tense meeting at work.' }, notes: 'Pray first.' });
     expect(isEntryEmpty(e)).toBe(false);
-    expect(entryPreview(e)).toBe('A tense meeting at work. · Pray first.');
-    expect(entryPreview({ ...e, notes: 'x'.repeat(300) }, 50).length).toBeLessThanOrEqual(50);
+    expect(entryPreview(e)).toEqual({ words: 'A tense meeting at work.', plan: '' });
+    const long = entryPreview({ ...e, answers: { understand: '', reflect: 'x'.repeat(300), act: 'y '.repeat(300) } }, 50);
+    expect(long.words).toHaveLength(50);
+    expect(long.plan.length).toBeLessThanOrEqual(50);
   });
 
-  it('leads a preview with your own situation and plan, then your reading of the proverb', () => {
+  it('leads a preview with your own situation, with the plan kept apart', () => {
     const e = createEntry({ proverb, dailyDate: null, writtenOn: '2026-11-01', now, answers: { understand: 'Calm words help.', reflect: 'Argued with Sam.', act: 'Apologise.' } });
-    expect(entryPreview(e)).toBe('Argued with Sam. · Apologise. · Calm words help.');
+    expect(entryPreview(e)).toEqual({ words: 'Argued with Sam.', plan: 'Apologise.' });
+  });
+
+  it('previews the next thing written when there is no Reflect answer, one part at a time', () => {
+    const answers = { understand: ' Calm\n\nwords help. ', reflect: ' ', act: '' };
+    expect(entryPreview({ answers, notes: 'A note.' })).toEqual({ words: 'Calm words help.', plan: '' });
+    expect(entryPreview({ answers: { ...answers, understand: '' }, notes: 'A note.' })).toEqual({ words: 'A note.', plan: '' });
+    expect(entryPreview({ answers: { understand: '', reflect: '', act: 'Listen first.' }, notes: '' })).toEqual({ words: '', plan: 'Listen first.' });
+    expect(entryPreview({ answers: { understand: '', reflect: '', act: '' }, notes: '' })).toEqual({ words: '', plan: '' });
   });
 
   it('groups sorted entries by month', () => {

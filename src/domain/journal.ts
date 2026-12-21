@@ -64,20 +64,26 @@ export function entryExcerpt(entry: Pick<JournalEntry, 'answers' | 'notes'>, ord
   return null;
 }
 
-/**
- * The order a preview reads an entry in: your own situation (Reflect) and
- * what you meant to do (Act) before your reading of the proverb
- * (Understand), so a list of entries shows what made each day yours.
- */
-const PREVIEW_ORDER = ['reflect', 'act', 'understand'] as const satisfies readonly (typeof PROMPT_KEYS)[number][];
+/** An entry in a list: your own words, and the plan you made. Either can be empty. */
+export interface EntryPreview {
+  words: string;
+  plan: string;
+}
 
-export function entryPreview(entry: JournalEntry, maxLength = 160): string {
-  const text = [...PREVIEW_ORDER.map((k) => entry.answers[k]), entry.notes]
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .join(' · ')
-    .replace(/\s+/g, ' ');
-  return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+/**
+ * What a list shows of an entry. One answer only, so two never run together:
+ * your own situation (Reflect) before your reading of the proverb
+ * (Understand), then notes. What you meant to do (Act) is kept apart.
+ */
+export function entryPreview(entry: Pick<JournalEntry, 'answers' | 'notes'>, maxLength = 160): EntryPreview {
+  const shorten = (part: string) => {
+    const text = part.trim().replace(/\s+/g, ' ');
+    return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+  };
+  return {
+    words: shorten(entryExcerpt(entry, ['reflect', 'understand', 'notes'])?.text ?? ''),
+    plan: shorten(entry.answers.act),
+  };
 }
 
 /** Entries (already sorted) in runs by the month of the day they belong to, e.g. "2026-12". */
