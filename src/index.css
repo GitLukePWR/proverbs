@@ -321,6 +321,16 @@
   animation: fade-in var(--motion-quick) var(--ease-calm) backwards;
 }
 
+/* A message leaving (Toast): it stays gone until it is taken off the page. */
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.animate-fade-out {
+  animation: fade-out var(--motion-quick) var(--ease-exit) forwards;
+}
+
 /* A loading skeleton settles in gently, so a slow screen never pops. Plays once. */
 .animate-skeleton {
   animation: fade-in var(--motion-base) var(--ease-calm) both;
