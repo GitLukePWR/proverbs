@@ -11,6 +11,8 @@ interface ToastOptions {
   persistent?: boolean;
   /** `update` shows a refresh icon instead of the usual tick; `award` an achievement. */
   icon?: 'check' | 'update' | 'award';
+  /** How long a brief toast stays, when its action is worth more time (Undo after a delete). */
+  duration?: number;
 }
 
 interface ToastState extends ToastOptions {
@@ -20,6 +22,8 @@ interface ToastState extends ToastOptions {
 }
 
 type ShowToast = (message: string, action?: ToastAction, options?: ToastOptions) => void;
+
+const stayFor = (toast: ToastState) => toast.duration ?? (toast.action ? 6000 : 2800);
 
 const ToastContext = createContext<ShowToast>(() => {});
 
@@ -44,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     showing.current = next;
     setBrief(next);
-    timer.current = window.setTimeout(() => advance.current(), next.action ? 6000 : 2800);
+    timer.current = window.setTimeout(() => advance.current(), stayFor(next));
   }, []);
 
   useEffect(() => {
@@ -66,8 +70,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       return;
     }
     // Two celebrations at once (an achievement and an outfit): the second
-    // waits its turn instead of replacing the first.
-    if (options.icon === 'award' && showing.current?.icon === 'award') {
+    // waits its turn instead of replacing the first. Nor does one ever take
+    // away an action the user may be reaching for, such as Undo.
+    if (options.icon === 'award' && showing.current?.action) {
       queued.current.push(next);
       return;
     }
@@ -82,6 +87,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     advance.current();
   };
+  // Pointing at a toast or focusing its action holds it, so it never goes as someone reaches for it.
+  const hold = () => window.clearTimeout(timer.current);
+  const release = () => {
+    window.clearTimeout(timer.current);
+    if (showing.current) timer.current = window.setTimeout(() => advance.current(), stayFor(showing.current));
+  };
   const Icon = toast?.icon === 'update' ? RefreshCw : toast?.icon === 'award' ? Award : Check;
 
   return (
@@ -95,6 +106,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
+            onPointerEnter={hold}
+            onPointerLeave={release}
+            onFocus={hold}
+            onBlur={release}
             className="animate-rise pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full bg-forest pl-4 pr-1 text-body-sm text-cream shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]"
           >
             <Icon size={16} aria-hidden className="shrink-0 text-cream/70" />
@@ -104,7 +119,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => {
                   toast.action?.onClick();
-                  close(toast);
+                  // The action may have said something itself (Entry restored): leave that up.
+                  if (toast.persistent || showing.current?.id === toast.id) close(toast);
                 }}
                 className="min-h-11 shrink-0 rounded-full px-3 font-semibold text-sage-wash underline decoration-1 underline-offset-4 hover:bg-cream/10"
               >

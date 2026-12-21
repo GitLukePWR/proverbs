@@ -44,4 +44,24 @@ describe('ToastProvider', () => {
     act(() => vi.advanceTimersByTime(2800));
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
+
+  it('never lets a celebration take Undo away, and keeps it while it is focused', () => {
+    render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => show('Entry deleted', { label: 'Undo', onClick: () => show('Entry restored') }, { duration: 10_000 }));
+    act(() => show('New outfit unlocked: Morning scarf', { label: 'See it', onClick: () => {} }, { icon: 'award' }));
+    act(() => vi.advanceTimersByTime(9000));
+    const undo = screen.getByRole('button', { name: 'Undo' });
+    act(() => undo.focus());
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(undo).toBeInTheDocument();
+    // What the action says stays up in its place, then the celebration has its turn.
+    act(() => undo.click());
+    expect(screen.getByRole('status')).toHaveTextContent('Entry restored');
+    act(() => vi.advanceTimersByTime(2800));
+    expect(screen.getByRole('status')).toHaveTextContent('New outfit unlocked');
+  });
 });

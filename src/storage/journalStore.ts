@@ -69,7 +69,14 @@ export interface JournalStore {
   list(): JournalEntry[];
   get(id: string): JournalEntry | undefined;
   save(entry: JournalEntry): void;
-  remove(id: string): void;
+  /** Deletes the entry and returns it as it was stored, so it can be put back. */
+  remove(id: string): JournalEntry | undefined;
+  /**
+   * Puts a deleted entry back exactly as it was. Returns false, changing
+   * nothing, when an entry with its id is already there: what is stored now
+   * may be newer, so it is never overwritten.
+   */
+  restore(entry: JournalEntry): boolean;
   clear(): void;
 }
 
@@ -83,8 +90,16 @@ export function createJournalStore(kv: KeyValueStore): JournalStore {
       repository.commit({ ...repository.getSnapshot(), [entry.id]: entry });
     },
     remove(id) {
-      const { [id]: _removed, ...rest } = repository.getSnapshot();
-      repository.commit(rest);
+      // Start from what is really stored, so another tab's writing is kept.
+      const { [id]: removed, ...rest } = repository.sync();
+      if (removed) repository.commit(rest);
+      return removed;
+    },
+    restore(entry) {
+      const current = repository.sync();
+      if (current[entry.id]) return false;
+      repository.commit({ ...current, [entry.id]: entry });
+      return true;
     },
     clear() {
       repository.commit({});

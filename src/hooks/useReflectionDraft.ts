@@ -35,9 +35,31 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   const [savedAt, setSavedAt] = useState<string | undefined>(entry?.updatedAt);
   const [createdAt, setCreatedAt] = useState<string | undefined>(entry?.createdAt);
 
+  const [entryId, setEntryId] = useState(entry?.id);
+  const [adopted, setAdopted] = useState(false);
+
+  // An entry can come back while this blank editor is open (Undo after a
+  // delete, or another tab wrote it). Take it up, so the day never gets a
+  // second entry and the writing is there to see. Never over words typed here.
+  if (!entryId && entry && isEntryEmpty({ answers, notes })) {
+    setEntryId(entry.id);
+    setAdopted(true);
+    setAnswers(entry.answers);
+    setNotes(entry.notes);
+    setStatus(keptStatus());
+    setSavedAt(entry.updatedAt);
+    setCreatedAt(entry.createdAt);
+  }
+
   const entryIdRef = useRef<string | undefined>(entry?.id);
   const draftRef = useRef({ answers, notes });
   const dirtyRef = useRef(false);
+  useLayoutEffect(() => {
+    if (!entryId || entryIdRef.current) return;
+    entryIdRef.current = entryId;
+    draftRef.current = { answers, notes };
+    dirtyRef.current = false;
+  }, [entryId, answers, notes]);
   const timerRef = useRef<number | undefined>(undefined);
   const failedRef = useRef(false);
   // Latest context in a ref, so `persist` stays stable across parent re-renders
@@ -71,6 +93,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
         : createEntry({ ...contextRef.current, writtenOn: toDateKey(now), now, answers: draft.answers, notes: draft.notes });
       services.journal.save(next);
       entryIdRef.current = next.id;
+      setEntryId(next.id);
       setSavedAt(next.updatedAt);
       setCreatedAt(next.createdAt);
       failedRef.current = false;
@@ -139,5 +162,5 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     };
   }, [persist]);
 
-  return { answers, notes, status, savedAt, createdAt, setAnswer, setNotes: updateNotes, flush: persist };
+  return { adopted, answers, notes, status, savedAt, createdAt, setAnswer, setNotes: updateNotes, flush: persist };
 }

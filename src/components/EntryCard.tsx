@@ -4,6 +4,9 @@ import { formatShortDate } from '../domain/dates';
 import { entryDay, entryPreview, FOLLOW_THROUGH_STATUS } from '../domain/journal';
 import type { JournalEntry } from '../domain/types';
 
+/** The DOM id of an entry's card, so focus can go to it (after Undo). */
+export const entryCardId = (entryId: string) => `journal-entry-${entryId}`;
+
 /**
  * A journal entry in a list. `current` marks the one open beside the list
  * (wide screens); `search` carries the list's filters into the link, and
@@ -25,11 +28,12 @@ export function EntryCard({
   const { words, plan } = entryPreview(entry, compact ? 110 : 180);
   return (
     <Link
+      id={entryCardId(entry.id)}
       to={{ pathname: `/journal/${encodeURIComponent(entry.id)}`, search }}
       replace={replace}
       preventScrollReset={replace}
       aria-current={current ? 'page' : undefined}
-      className={`card group flex items-start gap-4 px-5 py-4 transition-colors hover:border-line-strong md:px-6 ${
+      className={`card group flex scroll-mb-28 scroll-mt-24 items-start gap-4 px-5 py-4 transition-colors hover:border-line-strong md:px-6 ${
         current ? 'border-forest/60 bg-sage-wash/60 shadow-[inset_3px_0_0_var(--color-forest)]' : ''
       }`}
     >

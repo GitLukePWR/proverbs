@@ -59,14 +59,15 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const { setAnswer, setNotes } = draft;
   const [expanded, setExpanded] = useState(false);
   // Worked out once, so the heading never changes under someone writing.
-  const [reopened] = useState(() => !!entry && !isEntryEmpty(entry));
+  const [startedWritten] = useState(() => !!entry && !isEntryEmpty(entry));
+  const reopened = startedWritten || draft.adopted;
   // Worked out once, so clearing an answer never removes the field you're typing in.
   const [startKeys] = useState(() => PROMPT_KEYS.filter((k) => k === 'reflect' || draft.answers[k].trim() || prefill?.key === k));
   const [startNotes] = useState(() => !!draft.notes.trim() || prefill?.key === 'notes');
   // A later notes request on a Quick day brings the notes field into view.
   const [notesRequested, setNotesRequested] = useState(false);
   if (prefill?.key === 'notes' && !notesRequested) setNotesRequested(true);
-  const showAll = !compact || expanded;
+  const showAll = !compact || expanded || draft.adopted;
   const visibleKeys = showAll ? PROMPT_KEYS : startKeys;
   const showNotes = showAll || startNotes || notesRequested;
   const hiddenCount = PROMPT_KEYS.length - visibleKeys.length + (showNotes ? 0 : 1);

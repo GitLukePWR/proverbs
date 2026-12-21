@@ -13,6 +13,8 @@ import { MeaningSection } from '../StudySections';
 import { useToday } from '../../hooks/useToday';
 import { FollowThroughChoice, useAnswerFollowThrough } from '../IntentionCheckIn';
 import { useToast } from '../Toast';
+import { entryCardId } from '../EntryCard';
+import { focusMainHeading } from '../../platform/scroll';
 
 /**
  * One journal entry: the proverb as it was, its meaning, the reflection
@@ -54,8 +56,8 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { ent
 
   const remove = () => {
     try {
-      services.journal.remove(entry.id);
-      toast('Entry deleted');
+      const removed = services.journal.remove(entry.id);
+      if (removed) offerUndo(removed, toast);
       // Back to the list with its filters kept; the list then takes focus (see JournalHome).
       navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true } });
     } catch {
@@ -129,7 +131,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { ent
           {confirming ? (
             <div className="flex flex-wrap items-center justify-between gap-3" role="alertdialog" aria-labelledby="delete-confirm">
               <p id="delete-confirm" className="text-body-sm text-ink">
-                Delete this reflection permanently? This can’t be undone.
+                Delete this reflection? You can undo it for a few seconds.
               </p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-quiet" onClick={() => setConfirming(false)} autoFocus>
@@ -149,6 +151,30 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { ent
       </div>
     </>
   );
+}
+
+/**
+ * "Entry deleted", with Undo. Nothing here belongs to the entry's screen, so
+ * it works wherever the user has gone since.
+ */
+function offerUndo(removed: JournalEntry, toast: ReturnType<typeof useToast>, message = 'Entry deleted') {
+  const undo = () => {
+    try {
+      toast(services.journal.restore(removed) ? 'Entry restored' : 'That entry is already in your journal');
+      requestAnimationFrame(() => focusRestored(removed.id));
+    } catch {
+      offerUndo(removed, toast, 'Couldn’t restore it: browser storage is unavailable');
+    }
+  };
+  toast(message, { label: 'Undo', onClick: undo }, { duration: 10_000 });
+}
+
+/** The Undo button held focus and is gone: go to the entry in the list, or to the screen's heading elsewhere. */
+function focusRestored(id: string) {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  const card = document.getElementById(entryCardId(id));
+  if (card) card.focus();
+  else focusMainHeading();
 }
 
 /** How the entry's plan (its Act answer) went: answered on Today's check-in, or here at any time. */
