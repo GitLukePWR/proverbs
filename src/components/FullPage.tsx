@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { GOING_BACK } from '../domain/navigation';
 import { restoreReturnFocus, setReturnFocus } from '../platform/returnFocus';
 import { focusMainHeading } from '../platform/scroll';
 
@@ -8,8 +9,8 @@ import { focusMainHeading } from '../platform/scroll';
  * A screen that takes the whole page: no app header and no tab bar (the
  * shell leaves them out for `FULL_PAGE_PATHS`), a bar with Back at the top
  * left and an optional action at the top right, and the content in a
- * comfortable centred column. It slides in gently (a fade with reduced
- * motion) and focus moves to its heading, or back to the control that was
+ * comfortable centred column. The shell slides it in
+ * (useScreenMotion) and focus moves to its heading, or back to the control that was
  * used last on it.
  *
  * Back returns to wherever the user came from; opened directly, it goes to
@@ -53,11 +54,11 @@ export function FullPage({
     setReturnFocus(returnFocus ?? null);
     if (hasHistory) navigate(-1);
     // In the direct link's place, so Back never cycles between two full pages.
-    else navigate(fallback, { replace: true, state: { viaFallback: true } });
+    else navigate(fallback, { replace: true, state: { viaFallback: true, ...GOING_BACK } });
   };
 
   return (
-    <div className="animate-page-in">
+    <div>
       <div className="sticky top-0 z-30 border-b border-line/70 bg-cream pt-[env(safe-area-inset-top)]" data-full-page-bar>
         <div className={`mx-auto flex min-h-16 items-center justify-between gap-3 px-3 md:px-6 ${column}`}>
           <button

@@ -77,7 +77,7 @@ export function ReviewScreen() {
   }
 
   return (
-    <div className="animate-rise mx-auto max-w-[44rem]">
+    <div className="mx-auto max-w-[44rem]">
       <header className="mb-6 md:mb-8">
         <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Review</h1>
         <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted">

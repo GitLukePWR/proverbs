@@ -85,7 +85,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
         </div>
         <section aria-label="Open reflection" className="min-w-0">
           {open ? (
-            <div key={open.id} className="animate-rise">
+            <div key={open.id} className="animate-fade">
               <JournalEntryDetail entry={open} titleLevel={2} />
             </div>
           ) : (

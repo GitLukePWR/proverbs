@@ -44,7 +44,7 @@ export function JourneyScreen() {
   const total = journey.steps.length;
 
   return (
-    <div className="mx-auto max-w-[44rem] animate-rise">
+    <div className="mx-auto max-w-[44rem]">
       <BackLink fallback="/explore" />
 
       <header className="px-1">

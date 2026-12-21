@@ -45,7 +45,7 @@ export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, 
 
   return (
     <div
-      className={`animate-rise mx-auto max-w-[44rem] ${aside ? 'lg:grid lg:max-w-[68rem] lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-12' : ''}`}
+      className={`mx-auto max-w-[44rem] ${aside ? 'lg:grid lg:max-w-[68rem] lg:grid-cols-[minmax(0,44rem)_minmax(0,1fr)] lg:items-start lg:gap-12' : ''}`}
     >
       <div className="min-w-0">
         {intro}

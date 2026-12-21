@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, nextHeaderScroll, profileLabel, type HeaderScroll } from './navigation';
+import { GOING_BACK, SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, litTab, nextHeaderScroll, profileLabel, screenMotion, type HeaderScroll } from './navigation';
 
 const MAX = 5000;
 /** Run a series of scroll positions through the decision, from the top. */
@@ -72,6 +72,81 @@ describe('isActiveTabTap', () => {
     expect(isActiveTabTap('/day/2026-01-05', '/')).toBe(false);
     expect(isActiveTabTap('/learn', '/')).toBe(false);
     expect(isActiveTabTap('/', '/learn')).toBe(false);
+  });
+});
+
+describe('screenMotion', () => {
+  const push = (from: string, to: string, state?: unknown) => screenMotion({ from, to, action: 'PUSH', state });
+
+  it('fades between tabs, and for the first screen of a visit', () => {
+    expect(push('/', '/journal')).toBe('fade');
+    expect(push('/learn', '/explore')).toBe('fade');
+    expect(push('/proverb/prov-15-1', '/')).toBe('fade');
+    expect(screenMotion({ from: null, to: '/settings', action: 'POP' })).toBe('fade');
+  });
+
+  it('goes forward to a deeper screen', () => {
+    expect(push('/journal', '/journal/je_1')).toBe('forward');
+    expect(push('/', '/profile')).toBe('forward');
+    expect(push('/profile', '/progress')).toBe('forward');
+    expect(push('/proverb/prov-15-1', '/proverb/prov-16-9')).toBe('forward');
+    // The next step of a journey takes the last one's place in history, and is still onward.
+    expect(screenMotion({ from: '/proverb/prov-15-1', to: '/proverb/prov-16-9', action: 'REPLACE' })).toBe('forward');
+  });
+
+  it('counts the browser’s Back as back, between tabs too, and its Forward as forward', () => {
+    expect(screenMotion({ from: '/journal/je_1', to: '/journal', action: 'POP', steps: -1 })).toBe('back');
+    expect(screenMotion({ from: '/progress', to: '/profile', action: 'POP', steps: -1 })).toBe('back');
+    expect(screenMotion({ from: '/learn', to: '/', action: 'POP', steps: -3 })).toBe('back');
+    expect(screenMotion({ from: '/', to: '/learn', action: 'POP', steps: 1 })).toBe('forward');
+    // Unknown distance: Back is by far the likelier.
+    expect(screenMotion({ from: '/learn', to: '/', action: 'POP' })).toBe('back');
+  });
+
+  it('goes back when a Back control has no history to use', () => {
+    expect(push('/proverb/prov-15-1', '/explore', GOING_BACK)).toBe('back');
+    expect(screenMotion({ from: '/settings', to: '/profile', action: 'REPLACE', state: { viaFallback: true, ...GOING_BACK } })).toBe('back');
+    expect(push('/proverb/prov-15-1', '/explore', 'anything else')).toBe('fade');
+  });
+
+  it('never moves for a new query on the same screen', () => {
+    expect(push('/explore', '/explore')).toBeNull();
+    expect(push('/learn/', '/learn')).toBeNull();
+    expect(screenMotion({ from: '/', to: '/', action: 'POP', steps: -1 })).toBeNull();
+  });
+
+  it('keeps the journal still where the list and the entry are side by side', () => {
+    const open = { from: '/journal', to: '/journal/je_1', action: 'PUSH' } as const;
+    expect(screenMotion({ ...open, wide: true })).toBeNull();
+    expect(screenMotion({ from: '/journal/je_1', to: '/journal/je_2', action: 'POP', steps: -1, wide: true })).toBeNull();
+    expect(screenMotion({ from: '/', to: '/journal', action: 'PUSH', wide: true })).toBe('fade');
+    expect(screenMotion({ from: '/explore', to: '/explore/chapter/3', action: 'PUSH', wide: true })).toBe('forward');
+  });
+
+  it('follows the order of days and chapters', () => {
+    expect(push('/', '/day/2026-12-20')).toBe('back');
+    expect(push('/day/2026-12-20', '/day/2026-12-19')).toBe('back');
+    expect(push('/day/2026-12-19', '/day/2026-12-20')).toBe('forward');
+    expect(screenMotion({ from: '/explore/chapter/9', to: '/explore/chapter/10', action: 'REPLACE' })).toBe('forward');
+    expect(screenMotion({ from: '/explore/chapter/10', to: '/explore/chapter/9', action: 'REPLACE' })).toBe('back');
+  });
+});
+
+describe('litTab', () => {
+  it('lights the tab the screen belongs to', () => {
+    expect(litTab('/')).toBe('/');
+    expect(litTab('/day/2026-12-20')).toBe('/');
+    expect(litTab('/journal/je_1')).toBe('/journal');
+    expect(litTab('/explore/chapter/3')).toBe('/explore');
+    expect(litTab('/proverb/prov-15-1')).toBeNull();
+    expect(litTab('/learning')).toBeNull();
+  });
+
+  it('lights the tab on its way at once', () => {
+    expect(litTab('/', '/learn')).toBe('/learn');
+    expect(litTab('/review', '/')).toBe('/');
+    // A deeper screen on its way leaves the current tab lit.
+    expect(litTab('/explore', '/proverb/prov-15-1')).toBe('/explore');
   });
 });
 

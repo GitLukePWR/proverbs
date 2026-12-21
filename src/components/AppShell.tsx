@@ -17,6 +17,7 @@ import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
 import { isActiveTabTap, isFocusedPractice, isFullPage } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
+import { useScreenMotion } from '../hooks/useScreenMotion';
 import { useTypingFocus } from '../hooks/useTypingFocus';
 import { restoreReturnFocus } from '../platform/returnFocus';
 import { scrollToTop } from '../platform/scroll';
@@ -120,6 +121,7 @@ export function AppShell() {
   const navigating = useNavigation().state === 'loading';
   // A screen still on its way after a moment (slow network, not yet cached): its skeleton stands in.
   const slowTarget = useSlowNavigation();
+  const screen = useScreenMotion(location, slowTarget !== null);
 
   useEffect(() => applyTheme(prefs.theme), [prefs.theme]);
   useRequestPersistence(hasWritten);
@@ -140,24 +142,26 @@ export function AppShell() {
   if (fullPage) {
     // Profile, Settings and Progress take the whole page: no header, no tab bar.
     return (
-      <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">
+      <div data-reading={prefs.readingSize} className="app-frame min-h-dvh bg-cream">
         <StatusStrip />
         <ScrollRestoration />
         <main id="main" aria-busy={navigating || undefined} className="pb-[env(safe-area-inset-bottom)]">
-          {slowTarget !== null ? (
-            <div className="mx-auto max-w-2xl px-5 pt-10">
-              <ScreenSkeleton variant={skeletonFor(slowTarget)} />
-            </div>
-          ) : (
-            <Outlet />
-          )}
+          <div {...screen}>
+            {slowTarget !== null ? (
+              <div className="mx-auto max-w-2xl px-5 pt-10">
+                <ScreenSkeleton variant={skeletonFor(slowTarget)} />
+              </div>
+            ) : (
+              <Outlet />
+            )}
+          </div>
         </main>
       </div>
     );
   }
 
   return (
-    <div data-reading={prefs.readingSize} className="min-h-dvh bg-cream">
+    <div data-reading={prefs.readingSize} className="app-frame min-h-dvh bg-cream">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-forest focus:px-4 focus:py-2 focus:text-cream"
@@ -230,7 +234,7 @@ export function AppShell() {
       <ScrollRestoration />
 
       <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
-        {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
+        <div {...screen}>{slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}</div>
       </main>
 
       {/*

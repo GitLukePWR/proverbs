@@ -33,7 +33,7 @@ export function JournalEntryScreen() {
   if (wide) return <JournalHome selectedId={entry.id} />;
 
   return (
-    <div className="mx-auto max-w-3xl animate-rise">
+    <div className="mx-auto max-w-3xl">
       <BackLink fallback="/journal" label="Journal" />
       <JournalEntryDetail entry={entry} />
     </div>

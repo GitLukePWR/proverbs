@@ -71,7 +71,7 @@
   --motion-quick: 160ms; /* hover, selection, small confirmations */
   --motion-base: 240ms; /* most UI changes: an exercise arriving, colour changes */
   --motion-slow: 360ms; /* sheets and progress */
-  --motion-gentle: 450ms; /* larger moments: a screen rising, the lesson finishing */
+  --motion-gentle: 450ms; /* larger moments: a card rising, the lesson finishing */
   --motion-celebrate: 900ms; /* the one celebration moment, played once */
 }
 
@@ -276,7 +276,14 @@
   animation: rise var(--motion-gentle) var(--ease-calm) both;
 }
 
-/* A loading skeleton settles in gently, so a slow screen never pops. Plays once. */
+/*
+ * A screen arriving (AppShell, useScreenMotion): a tab fades in, a deeper
+ * screen slides in from the right and Back slides in from the left. The
+ * attribute goes when the animation ends, so a still page is never inside a
+ * transformed element (which would hold on to anything position: fixed).
+ * While a screen slides, the frame clips what reaches past its edges, so the
+ * page never gains a sideways scroll.
+ */
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -285,6 +292,36 @@
     opacity: 1;
   }
 }
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--screen-from));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-screen-motion='fade'] {
+  animation: fade-in var(--motion-quick) var(--ease-calm) backwards;
+}
+[data-screen-motion='forward'] {
+  --screen-from: 32px;
+  animation: screen-in var(--motion-base) var(--ease-calm) backwards;
+}
+[data-screen-motion='back'] {
+  --screen-from: -32px;
+  animation: screen-in var(--motion-base) var(--ease-calm) backwards;
+}
+.app-frame:has([data-screen-motion]) {
+  overflow-x: clip;
+}
+/* One part of a screen changing in place: an Explore section, the reflection open beside the list. */
+.animate-fade {
+  animation: fade-in var(--motion-quick) var(--ease-calm) backwards;
+}
+
+/* A loading skeleton settles in gently, so a slow screen never pops. Plays once. */
 .animate-skeleton {
   animation: fade-in var(--motion-base) var(--ease-calm) both;
 }
@@ -422,21 +459,6 @@
   transform: translateY(100%);
   transition-timing-function: var(--ease-exit);
   transition-duration: var(--motion-base);
-}
-
-/* A full page (Profile, Settings, Progress) arriving: a short slide from the side and a fade. */
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.animate-page-in {
-  animation: page-in var(--motion-slow) var(--ease-settle) both;
 }
 
 /* The daily goal ring, once, when the goal is reached. */

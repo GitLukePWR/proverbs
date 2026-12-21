@@ -6,6 +6,7 @@ import { getProverb } from '../../content/library';
 import { getTranslation } from '../../content/translations';
 import { compareDateKeys, formatLongDate } from '../../domain/dates';
 import { entryDay } from '../../domain/journal';
+import { GOING_BACK } from '../../domain/navigation';
 import type { JournalEntry, Proverb } from '../../domain/types';
 import { ReflectionJournal } from '../ReflectionJournal';
 import { MeaningSection } from '../StudySections';
@@ -54,7 +55,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
       services.journal.remove(entry.id);
       toast('Entry deleted');
       // Back to the list with its filters kept; the list then takes focus (see JournalHome).
-      navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true } });
+      navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true, ...GOING_BACK } });
     } catch {
       toast('Could not delete — browser storage is unavailable');
     }

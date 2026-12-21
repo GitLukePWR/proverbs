@@ -34,7 +34,7 @@ export function ChapterScreen() {
   const goTo = (n: number) => navigate(`/explore/chapter/${n}`, { replace: true });
 
   return (
-    <div className="mx-auto max-w-2xl animate-rise">
+    <div className="mx-auto max-w-2xl">
       <BackLink fallback="/explore?tab=chapters" />
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>

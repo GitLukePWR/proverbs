@@ -45,7 +45,7 @@ export function ExploreScreen() {
 
   const panel = (id: ExploreTab, children: ReactNode) =>
     tab === id && (
-      <div id={`explore-panel-${id}`} role="tabpanel" aria-labelledby={`explore-tab-${id}`} tabIndex={-1} className="animate-rise pt-6 focus:outline-none">
+      <div id={`explore-panel-${id}`} role="tabpanel" aria-labelledby={`explore-tab-${id}`} tabIndex={-1} className="animate-fade pt-6 focus:outline-none">
         {children}
       </div>
     );

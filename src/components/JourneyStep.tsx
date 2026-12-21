@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { getProverb } from '../content/library';
 import { type Journey, journeyProgress, journeyStepPath, reflectedProverbIds } from '../domain/journeys';
+import { GOING_BACK } from '../domain/navigation';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 
 /** Marks history entries opened from a journey map, so returning to the map can go Back instead of stacking. */
@@ -21,7 +22,7 @@ function useBackToJourney(journeyId: string) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (fromMap) navigate(-1);
-    else navigate(`/journey/${journeyId}`, { replace: true });
+    else navigate(`/journey/${journeyId}`, { replace: true, state: GOING_BACK });
   };
 }
 

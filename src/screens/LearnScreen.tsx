@@ -244,7 +244,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
   const locked = state.units.filter((u) => !u.open).length;
 
   return (
-    <div className="animate-rise mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
+    <div className="mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
       <UnitIndex state={state} onGo={(unitId) => ask({ unitId, smooth: true, focus: true })} />
 
       <div>
