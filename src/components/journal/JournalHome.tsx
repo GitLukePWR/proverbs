@@ -1,4 +1,4 @@
-import { NotebookPen, PenLine } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { services } from '../../app/services';
@@ -7,6 +7,7 @@ import { pickLookBack } from '../../domain/lookBack';
 import { useJournalEntries } from '../../hooks/useStores';
 import { useToday } from '../../hooks/useToday';
 import { useWideLayout } from '../../hooks/useWideLayout';
+import { EmptyArt } from '../EmptyArt';
 import { LookingBack } from '../LookingBack';
 import { PageHeader } from '../PageHeader';
 import { JournalBrowser, useJournalFilters } from './JournalBrowser';
@@ -55,7 +56,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
       }
     >
       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, {services.storageIsPersistent ? 'stored privately on this device' : 'kept only while this tab is open'}. To write about another proverb, open it in{' '}
-      <Link to="/explore" className="font-medium text-forest underline underline-offset-2 hover:no-underline">
+      <Link to="/explore" className="-mx-1 -my-3.5 inline-flex min-h-11 items-center px-1 font-medium text-forest underline underline-offset-2 hover:no-underline">
         Explore
       </Link>
       .
@@ -89,10 +90,8 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
               <JournalEntryDetail entry={open} titleLevel={2} />
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">
-                <NotebookPen size={24} aria-hidden />
-              </div>
+            <div className="flex flex-col items-center px-card py-10 text-center">
+              <EmptyArt art="journal" />
               <p className="mt-4 font-serif text-title text-forest">Nothing to show here</p>
               <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">No reflection matches those filters. Clear them to see every entry.</p>
             </div>

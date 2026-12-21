@@ -1,6 +1,7 @@
 import { Award, BarChart3, BookOpen, Footprints, Milestone, PenLine, Snowflake, Sprout, Star } from 'lucide-react';
 import { useId, useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { EmptyArt } from '../components/EmptyArt';
 import { FullPage } from '../components/FullPage';
 import { SegmentedTabs } from '../components/SegmentedTabs';
 import { AccuracyChart } from '../components/progress/AccuracyChart';
@@ -111,7 +112,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
   const reached = statuses.filter((a) => a.earned);
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-section">
       {isNew ? (
         <FirstSteps />
       ) : (
@@ -137,10 +138,8 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
 /** A brand-new user: warm, and one clear first step. */
 function FirstSteps() {
   return (
-    <section aria-labelledby="first-steps" className="card flex flex-col items-center px-6 py-10 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">
-        <Sprout size={24} aria-hidden />
-      </span>
+    <section aria-labelledby="first-steps" className="card flex flex-col items-center px-card py-10 text-center">
+      <EmptyArt art="sprout" />
       <h2 id="first-steps" className="mt-4 font-serif text-title-lg text-forest">
         Your progress starts here
       </h2>
@@ -172,11 +171,11 @@ function Summary({
   const daysThisWeek = week.filter((d) => d.state === 'practised').length;
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section aria-labelledby={headingId} className="grid grid-cols-1 gap-stack lg:grid-cols-2">
       <h2 id={headingId} className="sr-only">
         Summary
       </h2>
-      <div className="card px-5 py-5 md:px-6">
+      <div className="card p-card">
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
             <Milestone size={20} aria-hidden />
@@ -206,7 +205,7 @@ function Summary({
         </p>
       </div>
 
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3 lg:col-span-2 lg:row-start-2">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-stack lg:col-span-2 lg:row-start-2">
         <Tile icon={<Sprout size={16} aria-hidden />} label={streak.streak === 1 ? 'Day in a row' : 'Days in a row'} value={streak.streak} />
         <Tile icon={<Snowflake size={16} aria-hidden />} label="Streak freezes held" value={streak.freezesHeld} of={habit.maxFreezes} />
         <Tile icon={<BookOpen size={16} aria-hidden />} label="Proverbs practised" value={practised} of={STUDY_COUNT} />
@@ -216,7 +215,7 @@ function Summary({
         <Tile icon={<Footprints size={16} aria-hidden />} label={writing.tried === 1 ? 'Plan you tried' : 'Plans you tried'} value={writing.tried} />
       </dl>
 
-      <div className="card px-5 py-5 md:px-6">
+      <div className="card p-card">
         <h3 className="font-serif text-title text-forest">This week</h3>
         <p className="mt-1 text-body-sm text-muted">
           {daysThisWeek === 0
@@ -235,7 +234,7 @@ function Summary({
 
 function Tile({ icon, label, value, of }: { icon: ReactNode; label: string; value: number; of?: number }) {
   return (
-    <div className="card flex flex-col-reverse px-4 py-4">
+    <div className="card flex flex-col-reverse p-card">
       <dt className="mt-1 text-caption leading-snug text-muted">{label}</dt>
       <dd className="flex items-center gap-2 font-serif text-display-sm leading-none tabular-nums text-forest">
         <span className="text-sage-deep">{icon}</span>
@@ -248,7 +247,7 @@ function Tile({ icon, label, value, of }: { icon: ReactNode; label: string; valu
 
 function AchievementsTeaser({ reached, total, latest, onOpen }: { reached: number; total: number; latest?: AchievementStatus; onOpen: () => void }) {
   return (
-    <section aria-labelledby="achievements-teaser" className="card flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center md:px-6">
+    <section aria-labelledby="achievements-teaser" className="card flex flex-col gap-4 p-card sm:flex-row sm:items-center">
       <span
         aria-hidden
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
@@ -296,7 +295,7 @@ function DetailedStats({
   const calendar = useMemo(() => historyCalendar(daily, covered, today, 12), [daily, covered, today]);
   const themes = useMemo(() => reflectionThemes(journal, topicsOfProverb, TOPIC_IDS), [journal]);
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:[&>:first-child]:col-span-2">
+    <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-2 lg:[&>:first-child]:col-span-2">
       <XpChart series={series} goal={goal} />
       <PracticeCalendar weeks={calendar} />
       <TopicMasteryChart rows={topics} />

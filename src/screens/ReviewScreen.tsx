@@ -85,7 +85,7 @@ export function ReviewScreen() {
         </p>
       </header>
 
-      <div className="space-y-8 md:space-y-10">
+      <div className="space-y-section">
         <Status review={review} onStart={openReview} />
         <AdvancedReview review={review} />
         <YourProverbs today={review.today} atLimit={review.status.kind === 'limit'} />
@@ -167,7 +167,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
 
   if (!review.unlimited) {
     return (
-      <section aria-labelledby={headingId} data-advanced-review="locked" className="rounded-2xl border border-dashed border-line-strong bg-cream/60 px-5 py-5 md:px-6">
+      <section aria-labelledby={headingId} data-advanced-review="locked" className="rounded-2xl border border-dashed border-line-strong bg-cream/60 p-card">
         <div className="flex items-start gap-3">
           <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
             <Lock size={16} />
@@ -194,7 +194,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
   }
 
   return (
-    <section aria-labelledby={headingId} data-advanced-review="open" className="card px-5 py-6 md:px-7">
+    <section aria-labelledby={headingId} data-advanced-review="open" className="card p-card">
       <p className="eyebrow">Premium</p>
       <h2 id={headingId} className="mt-1.5 font-serif text-title-lg leading-tight text-forest">
         More practice
@@ -226,7 +226,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
 function Resting({ icon, title, state, children, action }: { icon: ReactNode; title: string; state: string; children: ReactNode; action?: ReactNode }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} data-review-state={state} className="card flex flex-col items-center px-6 py-10 text-center md:py-12">
+    <section aria-labelledby={headingId} data-review-state={state} className="card flex flex-col items-center px-card py-10 text-center">
       <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
         {icon}
       </span>
@@ -265,10 +265,10 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="eyebrow px-1">
+      <h2 id={headingId} className="eyebrow">
         Your proverbs
       </h2>
-      <p className="mt-1.5 px-1 text-body-sm text-muted">
+      <p className="mt-1.5 text-body-sm text-muted">
         {learned} learned{counts[0] > 0 && `, ${counts[0]} still new`}.
       </p>
 
@@ -286,7 +286,7 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
           <li key={proverb.id}>
             <Link
               to={`/proverb/${proverb.id}`}
-              className="group flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-sage-wash/50 md:px-5"
+              className="group flex min-h-14 items-center gap-3 px-card py-3 transition-colors hover:bg-sage-wash/50"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-lead text-forest">{proverb.reference}</span>
@@ -304,7 +304,7 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 px-1 text-caption text-muted">
+      <p className="mt-3 text-caption text-muted">
         Levels: {LEVELS.map((l) => MASTERY_LABELS[l]).join(', ')}. A proverb moves up when you recall it after a gap, and back to {MASTERY_LABELS[1]} if it slips.
       </p>
     </section>

@@ -17,3 +17,22 @@ export function subscribeToWide(onChange: () => void): () => void {
 export function isWide(): boolean {
   return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(WIDE_QUERY).matches;
 }
+
+/**
+ * A phone held upright (below `md`, where the tab bar shows), with enough
+ * height to give up a strip of it: main actions pin to the bottom edge
+ * (components/ActionBar). A very short window, such as a page zoomed far
+ * in, keeps them in the page instead.
+ */
+export const PINNED_ACTIONS_QUERY = '(max-width: 47.99rem) and (min-height: 20rem)';
+
+export function subscribeToPinnedActions(onChange: () => void): () => void {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const query = window.matchMedia(PINNED_ACTIONS_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+export function pinsActions(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(PINNED_ACTIONS_QUERY).matches;
+}

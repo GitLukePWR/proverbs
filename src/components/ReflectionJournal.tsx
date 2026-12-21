@@ -105,7 +105,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   }, [prefillNonce]);
 
   return (
-    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 p-card">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <div className="flex items-center gap-2">

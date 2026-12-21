@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LIBRARY_EDITIONS, getDailyProverbId, getProverb } from '../content/library';
 import { SCENARIOS } from '../content/scenarios';
-import { getDailyScenario } from '../content/scenarioLibrary';
+import { getDailyScenario, listScenarios } from '../content/scenarioLibrary';
 import { TOPICS } from '../content/topics';
 import { addDays } from './dates';
 import {
@@ -188,7 +188,7 @@ describe('daily scenario selection', () => {
     expect(SCENARIOS.some((s) => s.proverbId === unlinked)).toBe(false);
     const result = getDailyScenario('2026-11-01', unlinked);
     expect(result.matchesProverb).toBe(false);
-    expect(SCENARIOS).toContain(result.scenario);
+    expect(listScenarios()).toContain(result.scenario);
   });
 
   it('never repeats a scenario on consecutive days across several years', () => {

@@ -50,7 +50,7 @@ export function PathLesson({ proverbId, round, reference, unitTitle, onClose, on
   return (
     <div className="mx-auto max-w-[44rem]">
       {/* The screen's heading: which lesson this is. */}
-      <h1 className="mb-3 px-1 text-body-sm font-normal text-muted">
+      <h1 className="mb-3 text-body-sm font-normal text-muted">
         <span className="font-medium text-forest">{reference}</span> · {unitTitle}
       </h1>
       <LessonPlayer

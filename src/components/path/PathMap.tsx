@@ -54,7 +54,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
   const unit = (u: UnitState) => <Unit unit={u} current={state.currentUnitId === u.unit.id} nextId={nextId} onStart={onStart} />;
   const folded = state.units.filter((u) => collapsed.has(u.unit.id));
   return (
-    <ol aria-label="Learning path" className="space-y-10 md:space-y-12">
+    <ol aria-label="Learning path" className="space-y-section">
       {state.units
         .filter((u) => !collapsed.has(u.unit.id))
         .map((u) => (
@@ -68,7 +68,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
             aria-controls={panelId}
             onClick={onToggleExpanded}
             data-more-units
-            className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-5 py-3.5 text-left transition-colors hover:bg-sage-wash/40"
+            className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-card py-3.5 text-left transition-colors hover:bg-sage-wash/40"
           >
             <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
               <Lock size={16} />
@@ -85,7 +85,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
               className={`shrink-0 text-faint transition-transform duration-[var(--motion-base)] ease-calm ${expanded ? 'rotate-90' : ''}`}
             />
           </button>
-          <p className="mt-2 px-1 text-body-sm text-muted">
+          <p className="mt-2 text-body-sm text-muted">
             <Link
               to={paywallPath('allUnits')}
               data-premium-link="allUnits"
@@ -97,7 +97,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
           </p>
           <div id={panelId} hidden={!expanded}>
             {expanded && (
-              <ol aria-label="More units with Wize Premium" className="mt-6 space-y-10 md:space-y-12">
+              <ol aria-label="More units with Wize Premium" className="mt-section space-y-section">
                 {folded.map((u) => (
                   <li key={u.unit.id}>{unit(u)}</li>
                 ))}
@@ -123,7 +123,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
       data-current={current || undefined}
       className="scroll-mt-24"
     >
-      <div className={`card relative overflow-hidden px-5 py-5 md:px-6 ${open ? '' : 'border-dashed border-line-strong'}`}>
+      <div className={`card relative overflow-hidden p-card ${open ? '' : 'border-dashed border-line-strong'}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow">
@@ -147,7 +147,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             {u.kind === 'journey' && (
               <Link
                 to={`/journey/${u.id}`}
-                className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline"
+                className="-mx-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline"
               >
                 <Route size={16} aria-hidden /> Journey and reflections
                 <span className="sr-only">: {u.title}</span>
@@ -184,7 +184,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
       </div>
 
       {open && (
-        <ol aria-label={`Lessons in ${u.title}`} className="relative mt-4 space-y-2.5">
+        <ol aria-label={`Lessons in ${u.title}`} className="relative mt-stack space-y-stack">
           {unit.nodes.map((n, i) => (
             <PathNodeItem key={n.proverbId} node={n} next={n.proverbId === nextId} last={i === unit.nodes.length - 1} onStart={onStart} />
           ))}
@@ -231,14 +231,14 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
   return (
     <li className="relative pl-[3.75rem]">
       {/* The line between markers: decoration only. */}
-      {!last && <span aria-hidden className="absolute bottom-[-0.875rem] left-[1.3125rem] top-9 w-0.5 rounded-full bg-line-strong/70" />}
+      {!last && <span aria-hidden className="absolute bottom-[calc(-0.25rem-var(--space-stack))] left-[1.3125rem] top-9 w-0.5 rounded-full bg-line-strong/70" />}
       <button
         type="button"
         aria-label={name}
         data-node={node.proverbId}
         data-next={next || undefined}
         onClick={() => onStart(node.proverbId)}
-        className={`group relative flex min-h-[4.25rem] w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-[border-color,background-color,box-shadow] duration-[var(--motion-quick)] ease-calm ${
+        className={`group relative flex min-h-[4.25rem] w-full items-center gap-3 rounded-2xl border px-card py-3 text-left transition-[border-color,background-color,box-shadow] duration-[var(--motion-quick)] ease-calm ${
           next
             ? 'border-forest/70 bg-paper shadow-[0_6px_20px_-12px_rgb(35_56_44/0.45)]'
             : 'border-line bg-paper hover:border-line-strong hover:bg-sage-wash/40'

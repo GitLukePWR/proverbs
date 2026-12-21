@@ -204,7 +204,7 @@ export function AppShell() {
                       end={end}
                       onClick={onTabClick(to)}
                       className={({ isActive }) =>
-                        `rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
+                        `inline-flex min-h-11 items-center rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
                           isActive || (to === '/' && isTodayPath(pathname))
                             ? 'bg-sage-wash text-forest'
                             : 'text-muted hover:text-forest'

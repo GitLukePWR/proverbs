@@ -28,7 +28,7 @@ interface Props {
 export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onAnswer, onHide }: Props) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="card relative px-5 pb-4 pt-5 md:px-6" data-check-in>
+    <section aria-labelledby={headingId} className="card relative px-card pb-4 pt-card" data-check-in>
       <div className="flex items-center gap-2 pr-10">
         <History size={16} className="text-sage-deep" aria-hidden />
         <h2 id={headingId} className="eyebrow">

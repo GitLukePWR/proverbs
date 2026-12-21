@@ -47,7 +47,7 @@ export function WelcomeBackPanel({
 }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="card animate-rise relative mt-6 px-5 py-5 md:mt-8 md:px-7 md:py-6">
+    <section aria-labelledby={titleId} className="card animate-rise relative mt-6 p-card md:mt-8">
       <button type="button" onClick={onClose} className="icon-btn absolute right-2 top-2 md:right-3 md:top-3" aria-label="Close welcome back">
         <X size={20} aria-hidden />
       </button>

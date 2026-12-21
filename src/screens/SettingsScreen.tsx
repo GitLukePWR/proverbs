@@ -6,6 +6,7 @@ import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
 import { FullPage } from '../components/FullPage';
 import { PageHeader } from '../components/PageHeader';
+import { Select } from '../components/Select';
 import { NOT_STORED_MESSAGE, StorageWarning } from '../components/StorageWarning';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
@@ -24,7 +25,7 @@ import { playSound, soundSupported } from '../platform/sound';
 
 function Section({ title, icon, children, id }: { title: string; icon: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="card scroll-mt-24 px-5 py-5 md:px-7 md:py-6">
+    <section id={id} className="card scroll-mt-24 p-card">
       <h2 className="flex items-center gap-2 font-serif text-title text-forest">
         <span className="text-sage-deep">{icon}</span>
         {title}
@@ -92,7 +93,7 @@ export function SettingsScreen() {
         and reads first (a quick change, often made on day one), then the
         daily practice, reminders and level, then plan, data and the rest.
       */}
-      <div className="space-y-5">
+      <div className="space-y-stack">
         <Section title="Appearance & reading" icon={<BookOpen size={20} aria-hidden />} id="appearance">
           <fieldset>
             <legend className="mb-2 text-body-sm font-medium text-ink">Appearance</legend>
@@ -153,8 +154,7 @@ export function SettingsScreen() {
           </fieldset>
           <label className="block">
             <span className="mb-2 block text-body-sm font-medium text-ink">Bible translation</span>
-            <select
-              className="field py-2.5"
+            <Select
               value={prefs.translationId}
               onChange={(e) => updatePrefs({ translationId: e.target.value as TranslationId })}
               disabled={translations.length < 2}
@@ -164,7 +164,7 @@ export function SettingsScreen() {
                   {t.name} ({t.abbreviation})
                 </option>
               ))}
-            </select>
+            </Select>
             <span className="mt-2 block text-caption">
               Wize uses the World English Bible, a faithful modern translation in the public domain. More translations may be added where licensing allows.
             </span>
