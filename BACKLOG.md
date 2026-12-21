@@ -1,6 +1,6 @@
 # Wize UX backlog
 
-Every item from the UX polish review of 21 December 2026, in build order. The owner approved the review. Nothing is built yet.
+Every item from the UX polish review of 21 December 2026, in build order. The owner approved the review. The table below shows what is built.
 
 - Read `REVIEW.md` first. It holds the design direction every item follows.
 - Each PR group below is one small pull request. Work from the top down.
@@ -13,13 +13,13 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 
 | PR | Work | Size | Items | Status |
 | --- | --- | --- | --- | --- |
-| 0 | Honest saving | S | UX-001 | todo |
-| 1 | Shared styles | M | UX-002 to UX-010 | todo |
-| 2 | Shared motion | M | UX-011 to UX-015 | todo |
+| 0 | Honest saving | S | UX-001 | done (#47) |
+| 1 | Shared styles | M | UX-002 to UX-010 | in progress |
+| 2 | Shared motion | M | UX-011 to UX-015 | in progress |
 | 3 | Greeting and welcome-back | M | UX-016 to UX-018 | todo |
 | 4 | Lesson finish and Done | M | UX-019 to UX-022 | todo |
 | 5 | Profile | M | UX-023 to UX-027 | todo |
-| 6 | Journal | M | UX-028 to UX-033 | todo |
+| 6 | Journal | M | UX-028 to UX-033 | in progress |
 | 7 | Explore, Learn, Review and Progress | M | UX-034 to UX-043 | todo |
 | 8 | Settings and Premium | M | UX-044 to UX-046 | todo |
 | 9 | Onboarding | S | UX-047 to UX-049 | todo |
@@ -34,7 +34,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/SaveIndicator.tsx`, `src/hooks/useReflectionDraft.ts`, `src/storage/kv.ts`, `src/screens/SettingsScreen.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#47)
 
 ## PR 1: Shared styles (M)
 
