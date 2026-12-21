@@ -8,7 +8,7 @@ import { PROMPT_KEYS } from '../domain/types';
 import { useReflectionDraft } from '../hooks/useReflectionDraft';
 import { AutoTextarea } from './AutoTextarea';
 import { useFocusCelebrationHold } from '../hooks/useProgress';
-import { SaveIndicator } from './SaveIndicator';
+import { SaveIndicator, SaveProblem } from './SaveIndicator';
 import { StorageWarning } from './StorageWarning';
 import { useToast } from './Toast';
 
@@ -167,6 +167,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
           </li>
         )}
       </ol>
+
+      <SaveProblem status={draft.status} />
 
       {hiddenCount > 0 && (
         <button type="button" className="mt-5 inline-flex min-h-11 items-center gap-2 text-body-sm font-medium text-forest hover:underline" onClick={showMore}>
