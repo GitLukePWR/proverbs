@@ -139,8 +139,10 @@ export function DataSettings() {
   return (
     <>
       <p>
-        You have <strong className="font-semibold text-ink">{written.length}</strong> {written.length === 1 ? 'entry' : 'entries'}. They’re stored only in this
-        browser on this device. They are not encrypted and not synced. Clearing your browser data, or uninstalling the browser, will erase them.
+        You have <strong className="font-semibold text-ink">{written.length}</strong> {written.length === 1 ? 'entry' : 'entries'}.{' '}
+        {services.storageIsPersistent
+          ? 'They’re stored only in this browser on this device. They are not encrypted and not synced. Clearing your browser data, or uninstalling the browser, will erase them.'
+          : 'This browser is blocking storage, so they last only while this tab is open. Export them first if you want to keep them.'}
       </p>
 
       {services.storageIsPersistent && <StorageProtection />}

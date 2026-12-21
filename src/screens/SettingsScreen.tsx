@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, BookOpen, Compass, Gauge, Gem, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, TriangleAlert, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Compass, Gauge, Gem, HardDrive, Info, Monitor, Moon, Sun, ShieldCheck, Signpost, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
@@ -6,6 +6,7 @@ import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
 import { FullPage } from '../components/FullPage';
 import { PageHeader } from '../components/PageHeader';
+import { NOT_STORED_MESSAGE, StorageWarning } from '../components/StorageWarning';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
 import { DataSettings } from '../components/DataSettings';
@@ -79,14 +80,11 @@ export function SettingsScreen() {
       <PageHeader eyebrow="Settings" title="Settings & privacy" />
 
       {(storageRecoveredFromError || !services.storageIsPersistent) && (
-        <div role="alert" className="mb-6 flex gap-3 rounded-2xl border border-clay/30 bg-clay/5 px-5 py-4 text-sm text-ink">
-          <TriangleAlert size={18} className="mt-0.5 shrink-0 text-clay" aria-hidden />
-          <p>
-            {!services.storageIsPersistent
-              ? 'This browser isn’t allowing Wize to store data (often due to private browsing). Anything you write will be lost when you close the tab.'
-              : 'Some saved data couldn’t be read and was set aside so the app could keep working. A copy was kept in browser storage.'}
-          </p>
-        </div>
+        <StorageWarning alert className="mb-6">
+          {!services.storageIsPersistent
+            ? NOT_STORED_MESSAGE
+            : 'Some saved data couldn’t be read and was set aside so the app could keep working. A copy was kept in browser storage.'}
+        </StorageWarning>
       )}
 
       {/*

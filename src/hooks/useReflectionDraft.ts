@@ -4,7 +4,11 @@ import { toDateKey } from '../domain/dates';
 import { EMPTY_ANSWERS, createEntry, isEntryEmpty } from '../domain/journal';
 import type { DateKey, JournalEntry, Proverb, PromptKey, ReflectionAnswers } from '../domain/types';
 
-export type SaveStatus = 'idle' | 'pending' | 'saved' | 'error';
+/** `unsaved`: the browser blocks storage, so the writing is held in memory only and goes with the tab. */
+export type SaveStatus = 'idle' | 'pending' | 'saved' | 'unsaved' | 'error';
+
+/** Where a successful write leaves the draft. In memory only, it is never called saved. */
+const keptStatus = (): SaveStatus => (services.storageIsPersistent ? 'saved' : 'unsaved');
 
 const AUTOSAVE_DELAY_MS = 600;
 const RETRY_DELAY_MS = 5000;
@@ -27,7 +31,7 @@ interface Options {
 export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   const [answers, setAnswers] = useState<ReflectionAnswers>(entry?.answers ?? EMPTY_ANSWERS);
   const [notes, setNotes] = useState(entry?.notes ?? '');
-  const [status, setStatus] = useState<SaveStatus>(entry ? 'saved' : 'idle');
+  const [status, setStatus] = useState<SaveStatus>(() => (entry ? keptStatus() : 'idle'));
   const [savedAt, setSavedAt] = useState<string | undefined>(entry?.updatedAt);
   const [createdAt, setCreatedAt] = useState<string | undefined>(entry?.createdAt);
 
@@ -69,7 +73,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       setSavedAt(next.updatedAt);
       setCreatedAt(next.createdAt);
       failedRef.current = false;
-      setStatus('saved');
+      setStatus(keptStatus());
     } catch {
       // Keep the draft on screen and keep trying; never pretend it saved.
       dirtyRef.current = true;
