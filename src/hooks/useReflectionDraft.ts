@@ -47,14 +47,15 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     contextRef.current = { proverb, dailyDate };
   }, [proverb, dailyDate]);
 
-  const persist = useCallback(() => {
+  /** Save now. False only when the writing could not be kept (it stays on screen, and saving is retried). */
+  const persist = useCallback((): boolean => {
     window.clearTimeout(timerRef.current);
-    if (!dirtyRef.current) return;
+    if (!dirtyRef.current) return true;
     dirtyRef.current = false;
     const draft = draftRef.current;
     const existing = entryIdRef.current ? services.journal.get(entryIdRef.current) : undefined;
     // The entry was deleted elsewhere (e.g. the delete button): never resurrect it.
-    if (entryIdRef.current && !existing) return;
+    if (entryIdRef.current && !existing) return true;
 
     try {
       // Don't create a record until there's something to keep. Existing entries
@@ -62,7 +63,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       // entries are hidden from the journal and can be removed explicitly.
       if (!existing && isEntryEmpty(draft)) {
         setStatus('idle');
-        return;
+        return true;
       }
       const now = new Date();
       const next: JournalEntry = existing
@@ -74,12 +75,14 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       setCreatedAt(next.createdAt);
       failedRef.current = false;
       setStatus(keptStatus());
+      return true;
     } catch {
       // Keep the draft on screen and keep trying; never pretend it saved.
       dirtyRef.current = true;
       failedRef.current = true;
       setStatus('error');
       timerRef.current = window.setTimeout(() => persistRef.current(), RETRY_DELAY_MS);
+      return false;
     }
   }, []);
   const persistRef = useRef(persist);

@@ -26,6 +26,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
   const wide = useWideLayout();
   const entries = useMemo(() => all.filter((e) => !isEntryEmpty(e)), [all]);
   const filters = useJournalFilters(entries);
+  const [edited, setEdited] = useState<{ id: string; filterKey: string } | null>(null);
 
   // After a delete the focused button is gone: put focus on the list, not the page top.
   const location = useLocation();
@@ -74,7 +75,11 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
     );
   }
 
-  const open = (selectedId ? all.find((e) => e.id === selectedId) : undefined) ?? filters.results[0];
+  // An entry being edited stays open even when its new words no longer match
+  // the search, or another entry becomes the newest, until the filters change.
+  const filterKey = [filters.text, filters.month, filters.proverbId].join('\n');
+  const openId = selectedId ?? (edited?.filterKey === filterKey ? edited.id : undefined);
+  const open = (openId ? all.find((e) => e.id === openId) : undefined) ?? filters.results[0];
   return (
     <div className="mx-auto max-w-6xl">
       {header}
@@ -86,7 +91,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
         <section aria-label="Open reflection" className="min-w-0">
           {open ? (
             <div key={open.id} className="animate-rise">
-              <JournalEntryDetail entry={open} titleLevel={2} />
+              <JournalEntryDetail entry={open} titleLevel={2} onEditStart={() => setEdited({ id: open.id, filterKey })} />
             </div>
           ) : (
             <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">

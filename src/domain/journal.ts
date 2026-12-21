@@ -64,6 +64,11 @@ export function entryExcerpt(entry: Pick<JournalEntry, 'answers' | 'notes'>, ord
   return null;
 }
 
+/** The parts of an entry with something in them, trimmed, in the order they were asked. For reading it back. */
+export function writtenParts(entry: Pick<JournalEntry, 'answers' | 'notes'>): { part: EntryPart; text: string }[] {
+  return ([...PROMPT_KEYS, 'notes'] as const).flatMap((part) => entryExcerpt(entry, [part]) ?? []);
+}
+
 /** An entry in a list: your own words, and the plan you made. Either can be empty. */
 export interface EntryPreview {
   words: string;

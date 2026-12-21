@@ -8,6 +8,7 @@ import { compareDateKeys, formatLongDate } from '../../domain/dates';
 import { entryDay } from '../../domain/journal';
 import type { JournalEntry, Proverb } from '../../domain/types';
 import { ReflectionJournal } from '../ReflectionJournal';
+import { EntryReading } from './EntryReading';
 import { MeaningSection } from '../StudySections';
 import { useToday } from '../../hooks/useToday';
 import { FollowThroughChoice, useAnswerFollowThrough } from '../IntentionCheckIn';
@@ -15,14 +16,16 @@ import { useToast } from '../Toast';
 
 /**
  * One journal entry: the proverb as it was, its meaning, the reflection
- * (editable) and delete. The whole screen on a phone; the right-hand pane
+ * (open for reading, with Edit) and delete. The whole screen on a phone; the right-hand pane
  * beside the list on a wide screen, where its title is a level-2 heading.
  */
-export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEntry; titleLevel?: 1 | 2 }) {
+export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { entry: JournalEntry; titleLevel?: 1 | 2; onEditStart?: () => void }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
+  // Null until Edit is first used, so opening an entry never moves focus.
+  const [editing, setEditing] = useState<boolean | null>(null);
 
   // Prefer the live study (for the explanation); fall back to the snapshot saved with the entry.
   const live = getProverb(entry.proverbId, entry.snapshot.translationId);
@@ -95,7 +98,27 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
         </figure>
 
         {/* Coming back to an entry is coming back to your own words: they come first, the explanation after. */}
-        <ReflectionJournal key={entry.id} proverb={proverb} entry={entry} dailyDate={entry.dailyDate} prompts={entry.snapshot.prompts} />
+        <div key={editing ? 'edit' : 'read'} className={editing === null ? undefined : 'animate-skeleton'}>
+          {editing ? (
+            <ReflectionJournal
+              proverb={proverb}
+              entry={entry}
+              dailyDate={entry.dailyDate}
+              prompts={entry.snapshot.prompts}
+              focusOnOpen
+              onDone={() => setEditing(false)}
+            />
+          ) : (
+            <EntryReading
+              entry={entry}
+              focusEdit={editing === false}
+              onEdit={() => {
+                onEditStart?.();
+                setEditing(true);
+              }}
+            />
+          )}
+        </div>
 
         {/* A plan from an earlier day can say how it went, here as on Today. */}
         {entry.answers.act.trim() && compareDateKeys(day, today) < 0 && <PlanOutcome entry={entry} />}

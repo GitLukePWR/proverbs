@@ -1,12 +1,12 @@
-import { Lock, PenLine, Plus } from 'lucide-react';
+import { PenLine, Plus } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { services } from '../app/services';
-import { formatDateTime } from '../domain/dates';
-import { PROMPT_LABELS } from '../domain/journal';
+import { isEntryEmpty, PROMPT_LABELS } from '../domain/journal';
 import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionPrompts } from '../domain/types';
 import { PROMPT_KEYS } from '../domain/types';
 import { useReflectionDraft } from '../hooks/useReflectionDraft';
 import { AutoTextarea } from './AutoTextarea';
+import { EntryFooter } from './EntryFooter';
 import { useFocusCelebrationHold } from '../hooks/useProgress';
 import { SaveIndicator } from './SaveIndicator';
 import { StorageWarning } from './StorageWarning';
@@ -38,13 +38,17 @@ interface Props {
    * written), with the rest a tap away. Nothing is ever hidden once answered.
    */
   compact?: boolean;
+  /** Opened by tapping Edit: start in the first answer already written. */
+  focusOnOpen?: boolean;
+  /** Shows a Done button, which leaves the editor once the writing is kept. */
+  onDone?: () => void;
 }
 
 /**
  * Guided reflection: the three prompts, each with its own answer field, plus
  * free notes. Autosaves to the device. Remount (via `key`) to switch entries.
  */
-export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false }: Props) {
+export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false, focusOnOpen = false, onDone }: Props) {
   const draft = useReflectionDraft({ proverb, entry, dailyDate });
   const baseId = useId();
   const warningId = services.storageIsPersistent ? undefined : `${baseId}-warning`;
@@ -54,6 +58,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const focusHold = useFocusCelebrationHold();
   const { setAnswer, setNotes } = draft;
   const [expanded, setExpanded] = useState(false);
+  // Worked out once, so the heading never changes under someone writing.
+  const [reopened] = useState(() => !!entry && !isEntryEmpty(entry));
   // Worked out once, so clearing an answer never removes the field you're typing in.
   const [startKeys] = useState(() => PROMPT_KEYS.filter((k) => k === 'reflect' || draft.answers[k].trim() || prefill?.key === k));
   const [startNotes] = useState(() => !!draft.notes.trim() || prefill?.key === 'notes');
@@ -104,6 +110,21 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
     if (prefillNonce !== undefined) applyPrefill();
   }, [prefillNonce]);
 
+  const focusFirstAnswer = useEffectEvent(() => {
+    if (!focusOnOpen) return;
+    const first = [...PROMPT_KEYS, 'notes' as const].find((k) => (k === 'notes' ? draft.notes : draft.answers[k]).trim()) ?? visibleKeys[0];
+    const field = document.getElementById(`${baseId}-${first}`) as HTMLTextAreaElement | null;
+    field?.focus();
+    field?.setSelectionRange(field.value.length, field.value.length);
+  });
+  useEffect(() => focusFirstAnswer(), []);
+
+  // Leaving the editor shows the saved entry, so never leave while the latest words aren't in it.
+  const done = () => {
+    if (draft.flush()) onDone?.();
+    else toast('Not saved yet, so the editor stays open');
+  };
+
   return (
     <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -114,7 +135,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-title text-forest md:text-title">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
+          <p className="mt-2 font-serif text-title text-forest md:text-title">{reopened ? 'What you wrote' : showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
@@ -174,17 +195,13 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         </button>
       )}
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption text-faint">
-        <span className="inline-flex items-center gap-1.5">
-          <Lock size={16} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
-        </span>
-        {draft.createdAt && (
-          <span>
-            Started {formatDateTime(draft.createdAt)}
-            {draft.savedAt && draft.savedAt !== draft.createdAt && <> · edited {formatDateTime(draft.savedAt)}</>}
-          </span>
-        )}
-      </footer>
+      {onDone && (
+        <button type="button" className="btn-primary mt-6 w-full sm:w-auto sm:min-w-32" onClick={done}>
+          Done
+        </button>
+      )}
+
+      <EntryFooter createdAt={draft.createdAt} updatedAt={draft.savedAt} />
     </section>
   );
 }

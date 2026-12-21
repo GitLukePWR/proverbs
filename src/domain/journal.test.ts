@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, groupByMonth, isEntryEmpty, sortEntries } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, groupByMonth, isEntryEmpty, sortEntries, writtenParts } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -86,6 +86,17 @@ describe('share text', () => {
     expect(plain).toContain('Proverbs 15:1 (WEB)');
     expect(plain).not.toContain(proverb.meaning);
     expect(buildShareText(proverb, { includeMeaning: true })).toContain(proverb.meaning);
+  });
+});
+
+describe('writtenParts', () => {
+  it('lists only what was written, in the order it was asked, with line breaks kept', () => {
+    expect(writtenParts({ answers: { understand: '  ', reflect: ' One.\n\nTwo. ', act: 'A.' }, notes: 'N.' })).toEqual([
+      { part: 'reflect', text: 'One.\n\nTwo.' },
+      { part: 'act', text: 'A.' },
+      { part: 'notes', text: 'N.' },
+    ]);
+    expect(writtenParts({ answers: { understand: '', reflect: '', act: '' }, notes: ' ' })).toEqual([]);
   });
 });
 

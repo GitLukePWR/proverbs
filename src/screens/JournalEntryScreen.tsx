@@ -35,7 +35,7 @@ export function JournalEntryScreen() {
   return (
     <div className="mx-auto max-w-3xl animate-rise">
       <BackLink fallback="/journal" label="Journal" />
-      <JournalEntryDetail entry={entry} />
+      <JournalEntryDetail key={entry.id} entry={entry} />
     </div>
   );
 }
