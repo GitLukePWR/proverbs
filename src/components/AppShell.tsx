@@ -204,7 +204,7 @@ export function AppShell() {
                       end={end}
                       onClick={onTabClick(to)}
                       className={({ isActive }) =>
-                        `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                        `rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
                           isActive || (to === '/' && isTodayPath(pathname))
                             ? 'bg-sage-wash text-forest'
                             : 'text-muted hover:text-forest'
@@ -266,7 +266,7 @@ export function AppShell() {
                       <span
                         className={`flex h-7 w-full max-w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-wash' : ''}`}
                       >
-                        <Icon size={19} strokeWidth={active ? 2 : 1.6} aria-hidden />
+                        <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden />
                       </span>
                       {label}
                     </>

@@ -15,8 +15,8 @@ export function FocusTopicPicker({ value, onChange, legend }: { value: readonly 
   const full = value.length >= MAX_FOCUS_TOPICS;
   return (
     <fieldset aria-describedby={hintId}>
-      <legend className="mb-1 text-sm font-medium text-ink">{legend}</legend>
-      <p id={hintId} className="mb-3 text-xs text-muted" aria-live="polite">
+      <legend className="mb-1 text-body-sm font-medium text-ink">{legend}</legend>
+      <p id={hintId} className="mb-3 text-caption text-muted" aria-live="polite">
         {value.length === 0
           ? `Choose up to ${MAX_FOCUS_TOPICS}, or none for an even mix.`
           : full
@@ -39,7 +39,7 @@ export function FocusTopicPicker({ value, onChange, legend }: { value: readonly 
                 onChange(toggleFocusTopic(value, t.id));
               }}
             >
-              {selected && <Check size={14} aria-hidden />}
+              {selected && <Check size={16} aria-hidden />}
               {t.label}
             </button>
           );
@@ -53,7 +53,7 @@ export function DailyTimePicker({ value, onChange, legend }: { value: DailyTime;
   const name = useId();
   return (
     <fieldset>
-      <legend className="mb-3 text-sm font-medium text-ink">{legend}</legend>
+      <legend className="mb-3 text-body-sm font-medium text-ink">{legend}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {DAILY_TIMES.map((time) => {
           const info = DAILY_TIME_LABELS[time];
@@ -70,8 +70,8 @@ export function DailyTimePicker({ value, onChange, legend }: { value: DailyTime;
                 <span className="font-semibold text-ink">{info.label}</span>
                 {checked && <Check size={16} className="text-forest" aria-hidden />}
               </span>
-              <span className="text-xs font-medium text-sage-deep">{info.minutes}</span>
-              <span className="mt-1 text-xs leading-relaxed text-muted">{info.detail}</span>
+              <span className="text-caption font-medium text-sage-deep">{info.minutes}</span>
+              <span className="mt-1 text-caption leading-relaxed text-muted">{info.detail}</span>
             </label>
           );
         })}
@@ -85,7 +85,7 @@ export function DailyGoalPicker({ value, onChange, legend, id }: { value: DailyG
   const name = useId();
   return (
     <fieldset id={id} className="scroll-mt-24">
-      <legend className="mb-3 text-sm font-medium text-ink">{legend}</legend>
+      <legend className="mb-3 text-body-sm font-medium text-ink">{legend}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {DAILY_GOALS.map((goal) => {
           const info = DAILY_GOAL_LABELS[goal];
@@ -102,8 +102,8 @@ export function DailyGoalPicker({ value, onChange, legend, id }: { value: DailyG
                 <span className="font-semibold text-ink">{info.label}</span>
                 {checked && <Check size={16} className="text-forest" aria-hidden />}
               </span>
-              <span className="text-xs font-medium text-sage-deep">{DAILY_GOAL_XP[goal]} XP a day</span>
-              <span className="mt-1 text-xs leading-relaxed text-muted">{info.detail}</span>
+              <span className="text-caption font-medium text-sage-deep">{DAILY_GOAL_XP[goal]} XP a day</span>
+              <span className="mt-1 text-caption leading-relaxed text-muted">{info.detail}</span>
             </label>
           );
         })}
@@ -136,7 +136,7 @@ export function ChoiceCards<T extends string | number>({
   const grid = columns === 3 ? 'sm:grid-cols-3' : columns === 2 ? 'sm:grid-cols-2' : '';
   return (
     <fieldset aria-describedby={describedBy}>
-      <legend className="mb-3 text-sm font-medium text-ink">{legend}</legend>
+      <legend className="mb-3 text-body-sm font-medium text-ink">{legend}</legend>
       <div className={`grid gap-2 ${grid}`}>
         {options.map((option) => {
           const checked = value === option.value;
@@ -152,8 +152,8 @@ export function ChoiceCards<T extends string | number>({
                 <span className="font-semibold text-ink">{option.label}</span>
                 {checked && <Check size={16} className="shrink-0 text-forest" aria-hidden />}
               </span>
-              {option.note && <span className="text-xs font-medium text-sage-deep">{option.note}</span>}
-              <span className="mt-0.5 text-xs leading-relaxed text-muted">{option.detail}</span>
+              {option.note && <span className="text-caption font-medium text-sage-deep">{option.note}</span>}
+              <span className="mt-0.5 text-caption leading-relaxed text-muted">{option.detail}</span>
             </label>
           );
         })}

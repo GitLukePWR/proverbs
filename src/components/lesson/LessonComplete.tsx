@@ -65,7 +65,7 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
         </dl>
       )}
       {stats && summary.reflections > 0 && (
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-3 text-caption text-muted">
           Scenario choices are judgement calls, so they aren’t scored.
         </p>
       )}

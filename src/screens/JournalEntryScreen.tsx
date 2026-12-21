@@ -15,7 +15,7 @@ export function JournalEntryScreen() {
   if (!entry) {
     return (
       <EmptyState
-        icon={<FileQuestion size={22} />}
+        icon={<FileQuestion size={24} />}
         title="Entry not found"
         headingLevel={1}
         action={

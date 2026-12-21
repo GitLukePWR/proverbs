@@ -119,17 +119,17 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
         Three quick questions, from easy to harder, set where your lessons start. They aren’t saved as practice, and there’s nothing to lose.
       </p>
       {children}
-      <ul className="mt-5 space-y-2.5 text-sm text-ink" aria-label="The three questions">
+      <ul className="mt-5 space-y-2.5 text-body-sm text-ink" aria-label="The three questions">
         {['What a verse means', 'The missing word', 'Which proverb says this?'].map((text, i) => (
           <li key={text} className="flex items-center gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-wash text-xs font-semibold text-forest" aria-hidden>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-wash text-caption font-semibold text-forest" aria-hidden>
               {i + 1}
             </span>
             {text}
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-xs leading-relaxed text-muted">
+      <p className="mt-5 text-caption leading-relaxed text-muted">
         {skipNote ?? `Skip it and you’ll start on ${DIFFICULTY_LABELS[fallback].label}. Either way, lessons adjust as you go.`}
       </p>
       <div className={`mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center ${onBack ? 'sm:justify-between' : 'sm:justify-end'}`}>
@@ -174,7 +174,7 @@ export function LevelScale({ level }: { level: Difficulty }) {
           <li
             key={d}
             aria-current={current ? 'step' : undefined}
-            className={`flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-sm ${current ? 'bg-sage-deep font-semibold text-cream' : 'bg-sage-wash/70 text-muted'}`}
+            className={`flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-body-sm ${current ? 'bg-sage-deep font-semibold text-cream' : 'bg-sage-wash/70 text-muted'}`}
           >
             <span className="flex items-end gap-0.5" aria-hidden>
               {DIFFICULTIES.map((bar) => (

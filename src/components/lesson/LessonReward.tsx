@@ -22,7 +22,7 @@ export function LessonReward({ lessonId, noun = 'lesson' }: { lessonId: string; 
   return (
     <div className="mx-auto flex max-w-md items-center gap-3.5 rounded-2xl border border-line px-4 py-3.5 text-left">
       <GoalRing fraction={goal.fraction} met={goal.met} size={40} stroke={4} />
-      <p className="min-w-0 text-sm leading-relaxed">
+      <p className="min-w-0 text-body-sm leading-relaxed">
         {credited === 0 ? (
           <span className="block text-muted">{XP_FULL_MESSAGE}</span>
         ) : (

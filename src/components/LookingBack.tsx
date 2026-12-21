@@ -17,18 +17,18 @@ export function LookingBack({ lookBack, onDismiss }: { lookBack: LookBack; onDis
   return (
     <section aria-labelledby="looking-back-heading" className="mb-6 rounded-2xl bg-sage-wash px-5 pt-5 pb-2 md:px-6">
       <h2 id="looking-back-heading" className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <History size={15} className="text-sage-deep" aria-hidden />
+        <History size={16} className="text-sage-deep" aria-hidden />
         <span className="eyebrow">Looking back</span>
         <span className="sr-only">, </span>
-        <span className="text-xs font-normal text-muted">
+        <span className="text-caption font-normal text-muted">
           <span aria-hidden>· </span>
           {label}
         </span>
       </h2>
 
       <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <span className="font-serif text-lg text-forest">{entry.proverbReference}</span>
-        <span className="text-xs text-muted">
+        <span className="font-serif text-title-sm text-forest">{entry.proverbReference}</span>
+        <span className="text-caption text-muted">
           <time dateTime={day}>{formatShortDate(day)}</time> · {partLabel}
         </span>
       </p>
@@ -40,7 +40,7 @@ export function LookingBack({ lookBack, onDismiss }: { lookBack: LookBack; onDis
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4">
         <Link
           to={`/journal/${encodeURIComponent(entry.id)}`}
-          className="-mx-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-sm font-medium text-forest hover:underline"
+          className="-mx-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-body-sm font-medium text-forest hover:underline"
         >
           Read the whole entry
           <ChevronRight size={16} aria-hidden />
@@ -48,7 +48,7 @@ export function LookingBack({ lookBack, onDismiss }: { lookBack: LookBack; onDis
         <button
           type="button"
           onClick={onDismiss}
-          className="-mx-1 inline-flex min-h-11 items-center rounded-full px-1 text-sm text-muted hover:text-forest hover:underline"
+          className="-mx-1 inline-flex min-h-11 items-center rounded-full px-1 text-body-sm text-muted hover:text-forest hover:underline"
         >
           Not now
         </button>

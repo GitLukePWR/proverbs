@@ -69,10 +69,10 @@ export function ExploreScreen() {
           value={tab}
           onChange={setTab}
           items={[
-            { id: 'studies', label: 'Studies', icon: <Search size={15} aria-hidden /> },
-            { id: 'chapters', label: 'Chapters', icon: <Grid3x3 size={15} aria-hidden /> },
-            { id: 'wisdom', label: 'Scenarios', icon: <Signpost size={15} aria-hidden /> },
-            { id: 'saved', label: 'Saved', icon: <Bookmark size={15} aria-hidden />, badge: bookmarks.length },
+            { id: 'studies', label: 'Studies', icon: <Search size={16} aria-hidden /> },
+            { id: 'chapters', label: 'Chapters', icon: <Grid3x3 size={16} aria-hidden /> },
+            { id: 'wisdom', label: 'Scenarios', icon: <Signpost size={16} aria-hidden /> },
+            { id: 'saved', label: 'Saved', icon: <Bookmark size={16} aria-hidden />, badge: bookmarks.length },
           ]}
         />
       </div>
@@ -144,7 +144,7 @@ function StudiesPanel() {
       )}
 
       <div className="mb-3 mt-5 flex min-h-11 flex-wrap items-center justify-between gap-2 px-1">
-        <p className="text-sm text-muted" aria-live="polite">
+        <p className="text-body-sm text-muted" aria-live="polite">
           {filtering ? (
             <>
               {results.length} of {STUDY_COUNT} studies
@@ -155,8 +155,8 @@ function StudiesPanel() {
           )}
         </p>
         {filtering && (
-          <button type="button" onClick={() => update({ q: '', topic: null })} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium text-forest hover:underline">
-            <X size={14} aria-hidden /> Clear
+          <button type="button" onClick={() => update({ q: '', topic: null })} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline">
+            <X size={16} aria-hidden /> Clear
           </button>
         )}
       </div>
@@ -164,7 +164,7 @@ function StudiesPanel() {
       {ref && (
         <Link
           to={`/explore/chapter/${ref.chapter}${ref.verseStart ? `?v=${ref.verseStart}` : ''}`}
-          className="mb-4 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-4 py-3 text-sm font-medium text-forest hover:border-line-strong"
+          className="mb-4 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line bg-paper px-4 py-3 text-body-sm font-medium text-forest hover:border-line-strong"
         >
           <span className="inline-flex items-center gap-2">
             <BookOpen size={16} aria-hidden /> Read Proverbs {ref.chapter}
@@ -177,7 +177,7 @@ function StudiesPanel() {
       {results.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-muted">
           <p>No guided studies match{q ? ` “${q}”` : ''}{topic ? ` in ${topicLabel(topic)}` : ''}.</p>
-          {verseHits.length > 0 && <p className="mt-1 text-sm">There are matches in the full text below.</p>}
+          {verseHits.length > 0 && <p className="mt-1 text-body-sm">There are matches in the full text below.</p>}
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -198,7 +198,7 @@ function StudiesPanel() {
             {verseHits.map((v) => (
               <li key={`${v.chapter}:${v.number}`}>
                 <Link to={`/explore/chapter/${v.chapter}?v=${v.number}`} className="block px-5 py-3.5 hover:bg-sage-wash/50">
-                  <span className="text-xs font-semibold text-sage-deep">
+                  <span className="text-caption font-semibold text-sage-deep">
                     {v.chapter}:{v.number}
                   </span>
                   <span className="ml-2 font-serif text-lead text-ink/90">{v.text}</span>
@@ -228,15 +228,15 @@ function ReviewLink() {
       className="mb-6 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40 md:px-5"
     >
       <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
-        <RotateCcw size={17} />
+        <RotateCcw size={16} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium text-forest">Review · {due}</span>
-        <span className="block text-sm text-muted">
+        <span className="block text-body-sm text-muted">
           {learned} {learned === 1 ? 'proverb' : 'proverbs'} learned, and how well each is known
         </span>
       </span>
-      <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden />
+      <ChevronRight size={20} className="shrink-0 text-faint" aria-hidden />
     </Link>
   );
 }
@@ -254,9 +254,9 @@ function JourneysSection() {
         </h2>
       </div>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 px-1">
-        <p className="text-sm text-muted">A few studies on one theme, in an order that builds.</p>
-        <Link to="/learn" className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium text-forest hover:underline">
-          Practise them in Learn <ChevronRight size={15} aria-hidden />
+        <p className="text-body-sm text-muted">A few studies on one theme, in an order that builds.</p>
+        <Link to="/learn" className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline">
+          Practise them in Learn <ChevronRight size={16} aria-hidden />
         </Link>
       </div>
       <ul className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
@@ -269,14 +269,14 @@ function JourneysSection() {
                 className="card group flex h-full flex-col px-4 py-4 transition-colors hover:border-line-strong"
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="font-serif text-lg leading-snug text-forest">{j.title}</span>
+                  <span className="font-serif text-title-sm leading-snug text-forest">{j.title}</span>
                   {p.complete ? (
-                    <CircleCheck size={17} className="mt-1 shrink-0 text-sage-deep" aria-hidden />
+                    <CircleCheck size={16} className="mt-1 shrink-0 text-sage-deep" aria-hidden />
                   ) : (
                     <ChevronRight size={16} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
                   )}
                 </span>
-                <span className="mt-1 line-clamp-2 flex-1 text-sm leading-relaxed text-muted">{j.summary}</span>
+                <span className="mt-1 line-clamp-2 flex-1 text-body-sm leading-relaxed text-muted">{j.summary}</span>
                 <div className="mt-3">
                   <JourneyProgressBar done={p.doneCount} total={j.steps.length} compact />
                 </div>
@@ -295,7 +295,7 @@ function ChaptersPanel() {
       <h2 id="chapters-heading" className="sr-only">
         Chapters
       </h2>
-      <p className="mb-4 px-1 text-sm text-muted">Read any of the 31 chapters in full.</p>
+      <p className="mb-4 px-1 text-body-sm text-muted">Read any of the 31 chapters in full.</p>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2 md:grid-cols-[repeat(11,minmax(0,1fr))]">
         {Array.from({ length: CHAPTER_COUNT }, (_, i) => i + 1).map((chapter) => {
           const studies = studiesInChapter(chapter).length;
@@ -303,7 +303,7 @@ function ChaptersPanel() {
             <li key={chapter}>
               <Link
                 to={`/explore/chapter/${chapter}`}
-                className="relative flex aspect-square min-h-12 items-center justify-center rounded-xl border border-line bg-paper font-serif text-lg text-forest transition-colors hover:border-forest hover:bg-sage-wash"
+                className="relative flex aspect-square min-h-12 items-center justify-center rounded-xl border border-line bg-paper font-serif text-title-sm text-forest transition-colors hover:border-forest hover:bg-sage-wash"
                 aria-label={`Proverbs chapter ${chapter}${studies ? `, ${studies} guided ${studies === 1 ? 'study' : 'studies'}` : ''}`}
               >
                 {chapter}
@@ -313,7 +313,7 @@ function ChaptersPanel() {
           );
         })}
       </ul>
-      <p className="mt-4 px-1 text-xs text-faint">
+      <p className="mt-4 px-1 text-caption text-faint">
         <span aria-hidden className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-sage-deep align-middle" />
         Includes a guided study
       </p>
@@ -327,14 +327,14 @@ function WisdomPanel({ explored }: { explored: number }) {
   return (
     <section aria-labelledby="wisdom-heading">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-1">
-        <h2 id="wisdom-heading" className="font-serif text-xl text-forest">
+        <h2 id="wisdom-heading" className="font-serif text-title text-forest">
           Wisdom in Action
         </h2>
-        <span className="text-sm text-muted">
+        <span className="text-body-sm text-muted">
           {explored} of {SCENARIO_COUNT} explored
         </span>
       </div>
-      <p className="mb-5 px-1 text-sm leading-relaxed text-muted">
+      <p className="mb-5 px-1 text-body-sm leading-relaxed text-muted">
         Short, realistic decisions. Choose a response, see how it might play out, and connect it to Scripture. About two minutes each.
       </p>
       <ul className="grid gap-2.5 md:grid-cols-2">
@@ -349,13 +349,13 @@ function WisdomPanel({ explored }: { explored: number }) {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium leading-snug text-ink">{sc.title}</span>
-                  <span className="mt-0.5 block text-xs text-muted">
+                  <span className="mt-0.5 block text-caption text-muted">
                     {linked?.reference} · {sc.topics.slice(0, 2).map(topicLabel).join(', ')}
                   </span>
                 </span>
                 {done && (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-sage-deep">
-                    <CircleCheck size={15} aria-hidden /> Explored
+                  <span className="inline-flex shrink-0 items-center gap-1 text-caption font-medium text-sage-deep">
+                    <CircleCheck size={16} aria-hidden /> Explored
                   </span>
                 )}
                 <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -381,7 +381,7 @@ function SavedPanel({ onBrowse }: { onBrowse: () => void }) {
   if (saved.length === 0) {
     return (
       <EmptyState
-        icon={<Bookmark size={22} />}
+        icon={<Bookmark size={24} />}
         title="No saved proverbs yet"
         action={
           <button type="button" onClick={onBrowse} className="btn-primary">
@@ -419,7 +419,7 @@ function SavedPanel({ onBrowse }: { onBrowse: () => void }) {
                     }
                   }}
                 >
-                  <X size={18} aria-hidden />
+                  <X size={20} aria-hidden />
                 </button>
               }
             />

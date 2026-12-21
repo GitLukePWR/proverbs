@@ -63,10 +63,10 @@ export function FullPage({
           <button
             type="button"
             onClick={back}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-2 pr-3.5 text-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-2 pr-3.5 text-body-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
             data-full-page-back
           >
-            <ArrowLeft size={19} strokeWidth={1.9} aria-hidden /> {backLabel}
+            <ArrowLeft size={20} strokeWidth={1.9} aria-hidden /> {backLabel}
           </button>
           {action}
         </div>

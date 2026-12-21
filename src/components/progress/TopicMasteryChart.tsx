@@ -39,7 +39,7 @@ export function TopicMasteryChart({ rows }: { rows: readonly TopicMastery[] }) {
       }}
       footnote="A proverb on two topics counts in both."
     >
-      <ul aria-hidden className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+      <ul aria-hidden className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted">
         <li className="flex items-center gap-1.5">
           <Swatch kind="strong" /> Strong or mastered
         </li>
@@ -53,12 +53,12 @@ export function TopicMasteryChart({ rows }: { rows: readonly TopicMastery[] }) {
       <ul className="space-y-3">
         {rows.map((r) => (
           <li key={r.topic} className="grid grid-cols-[minmax(0,7.5rem)_1fr] items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr_10rem]">
-            <span className="text-sm leading-snug text-ink [overflow-wrap:anywhere]">{topicLabel(r.topic)}</span>
+            <span className="text-body-sm leading-snug text-ink [overflow-wrap:anywhere]">{topicLabel(r.topic)}</span>
             <span aria-hidden className="flex h-2.5 gap-[2px] overflow-hidden rounded-[4px]" style={{ backgroundColor: 'var(--color-chart-track)' }}>
               {r.strong > 0 && <span className="chart-mark h-full" style={{ width: `${(r.strong / r.total) * 100}%`, backgroundColor: 'var(--color-chart-strong)' }} />}
               {r.learning > 0 && <span className="chart-learning h-full" style={{ width: `${(r.learning / r.total) * 100}%` }} />}
             </span>
-            <span className="col-start-2 text-xs tabular-nums text-muted sm:col-start-3 sm:text-right">
+            <span className="col-start-2 text-caption tabular-nums text-muted sm:col-start-3 sm:text-right">
               {r.strong} strong · {r.learning} learning of {r.total}
             </span>
           </li>

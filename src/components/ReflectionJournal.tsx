@@ -113,7 +113,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-xl text-forest md:text-title">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
+          <p className="mt-2 font-serif text-title text-forest md:text-title">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
@@ -127,7 +127,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
             <li key={key}>
               <label htmlFor={fieldId} className="block">
                 <span className="flex items-baseline gap-2">
-                  <span className="font-serif text-sm italic text-sage-deep" aria-hidden>
+                  <span className="font-serif text-body-sm italic text-sage-deep" aria-hidden>
                     {index + 1}.
                   </span>
                   <span className="text-micro font-semibold uppercase tracking-[0.14em] text-muted">{PROMPT_LABELS[key]}</span>
@@ -166,14 +166,14 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
       </ol>
 
       {hiddenCount > 0 && (
-        <button type="button" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-forest hover:underline" onClick={showMore}>
+        <button type="button" className="mt-5 inline-flex min-h-11 items-center gap-2 text-body-sm font-medium text-forest hover:underline" onClick={showMore}>
           <Plus size={16} aria-hidden /> More questions and notes
         </button>
       )}
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-faint">
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption text-faint">
         <span className="inline-flex items-center gap-1.5">
-          <Lock size={12} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
+          <Lock size={16} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
         </span>
         {draft.createdAt && (
           <span>

@@ -47,7 +47,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
 
         {feedback.answer && (
           <div className="mt-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">{feedback.answer.label}</p>
+            <p className="text-caption font-semibold uppercase tracking-[0.14em] text-sage-deep">{feedback.answer.label}</p>
             <ul className="mt-1.5 space-y-2">
               {feedback.answer.lines.map((line) => {
                 const [, reference, text] = /^(Proverbs \d+:[\d–-]+): (.*)$/s.exec(line) ?? [];
@@ -55,7 +55,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
                   <li key={line} className="text-lead font-medium leading-snug text-ink text-pretty">
                     {reference ? (
                       <>
-                        <span className="block text-xs font-medium text-sage-deep">{reference}</span>
+                        <span className="block text-caption font-medium text-sage-deep">{reference}</span>
                         {text}
                       </>
                     ) : (

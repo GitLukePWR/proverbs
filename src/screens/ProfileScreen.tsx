@@ -39,9 +39,9 @@ export function ProfileScreen() {
         <Link
           id={PROFILE_SETTINGS_ID}
           to="/settings"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-body-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
         >
-          Settings <Settings size={19} strokeWidth={1.9} aria-hidden />
+          Settings <Settings size={20} strokeWidth={1.9} aria-hidden />
         </Link>
       }
     >
@@ -98,7 +98,7 @@ export function ProfileScreen() {
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2 md:gap-5">
-          <Tile icon={<Sprout size={18} aria-hidden />} title={streak.streak > 0 ? daysInARow(streak.streak) : 'Your streak starts with any practice'} testId="streak">
+          <Tile icon={<Sprout size={20} aria-hidden />} title={streak.streak > 0 ? daysInARow(streak.streak) : 'Your streak starts with any practice'} testId="streak">
             {streak.streak > 0
               ? streak.practisedToday
                 ? 'Today counts already.'
@@ -106,7 +106,7 @@ export function ProfileScreen() {
               : 'A reflection, an exercise or a scenario counts.'}
           </Tile>
           <Tile
-            icon={<Snowflake size={18} aria-hidden />}
+            icon={<Snowflake size={20} aria-hidden />}
             title={streak.freezesHeld > 0 ? `${plural(streak.freezesHeld, 'streak freeze', 'streak freezes')} ready` : 'No streak freeze yet'}
             testId="freezes"
           >
@@ -124,7 +124,7 @@ export function ProfileScreen() {
         <section aria-labelledby="profile-level" className="card px-5 py-5 md:px-6">
           <div className="flex items-start gap-3">
             <IconBadge>
-              <Milestone size={18} aria-hidden />
+              <Milestone size={20} aria-hidden />
             </IconBadge>
             <div className="min-w-0 flex-1">
               <h2 id="profile-level" className="font-semibold text-ink">
@@ -138,7 +138,7 @@ export function ProfileScreen() {
               </p>
             </div>
           </div>
-          <p className="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-muted">
+          <p className="mt-4 border-t border-line pt-4 text-body-sm leading-relaxed text-muted">
             XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed)
             and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
           </p>
@@ -165,14 +165,14 @@ export function ProfileScreen() {
               {upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP, at level ${upcoming.level}` : 'Every outfit unlocked'}
             </span>
           </span>
-          <ChevronRight size={18} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
+          <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
         </Link>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
-          <Row to="/progress" icon={<BarChart3 size={18} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
+          <Row to="/progress" icon={<BarChart3 size={20} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
           <Row
             to={premium ? '/settings#premium' : '/premium'}
-            icon={<Gem size={18} aria-hidden />}
+            icon={<Gem size={20} aria-hidden />}
             title={premium ? 'Wize Premium' : 'Free plan'}
             detail={
               premium
@@ -183,8 +183,8 @@ export function ProfileScreen() {
           />
         </nav>
 
-        <p className="flex gap-3 px-1 pt-2 text-sm leading-relaxed text-muted">
-          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+        <p className="flex gap-3 px-1 pt-2 text-body-sm leading-relaxed text-muted">
+          <ShieldCheck size={20} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           Everything here is worked out on this device. Wize has no account, no server and no analytics, and your reflections never leave it.
         </p>
       </div>
@@ -217,7 +217,7 @@ function Row({ to, icon, title, detail, testId }: { to: string; icon: ReactNode;
         <span className="block font-semibold text-ink">{title}</span>
         <span className="block text-body-sm text-muted">{detail}</span>
       </span>
-      <ChevronRight size={18} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
+      <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
     </Link>
   );
 }

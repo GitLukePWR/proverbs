@@ -169,7 +169,7 @@ export function DailySession(props: Props) {
         aria-label={stepName}
         className={`mt-5 space-y-6 outline-none md:mt-6 md:space-y-8 ${stepMotion}`}
       >
-        {step !== 'done' && <p className="px-1 text-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
+        {step !== 'done' && <p className="px-1 text-body-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
 
         {step === 'read' && (
           <>
@@ -238,8 +238,8 @@ export function DailySession(props: Props) {
       </div>
 
       <p className="mt-8 text-center">
-        <button type="button" className="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-muted hover:text-forest hover:underline" onClick={onShowFull}>
-          <ScrollText size={15} aria-hidden /> Show {isToday ? 'today' : 'this day'} as one page
+        <button type="button" className="inline-flex min-h-11 items-center gap-2 px-2 text-body-sm text-muted hover:text-forest hover:underline" onClick={onShowFull}>
+          <ScrollText size={16} aria-hidden /> Show {isToday ? 'today' : 'this day'} as one page
         </button>
       </p>
     </div>
@@ -280,10 +280,10 @@ function ProverbReminder({ proverb, onOpen }: { proverb: Proverb; onOpen: () => 
         {proverb.verses.map((v) => v.text).join(' ')}
       </blockquote>
       <figcaption className="mt-1">
-        <button type="button" onClick={onOpen} className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-xs font-medium text-sage-deep hover:text-forest hover:underline">
+        <button type="button" onClick={onOpen} className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-caption font-medium text-sage-deep hover:text-forest hover:underline">
           {proverb.reference}
           <span className="sr-only">: read the full card</span>
-          <ChevronRight size={14} aria-hidden />
+          <ChevronRight size={16} aria-hidden />
         </button>
       </figcaption>
     </figure>
@@ -318,8 +318,8 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
                   }`}
                   aria-hidden
                 />
-                <span className={`flex items-center gap-1 text-xs font-medium ${isCurrent ? 'text-forest' : 'text-muted'}`}>
-                  {done && <Check size={12} className="text-sage-deep" aria-hidden />}
+                <span className={`flex items-center gap-1 text-caption font-medium ${isCurrent ? 'text-forest' : 'text-muted'}`}>
+                  {done && <Check size={16} className="text-sage-deep" aria-hidden />}
                   {SESSION_STEP_LABELS[s]}
                 </span>
               </button>
@@ -339,7 +339,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
   return (
     <section aria-labelledby="session-done" className="card px-6 py-7 text-center md:px-10 md:py-9">
       <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${complete ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-muted'}`}>
-        {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={26} aria-hidden />}
+        {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={24} aria-hidden />}
       </span>
       <h2 id="session-done" className="mt-4 font-serif text-display-sm leading-tight text-forest md:text-display">
         {complete ? (isToday ? 'Done for today' : 'Done for this day') : 'One step to go'}
@@ -350,7 +350,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
           : 'A line or two of reflection completes the day. It doesn’t need to be polished.'}
       </p>
 
-      <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-sm" aria-label="What you did">
+      <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-body-sm" aria-label="What you did">
         <DoneItem done>Read {proverb.reference}</DoneItem>
         <DoneItem
           done={progress.practised}
@@ -359,7 +359,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
             // A day finished without its lesson can still take it: one tap, straight in.
             !progress.practised && practise && onStartLesson ? (
               <button type="button" className="group -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-forest" onClick={onStartLesson} data-done-lesson>
-                <Play size={14} aria-hidden />
+                <Play size={16} aria-hidden />
                 <span className="font-medium underline decoration-1 underline-offset-4 group-hover:no-underline">{lessonStarted ? 'Continue the lesson' : 'Start it'}</span>
                 <span className="text-muted">· about 3 minutes</span>
               </button>
@@ -377,9 +377,9 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
 
       {complete && plan && <PlanNote plan={plan} />}
       {complete && !plan && dailyTime !== 'quick' && (
-        <p className="mx-auto mt-5 max-w-xs text-sm text-muted">
+        <p className="mx-auto mt-5 max-w-xs text-body-sm text-muted">
           <button type="button" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline decoration-1 underline-offset-4" onClick={() => onStepChange('reflect')} data-plan-add>
-            <Footprints size={15} aria-hidden /> Add one small thing to try
+            <Footprints size={16} aria-hidden /> Add one small thing to try
           </button>
         </p>
       )}
@@ -389,7 +389,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
         <div className="mx-auto mt-3 max-w-xs">
           <WeekStrip days={week} current={date} />
         </div>
-        <p className="mt-3 text-sm text-muted">
+        <p className="mt-3 text-body-sm text-muted">
           {practisedThisWeek === 0 ? 'Every day is a fresh start.' : `You’ve practised on ${practisedThisWeek} ${practisedThisWeek === 1 ? 'day' : 'days'} this week.`}
           {isToday && complete && !tomorrow && (journey ? ' A new proverb arrives tomorrow.' : ' Come back tomorrow for the next proverb.')}
         </p>
@@ -414,10 +414,10 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
       </div>
       {isToday && complete && <ReminderOffer />}
       {dailyTime === 'deep' && (
-        <p className="mt-5 border-t border-line pt-5 text-sm text-muted">
+        <p className="mt-5 border-t border-line pt-5 text-body-sm text-muted">
           Going deeper?{' '}
           <Link to={`/explore/chapter/${proverb.chapter}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline-offset-2 hover:underline">
-            <BookOpen size={15} aria-hidden /> Read all of Proverbs {proverb.chapter}
+            <BookOpen size={16} aria-hidden /> Read all of Proverbs {proverb.chapter}
           </Link>
         </p>
       )}
@@ -434,7 +434,7 @@ function PlanNote({ plan }: { plan: string }) {
   return (
     <figure className="mx-auto mt-6 max-w-sm rounded-2xl bg-sage-wash px-5 py-4 text-left" data-done-plan>
       <figcaption className="eyebrow flex items-center gap-1.5">
-        <Footprints size={14} aria-hidden /> Your one thing to try
+        <Footprints size={16} aria-hidden /> Your one thing to try
       </figcaption>
       <blockquote className="mt-2 line-clamp-4 whitespace-pre-line font-serif text-title-sm leading-snug text-forest">{plan}</blockquote>
     </figure>
@@ -449,7 +449,7 @@ function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
   return (
     <div className="mx-auto mt-5 w-fit max-w-xs text-left">
       <h3 className="eyebrow text-center">Tomorrow</h3>
-      <ul className="mt-2.5 space-y-2 text-sm text-muted">
+      <ul className="mt-2.5 space-y-2 text-body-sm text-muted">
         <li className="flex items-start gap-2.5">
           <CalendarDays size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           <span>
@@ -475,7 +475,7 @@ function DoneItem({ done, optional = false, action = null, children }: { done: b
         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done ? 'bg-sage-deep text-cream' : 'border border-muted'}`}
         aria-hidden
       >
-        {done && <Check size={12} />}
+        {done && <Check size={16} />}
       </span>
       <span className={done ? 'text-ink' : 'text-muted'}>
         {children}

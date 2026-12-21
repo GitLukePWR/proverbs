@@ -18,7 +18,7 @@ export function SearchField({
     <div className="relative">
       <label>
         <span className="sr-only">{label}</span>
-        <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
+        <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
         <input
           ref={ref}
           type="search"
@@ -40,7 +40,7 @@ export function SearchField({
           aria-label="Clear search"
           className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:text-forest"
         >
-          <X size={18} aria-hidden />
+          <X size={20} aria-hidden />
         </button>
       )}
     </div>

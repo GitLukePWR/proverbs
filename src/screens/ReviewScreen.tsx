@@ -106,7 +106,7 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
       return <ReviewCard status={status} onStart={onStart} />;
     case 'limit':
       return (
-        <Resting icon={<Sunrise size={22} />} title="Reviewed for today" state="limit">
+        <Resting icon={<Sunrise size={24} />} title="Reviewed for today" state="limit">
           <p>{reviewLimitMessage(status.reviewedToday)}</p>
           <p className="mt-3">
             <Link
@@ -115,14 +115,14 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
               className="inline-flex min-h-11 items-center gap-1 font-medium text-forest underline decoration-1 underline-offset-4"
             >
               Unlimited review is part of Premium
-              <ChevronRight size={15} aria-hidden />
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </p>
         </Resting>
       );
     case 'done':
       return (
-        <Resting icon={<CircleCheck size={22} />} title="Reviewed for today" state="done">
+        <Resting icon={<CircleCheck size={24} />} title="Reviewed for today" state="done">
           <p>
             {status.reviewedToday} reviewed today. Nothing else is due. {nextLine}
           </p>
@@ -131,7 +131,7 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
     case 'empty':
       return (
         <Resting
-          icon={<RotateCcw size={22} />}
+          icon={<RotateCcw size={24} />}
           title="Nothing due"
           state="empty"
           action={
@@ -182,10 +182,10 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
             <Link
               to={paywallPath('weakestFirst')}
               data-premium-link="weakestFirst"
-              className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-sm font-medium text-forest underline decoration-1 underline-offset-4"
+              className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-body-sm font-medium text-forest underline decoration-1 underline-offset-4"
             >
               See what Premium includes
-              <ChevronRight size={15} aria-hidden />
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </div>
         </div>
@@ -206,12 +206,12 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
         <TrendingDown size={16} aria-hidden /> Weakest first
       </button>
       <fieldset className="mt-5">
-        <legend className="mb-2 text-sm font-medium text-ink">Or drill one topic</legend>
+        <legend className="mb-2 text-body-sm font-medium text-ink">Or drill one topic</legend>
         <div className="flex flex-wrap gap-2">
           {topics.map(({ topic, count }) => (
             <button key={topic} type="button" className="chip gap-1.5" onClick={() => start({ kind: 'topic', topic })}>
               {topicLabel(topic)}
-              <span className="text-xs tabular-nums text-muted">
+              <span className="text-caption tabular-nums text-muted">
                 {count}
                 <span className="sr-only"> learned</span>
               </span>
@@ -290,13 +290,13 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-lead text-forest">{proverb.reference}</span>
-                <span className="mt-0.5 block text-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
+                <span className="mt-0.5 block text-body-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <MasteryIndicator level={masteryLevel(state)} />
                 {isDue(state, today) && (
                   // At today's free limit a due proverb waits for tomorrow.
-                  <span className={`text-xs font-medium ${atLimit ? 'text-muted' : 'text-sage-deep'}`}>{atLimit ? 'Back tomorrow' : 'Due for review'}</span>
+                  <span className={`text-caption font-medium ${atLimit ? 'text-muted' : 'text-sage-deep'}`}>{atLimit ? 'Back tomorrow' : 'Due for review'}</span>
                 )}
               </span>
               <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -304,7 +304,7 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 px-1 text-xs text-muted">
+      <p className="mt-3 px-1 text-caption text-muted">
         Levels: {LEVELS.map((l) => MASTERY_LABELS[l]).join(', ')}. A proverb moves up when you recall it after a gap, and back to {MASTERY_LABELS[1]} if it slips.
       </p>
     </section>

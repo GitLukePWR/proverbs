@@ -87,7 +87,7 @@ export function Onboarding({ initial, onFinish }: Props) {
     <div className="mx-auto max-w-xl">
       <div className="mb-6 flex items-center gap-3">
         <div className="flex-1">
-          <p className="text-xs font-medium text-muted" aria-hidden>
+          <p className="text-caption font-medium text-muted" aria-hidden>
             Step {index + 1} of {STAGES.length} · {STEP_NAMES[stage]}
           </p>
           <div

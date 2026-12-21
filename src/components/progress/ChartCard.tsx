@@ -37,12 +37,12 @@ export function ChartCard({
   const headingId = useId();
   return (
     <section id={id} aria-labelledby={headingId} className="card scroll-mt-24 px-5 py-5 md:px-6 md:py-6">
-      <h3 id={headingId} className="font-serif text-xl leading-snug text-forest">
+      <h3 id={headingId} className="font-serif text-title leading-snug text-forest">
         {title}
       </h3>
-      <p className="mt-1 text-sm leading-relaxed text-muted">{summary}</p>
+      <p className="mt-1 text-body-sm leading-relaxed text-muted">{summary}</p>
       <div className="mt-5">{children}</div>
-      {footnote && <p className="mt-4 text-xs leading-relaxed text-muted">{footnote}</p>}
+      {footnote && <p className="mt-4 text-caption leading-relaxed text-muted">{footnote}</p>}
       {table && <DataTable {...table} />}
     </section>
   );
@@ -51,12 +51,12 @@ export function ChartCard({
 function DataTable({ caption, columns, rows }: TableData) {
   return (
     <details className="group mt-4 border-t border-line pt-1">
-      <summary className="-mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-2 text-sm font-medium text-forest hover:bg-sage-wash [&::-webkit-details-marker]:hidden">
+      <summary className="-mx-2 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-2 text-body-sm font-medium text-forest hover:bg-sage-wash [&::-webkit-details-marker]:hidden">
         <ChevronDown size={16} aria-hidden className="transition-transform duration-200 group-open:rotate-180" />
         Show as a table
       </summary>
       <div className="mt-2 max-h-80 overflow-auto rounded-xl border border-line">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full border-collapse text-left text-body-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="sticky top-0 bg-paper">
             <tr>

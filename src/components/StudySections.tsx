@@ -17,19 +17,19 @@ export function MeaningSection({ proverb, openBackground = false }: { proverb: P
       {proverb.judgement && (
         <div className="mt-5 border-l-2 border-sage pl-4">
           <div className="flex items-center gap-2">
-            <Scale size={14} className="text-sage-deep" aria-hidden />
+            <Scale size={16} className="text-sage-deep" aria-hidden />
             <h3 className="eyebrow">Where it needs judgement</h3>
           </div>
           <p className="mt-2 text-[calc(0.95rem*var(--reading-scale,1))] leading-relaxed text-ink/85 text-pretty">{proverb.judgement}</p>
         </div>
       )}
-      <p className="mt-3 text-xs text-faint">
+      <p className="mt-3 text-caption text-faint">
         {proverb.judgement ? 'Modern explanations written for Wize' : 'A modern explanation written for Wize'} — interpretation, not
         Scripture.
       </p>
       {proverb.context && (
         <details className="group mt-4 border-t border-line pt-1" open={openBackground || undefined}>
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-forest [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-body-sm font-medium text-forest [&::-webkit-details-marker]:hidden">
             <ChevronDown size={16} className="transition-transform duration-300 group-open:rotate-180" aria-hidden />
             Background
           </summary>
@@ -59,7 +59,7 @@ export function TopicLinks({ proverb }: { proverb: Proverb }) {
     <ul className="flex flex-wrap gap-2 px-1" aria-label="Topics">
       {proverb.topics.map((t) => (
         <li key={t}>
-          <Link to={`/explore?topic=${t}`} className="chip text-xs">
+          <Link to={`/explore?topic=${t}`} className="chip text-caption">
             {topicLabel(t)}
           </Link>
         </li>

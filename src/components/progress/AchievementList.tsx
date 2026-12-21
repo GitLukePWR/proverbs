@@ -24,13 +24,13 @@ export function AchievementList({ statuses }: { statuses: readonly AchievementSt
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${a.earned ? 'chart-mark text-cream' : 'border border-line-strong text-faint'}`}
             style={a.earned ? { backgroundColor: 'var(--color-chart-strong)', color: 'var(--color-paper)' } : undefined}
           >
-            {a.earned ? <Award size={20} strokeWidth={2} /> : <Circle size={18} strokeWidth={1.5} />}
+            {a.earned ? <Award size={20} strokeWidth={2} /> : <Circle size={20} strokeWidth={1.5} />}
           </span>
           <div className="min-w-0 flex-1">
             <h3 className={`text-ui font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h3>
-            <p className="mt-0.5 text-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
+            <p className="mt-0.5 text-body-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
             {a.earned ? (
-              <p className="mt-1.5 text-xs font-medium text-sage-deep">{a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}</p>
+              <p className="mt-1.5 text-caption font-medium text-sage-deep">{a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}</p>
             ) : (
               a.progress && (
                 <div className="mt-2">
@@ -40,7 +40,7 @@ export function AchievementList({ statuses }: { statuses: readonly AchievementSt
                       style={{ width: `${(a.progress.current / a.progress.target) * 100}%`, backgroundColor: 'var(--color-chart-soft)' }}
                     />
                   </span>
-                  <p className="mt-1 text-xs tabular-nums text-muted">
+                  <p className="mt-1 text-caption tabular-nums text-muted">
                     {a.progress.current} of {a.progress.target}
                   </p>
                 </div>
@@ -71,16 +71,16 @@ export function AchievementMoment() {
               className="chart-mark flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
               style={{ backgroundColor: 'var(--color-chart-strong)', color: 'var(--color-paper)' }}
             >
-              <Award size={19} />
+              <Award size={20} />
             </span>
-            <p className="min-w-0 text-sm leading-relaxed">
+            <p className="min-w-0 text-body-sm leading-relaxed">
               <span className="block font-semibold text-ink">Achievement reached: {a.title}</span>
               <span className="block text-muted">{a.description}</span>
             </p>
           </li>
         ))}
       </ul>
-      <Link to="/progress?tab=achievements" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-forest underline decoration-1 underline-offset-4">
+      <Link to="/progress?tab=achievements" className="mt-2 inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline decoration-1 underline-offset-4">
         See your achievements
       </Link>
     </section>

@@ -20,7 +20,7 @@ export function DemoOutcomePicker({ className = '' }: { className?: string }) {
   if (!demo) return null;
   return (
     <fieldset aria-labelledby={legendId} className={`rounded-2xl border border-dashed border-clay/40 px-4 py-3.5 ${className}`} data-demo-outcome>
-      <legend id={legendId} className="px-1 text-xs font-semibold uppercase tracking-wide text-clay">
+      <legend id={legendId} className="px-1 text-caption font-semibold uppercase tracking-wide text-clay">
         Development only: next demo purchase
       </legend>
       <div className="flex flex-wrap gap-2">

@@ -18,7 +18,7 @@ export function RouteErrorScreen({ standalone = false }: { standalone?: boolean 
     <div role="alert">
       <EmptyState
         headingLevel={1}
-        icon={loadFailed ? <CloudOff size={22} aria-hidden /> : <TriangleAlert size={22} aria-hidden />}
+        icon={loadFailed ? <CloudOff size={24} aria-hidden /> : <TriangleAlert size={24} aria-hidden />}
         title={loadFailed ? 'This page couldn’t load' : 'Something went wrong'}
         action={
           <div className="flex flex-wrap items-center justify-center gap-3">

@@ -7,7 +7,7 @@
   /*
    * Type scale (vision.md §6.1). Every size is in rem, so text follows the
    * browser's text-size setting and zoom (tested at a 32px default and at
-   * 200%). Use these, or Tailwind's own xs–4xl, never a one-off size.
+   * 200%). Use only these (src/styleRules.test.ts): never a Tailwind default or a one-off size.
    */
   --text-micro: 0.75rem; /* eyebrows, tab-bar labels, chart labels */
   --text-caption: 0.8125rem; /* compact controls */
@@ -213,7 +213,7 @@
 
 /* Base button, declared as a utility so component classes can @apply it. */
 @utility btn {
-  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-medium transition-[color,background-color,border-color,scale] duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-body-sm font-medium transition-[color,background-color,border-color,scale] duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
@@ -255,7 +255,7 @@
     @apply w-full rounded-xl border border-control bg-paper px-4 py-3 text-ink placeholder:text-faint transition-colors focus:border-sage-deep focus:outline-none;
   }
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-sm text-muted transition-[color,background-color,border-color,scale] duration-200 ease-calm hover:border-line-strong hover:text-forest;
+    @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-body-sm text-muted transition-[color,background-color,border-color,scale] duration-200 ease-calm hover:border-line-strong hover:text-forest;
   }
   .chip[aria-pressed='true'] {
     @apply border-forest bg-forest text-cream;

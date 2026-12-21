@@ -236,7 +236,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
             style={{ transform: `scaleX(${progress.total ? position / progress.total : 0})` }}
           />
         </div>
-        <span className="min-w-[3.25rem] text-right text-xs font-medium tabular-nums text-muted" aria-hidden>
+        <span className="min-w-[3.25rem] text-right text-caption font-medium tabular-nums text-muted" aria-hidden>
           {position} / {progress.total}
         </span>
       </div>
@@ -263,7 +263,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
             className="sticky bottom-0 z-20 flex flex-col-reverse items-stretch gap-3 border-t border-line bg-cream pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 [clip-path:inset(0_-100vmax_0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-cream)] sm:flex-row sm:items-center sm:justify-between md:pt-5"
             data-lesson-actions
           >
-            <p className="hidden text-xs text-faint sm:block" aria-hidden>
+            <p className="hidden text-caption text-faint sm:block" aria-hidden>
               {item.type === 'match' ? 'Press Enter on a card to choose it' : 'Number keys choose · Enter checks'}
             </p>
             <button type="button" className="btn-primary min-h-12 w-full sm:w-auto sm:min-w-40" disabled={!ready} onClick={check}>

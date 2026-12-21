@@ -91,9 +91,9 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
           ) : (
             <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">
-                <NotebookPen size={22} aria-hidden />
+                <NotebookPen size={24} aria-hidden />
               </div>
-              <p className="mt-4 font-serif text-xl text-forest">Nothing to show here</p>
+              <p className="mt-4 font-serif text-title text-forest">Nothing to show here</p>
               <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">No reflection matches those filters. Clear them to see every entry.</p>
             </div>
           )}

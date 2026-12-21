@@ -36,11 +36,11 @@ export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onAnsw
         </h2>
       </div>
       <button type="button" className="icon-btn absolute right-2 top-2 text-muted" onClick={onHide} aria-label={`Hide your plan from ${dayName} for now`}>
-        <X size={18} aria-hidden />
+        <X size={20} aria-hidden />
       </button>
       <blockquote className="mt-3 border-l-2 border-sage pl-4">
         <p className="line-clamp-4 whitespace-pre-line font-serif text-lead leading-snug text-forest text-pretty">{intention.text}</p>
-        <footer className="mt-1.5 text-xs text-faint">Your Act answer for {intention.proverbReference}</footer>
+        <footer className="mt-1.5 text-caption text-faint">Your Act answer for {intention.proverbReference}</footer>
       </blockquote>
 
       <FollowThroughChoice outcome={intention.followThrough?.outcome ?? null} onAnswer={onAnswer} className="mt-4" />
@@ -48,16 +48,16 @@ export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onAnsw
       <div className="mt-1 flex flex-wrap items-center gap-x-4">
         {/* Focus moves to the notes field, which announces the new line itself. */}
         {added ? (
-          <span className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-sage-deep">
+          <span className="inline-flex min-h-11 items-center gap-2 text-body-sm font-medium text-sage-deep">
             <Check size={16} aria-hidden /> Started in your notes below
           </span>
         ) : (
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-forest hover:underline" onClick={onFollowUp}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-body-sm font-medium text-forest hover:underline" onClick={onFollowUp}>
             <PenLine size={16} aria-hidden /> Add a line about it
           </button>
         )}
-        <Link to={`/journal/${intention.entryId}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-forest hover:underline">
-          Open that entry <ArrowUpRight size={14} aria-hidden />
+        <Link to={`/journal/${intention.entryId}`} className="inline-flex min-h-11 items-center gap-1.5 text-body-sm text-muted hover:text-forest hover:underline">
+          Open that entry <ArrowUpRight size={16} aria-hidden />
         </Link>
       </div>
     </section>
@@ -99,7 +99,7 @@ export function FollowThroughChoice({
               if (outcome !== o) onAnswer(o);
             }}
           >
-            {outcome === o && <Check size={15} className="animate-pop" aria-hidden />}
+            {outcome === o && <Check size={16} className="animate-pop" aria-hidden />}
             {FOLLOW_THROUGH_LABELS[o]}
           </button>
         ))}

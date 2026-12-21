@@ -69,7 +69,7 @@ export function PremiumSettings() {
   return (
     <div className="space-y-4" data-premium-settings={premium ? 'premium' : 'free'}>
       <div ref={statusRef} tabIndex={-1} data-premium-status className="flex items-start gap-3 rounded-xl bg-sage-wash/60 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-forest">
-        {premium ? <CircleCheck size={18} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden /> : null}
+        {premium ? <CircleCheck size={20} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden /> : null}
         <p className="text-ink">
           {premium ? (
             <>
@@ -85,26 +85,26 @@ export function PremiumSettings() {
         </p>
       </div>
 
-      {demo && <p className="text-xs">Payments aren’t set up yet, so Premium here is a demo: it costs nothing and lives only on this device.</p>}
+      {demo && <p className="text-caption">Payments aren’t set up yet, so Premium here is a demo: it costs nothing and lives only on this device.</p>}
 
       <div className="flex flex-wrap gap-2">
         {!premium && (
           <Link to="/premium" className="btn-primary gap-1">
-            See Premium <ChevronRight size={15} aria-hidden />
+            See Premium <ChevronRight size={16} aria-hidden />
           </Link>
         )}
         {premium && !demo && (
           <button type="button" className="btn-quiet gap-1.5" onClick={manage} disabled={busy !== null}>
-            <Settings2 size={15} aria-hidden /> {busy === 'manage' ? 'Opening…' : 'Manage subscription'}
+            <Settings2 size={16} aria-hidden /> {busy === 'manage' ? 'Opening…' : 'Manage subscription'}
           </button>
         )}
         <button type="button" className="btn-quiet gap-1.5" onClick={restore} disabled={busy !== null}>
-          <RotateCcw size={15} aria-hidden /> {busy === 'restore' ? 'Restoring…' : 'Restore purchases'}
+          <RotateCcw size={16} aria-hidden /> {busy === 'restore' ? 'Restoring…' : 'Restore purchases'}
         </button>
       </div>
 
       <div aria-live="polite" className="empty:hidden">
-        {message && <p className="text-sm text-ink" data-premium-message>{message}</p>}
+        {message && <p className="text-body-sm text-ink" data-premium-message>{message}</p>}
       </div>
 
       {premium && demo && services.demoPayments && (
@@ -123,13 +123,13 @@ export function PremiumSettings() {
             </div>
           </div>
         ) : (
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline" onClick={() => setConfirmEnd(true)}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-body-sm text-clay hover:underline" onClick={() => setConfirmEnd(true)}>
             End demo Premium on this device
           </button>
         )
       )}
 
-      <p className="text-xs">{DOWNGRADE_NOTE}</p>
+      <p className="text-caption">{DOWNGRADE_NOTE}</p>
     </div>
   );
 }

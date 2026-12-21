@@ -46,7 +46,7 @@ export function ProfileButton() {
         to="/profile"
         aria-label={label}
         title={label}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full py-1 pl-1 pr-1 text-xs font-medium text-sage-deep transition-colors duration-200 ease-calm hover:bg-sage-wash data-[streak=true]:pr-3"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full py-1 pl-1 pr-1 text-caption font-medium text-sage-deep transition-colors duration-200 ease-calm hover:bg-sage-wash data-[streak=true]:pr-3"
         data-streak={streak.streak > 0}
       >
         <GoalRing fraction={goal.fraction} met={goal.met} size={36} stroke={3} className={celebrate ? 'animate-goal-met' : ''}>
@@ -57,7 +57,7 @@ export function ProfileButton() {
         </GoalRing>
         {streak.streak > 0 && (
           <span className="inline-flex items-center gap-1 tabular-nums" aria-hidden data-profile-streak>
-            <Sprout size={15} />
+            <Sprout size={16} />
             {streak.streak}
             <span className="hidden sm:inline"> {streak.streak === 1 ? 'day' : 'days'}</span>
           </span>

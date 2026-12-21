@@ -71,7 +71,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
         >
           {entry.proverbReference}
         </Title>
-        <p className="mt-1 text-sm text-muted">
+        <p className="mt-1 text-body-sm text-muted">
           <time dateTime={day}>{formatLongDate(day)}</time>
         </p>
       </header>
@@ -79,7 +79,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
       <div className="space-y-6">
         <figure className="card px-6 py-6 md:px-8">
           <blockquote className="scripture text-title text-ink md:text-title-lg">{entry.snapshot.text}</blockquote>
-          <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-2 text-caption text-muted">
             <span>
               {entry.proverbReference} · {getTranslation(entry.snapshot.translationId).name}
             </span>
@@ -88,7 +88,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
                 to={entry.dailyDate ? `/day/${entry.dailyDate}` : `/proverb/${live.id}`}
                 className="inline-flex min-h-11 items-center gap-1 font-medium text-forest hover:underline"
               >
-                Open full study <ArrowUpRight size={14} aria-hidden />
+                Open full study <ArrowUpRight size={16} aria-hidden />
               </Link>
             )}
           </figcaption>
@@ -105,7 +105,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
         <div className="rounded-2xl border border-line px-5 py-4">
           {confirming ? (
             <div className="flex flex-wrap items-center justify-between gap-3" role="alertdialog" aria-labelledby="delete-confirm">
-              <p id="delete-confirm" className="text-sm text-ink">
+              <p id="delete-confirm" className="text-body-sm text-ink">
                 Delete this reflection permanently? This can’t be undone.
               </p>
               <div className="flex flex-wrap gap-2">
@@ -118,8 +118,8 @@ export function JournalEntryDetail({ entry, titleLevel = 1 }: { entry: JournalEn
               </div>
             </div>
           ) : (
-            <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline" onClick={() => setConfirming(true)}>
-              <Trash2 size={15} aria-hidden /> Delete this entry
+            <button type="button" className="inline-flex min-h-11 items-center gap-2 text-body-sm text-clay hover:underline" onClick={() => setConfirming(true)}>
+              <Trash2 size={16} aria-hidden /> Delete this entry
             </button>
           )}
         </div>
@@ -134,7 +134,7 @@ function PlanOutcome({ entry }: { entry: JournalEntry }) {
   return (
     <section aria-labelledby="entry-plan" className="card px-5 py-5 md:px-6" data-entry-plan>
       <h2 id="entry-plan" className="eyebrow flex items-center gap-1.5">
-        <Footprints size={14} aria-hidden /> Your plan
+        <Footprints size={16} aria-hidden /> Your plan
       </h2>
       <FollowThroughChoice outcome={entry.followThrough?.outcome ?? null} onAnswer={(o) => answer(entry.id, o)} className="mt-2" />
     </section>

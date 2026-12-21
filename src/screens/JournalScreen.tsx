@@ -14,7 +14,7 @@ export function JournalScreen() {
       <div className="mx-auto max-w-3xl">
         <PageHeader eyebrow="Journal" title="Your reflections" />
         <EmptyState
-          icon={<NotebookPen size={22} />}
+          icon={<NotebookPen size={24} />}
           title="Nothing written yet"
           action={
             <Link to="/" className="btn-primary">

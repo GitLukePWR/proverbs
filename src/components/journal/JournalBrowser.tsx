@@ -73,7 +73,7 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
           <label className="block">
             <span className="sr-only">Filter by month</span>
-            <select value={month} onChange={(e) => setFilter('month', e.target.value)} className="field min-h-11 py-2.5 text-sm">
+            <select value={month} onChange={(e) => setFilter('month', e.target.value)} className="field min-h-11 py-2.5 text-body-sm">
               <option value="">All dates</option>
               {months.map((m) => (
                 <option key={m} value={m}>
@@ -84,7 +84,7 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
           </label>
           <label className="block">
             <span className="sr-only">Filter by proverb</span>
-            <select value={proverbId} onChange={(e) => setFilter('proverb', e.target.value)} className="field min-h-11 py-2.5 text-sm">
+            <select value={proverbId} onChange={(e) => setFilter('proverb', e.target.value)} className="field min-h-11 py-2.5 text-body-sm">
               <option value="">All proverbs</option>
               {references.map(([id, ref]) => (
                 <option key={id} value={id}>
@@ -95,12 +95,12 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
           </label>
         </div>
         {filtering && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 text-body-sm text-muted">
             <span aria-live="polite">
               {results.length} {results.length === 1 ? 'match' : 'matches'}
             </span>
             <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-forest hover:underline" onClick={clear}>
-              <X size={14} aria-hidden /> Clear filters
+              <X size={16} aria-hidden /> Clear filters
             </button>
           </div>
         )}

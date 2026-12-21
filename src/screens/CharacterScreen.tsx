@@ -84,15 +84,15 @@ export function CharacterScreen() {
           <p className="mt-1 text-body-sm leading-snug text-muted">{preview.note}</p>
           <div className="mt-3">
             {wearing ? (
-              <p className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sage-deep" data-character-status="wearing">
-                <Check size={17} aria-hidden /> Wearing now
+              <p className="inline-flex min-h-11 items-center gap-1.5 text-body-sm font-semibold text-sage-deep" data-character-status="wearing">
+                <Check size={16} aria-hidden /> Wearing now
               </p>
             ) : unlocked ? (
               <button type="button" className="btn-primary" onClick={wearPreview} data-character-wear>
                 Wear this
               </button>
             ) : (
-              <p className="flex items-start gap-1.5 text-sm leading-snug text-ink" data-character-status="locked">
+              <p className="flex items-start gap-1.5 text-body-sm leading-snug text-ink" data-character-status="locked">
                 <Lock size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden />
                 <span>
                   Unlocks at {unlockLabel(preview)}. {xpToUnlock(preview, totalXp)} XP to go, from any practice.
@@ -111,7 +111,7 @@ export function CharacterScreen() {
           <h2 id="character-outfits" className="eyebrow">
             Outfits
           </h2>
-          <p className="text-sm text-muted">
+          <p className="text-body-sm text-muted">
             {unlockedCount} of {OUTFITS.length} unlocked
           </p>
         </div>
@@ -156,7 +156,7 @@ export function CharacterScreen() {
             onChange={(hairColour) => setAppearance({ hairColour })}
           />
         </div>
-        <p className="mt-3 px-1 text-sm leading-relaxed text-muted">Saved on this device, and in your backups.</p>
+        <p className="mt-3 px-1 text-body-sm leading-relaxed text-muted">Saved on this device, and in your backups.</p>
       </section>
     </FullPage>
   );
@@ -197,12 +197,12 @@ function OutfitTile({
         <Character look={{ ...look, outfit: outfit.id }} size={56} className={unlocked ? '' : 'opacity-70 grayscale-[0.5]'} />
         {!unlocked && (
           <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-paper text-muted" aria-hidden>
-            <Lock size={12} strokeWidth={2.2} />
+            <Lock size={16} strokeWidth={2.2} />
           </span>
         )}
         {wearing && (
           <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-forest text-cream" aria-hidden>
-            <Check size={13} strokeWidth={2.6} />
+            <Check size={16} strokeWidth={2.6} />
           </span>
         )}
       </span>
@@ -211,7 +211,7 @@ function OutfitTile({
         className={`inline-flex items-center gap-1 text-micro font-medium leading-none ${wearing ? 'text-sage-deep' : isNew && unlocked ? 'text-clay' : 'text-muted'}`}
         aria-hidden
       >
-        {isNew && unlocked && !wearing && <Sparkles size={11} aria-hidden />}
+        {isNew && unlocked && !wearing && <Sparkles size={16} aria-hidden />}
         {status}
       </span>
     </button>
@@ -229,7 +229,7 @@ function SwatchGroup<T extends string>({ legend, options, value, onChange }: Gro
   const name = useId();
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-ink">
+      <legend className="text-body-sm font-semibold text-ink">
         {legend} <span className="font-normal text-muted">· {options.find((o) => o.id === value)?.label}</span>
       </legend>
       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -242,7 +242,7 @@ function SwatchGroup<T extends string>({ legend, options, value, onChange }: Gro
               aria-hidden
             />
             {value === o.id && (
-              <Check size={14} strokeWidth={3} className="absolute text-white drop-shadow-[0_0_1.5px_rgba(0,0,0,0.8)]" aria-hidden />
+              <Check size={16} strokeWidth={3} className="absolute text-white drop-shadow-[0_0_1.5px_rgba(0,0,0,0.8)]" aria-hidden />
             )}
           </label>
         ))}
@@ -256,7 +256,7 @@ function ChipGroup<T extends string>({ legend, options, value, onChange }: Group
   const name = useId();
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-ink">{legend}</legend>
+      <legend className="text-body-sm font-semibold text-ink">{legend}</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {options.map((o) => (
           <label key={o.id} className="cursor-pointer">
