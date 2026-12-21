@@ -25,6 +25,7 @@ import { ProverbCard } from './ProverbCard';
 import { ReminderOffer } from './ReminderOffer';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
 import { MeaningSection, PracticeSection } from './StudySections';
+import { services } from '../app/services';
 
 interface Props {
   proverb: Proverb;
@@ -88,7 +89,7 @@ interface Props {
 const STEP_HINTS: Record<Exclude<SessionStep, 'done'>, string> = {
   read: 'Read slowly, then see what it means today.',
   practise: 'A short lesson to make it stick, then one thing to try today.',
-  reflect: 'A line or two is plenty. It saves as you type.',
+  reflect: services.storageIsPersistent ? 'A line or two is plenty. It saves as you type.' : 'A line or two is plenty.',
 };
 /** The session's order, for which way a step change moves. */
 const STEP_ORDER: readonly SessionStep[] = ['read', 'practise', 'reflect', 'done'];

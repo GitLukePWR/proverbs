@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, Info, ShieldCheck, X } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { services } from '../../app/services';
@@ -22,7 +22,11 @@ export function WelcomeInvite({ onDismiss }: { onDismiss: () => void }) {
         One proverb a day, put into practice
       </h2>
       <p className="mt-1.5 flex gap-2 text-body-sm leading-relaxed text-muted">
-        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+        {services.storageIsPersistent ? (
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+        ) : (
+          <Info size={16} className="mt-0.5 shrink-0" aria-hidden />
+        )}
         <span>
           Read it, practise it, reflect.{' '}
           {services.storageIsPersistent
