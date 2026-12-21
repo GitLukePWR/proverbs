@@ -1,11 +1,11 @@
 # UX run state
 
 - **Run:** active
-- **Heartbeat (UTC):** 2026-12-21T23:22Z
-- **Feature:** PR 0 in review; PR 1 Shared styles started
+- **Heartbeat (UTC):** 2026-12-21T23:25Z
+- **Feature:** PR 0 opening; PR 1 Shared styles building
 - **Branch:** ux/shared-styles
-- **Done:** PR 0 built, all e2e pass
-- **Next step:** PR 0: act on review, open PR. PR 1: UX-002 to UX-010 on ux/shared-styles (stacked on ux/honest-saving)
+- **Done:** PR 0 review fixes pushed
+- **Next step:** PR 1: review, checks, PR (base ux/honest-saving)
 
 ## For review
 
