@@ -1,5 +1,5 @@
 import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
-import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation } from 'react-router';
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, type Location } from 'react-router';
 import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabit, useHabitSync } from '../hooks/useHabit';
@@ -15,7 +15,7 @@ import { NavigationProgress, useSlowNavigation } from './NavigationProgress';
 import { ScreenSkeleton, skeletonFor } from './Skeleton';
 import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
-import { isActiveTabTap, isFocusedPractice, isFullPage } from '../domain/navigation';
+import { isActiveTabTap, isFocusedPractice, isFullPage, litTab } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { useScreenMotion } from '../hooks/useScreenMotion';
 import { useTypingFocus } from '../hooks/useTypingFocus';
@@ -73,24 +73,24 @@ function useHasWritten() {
   return useJournalEntries().some((e) => !isEntryEmpty(e));
 }
 
-function isTodayPath(pathname: string) {
-  return pathname === '/' || pathname.startsWith('/day/');
-}
-
 /**
  * A tap on the tab you are already on (Today on Today, Learn on Learn)
  * glides back to the top instead of reloading the screen, and keeps where
- * you are (a Today step, an Explore section). Other taps navigate as usual.
+ * you are (a Today step, an Explore section). While another screen is still
+ * loading, the same tap stays here instead: that screen is let go. Other
+ * taps navigate as usual.
  */
-function useTabTap(pathname: string) {
+function useTabTap(location: Location, loading: boolean) {
+  const navigate = useNavigate();
   return useCallback(
     (to: string) => (event: MouseEvent<HTMLAnchorElement>) => {
       if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
-      if (!isActiveTabTap(pathname, to)) return;
+      if (!isActiveTabTap(location.pathname, to)) return;
       event.preventDefault();
-      scrollToTop();
+      if (loading) void navigate(location, { replace: true, state: location.state, preventScrollReset: true });
+      else scrollToTop();
     },
-    [pathname],
+    [location, loading, navigate],
   );
 }
 
@@ -110,7 +110,6 @@ export function AppShell() {
   const fullPage = isFullPage(pathname);
   // A lesson or review under way owns the screen: the phone's tab bar steps aside.
   const focused = isFocusedPractice(pathname, location.search);
-  const onTabClick = useTabTap(pathname);
   // Writing on a phone (a text field focused, so the keyboard is up): the tab bar steps aside too.
   const typing = useTypingFocus();
   const headerRef = useRef<HTMLElement>(null);
@@ -118,7 +117,11 @@ export function AppShell() {
   const scrolledAway = useHideOnScroll(location.key, headerRef);
   const prefs = usePreferences();
   const hasWritten = useHasWritten();
-  const navigating = useNavigation().state === 'loading';
+  const navigation = useNavigation();
+  const navigating = navigation.state === 'loading';
+  // The tapped tab lights at once, while its screen is still on its way.
+  const lit = litTab(pathname, navigation.location?.pathname);
+  const onTabClick = useTabTap(location, navigating);
   // A screen still on its way after a moment (slow network, not yet cached): its skeleton stands in.
   const slowTarget = useSlowNavigation();
   const screen = useScreenMotion(location, slowTarget !== null);
@@ -207,13 +210,9 @@ export function AppShell() {
                       to={to}
                       end={end}
                       onClick={onTabClick(to)}
-                      className={({ isActive }) =>
-                        `rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
-                          isActive || (to === '/' && isTodayPath(pathname))
-                            ? 'bg-sage-wash text-forest'
-                            : 'text-muted hover:text-forest'
-                        }`
-                      }
+                      className={`rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
+                        lit === to ? 'bg-sage-wash text-forest' : 'text-muted hover:text-forest'
+                      }`}
                     >
                       {label}
                     </NavLink>
@@ -256,26 +255,16 @@ export function AppShell() {
                 to={to}
                 end={end}
                 onClick={onTabClick(to)}
-                className={({ isActive }) => {
-                  const active = isActive || (to === '/' && isTodayPath(pathname));
-                  return `flex flex-col items-center gap-1 px-0.5 py-2.5 text-center text-micro font-medium leading-tight tracking-wide transition-colors ${
-                    active ? 'text-forest' : 'text-faint hover:text-muted'
-                  }`;
-                }}
+                className={`flex flex-col items-center gap-1 px-0.5 py-2.5 text-center text-micro font-medium leading-tight tracking-wide transition-colors ${
+                  lit === to ? 'text-forest' : 'text-faint hover:text-muted'
+                }`}
               >
-                {({ isActive }) => {
-                  const active = isActive || (to === '/' && isTodayPath(pathname));
-                  return (
-                    <>
-                      <span
-                        className={`flex h-7 w-full max-w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-wash' : ''}`}
-                      >
-                        <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden />
-                      </span>
-                      {label}
-                    </>
-                  );
-                }}
+                <span
+                  className={`flex h-7 w-full max-w-12 items-center justify-center rounded-full transition-colors ${lit === to ? 'bg-sage-wash' : ''}`}
+                >
+                  <Icon size={20} strokeWidth={lit === to ? 2 : 1.6} aria-hidden />
+                </span>
+                {label}
               </NavLink>
             </li>
           ))}
