@@ -104,6 +104,10 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
     if (prefillNonce !== undefined) applyPrefill();
   }, [prefillNonce]);
 
+  // Decided when it opens. A first save would otherwise add a line here just as you leave the
+  // field for the button below, and move that button from under your finger.
+  const [opened] = useState({ started: !!draft.createdAt, edited: draft.savedAt !== draft.createdAt });
+
   return (
     <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -180,10 +184,10 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         <span className="inline-flex items-center gap-1.5">
           <Lock size={16} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
         </span>
-        {draft.createdAt && (
+        {opened.started && draft.createdAt && (
           <span>
             Started {formatDateTime(draft.createdAt)}
-            {draft.savedAt && draft.savedAt !== draft.createdAt && <> · edited {formatDateTime(draft.savedAt)}</>}
+            {opened.edited && draft.savedAt && <> · edited {formatDateTime(draft.savedAt)}</>}
           </span>
         )}
       </footer>

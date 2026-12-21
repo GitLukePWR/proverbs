@@ -8,3 +8,4 @@
 - **Messages (UX-015):** a 160ms fade out, within the time a message was already up.
 - **Reduced motion:** screens show at once.
 - **Tests:** `navigation.test.ts`, `Toast.test.tsx`, `BookmarkButton.test.tsx`, `SaveIndicator.test.tsx`, `e2e/motion.spec.ts`. `UpdateNotice.test.tsx` now waits for the notice to fade before it checks that it has gone.
+- **Found on the way:** the first save added a "Started" line under the writing as you left the field, which moved Next from under your finger and lost the tap (`sprint-five.spec.ts` caught it). That line now appears only for a reflection that already had one when it opened.
