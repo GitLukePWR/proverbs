@@ -74,7 +74,10 @@ export function AchievementMoment({ className = 'mt-3 max-w-md' }: { className?:
               <Award size={20} />
             </span>
             <p className="min-w-0 text-body-sm leading-relaxed">
-              <span className="block font-semibold text-ink text-balance">Achievement reached: {a.title}</span>
+              <span className="block font-semibold text-ink">
+                {/* The name stays whole, on its own line when both don't fit. */}
+                Achievement reached: <span className="inline-block">{a.title}</span>
+              </span>
               <span className="block text-muted">{a.description}</span>
             </p>
           </li>
