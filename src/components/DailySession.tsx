@@ -15,7 +15,7 @@ import {
 } from '../domain/session';
 import type { JourneyNudge } from '../domain/journeys';
 import type { TomorrowPreview } from '../domain/tomorrow';
-import { topicLabel } from '../content/topics';
+import { topicInSentence } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
 import { useWideLayout } from '../hooks/useWideLayout';
 import { IntentionCheckIn, useAnswerFollowThrough } from './IntentionCheckIn';
@@ -444,9 +444,6 @@ function PlanNote({ plan }: { plan: string }) {
   );
 }
 
-/** A topic label mid-sentence: "Trust in God" → "trust in God". */
-const inSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
-
 /** A calm look ahead: tomorrow's theme, and the check-in on today's plan. */
 function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
   return (
@@ -456,7 +453,7 @@ function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
         <li className="flex items-start gap-2.5">
           <CalendarDays size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           <span>
-            A proverb on {inSentence(topicLabel(preview.topic))}
+            A proverb on {topicInSentence(preview.topic)}
             {preview.fromFocus && ', one of your focus areas'}
           </span>
         </li>

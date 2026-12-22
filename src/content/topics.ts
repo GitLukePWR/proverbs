@@ -16,3 +16,9 @@ export const TOPICS: { id: TopicId; label: string }[] = [
 ];
 
 export const topicLabel = (id: TopicId): string => TOPICS.find((t) => t.id === id)?.label ?? id;
+
+/** A topic label mid-sentence: "Trust in God" → "trust in God". */
+export const topicInSentence = (id: TopicId): string => {
+  const label = topicLabel(id);
+  return label.charAt(0).toLowerCase() + label.slice(1);
+};
