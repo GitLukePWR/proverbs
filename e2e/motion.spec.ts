@@ -305,6 +305,20 @@ test.describe('finishing the day', () => {
     await expect(page.locator('.animate-glow-out')).toHaveCount(0);
   });
 
+  test('a day finished on one page is celebrated once on coming back to the guided session, achievement in the card', async ({ page }) => {
+    await start(page, '/?view=full');
+    await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently.');
+    await page.getByRole('button', { name: 'Guided session' }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('[data-celebrate]')).toHaveCount(1);
+    await expect(page.locator('main').getByText('Achievement reached: First reflection')).toBeVisible();
+    await expect(page.getByText('Achievement reached: First reflection')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Show today as one page' }).click();
+    await page.getByRole('button', { name: 'Guided session' }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('[data-celebrate]')).toHaveCount(0);
+  });
+
   test('with reduced motion, Done is simply there', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await start(page, '/?step=reflect');

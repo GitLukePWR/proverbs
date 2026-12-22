@@ -317,6 +317,13 @@ describe('the order achievements are shown in', () => {
     expect(ids(groupAchievements(evaluateAchievements({ ...nothing, mastered: 9 })).next)).toEqual(['mastered-10', 'first-lesson', 'first-reflection']);
   });
 
+  it('does not call a run that has ended nearly there', () => {
+    const statuses = evaluateAchievements({ ...nothing, longestRun: 6 });
+    expect(ids(groupAchievements(statuses, 6).next)[0]).toBe('week-in-a-row');
+    expect(ids(groupAchievements(statuses, 0).next)[0]).toBe('first-lesson');
+    expect(nextAchievement(statuses, { run: 0 })?.id).toBe('first-lesson');
+  });
+
   it('never folds just one, and loses none', () => {
     const seen = Object.fromEntries(ACHIEVEMENT_IDS.slice(0, 7).map((id) => [id, TODAY]));
     const { reached, next, later } = groupAchievements(evaluateAchievements(nothing, seen));

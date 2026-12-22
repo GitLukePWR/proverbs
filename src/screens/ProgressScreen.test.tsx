@@ -2,7 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { AccuracyChart } from '../components/progress/AccuracyChart';
 import { AchievementMoment } from '../components/progress/AchievementList';
@@ -262,6 +262,7 @@ describe('celebrating an achievement once', () => {
   });
 
   it('waits while someone is writing, and celebrates once they leave the editor', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     act(() => services.achievements.start([], today()));
     delete document.body.dataset.lastToast;
     function Editor() {
@@ -289,7 +290,11 @@ describe('celebrating an achievement once', () => {
     act(() => screen.getByRole('button', { name: 'Inside' }).focus());
     expect(document.body.dataset.lastToast).toBeUndefined();
     act(() => screen.getByRole('button', { name: 'Next: Done' }).focus());
+    // A moment's wait, in case the tap leads to a screen that shows it itself.
+    expect(document.body.dataset.lastToast).toBeUndefined();
+    act(() => void vi.advanceTimersByTime(500));
     expect(document.body.dataset.lastToast).toBe('Achievement reached: First reflection');
+    vi.useRealTimers();
   });
 
   it('notes what a restore reaches quietly, so the restore’s own message stays', () => {
