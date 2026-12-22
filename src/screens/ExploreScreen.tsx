@@ -293,7 +293,7 @@ function NoMatches({
       </p>
       {elsewhere > 0 ? (
         <button type="button" className="btn-primary mt-5" onClick={() => onTopic(null, query)}>
-          See {elsewhere} in other topics
+          See {elsewhere} {elsewhere === 1 ? 'study' : 'studies'} in other topics
         </button>
       ) : inFullText ? (
         <p className="mt-1 text-body-sm text-muted">There are matches in the full text below.</p>
@@ -310,7 +310,7 @@ function NoMatches({
           {!chapterOffered && (
             <Link
               to={`/explore/chapter/${chapter}`}
-              className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-body-sm font-medium text-forest hover:underline"
+              className="-mb-3 mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-body-sm font-medium text-forest hover:underline"
             >
               <BookOpen size={16} aria-hidden /> Read Proverbs {chapter}
               <ChevronRight size={16} aria-hidden />

@@ -60,7 +60,7 @@ describe('a search with no matches', () => {
 
   it('offers the matches in other topics when only the topic is in the way', async () => {
     const { user, router } = renderAt('/explore?q=sluggard&topic=justice');
-    const button = within(empty()).getByRole('button', { name: /^See \d+ in other topics$/ });
+    const button = within(empty()).getByRole('button', { name: /^See \d+ (study|studies) in other topics$/ });
     const count = Number(/\d+/.exec(button.textContent)![0]);
     await user.click(button);
     expect(router.state.location.search).toBe('?q=sluggard');
