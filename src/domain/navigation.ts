@@ -180,9 +180,9 @@ export function screenMotion(change: ScreenChange): ScreenMotion | null {
 
 /**
  * Screens that open as a full page: no app header and no tab bar, with Back
- * at the top left. Profile and what is reached from it.
+ * at the top left. Profile and what is reached from it, and Premium.
  */
-export const FULL_PAGE_PATHS = ['/profile', '/settings', '/progress'] as const;
+export const FULL_PAGE_PATHS = ['/profile', '/settings', '/progress', '/premium'] as const;
 
 export function isFullPage(pathname: string): boolean {
   return FULL_PAGE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

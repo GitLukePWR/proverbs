@@ -178,12 +178,12 @@ describe('litTab', () => {
 });
 
 describe('isFullPage', () => {
-  it('covers Profile, Settings and Progress only', () => {
+  it('covers Profile, Settings, Progress and Premium only', () => {
     expect(isFullPage('/profile')).toBe(true);
     expect(isFullPage('/settings')).toBe(true);
     expect(isFullPage('/progress')).toBe(true);
     expect(isFullPage('/')).toBe(false);
-    expect(isFullPage('/premium')).toBe(false);
+    expect(isFullPage('/premium')).toBe(true);
     expect(isFullPage('/profiles')).toBe(false);
     expect(isFullPage('/learn')).toBe(false);
   });

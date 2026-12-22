@@ -154,7 +154,7 @@ export function AppShell() {
   const headerHidden = scrolledAway && slowTarget === null;
 
   if (fullPage) {
-    // Profile, Settings and Progress take the whole page: no header, no tab bar.
+    // Profile, Settings, Progress and Premium take the whole page: no header, no tab bar.
     return (
       <div data-reading={prefs.readingSize} className="app-frame min-h-dvh bg-cream">
         <StatusStrip />
