@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { services } from '../app/services';
 import { getProverb } from '../content/library';
+import { ACHIEVEMENT_IDS } from '../domain/achievements';
 import { addDays, toDateKey } from '../domain/dates';
 import { emptyHabitRecord } from '../domain/habit';
 import { createEntry } from '../domain/journal';
@@ -18,6 +19,7 @@ const today = () => toDateKey(new Date());
 function reset() {
   act(() => {
     services.journal.clear();
+    services.achievements.reset();
     services.bookmarks.repository.commit([]);
     services.scenarioProgress.clear();
     services.learning.repository.commit(emptyLearningRecord());
@@ -146,6 +148,29 @@ describe('Profile', () => {
     setup();
     // Saved proverbs are not the user's own words, so the heading doesn't say they are.
     expect(screen.getByRole('region', { name: 'Kept by you' })).toHaveTextContent('1 saved proverb');
+  });
+
+  it('points a new user to the first achievement, with no journey', () => {
+    setup();
+    const next = screen.getByRole('region', { name: 'What’s next' });
+    expect(within(next).getAllByRole('link')).toHaveLength(1);
+    expect(within(next).getByRole('link', { name: /First lesson\s*Finish a daily lesson/ })).toHaveAttribute('href', '/progress?tab=achievements');
+  });
+
+  it('shows a journey in progress with its next step', () => {
+    write('', 1);
+    setup();
+    const row = document.querySelector('[data-profile-row="journey"]')!;
+    expect(row).toHaveAttribute('href', '/journey/jr-words');
+    expect(row).toHaveTextContent('Words that build');
+    expect(row).toHaveTextContent('Next step: Words carry weight');
+    expect(row).toHaveTextContent('1 of 5 reflected');
+  });
+
+  it('shows no “What’s next” when there is nothing left ahead', () => {
+    act(() => services.achievements.start(ACHIEVEMENT_IDS, today()));
+    setup();
+    expect(document.querySelector('[data-profile-next]')).toBeNull();
   });
 
   it('shows today’s goal, with the streak and level in one row that opens Progress', () => {

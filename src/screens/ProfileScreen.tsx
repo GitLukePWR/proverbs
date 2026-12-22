@@ -1,18 +1,23 @@
-import { ChevronRight, Gem, Settings, ShieldCheck, Shirt } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Gem, Settings, ShieldCheck, Shirt } from 'lucide-react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
 import { GoalCard } from '../components/profile/GoalCard';
 import { OwnWords } from '../components/profile/OwnWords';
 import { PracticeSummary } from '../components/profile/PracticeSummary';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
+import { ProfileRow } from '../components/profile/ProfileRow';
+import { WhatsNext } from '../components/profile/WhatsNext';
 import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
+import { JOURNEYS } from '../content/journeys';
+import { nextAchievement } from '../domain/achievements';
 import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
 import { followThroughSummary, latestPlan } from '../domain/followThrough';
 import { reflectingSince } from '../domain/journal';
+import { journeyInProgress } from '../domain/journeys';
 import { useCharacter } from '../hooks/useCharacter';
 import { PLAN_LABELS } from '../domain/entitlement';
 import { useHabit } from '../hooks/useHabit';
+import { useAchievements } from '../hooks/useProgress';
 import { usePremium } from '../hooks/usePremium';
 import { isKnownProverb } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, usePreferences } from '../hooks/useStores';
@@ -33,6 +38,8 @@ export function ProfileScreen() {
   const { premium, demo, entitlement } = usePremium();
   const isNew = habit.totalXp === 0 && streak.streak === 0;
   const character = useCharacter();
+  const journey = journeyInProgress(JOURNEYS, entries);
+  const next = nextAchievement(useAchievements().statuses, { run: streak.streak, journeyShown: journey !== null });
   const upcoming = nextOutfit(character.level);
 
   return (
@@ -66,13 +73,15 @@ export function ProfileScreen() {
       <div className="mt-6 space-y-section md:mt-8">
         <OwnWords plan={latestPlan(entries, habit.today)} reflections={followThroughSummary(entries).reflections} saved={saved} today={habit.today} />
 
+        <WhatsNext achievement={next} journey={journey} />
+
         <div className="space-y-stack">
           <GoalCard goal={goal} dailyGoal={dailyGoal} />
           <PracticeSummary habit={habit} />
         </div>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
-          <Row
+          <ProfileRow
             id={PROFILE_CHARACTER_ID}
             to="/profile/character"
             icon={<Shirt size={20} aria-hidden />}
@@ -81,7 +90,7 @@ export function ProfileScreen() {
             detail={`${outfitById(character.look.outfit).name}. ${upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP` : 'Every outfit unlocked'}`}
             testId="character"
           />
-          <Row
+          <ProfileRow
             to={premium ? '/settings#premium' : '/premium'}
             icon={<Gem size={20} aria-hidden />}
             title={premium ? 'Wize Premium' : 'Free plan'}
@@ -100,29 +109,5 @@ export function ProfileScreen() {
         </p>
       </div>
     </FullPage>
-  );
-}
-
-function IconBadge({ children }: { children: ReactNode }) {
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">{children}</span>;
-}
-
-function Row({ id, to, icon, title, badge, detail, testId }: { id?: string; to: string; icon: ReactNode; title: string; badge?: ReactNode; detail: string; testId: string }) {
-  return (
-    <Link id={id} to={to} className="group flex min-h-16 items-center gap-3 px-card py-3.5 transition-colors duration-200 ease-calm hover:bg-sage-wash/60" data-profile-row={testId}>
-      <IconBadge>{icon}</IconBadge>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-semibold text-ink">{title}</span>
-          {badge && (
-            <span className="rounded-full bg-sage-deep px-2 py-0.5 text-micro font-semibold text-cream" data-profile-badge>
-              {badge}
-            </span>
-          )}
-        </span>
-        <span className="mt-0.5 block text-body-sm text-muted">{detail}</span>
-      </span>
-      <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
-    </Link>
   );
 }
