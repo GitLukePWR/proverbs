@@ -1,11 +1,11 @@
 # UX run state
 
 - **Run:** active (taken over by an interactive session; the 04:01 run hit the usage limit)
-- **Heartbeat (UTC):** 2026-12-22T09:21Z
-- **Feature:** PR 3, 4, 5, 7 and 8 building and in review, in parallel
-- **Branch:** ux/greeting, ux/lesson-finish, ux/profile, ux/explore-learn-progress, ux/settings (all branched from ux/journal at 070f39c)
+- **Heartbeat (UTC):** 2026-12-22T09:31Z
+- **Feature:** all ten groups built and joined into one stack; PR 3, 4, 5, 7, 8 and 9 in independent review
+- **Branch:** ux/greeting > ux/lesson-finish > ux/profile > ux/explore-learn-progress > ux/settings > ux/onboarding (each contains the one before)
 - **Done:** PR 0 (#47), PR 1 (#48), PR 2 (#49), PR 6 (#50) open. The handed-over findings on shared styles are all fixed
-- **Next step:** stack order: honest-saving, shared-styles, shared-motion, journal, greeting, lesson-finish, profile, explore-learn-progress, settings, onboarding. Finish and review each, merge each into the next, full checks, open PRs. Build onboarding (UX-047 to UX-049) last: the name also goes into greeting and Profile
+- **Next step:** fix review findings on the branch they belong to, merge up the stack, take before/after screenshots into shots/pr3, 4, 5, 7, 8, 9, open one PR per branch based on the branch before it
 
 ## For review
 
