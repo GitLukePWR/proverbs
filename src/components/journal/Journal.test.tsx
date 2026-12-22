@@ -240,6 +240,45 @@ describe('one entry open in two tabs', () => {
     expect(reflect()).toHaveValue('First words. From B.\n\nFrom A.');
     expect(services.journal.get('je_tab')).toMatchObject({ answers: { reflect: 'First words. From B.\n\nFrom A.' }, notes: 'B’s note' });
   });
+
+  /** Today's own editor, which stays open when the entry goes. */
+  const typeAfterDelete = async () => {
+    services.journal.save(otherTab('First words.'));
+    const user = show();
+    let removed: JournalEntry | undefined;
+    act(() => void (removed = services.journal.remove('je_tab')));
+    await user.type(reflect(), ' From A.');
+    await user.tab();
+    return { user, removed: removed! };
+  };
+  const stored = () => services.journal.list().map((e) => e.answers.reflect).sort();
+
+  it('words typed after the other tab deletes it are kept, as an entry of their own', async () => {
+    const { user } = await typeAfterDelete();
+    expect(stored()).toEqual(['First words. From A.']);
+    expect(services.journal.get('je_tab')).toBeUndefined();
+    expect(document.querySelector('[data-save-status="saved"]')).toBeInTheDocument();
+    await user.type(reflect(), ' And more.');
+    await user.tab();
+    expect(stored()).toEqual(['First words. From A. And more.']);
+  });
+
+  it('and Undo in the other tab brings the old entry back beside them', async () => {
+    const { removed } = await typeAfterDelete();
+    act(() => void services.journal.restore(removed));
+    expect(services.journal.get('je_tab')).toEqual(removed);
+    expect(stored()).toEqual(['First words.', 'First words. From A.']);
+  });
+
+  it('clearing it after the other tab deletes it leaves nothing behind', async () => {
+    services.journal.save(otherTab('First words.'));
+    const user = show();
+    act(() => void services.journal.remove('je_tab'));
+    await user.clear(reflect());
+    await user.tab();
+    expect(services.journal.list()).toEqual([]);
+    expect(document.querySelector('[data-save-status="pending"]')).toBeNull();
+  });
 });
 
 describe('deleting an entry', () => {

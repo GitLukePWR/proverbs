@@ -96,7 +96,7 @@
   --motion-base: 240ms; /* most UI changes: an exercise arriving, colour changes */
   --motion-slow: 360ms; /* sheets and progress */
   --motion-gentle: 450ms; /* larger moments: a card rising, the lesson finishing */
-  --motion-celebrate: 900ms; /* the one celebration moment, played once */
+  --motion-celebrate: 720ms; /* the day's one celebration, played once: with its 120ms start, under 900ms in all */
 }
 
 /*
@@ -446,7 +446,7 @@
   animation: pop var(--motion-base) var(--ease-settle) both;
 }
 
-/* Lesson complete: the badge settles in while a ring of light spreads and fades, once. */
+/* The day done (DoneMark): the badge settles in while a ring of light spreads and fades, once. */
 @keyframes badge-in {
   from {
     opacity: 0;

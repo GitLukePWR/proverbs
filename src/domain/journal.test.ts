@@ -56,6 +56,9 @@ describe('journal entries', () => {
     const b = createEntry({ proverb: getProverb('prov-27-17')!, dailyDate: null, writtenOn: '2026-10-20', now, answers: { act: 'call Sam' } });
     expect(sortEntries([a, b]).map((e) => e.id)).toEqual([b.id, a.id]);
     expect(filterEntries([a, b], { text: 'listen' })).toEqual([a]);
+    // A phone types curly quotes, a desktop straight ones: either finds the other.
+    const quoted = { ...a, notes: `I said "it's fine"` };
+    expect(filterEntries([quoted, b], { text: '“it’s fine”' })).toEqual([quoted]);
     expect(filterEntries([a, b], { proverbId: 'prov-27-17' })).toEqual([b]);
     expect(filterEntries([a, b], { month: '2026-10' })).toHaveLength(2);
   });

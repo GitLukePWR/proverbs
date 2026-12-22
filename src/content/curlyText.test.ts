@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DIFFICULTIES, grade } from '../domain/exercises';
 import { searchProverbs } from '../domain/search';
 import { buildShareText } from '../domain/share';
+import { JOURNEYS } from './journeys';
 import { buildLesson } from './lessons';
 import { getProverb, listProverbs, studiesInChapter } from './library';
 import { originFor } from './origins';
@@ -23,17 +24,18 @@ function texts(value: unknown): string[] {
 const problems = (value: unknown) => texts(value).filter((t) => STRAIGHT.test(t) || BACKWARDS.test(t));
 
 describe('text that leaves the content library', () => {
-  it('has curly quotes in every study, scenario and origin', () => {
+  it('has curly quotes in every study, scenario, origin and journey', () => {
     expect(problems(listProverbs())).toEqual([]);
     expect(problems(Array.from({ length: 31 }, (_, i) => studiesInChapter(i + 1)))).toEqual([]);
     expect(problems(listScenarios())).toEqual([]);
+    expect(problems(JOURNEYS)).toEqual([]);
     expect(problems(STUDIES.map((s) => originFor(s.chapter, s.verseStart)))).toEqual([]);
   });
 
   it('balances every pair of double quotes', () => {
     // Scripture is left out: a speech in it can run on past the study's verses.
     const studies = listProverbs().map((p) => ({ ...p, verses: [], text: '' }));
-    for (const t of texts([studies, listScenarios()])) expect((t.match(/“/g) ?? []).length, t).toBe((t.match(/”/g) ?? []).length);
+    for (const t of texts([studies, listScenarios(), JOURNEYS])) expect((t.match(/“/g) ?? []).length, t).toBe((t.match(/”/g) ?? []).length);
   });
 
   it('has curly quotes in shared text', () => {
