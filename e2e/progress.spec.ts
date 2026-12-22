@@ -90,6 +90,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await settle(page);
 
       await expect(page.getByRole('heading', { name: 'Your progress starts here' })).toHaveCount(0);
+      await expect(page.locator('[data-progress-lead]')).toHaveText(/1 reflection written/);
       await expect(page.getByText('XP in all')).toBeVisible();
       await expect(page.getByRole('list', { name: 'This week, Monday to Sunday' }).getByRole('listitem')).toHaveCount(7);
       await expect(page.getByText(/^\d+ of 11 reached/)).toBeVisible();
@@ -101,7 +102,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'See achievements' }).click();
       await settle(page);
       await expect(page.locator('[data-achievement="first-reflection"]')).toHaveAttribute('data-earned', 'true');
+      // Reached ones lead; what is further off is behind one button.
+      await expect(page.locator('[data-achievement]').first()).toHaveAttribute('data-earned', 'true');
+      await expect(page.locator('[data-achievement="mastered-10"]')).toHaveCount(0);
+      await page.getByRole('button', { name: /^Show \d+ more$/ }).click();
+      await expect(page.locator('[data-achievement]')).toHaveCount(11);
       await expect(page.locator('[data-achievement="mastered-10"]')).toHaveAttribute('data-earned', 'false');
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       expect(errors).toEqual([]);
     });

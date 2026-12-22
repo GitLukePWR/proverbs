@@ -14,7 +14,7 @@ import { XpChart } from '../components/progress/XpChart';
 import { STUDY_COUNT } from '../content/library';
 import { STUDIES } from '../content/studies';
 import { TOPICS } from '../content/topics';
-import type { AchievementStatus } from '../domain/achievements';
+import { groupAchievements, type AchievementStatus } from '../domain/achievements';
 import { followThroughSummary, type FollowThroughSummary } from '../domain/followThrough';
 import { DAILY_GOAL_XP, type HabitSummary } from '../domain/habit';
 import {
@@ -133,7 +133,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
   const week = useMemo(() => thisWeek(daily, covered, today), [daily, covered, today]);
   const writing = useMemo(() => followThroughSummary(journal), [journal]);
   const isNew = habit.totalXp === 0 && counts.practised === 0;
-  const reached = statuses.filter((a) => a.earned);
+  const { reached } = useMemo(() => groupAchievements(statuses), [statuses]);
 
   return (
     <div className="space-y-section">
@@ -143,7 +143,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
         <Summary habit={habit} practised={counts.practised} mastered={counts.mastered} week={week} writing={writing} />
       )}
 
-      <AchievementsTeaser reached={reached.length} total={statuses.length} latest={reached[reached.length - 1]} onOpen={onAchievements} />
+      <AchievementsTeaser reached={reached.length} total={statuses.length} latest={reached[0]} onOpen={onAchievements} />
 
       <section aria-labelledby="detailed-stats" className="space-y-4">
         <h2 id="detailed-stats" className="font-serif text-title-lg text-forest">

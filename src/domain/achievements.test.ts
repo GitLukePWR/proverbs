@@ -8,6 +8,7 @@ import {
   achievementToast,
   completedLessons,
   evaluateAchievements,
+  groupAchievements,
   unseenAchievements,
 } from './achievements';
 import type { Journey } from './journeys';
@@ -292,5 +293,30 @@ describe('seen and unseen', () => {
   it('the toast is one calm line', () => {
     expect(achievementToast([{ title: 'First lesson' }])).toBe('Achievement reached: First lesson');
     expect(achievementToast([{ title: 'A' }, { title: 'B' }])).toBe('2 achievements reached');
+  });
+});
+
+describe('the order achievements are shown in', () => {
+  const nothing = achievementFacts(sources());
+  const ids = (list: readonly { id: string }[]) => list.map((a) => a.id);
+
+  it('puts what is reached first, the most recent leading, then the next few, and folds the rest', () => {
+    const { reached, next, later } = groupAchievements(
+      evaluateAchievements({ ...nothing, scenariosCompleted: 1 }, { 'first-lesson': '2026-12-01', 'first-review': '2026-12-05', 'first-reflection': '2026-12-01' }),
+    );
+    // Just reached and not noted yet, then by day, then the later of two on one day.
+    expect(ids(reached)).toEqual(['first-scenario', 'first-review', 'first-reflection', 'first-lesson']);
+    expect(ids(next)).toEqual(['week-in-a-row', 'full-week', 'first-journey']);
+    expect(ids(later)).toEqual(['every-theme', 'mastered-10', 'mastered-30', 'mastered-83']);
+  });
+
+  it('brings one that is nearly there forward', () => {
+    expect(ids(groupAchievements(evaluateAchievements({ ...nothing, mastered: 9 })).next)).toEqual(['mastered-10', 'first-lesson', 'first-reflection']);
+  });
+
+  it('never folds just one, and loses none', () => {
+    const seen = Object.fromEntries(ACHIEVEMENT_IDS.slice(0, 7).map((id) => [id, TODAY]));
+    const { reached, next, later } = groupAchievements(evaluateAchievements(nothing, seen));
+    expect([reached.length, next.length, later.length]).toEqual([7, 4, 0]);
   });
 });

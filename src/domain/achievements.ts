@@ -220,6 +220,33 @@ export function evaluateAchievements(facts: AchievementFacts, seen: Readonly<Par
   });
 }
 
+/** Achievements ahead that are shown before the rest are folded. */
+const NEXT_SHOWN = 3;
+
+export interface AchievementGroups {
+  /** Reached, the most recent first. */
+  reached: AchievementStatus[];
+  /** The next few: those at least half-way there, then in the usual order, which runs from easy to hard. */
+  next: AchievementStatus[];
+  /** Everything else, folded. Never just one: it is shown with the next few instead. */
+  later: AchievementStatus[];
+}
+
+/** Every achievement in the order to show it: what you have, what is near, and the rest. */
+export function groupAchievements(statuses: readonly AchievementStatus[]): AchievementGroups {
+  // Later in the usual order wins a tie, and one only just reached (not noted yet) leads.
+  const when = (a: AchievementStatus) => a.seenOn ?? '9999';
+  const reached = statuses
+    .filter((a) => a.earned)
+    .reverse()
+    .sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
+  const near = (a: AchievementStatus) => a.progress !== null && a.progress.current * 2 >= a.progress.target;
+  const ahead = statuses.filter((a) => !a.earned);
+  const ordered = [...ahead.filter(near), ...ahead.filter((a) => !near(a))];
+  const shown = ordered.length - NEXT_SHOWN <= 1 ? ordered.length : NEXT_SHOWN;
+  return { reached, next: ordered.slice(0, shown), later: ordered.slice(shown) };
+}
+
 /** Reached but not yet celebrated. */
 export function unseenAchievements(statuses: readonly AchievementStatus[]): AchievementStatus[] {
   return statuses.filter((a) => a.earned && a.seenOn === null);
