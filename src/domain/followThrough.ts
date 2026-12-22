@@ -1,4 +1,4 @@
-import { addDays, compareDateKeys, dayNumber, fromDateKey } from './dates';
+import { addDays, compareDateKeys, dayNumber, fromDateKey, toDateKey } from './dates';
 import { entryDay, isEntryEmpty } from './journal';
 import type { DateKey, FollowThrough, FollowThroughOutcome, JournalEntry } from './types';
 
@@ -21,6 +21,8 @@ export interface Intention {
   text: string;
   /** What the user has already said about how it went, if anything. */
   followThrough?: FollowThrough;
+  /** From `latestPlan`: its reflection was written earlier and edited today, so the plan itself may be new. */
+  editedToday?: true;
 }
 
 /**
@@ -55,7 +57,8 @@ function toIntention(entry: JournalEntry, day: DateKey): Intention {
  * The plan written most recently, today's included, however long ago, for
  * Profile. `day` is the day it was written: catching up on an old proverb
  * today is today's plan. Days after `today` (a clock that was wrong) are
- * ignored.
+ * ignored. No day is kept for a later edit to the plan, so one edited today
+ * says so rather than claiming its old day.
  */
 export function latestPlan(entries: readonly JournalEntry[], today: DateKey): Intention | null {
   let best: JournalEntry | undefined;
@@ -64,7 +67,10 @@ export function latestPlan(entries: readonly JournalEntry[], today: DateKey): In
     const byDay = best ? compareDateKeys(e.writtenOn, best.writtenOn) : 1;
     if (!best || byDay > 0 || (byDay === 0 && e.updatedAt > best.updatedAt)) best = e;
   }
-  return best ? toIntention(best, best.writtenOn) : null;
+  if (!best) return null;
+  const plan = toIntention(best, best.writtenOn);
+  if (best.writtenOn !== today && toDateKey(new Date(best.updatedAt)) === today) plan.editedToday = true;
+  return plan;
 }
 
 /** "yesterday", or the weekday name ("Tuesday") for an intention a few days old. */
