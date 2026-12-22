@@ -16,13 +16,13 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 | 0 | Honest saving | S | UX-001 | done (#47) |
 | 1 | Shared styles | M | UX-002 to UX-010 | done (#48) |
 | 2 | Shared motion | M | UX-011 to UX-015 | done (#49) |
-| 3 | Greeting and welcome-back | M | UX-016 to UX-018 | in progress |
-| 4 | Lesson finish and Done | M | UX-019 to UX-022 | in progress |
-| 5 | Profile | M | UX-023 to UX-027 | in progress |
+| 3 | Greeting and welcome-back | M | UX-016 to UX-018 | done (#51) |
+| 4 | Lesson finish and Done | M | UX-019 to UX-022 | done (#52) |
+| 5 | Profile | M | UX-023 to UX-027 | done (#53) |
 | 6 | Journal | M | UX-028 to UX-033 | done (#50) |
-| 7 | Explore, Learn, Review and Progress | M | UX-034 to UX-043 | in progress |
-| 8 | Settings and Premium | M | UX-044 to UX-046 | in progress |
-| 9 | Onboarding | S | UX-047 to UX-049 | todo |
+| 7 | Explore, Learn, Review and Progress | M | UX-034 to UX-043 | done (#54) |
+| 8 | Settings and Premium | M | UX-044 to UX-046 | done (#55) |
+| 9 | Onboarding | S | UX-047 to UX-049 | done (#56) |
 
 ## PR 0: Honest saving (S)
 
@@ -46,7 +46,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/content/studies.ts`, `src/components/StudySections.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-003: One pinned action bar
 
@@ -56,7 +56,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/lesson/LessonPlayer.tsx`, `src/components/onboarding/Onboarding.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-004: Text sizes outside the type scale
 
@@ -66,7 +66,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/index.css`, components and screens
 - **Impact:** Medium
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-005: Too many icon sizes
 
@@ -76,7 +76,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** components and screens
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-006: Uneven spacing and edges
 
@@ -86,7 +86,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/index.css`, `src/components/PageHeader.tsx`, `src/components/DailySession.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-007: Browser-default menus
 
@@ -96,7 +96,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/journal/JournalBrowser.tsx`, `src/screens/ChapterScreen.tsx`, `src/screens/SettingsScreen.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-008: Clay used for good news
 
@@ -106,7 +106,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProfileScreen.tsx`, `src/screens/CharacterScreen.tsx`, `src/components/ProfileButton.tsx`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-009: Small touch targets
 
@@ -116,7 +116,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/journal/JournalHome.tsx`, `src/components/AppShell.tsx`, `src/screens/SettingsScreen.tsx`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#48)
 
 ### UX-010: Empty screens look generic
 
@@ -126,7 +126,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/EmptyState.tsx`
 - **Impact:** Medium
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#48)
 
 ## PR 2: Shared motion (M)
 
@@ -138,7 +138,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/index.css`, `src/components/AppShell.tsx`, `src/components/FullPage.tsx`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#49)
 
 ### UX-012: Tapped tab does not light up at once
 
@@ -148,7 +148,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/AppShell.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#49)
 
 ### UX-013: Saving a proverb has no icon feedback
 
@@ -158,7 +158,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/BookmarkButton.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#49)
 
 ### UX-014: Saved message appears abruptly
 
@@ -168,7 +168,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/SaveIndicator.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#49)
 
 ### UX-015: Messages vanish without an exit
 
@@ -178,7 +178,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/Toast.tsx`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#49)
 
 ## PR 3: Greeting and welcome-back (M)
 
@@ -190,7 +190,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/TodayScreen.tsx`, `src/domain/`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#51)
 
 ### UX-017: Welcome-back pushes the proverb away
 
@@ -200,7 +200,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/WelcomeBackPanel.tsx`, `src/screens/TodayScreen.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#51)
 
 ### UX-018: Welcome-back ignores time away
 
@@ -210,7 +210,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/domain/habit.ts` (`welcomeBackFor`), `src/components/WelcomeBackPanel.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#51)
 
 ## PR 4: Lesson finish and Done (M)
 
@@ -222,7 +222,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/lesson/LessonComplete.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#52)
 
 ### UX-020: Finishing the day has no celebration
 
@@ -232,7 +232,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/DailySession.tsx`, `src/components/lesson/LessonComplete.tsx`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#52)
 
 ### UX-021: Done is crowded
 
@@ -242,7 +242,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/DailySession.tsx`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#52)
 
 ### UX-022: Achievement message covers "This week"
 
@@ -252,7 +252,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/DailySession.tsx`, `src/hooks/useProgress.ts`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#52)
 
 ## PR 5: Profile (M)
 
@@ -264,7 +264,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProfileScreen.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#53)
 
 ### UX-024: Profile does not lead with the person
 
@@ -274,7 +274,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProfileScreen.tsx`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#53)
 
 ### UX-025: Nothing in your own words
 
@@ -284,7 +284,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProfileScreen.tsx`, `src/domain/followThrough.ts`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#53)
 
 ### UX-026: XP rules take up space
 
@@ -294,7 +294,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProfileScreen.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#53)
 
 ### UX-027: No sense of what is next
 
@@ -304,7 +304,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProfileScreen.tsx`, `src/domain/achievements.ts`, `src/domain/journeys.ts`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#53)
 
 ## PR 6: Journal (M)
 
@@ -316,7 +316,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/EntryCard.tsx`, `src/domain/journal.ts`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#50)
 
 ### UX-029: Past entries open as a form
 
@@ -326,7 +326,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/journal/JournalEntryDetail.tsx`, `src/components/ReflectionJournal.tsx`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#50)
 
 ### UX-030: Deleting an entry has no Undo
 
@@ -336,7 +336,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/journal/JournalEntryDetail.tsx`, `src/storage/journalStore.ts`
 - **Impact:** Medium
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#50)
 
 ### UX-031: Filters show too early
 
@@ -346,7 +346,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/journal/JournalBrowser.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#50)
 
 ### UX-032: "No reflections match" is a dead end
 
@@ -356,7 +356,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/journal/JournalBrowser.tsx`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#50)
 
 ### UX-033: Old entries say "Sit with it for a few minutes"
 
@@ -366,7 +366,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/ReflectionJournal.tsx`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#50)
 
 ## PR 7: Explore, Learn, Review and Progress (M)
 
@@ -378,7 +378,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ExploreScreen.tsx`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-035: "No guided studies match" is a dead end
 
@@ -388,7 +388,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ExploreScreen.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-036: Learn: the locked-units card is a wall of text
 
@@ -398,7 +398,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/path/PathMap.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-037: Learn: finishing a lesson does not show on the path
 
@@ -408,7 +408,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/LearnScreen.tsx`, `src/components/MasteryIndicator.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-038: Learn: intro text comes before the action
 
@@ -418,7 +418,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/LearnScreen.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-039: Review and studies light up no tab
 
@@ -428,7 +428,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/AppShell.tsx`, `src/domain/navigation.ts`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-040: Level check has two ways out
 
@@ -438,7 +438,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/WelcomeScreen.tsx`, `src/components/onboarding/PlacementCheck.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-041: Progress has no plain summary
 
@@ -448,7 +448,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/ProgressScreen.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-042: Reached achievements are mixed with the rest
 
@@ -458,7 +458,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/components/progress/AchievementList.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ### UX-043: "83 proverbs mastered" is an odd goal
 
@@ -468,7 +468,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/domain/achievements.ts`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#54)
 
 ## PR 8: Settings and Premium (M)
 
@@ -480,7 +480,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/SettingsScreen.tsx`, `src/App.tsx`
 - **Impact:** High
 - **Effort:** M
-- **Status:** todo
+- **Status:** done (#55)
 
 ### UX-045: Premium behaves unlike other full pages
 
@@ -490,7 +490,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/PremiumScreen.tsx`, `src/domain/navigation.ts`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#55)
 
 ### UX-046: Translation menu has one choice
 
@@ -500,7 +500,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/SettingsScreen.tsx`
 - **Impact:** Low
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#55)
 
 ## PR 9: Onboarding (S)
 
@@ -512,7 +512,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/TodayScreen.tsx`, `src/components/ProverbCard.tsx`, `src/domain/personalise.ts`
 - **Impact:** High
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#56)
 
 ### UX-048: Wize never asks your name
 
@@ -522,7 +522,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/domain/types.ts`, `src/storage/preferencesStore.ts`, `src/components/onboarding/Onboarding.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#56)
 
 ### UX-049: Onboarding ends abruptly
 
@@ -532,4 +532,4 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 - **Where:** `src/screens/WelcomeScreen.tsx`, `src/screens/TodayScreen.tsx`
 - **Impact:** Medium
 - **Effort:** S
-- **Status:** todo
+- **Status:** done (#56)
