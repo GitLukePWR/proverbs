@@ -4,6 +4,9 @@ import { formatShortDate } from '../domain/dates';
 import { entryDay, entryPreview, FOLLOW_THROUGH_STATUS } from '../domain/journal';
 import type { JournalEntry } from '../domain/types';
 
+/** The DOM id of an entry's card, so focus can go to it (after Undo). */
+export const entryCardId = (entryId: string) => `journal-entry-${entryId}`;
+
 /**
  * A journal entry in a list. `current` marks the one open beside the list
  * (wide screens); `search` carries the list's filters into the link, and
@@ -22,14 +25,15 @@ export function EntryCard({
   search?: string;
   replace?: boolean;
 }) {
-  const preview = entryPreview(entry, compact ? 110 : 180);
+  const { words, plan } = entryPreview(entry, compact ? 110 : 180);
   return (
     <Link
+      id={entryCardId(entry.id)}
       to={{ pathname: `/journal/${encodeURIComponent(entry.id)}`, search }}
       replace={replace}
       preventScrollReset={replace}
       aria-current={current ? 'page' : undefined}
-      className={`card group flex items-start gap-4 px-card py-4 transition-colors hover:border-line-strong ${
+      className={`card group flex scroll-mb-28 scroll-mt-24 items-start gap-4 px-card py-4 transition-colors hover:border-line-strong ${
         current ? 'border-forest/60 bg-sage-wash/60 shadow-[inset_3px_0_0_var(--color-forest)]' : ''
       }`}
     >
@@ -41,11 +45,21 @@ export function EntryCard({
             {entry.dailyDate ? ' · Daily' : ' · From Explore'}
           </span>
         </div>
-        <p className="mt-1.5 line-clamp-2 text-body-sm leading-relaxed text-ink/80">{preview || 'No text yet'}</p>
+        {words && <p className="mt-1.5 line-clamp-2 font-serif text-lead leading-snug text-ink">{words}</p>}
+        {plan && (
+          <p className="mt-2 flex items-start gap-2 text-body-sm leading-snug text-muted" data-entry-plan-line>
+            <Footprints size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+            <span className="line-clamp-2 min-w-0 font-serif">
+              <span className="sr-only">Your plan: </span>
+              {plan}
+            </span>
+          </p>
+        )}
+        {!words && !plan && <p className="mt-1.5 text-body-sm text-muted">No text yet</p>}
         {/* Only a plan that was tried is marked: the list notes follow-through, it doesn't keep score. */}
         {entry.followThrough && entry.followThrough.outcome !== 'not-yet' && (
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-wash px-2.5 py-0.5 text-caption font-medium text-sage-deep" data-entry-tried>
-            <Footprints size={16} aria-hidden /> {FOLLOW_THROUGH_STATUS[entry.followThrough.outcome]}
+          <p className="mt-2.5 inline-flex rounded-full bg-sage-wash px-2.5 py-0.5 text-caption font-medium text-sage-deep" data-entry-tried>
+            {FOLLOW_THROUGH_STATUS[entry.followThrough.outcome]}
           </p>
         )}
       </div>

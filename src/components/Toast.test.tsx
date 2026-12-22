@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider, useToast } from './Toast';
@@ -43,6 +43,43 @@ describe('ToastProvider', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Copied');
     act(() => vi.advanceTimersByTime(2800));
     expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
+  it('never lets a celebration take Undo away, and keeps it while it is focused', () => {
+    render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => show('Entry deleted', { label: 'Undo', onClick: () => show('Entry restored') }, { duration: 10_000 }));
+    act(() => show('New outfit unlocked: Morning scarf', { label: 'See it', onClick: () => {} }, { icon: 'award' }));
+    act(() => vi.advanceTimersByTime(9000));
+    const undo = screen.getByRole('button', { name: 'Undo' });
+    act(() => undo.focus());
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(undo).toBeInTheDocument();
+    // What the action says stays up in its place, then the celebration has its turn.
+    act(() => undo.click());
+    expect(screen.getByRole('status')).toHaveTextContent('Entry restored');
+    act(() => vi.advanceTimersByTime(2800));
+    expect(screen.getByRole('status')).toHaveTextContent('New outfit unlocked');
+  });
+  it('keeps a focused action when the pointer passes over it, until focus leaves too', () => {
+    render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => show('Entry deleted', { label: 'Undo', onClick: () => {} }, { duration: 10_000, focusAction: true }));
+    const undo = screen.getByRole('button', { name: 'Undo' });
+    expect(undo).toHaveFocus();
+    fireEvent.pointerEnter(undo.parentElement!);
+    fireEvent.pointerLeave(undo.parentElement!);
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(undo).toBeInTheDocument();
+    act(() => undo.blur());
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(undo).not.toBeInTheDocument();
   });
 
   it('fades a message out before it goes, whether its time is up or it is dismissed', () => {

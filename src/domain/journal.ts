@@ -1,3 +1,4 @@
+import { normalise } from './search';
 import { formatLongDate, formatDateTime } from './dates';
 import { getTranslationName } from './translationNames';
 import type { DateKey, FollowThroughOutcome, JournalEntry, PromptKey, Proverb, ReflectionAnswers } from './types';
@@ -48,6 +49,36 @@ export function isEntryEmpty(entry: Pick<JournalEntry, 'answers' | 'notes'>): bo
   return PROMPT_KEYS.every((k) => !entry.answers[k].trim()) && !entry.notes.trim();
 }
 
+/** The user's words in an entry, without its dates and snapshot. */
+export type EntryWords = Pick<JournalEntry, 'answers' | 'notes'>;
+
+export function sameWords(a: EntryWords, b: EntryWords): boolean {
+  return a.notes === b.notes && PROMPT_KEYS.every((k) => a.answers[k] === b.answers[k]);
+}
+
+function mergeText(base: string, mine: string, theirs: string): string {
+  if (theirs === base || mine === theirs) return mine;
+  if (mine === base) return theirs;
+  if (mine.includes(theirs)) return mine;
+  if (theirs.includes(mine)) return theirs;
+  // Both added to the same start: keep that start once, then each addition.
+  const added = base.trim() && mine.startsWith(base) && theirs.startsWith(base) ? mine.slice(base.length) : mine;
+  return `${theirs.trimEnd()}\n\n${added.trim()}`;
+}
+
+/**
+ * Two edits of one entry, both begun from `base` (the same entry open in two
+ * tabs). Each answer takes whichever side changed it; one changed on both
+ * sides keeps both texts, so neither writer's words are lost.
+ */
+export function mergeWords(base: EntryWords, mine: EntryWords, theirs: EntryWords): EntryWords {
+  const answer = (k: PromptKey) => mergeText(base.answers[k], mine.answers[k], theirs.answers[k]);
+  return {
+    answers: { understand: answer('understand'), reflect: answer('reflect'), act: answer('act') },
+    notes: mergeText(base.notes, mine.notes, theirs.notes),
+  };
+}
+
 /** One part of an entry: an answer to a prompt, or the free notes. */
 export type EntryPart = PromptKey | 'notes';
 
@@ -64,20 +95,31 @@ export function entryExcerpt(entry: Pick<JournalEntry, 'answers' | 'notes'>, ord
   return null;
 }
 
-/**
- * The order a preview reads an entry in: your own situation (Reflect) and
- * what you meant to do (Act) before your reading of the proverb
- * (Understand), so a list of entries shows what made each day yours.
- */
-const PREVIEW_ORDER = ['reflect', 'act', 'understand'] as const satisfies readonly (typeof PROMPT_KEYS)[number][];
+/** The parts of an entry with something in them, trimmed, in the order they were asked. For reading it back. */
+export function writtenParts(entry: Pick<JournalEntry, 'answers' | 'notes'>): { part: EntryPart; text: string }[] {
+  return ([...PROMPT_KEYS, 'notes'] as const).flatMap((part) => entryExcerpt(entry, [part]) ?? []);
+}
 
-export function entryPreview(entry: JournalEntry, maxLength = 160): string {
-  const text = [...PREVIEW_ORDER.map((k) => entry.answers[k]), entry.notes]
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .join(' · ')
-    .replace(/\s+/g, ' ');
-  return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+/** An entry in a list: your own words, and the plan you made. Either can be empty. */
+export interface EntryPreview {
+  words: string;
+  plan: string;
+}
+
+/**
+ * What a list shows of an entry. One answer only, so two never run together:
+ * your own situation (Reflect) before your reading of the proverb
+ * (Understand), then notes. What you meant to do (Act) is kept apart.
+ */
+export function entryPreview(entry: Pick<JournalEntry, 'answers' | 'notes'>, maxLength = 160): EntryPreview {
+  const shorten = (part: string) => {
+    const text = part.trim().replace(/\s+/g, ' ');
+    return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
+  };
+  return {
+    words: shorten(entryExcerpt(entry, ['reflect', 'understand', 'notes'])?.text ?? ''),
+    plan: shorten(entry.answers.act),
+  };
 }
 
 /** Entries (already sorted) in runs by the month of the day they belong to, e.g. "2026-12". */
@@ -113,16 +155,22 @@ export interface EntryFilter {
 }
 
 export function filterEntries(entries: readonly JournalEntry[], filter: EntryFilter): JournalEntry[] {
-  const terms = (filter.text ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalise(filter.text ?? '').split(/\s+/).filter(Boolean);
   return entries.filter((e) => {
     if (filter.proverbId && e.proverbId !== filter.proverbId) return false;
     if (filter.month && !entryDay(e).startsWith(filter.month)) return false;
     if (terms.length === 0) return true;
-    const hay = [e.proverbReference, e.snapshot.text, ...PROMPT_KEYS.map((k) => e.answers[k]), e.notes]
-      .join(' ')
-      .toLowerCase();
+    const hay = normalise([e.proverbReference, e.snapshot.text, ...PROMPT_KEYS.map((k) => e.answers[k]), e.notes].join(' '));
     return terms.every((t) => hay.includes(t));
   });
+}
+
+/** Fewer entries than this fit in a couple of screens: search is enough, and filters would only be clutter. */
+export const FILTERS_FROM_ENTRIES = 8;
+
+/** Whether a filter is worth offering: enough entries, and more than one thing to choose between. */
+export function filterIsUseful(entryCount: number, choices: number): boolean {
+  return entryCount >= FILTERS_FROM_ENTRIES && choices > 1;
 }
 
 /** How the journal names a plan's outcome, once the user has said (see followThrough.ts). */

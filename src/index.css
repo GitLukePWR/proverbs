@@ -263,6 +263,12 @@
     font-size: calc(1.0625rem * var(--reading-scale, 1));
     line-height: 1.7;
   }
+  /* The user's own words, read back: serif, and it follows the reading size. */
+  .own-words {
+    font-family: var(--font-serif);
+    font-size: calc(var(--text-title-sm) * var(--reading-scale, 1));
+    line-height: 1.6;
+  }
   .eyebrow {
     @apply text-micro font-semibold tracking-[0.16em] uppercase text-sage-deep;
   }

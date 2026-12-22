@@ -204,7 +204,7 @@ describe('journal on a wide screen', () => {
     setWide(false);
     const router = renderJournal('/journal/je_old?month=2026-12');
     fireEvent.click(screen.getByRole('button', { name: /Delete this entry/ }));
-    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }), { detail: 1 }); // a tap: by keyboard, focus goes to Undo
     await waitFor(() => expect(router.state.location.pathname).toBe('/journal'));
     expect(router.state.location.search).toBe('?month=2026-12');
     await waitFor(() => expect(document.activeElement).toBe(document.getElementById('journal-entries-heading')));

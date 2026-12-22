@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
 import { createEntry } from '../domain/journal';
+import { creditReflections } from '../domain/habit';
 import { createBookmarkStore } from './bookmarkStore';
 import { readDocument } from './document';
 import { createJournalStore, journalSpec } from './journalStore';
@@ -26,6 +27,48 @@ describe('journal persistence', () => {
 
     reopened.remove(e.id);
     expect(createJournalStore(kv).list()).toEqual([]);
+  });
+
+  it('puts a deleted entry back exactly as it was, and never over one that is there', () => {
+    const kv = createMemoryStore();
+    const store = createJournalStore(kv);
+    const e = { ...entry(), notes: 'Line one\n\nLine two', followThrough: { outcome: 'partly' as const, on: '2026-11-02' } };
+    e.answers.act = 'Ask for advice';
+    store.save(e);
+    const removed = store.remove(e.id)!;
+    expect(removed).toEqual(e);
+    expect(store.remove(e.id)).toBeUndefined();
+
+    expect(store.restore(removed)).toBe(true);
+    expect(createJournalStore(kv).get(e.id)).toEqual(e);
+
+    const newer = { ...e, notes: 'Written since' };
+    store.save(newer);
+    expect(store.restore(removed)).toBe(false);
+    expect(createJournalStore(kv).get(e.id)).toEqual(newer);
+  });
+
+  it('deletes and restores without losing what another tab wrote meanwhile', () => {
+    const kv = createMemoryStore();
+    const store = createJournalStore(kv);
+    const [a, b, c] = [entry(), entry(), entry()];
+    store.save(a);
+    const otherTab = createJournalStore(kv);
+    otherTab.save(b);
+    const removed = store.remove(a.id)!;
+    expect(createJournalStore(kv).list()).toEqual([b]);
+    otherTab.repository.reload();
+    otherTab.save(c);
+    store.restore(removed);
+    expect(createJournalStore(kv).list().map((e) => e.id).sort()).toEqual([a.id, b.id, c.id].sort());
+  });
+
+  it('earns nothing extra from a delete and an Undo', () => {
+    const e = entry();
+    const credit = creditReflections({ reflectionXp: {}, entryXp: {} }, [e]);
+    expect(credit.entryXp[e.id]).toBeGreaterThan(0);
+    expect(creditReflections(credit, [])).toBe(credit);
+    expect(creditReflections(credit, [e])).toBe(credit);
   });
 
   it('notifies subscribers on change', () => {

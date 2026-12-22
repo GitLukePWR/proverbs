@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, groupByMonth, isEntryEmpty, sortEntries } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, mergeWords, sortEntries, writtenParts } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -21,13 +21,23 @@ describe('journal entries', () => {
   it('builds previews and detects content', () => {
     const e = createEntry({ proverb, dailyDate: null, writtenOn: '2026-11-01', now, answers: { reflect: 'A tense meeting at work.' }, notes: 'Pray first.' });
     expect(isEntryEmpty(e)).toBe(false);
-    expect(entryPreview(e)).toBe('A tense meeting at work. · Pray first.');
-    expect(entryPreview({ ...e, notes: 'x'.repeat(300) }, 50).length).toBeLessThanOrEqual(50);
+    expect(entryPreview(e)).toEqual({ words: 'A tense meeting at work.', plan: '' });
+    const long = entryPreview({ ...e, answers: { understand: '', reflect: 'x'.repeat(300), act: 'y '.repeat(300) } }, 50);
+    expect(long.words).toHaveLength(50);
+    expect(long.plan.length).toBeLessThanOrEqual(50);
   });
 
-  it('leads a preview with your own situation and plan, then your reading of the proverb', () => {
+  it('leads a preview with your own situation, with the plan kept apart', () => {
     const e = createEntry({ proverb, dailyDate: null, writtenOn: '2026-11-01', now, answers: { understand: 'Calm words help.', reflect: 'Argued with Sam.', act: 'Apologise.' } });
-    expect(entryPreview(e)).toBe('Argued with Sam. · Apologise. · Calm words help.');
+    expect(entryPreview(e)).toEqual({ words: 'Argued with Sam.', plan: 'Apologise.' });
+  });
+
+  it('previews the next thing written when there is no Reflect answer, one part at a time', () => {
+    const answers = { understand: ' Calm\n\nwords help. ', reflect: ' ', act: '' };
+    expect(entryPreview({ answers, notes: 'A note.' })).toEqual({ words: 'Calm words help.', plan: '' });
+    expect(entryPreview({ answers: { ...answers, understand: '' }, notes: 'A note.' })).toEqual({ words: 'A note.', plan: '' });
+    expect(entryPreview({ answers: { understand: '', reflect: '', act: 'Listen first.' }, notes: '' })).toEqual({ words: '', plan: 'Listen first.' });
+    expect(entryPreview({ answers: { understand: '', reflect: '', act: '' }, notes: '' })).toEqual({ words: '', plan: '' });
   });
 
   it('groups sorted entries by month', () => {
@@ -46,6 +56,9 @@ describe('journal entries', () => {
     const b = createEntry({ proverb: getProverb('prov-27-17')!, dailyDate: null, writtenOn: '2026-10-20', now, answers: { act: 'call Sam' } });
     expect(sortEntries([a, b]).map((e) => e.id)).toEqual([b.id, a.id]);
     expect(filterEntries([a, b], { text: 'listen' })).toEqual([a]);
+    // A phone types curly quotes, a desktop straight ones: either finds the other.
+    const quoted = { ...a, notes: `I said "it's fine"` };
+    expect(filterEntries([quoted, b], { text: '“it’s fine”' })).toEqual([quoted]);
     expect(filterEntries([a, b], { proverbId: 'prov-27-17' })).toEqual([b]);
     expect(filterEntries([a, b], { month: '2026-10' })).toHaveLength(2);
   });
@@ -79,6 +92,25 @@ describe('share text', () => {
   });
 });
 
+describe('filterIsUseful', () => {
+  it('waits for enough entries and a real choice', () => {
+    expect(filterIsUseful(FILTERS_FROM_ENTRIES - 1, 5)).toBe(false);
+    expect(filterIsUseful(FILTERS_FROM_ENTRIES, 2)).toBe(true);
+    expect(filterIsUseful(100, 1)).toBe(false);
+  });
+});
+
+describe('writtenParts', () => {
+  it('lists only what was written, in the order it was asked, with line breaks kept', () => {
+    expect(writtenParts({ answers: { understand: '  ', reflect: ' One.\n\nTwo. ', act: 'A.' }, notes: 'N.' })).toEqual([
+      { part: 'reflect', text: 'One.\n\nTwo.' },
+      { part: 'act', text: 'A.' },
+      { part: 'notes', text: 'N.' },
+    ]);
+    expect(writtenParts({ answers: { understand: '', reflect: '', act: '' }, notes: ' ' })).toEqual([]);
+  });
+});
+
 describe('entryExcerpt', () => {
   const e = { answers: { understand: ' U. ', reflect: '', act: 'A.' }, notes: 'N.' };
   it('returns the first non-empty part in the given order, trimmed', () => {
@@ -89,5 +121,25 @@ describe('entryExcerpt', () => {
   it('returns null when every listed part is empty', () => {
     expect(entryExcerpt(e, ['reflect'])).toBeNull();
     expect(entryExcerpt({ answers: { understand: '', reflect: '  ', act: '' }, notes: '\n' }, ['understand', 'reflect', 'act', 'notes'])).toBeNull();
+  });
+});
+
+describe('mergeWords', () => {
+  const words = (reflect: string, notes = '') => ({ answers: { understand: '', reflect, act: '' }, notes });
+  const merged = (base: string, mine: string, theirs: string) => mergeWords(words(base), words(mine), words(theirs)).answers.reflect;
+
+  it('takes whichever side changed an answer', () => {
+    expect(merged('A', 'A mine', 'A')).toBe('A mine');
+    expect(merged('A', 'A', 'A theirs')).toBe('A theirs');
+    expect(merged('A', '', 'A')).toBe('');
+    expect(mergeWords(words('A'), words('A mine'), words('A', 'their note'))).toEqual(words('A mine', 'their note'));
+  });
+
+  it('keeps both texts when both changed, without repeating what they share', () => {
+    expect(merged('Start.', 'Start. Mine.', 'Start. Theirs.')).toBe('Start. Theirs.\n\nMine.');
+    expect(merged('Start.', 'Mine.', 'Theirs.')).toBe('Theirs.\n\nMine.');
+    expect(merged('', 'Mine.', 'Theirs.')).toBe('Theirs.\n\nMine.');
+    expect(merged('Start.', 'Start. One. Two.', 'Start. One.')).toBe('Start. One. Two.');
+    expect(merged('Start.', '', 'Start. Theirs.')).toBe('Start. Theirs.');
   });
 });

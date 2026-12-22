@@ -11,6 +11,10 @@ interface ToastOptions {
   persistent?: boolean;
   /** `update` shows a refresh icon instead of the usual tick; `award` an achievement. */
   icon?: 'check' | 'update' | 'award';
+  /** How long a brief toast stays, when its action is worth more time (Undo after a delete). */
+  duration?: number;
+  /** Move focus to the action, when it came by keyboard and would be many Tabs away. */
+  focusAction?: boolean;
 }
 
 interface ToastState extends ToastOptions {
@@ -23,6 +27,8 @@ interface ToastState extends ToastOptions {
 const EXIT_MS = 160;
 
 type ShowToast = (message: string, action?: ToastAction, options?: ToastOptions) => void;
+
+const stayFor = (toast: ToastState) => toast.duration ?? (toast.action ? 6000 : 2800);
 
 const ToastContext = createContext<ShowToast>(() => {});
 
@@ -47,18 +53,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // What follows a brief toast: the next queued one, or nothing.
   const advance = useRef<() => void>(() => {});
 
+  // Pointing at a toast and focusing its action each hold it, so it never
+  // goes as someone reaches for it. It goes only once neither does.
+  const held = useRef({ pointer: false, focus: false });
+  /** The brief message already on its way out: too late to hold. */
+  const going = useRef(0);
+
   // Fade it out, then move on.
   const leave = useCallback((id: number) => {
     window.clearTimeout(timer.current);
+    going.current = id;
     setLeaving(id);
     timer.current = window.setTimeout(() => advance.current(), EXIT_MS);
   }, []);
 
   const present = useCallback((next: ToastState) => {
     window.clearTimeout(timer.current);
+    held.current = { pointer: false, focus: false };
     showing.current = next;
     setBrief(next);
-    timer.current = window.setTimeout(() => leave(next.id), (next.action ? 6000 : 2800) - EXIT_MS);
+    timer.current = window.setTimeout(() => leave(next.id), stayFor(next) - EXIT_MS);
   }, [leave]);
 
   useEffect(() => {
@@ -80,8 +94,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       return;
     }
     // Two celebrations at once (an achievement and an outfit): the second
-    // waits its turn instead of replacing the first.
-    if (options.icon === 'award' && showing.current?.icon === 'award') {
+    // waits its turn instead of replacing the first. Nor does one ever take
+    // away an action the user may be reaching for, such as Undo.
+    if (options.icon === 'award' && showing.current?.action) {
       queued.current.push(next);
       return;
     }
@@ -103,11 +118,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     // On its own timer: a brief message arriving meanwhile must not keep it.
     pinnedTimer.current = window.setTimeout(() => setPinned((now) => (now?.id === shown.id ? null : now)), EXIT_MS);
   };
+  const hold = (by: 'pointer' | 'focus') => {
+    held.current[by] = true;
+    if (showing.current?.id === going.current) return;
+    window.clearTimeout(timer.current);
+  };
+  const release = (by: 'pointer' | 'focus') => {
+    held.current[by] = false;
+    const shown = showing.current;
+    if (!shown || shown.id === going.current || held.current.pointer || held.current.focus) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => leave(shown.id), stayFor(shown) - EXIT_MS);
+  };
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const focusId = brief?.focusAction ? brief.id : undefined;
+  useEffect(() => {
+    if (focusId !== undefined) actionRef.current?.focus({ preventScroll: true });
+  }, [focusId]);
   const Icon = toast?.icon === 'update' ? RefreshCw : toast?.icon === 'award' ? Award : Check;
 
   return (
     <ToastContext.Provider value={show}>
-      {children}
+      {/* Before the page, so Tab from an action goes on to the page, not out of it. */}
       <div
         aria-live="polite"
         role="status"
@@ -116,17 +148,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
+            onPointerEnter={() => hold('pointer')}
+            onPointerLeave={() => release('pointer')}
+            onFocus={() => hold('focus')}
+            onBlur={() => release('focus')}
             className={`${toast.id === leaving ? 'animate-fade-out' : 'animate-rise pointer-events-auto'} flex min-h-11 max-w-full items-center gap-2 rounded-full bg-forest pl-4 pr-1 text-body-sm text-cream shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]`}
           >
             <Icon size={16} aria-hidden className="shrink-0 text-cream/70" />
             <span className={`py-2.5 ${toast.action || toast.persistent ? '' : 'pr-3'}`}>{toast.message}</span>
             {toast.action && (
               <button
+                ref={actionRef}
                 type="button"
                 onClick={() => {
                   if (toast.id === leaving) return;
                   toast.action?.onClick();
-                  close(toast);
+                  // The action may have said something itself (Entry restored): leave that up.
+                  if (toast.persistent || showing.current?.id === toast.id) close(toast);
                 }}
                 className="min-h-11 shrink-0 rounded-full px-3 font-semibold text-sage-wash underline decoration-1 underline-offset-4 hover:bg-cream/10"
               >
@@ -146,6 +184,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
+      {children}
     </ToastContext.Provider>
   );
 }
