@@ -10,8 +10,8 @@ test.use({ serviceWorkers: 'block' });
 type Recorder = { __arrivals: string[] };
 
 /** Record each screen's arrival, as the motion it was given. */
-async function start(page: Page, path = '/') {
-  await seedStorage(page, storedJournal([1, 2]));
+async function start(page: Page, path = '/', wroteDaysAgo = [1, 2]) {
+  await seedStorage(page, storedJournal(wroteDaysAgo));
   await page.addInitScript(() => {
     const w = window as unknown as Recorder;
     w.__arrivals = [];
@@ -271,3 +271,57 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(page).toHaveURL(/step=done/);
   });
 }
+
+test.describe('finishing the day', () => {
+  test.use({ viewport: VIEWPORTS.phone });
+
+  /** Write a line and finish; returns how long the ring of light took in all, in ms (0 if none was drawn), and whether it moved. */
+  async function finish(page: Page) {
+    await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently.');
+    await page.getByRole('navigation', { name: 'Session', exact: true }).getByRole('button', { name: /Finish|Next: Done/ }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    return page.locator('.animate-glow-out').evaluateAll((sparks) =>
+      Math.max(0, ...sparks.filter((s) => s.getClientRects().length > 0).map((s) => Number(s.getAnimations()[0]?.effect?.getComputedTiming().endTime ?? 0))),
+    );
+  }
+
+  test('plays the ring of light once, under 900ms, and not on a reload or a return', async ({ page }) => {
+    await start(page, '/?step=reflect');
+    const took = await finish(page);
+    expect(took).toBeGreaterThan(0);
+    expect(took).toBeLessThan(900);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await settle(page);
+    // The page jumped to its top: the header is back with it.
+    await expect(page.locator('.app-header')).toHaveAttribute('data-hidden', 'false');
+
+    await page.getByRole('button', { name: 'Review your reflection' }).click();
+    await page.getByRole('navigation', { name: 'Session', exact: true }).getByRole('button', { name: 'Finish' }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('.animate-glow-out')).toHaveCount(0);
+    await page.reload();
+    await settle(page);
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('.animate-glow-out')).toHaveCount(0);
+  });
+
+  test('a day finished on one page is celebrated once on coming back to the guided session, achievement in the card', async ({ page }) => {
+    await start(page, '/?view=full', []);
+    await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently.');
+    await page.getByRole('button', { name: 'Guided session' }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('[data-celebrate]')).toHaveCount(1);
+    await expect(page.locator('main').getByText('Achievement reached: First reflection')).toBeVisible();
+    await expect(page.getByText('Achievement reached: First reflection')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Show today as one page' }).click();
+    await page.getByRole('button', { name: 'Guided session' }).click();
+    await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+    await expect(page.locator('[data-celebrate]')).toHaveCount(0);
+  });
+
+  test('with reduced motion, Done is simply there', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await start(page, '/?step=reflect');
+    expect(await finish(page)).toBe(0);
+  });
+});

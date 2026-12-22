@@ -1,4 +1,5 @@
 import { ArrowRight, CircleCheck, Route } from 'lucide-react';
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { getProverb } from '../content/library';
 import { journeyStepPath, type JourneyNudge } from '../domain/journeys';
@@ -6,11 +7,12 @@ import type { TranslationId } from '../domain/types';
 import { JourneyProgressBar } from './JourneyProgressBar';
 
 /**
- * On the Done panel: where today fits in a journey, the journey to pick back
+ * Below the Done card: where today fits in a journey, the journey to pick back
  * up, or one to try. One card, one link, so finishing the day points to a
  * meaningful next step without adding noise. Links carry IDs only.
  */
 export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: JourneyNudge; translationId: TranslationId; isToday: boolean }) {
+  const headingId = useId();
   const { journey, progress } = nudge;
   const total = journey.steps.length;
   const next = progress.nextIndex === null ? null : journey.steps[progress.nextIndex];
@@ -24,15 +26,15 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
   const reflected = `${progress.doneCount} of ${total} reflected`;
 
   return (
-    <div className="mx-auto mt-7 max-w-md border-t border-line pt-6 text-left">
-      <h3 className="eyebrow flex items-center justify-center gap-1.5">
+    <section aria-labelledby={headingId} className="not-first:pt-3">
+      <h2 id={headingId} className="eyebrow flex items-center gap-1.5">
         <Route size={16} aria-hidden /> {heading}
-      </h3>
+      </h2>
       {progress.complete ? (
         <Link
           to={`/journey/${journey.id}`}
           aria-label={`${journey.title} complete. You’ve reflected on every step. See the whole path.`}
-          className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-sage-wash px-5 py-4 transition-colors hover:bg-sage-wash/70"
+          className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-sage-wash px-card py-4 transition-colors hover:bg-sage-wash/70"
         >
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 font-serif text-title-sm text-forest">
@@ -49,7 +51,7 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
         <Link
           to={`/journey/${journey.id}`}
           aria-label={`${journey.title}: ${journey.summary} ${progress.doneCount === 0 ? `${total} steps` : reflected}. See the journey.`}
-          className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3.5 transition-colors hover:border-line-strong"
+          className="group mt-3 flex min-h-16 items-center justify-between gap-3 card px-card py-3.5 transition-colors hover:border-line-strong"
         >
           <div className="min-w-0 flex-1">
             <span className="block font-serif text-title-sm leading-snug text-forest">{journey.title}</span>
@@ -64,7 +66,7 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
         <Link
           to={journeyStepPath(journey.id, next.proverbId)}
           aria-label={`${startingOut ? 'Start' : 'Next'} in ${journey.title}: step ${nextNumber}, ${next.title}, ${nextProverb.reference}. ${reflected}.`}
-          className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3.5 transition-colors hover:border-line-strong"
+          className="group mt-3 flex min-h-16 items-center justify-between gap-3 card px-card py-3.5 transition-colors hover:border-line-strong"
         >
           <div className="min-w-0 flex-1">
             <span className="block text-caption text-muted">
@@ -84,6 +86,6 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
           <ArrowRight size={20} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
-    </div>
+    </section>
   );
 }

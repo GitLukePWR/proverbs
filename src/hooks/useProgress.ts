@@ -72,7 +72,9 @@ export function useAchievements(): { statuses: AchievementStatus[]; started: boo
  * While a lesson or review is being answered, celebrations wait, so a toast
  * never covers an exercise or its feedback. The finish screen then shows
  * what was reached itself (AchievementMoment), and anything else waits
- * until the player is closed.
+ * until the player is closed. The day's session does the same: Reflect
+ * holds, Done shows them in its card, and leaving either for anywhere else
+ * lets the toast through.
  */
 let holds = 0;
 const holdListeners = new Set<() => void>();
@@ -101,15 +103,25 @@ export function useCelebrationHold(active = true) {
  * Hold celebrations while focus is inside an element (the reflection editor
  * while someone is writing, Wisdom in Action while they choose), so a toast
  * never lands mid-sentence. Spread the returned handlers on the element; the
- * toast comes once focus leaves it (Next, or a tap elsewhere).
+ * toast comes just after focus leaves it. The short wait is for a tap that
+ * leads to Done, which shows what was reached in its own card: the press
+ * takes focus away before the tap itself lands.
  */
+const RELEASE_MS = 400;
 export function useFocusCelebrationHold(): { onFocus: () => void; onBlur: (event: FocusEvent<HTMLElement>) => void } {
   const [focused, setFocused] = useState(false);
+  const release = useRef(0);
   useCelebrationHold(focused);
+  useEffect(() => () => window.clearTimeout(release.current), []);
   return {
-    onFocus: () => setFocused(true),
+    onFocus: () => {
+      window.clearTimeout(release.current);
+      setFocused(true);
+    },
     onBlur: (event) => {
-      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+      window.clearTimeout(release.current);
+      release.current = window.setTimeout(() => setFocused(false), RELEASE_MS);
     },
   };
 }
@@ -170,6 +182,25 @@ export function useAchievementCelebration(show: (message: string, onSee: () => v
     if (claimed.length === 0) return;
     show(achievementToast(unseen.filter((a) => claimed.includes(a.id))), onSee);
   }, [started, held, quiet, unseen, statuses, today, show, onSee]);
+}
+
+/**
+ * Whether Done should play the day's one celebration: today, just completed.
+ * `arrived` is true when the session moved on to Done (or came to it from the
+ * one-page view), rather than opening there on a later visit. Decided once, when the day is first complete on
+ * screen, and noted on the device, so no return to Done plays it again.
+ */
+export function useDayCelebration(day: DateKey, isToday: boolean, complete: boolean, arrived: boolean): boolean {
+  // Opened unfinished, a day completed while Done is on screen (its last words just saved) counts too.
+  const [openedComplete] = useState(complete);
+  const [celebrate, setCelebrate] = useState<boolean | null>(null);
+  if (complete && celebrate === null) {
+    setCelebrate(isToday && (arrived || !openedComplete) && services.achievements.repository.getSnapshot().dayDoneOn !== day);
+  }
+  useEffect(() => {
+    if (complete && isToday) services.achievements.markDayDone(day);
+  }, [complete, isToday, day]);
+  return celebrate === true;
 }
 
 /**

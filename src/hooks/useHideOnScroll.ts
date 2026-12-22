@@ -66,6 +66,8 @@ export function useHideOnScroll(resetKey: string, containerRef: RefObject<HTMLEl
         const { y, maxY } = pageScroll();
         if (performance.now() < settleUntil.current) {
           state.current = { hidden: false, anchor: y };
+          // A scroll just before the change may have hidden it after the reset; the two must agree.
+          setScrolledAway(false);
           return;
         }
         const next = nextHeaderScroll(state.current, y, maxY);

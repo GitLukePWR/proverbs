@@ -148,7 +148,7 @@ describe('Onboarding', () => {
     expect(screen.getByRole('heading', { name: 'You’ll start on Stretching' })).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Lesson levels' })).getByText('Stretching').closest('li')).toHaveAttribute('aria-current', 'step');
     // No figures: the check is not a test result.
-    expect(screen.queryByText('Accuracy')).toBeNull();
+    expect(screen.queryByText('Answered well')).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /Begin with today’s proverb/ }));
     expect(prefs()).toMatchObject({ familiarity: 'some', startingDifficulty: 3, welcomeDismissed: true });

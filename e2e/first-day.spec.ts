@@ -56,7 +56,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // Done.
     await expect(step).toHaveAccessibleName('Finished');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Finished today’s lesson, done');
+    await expect(page.getByRole('button', { name: 'Practise, done' })).toBeVisible();
     // The header ring, toward the Steady goal of 20: 1 or 2 XP for each exercise
     // (missed or not), 5 more for a Wisdom in Action scenario if the day's
     // proverb has one, and 5 for one reflection answer.

@@ -25,17 +25,22 @@ export interface AchievementLog {
    * Wize for months isn't greeted by a burst of celebrations.
    */
   started: boolean;
+  /**
+   * The last day whose finished Done card has been on screen, so the day's
+   * celebration plays once and never on a later look.
+   */
+  dayDoneOn: DateKey | null;
 }
 
 export const achievementSpec: DocumentSpec<AchievementLog> = {
   key: `${NAMESPACE}.achievements`,
   version: 1,
-  defaultValue: () => ({ seen: {}, started: false }),
+  defaultValue: () => ({ seen: {}, started: false, dayDoneOn: null }),
   sanitize(data) {
     const d = isObject(data) ? data : {};
     const seen: Partial<Record<AchievementId, DateKey>> = {};
     if (isObject(d.seen)) for (const [id, day] of Object.entries(d.seen)) if (isAchievementId(id) && isValidDateKey(day)) seen[id] = day;
-    return { seen, started: d.started === true };
+    return { seen, started: d.started === true, dayDoneOn: isValidDateKey(d.dayDoneOn) ? d.dayDoneOn : null };
   },
 };
 
@@ -50,7 +55,9 @@ export interface AchievementStore {
   claim(ids: readonly AchievementId[], today: DateKey): AchievementId[];
   /** The first look on this device: note what is already reached, quietly. */
   start(ids: readonly AchievementId[], today: DateKey): void;
-  /** Forget everything, so the next look starts quietly again (after clearing progress). */
+  /** Note that this day's finished Done card has been seen. Nothing to do if it can't be saved: at worst the celebration plays again. */
+  markDayDone(day: DateKey): void;
+  /** Forget every achievement (not that today is done), so the next look starts quietly again (after clearing progress). */
   reset(): void;
 }
 
@@ -65,7 +72,7 @@ export function createAchievementStore(kv: KeyValueStore): AchievementStore {
     const seen = { ...current.seen };
     for (const id of fresh) seen[id] = today;
     try {
-      repository.commit({ seen, started: current.started || started });
+      repository.commit({ ...current, seen, started: current.started || started });
     } catch {
       return [];
     }
@@ -79,10 +86,18 @@ export function createAchievementStore(kv: KeyValueStore): AchievementStore {
       if (repository.sync().started) return;
       note(ids, today, true);
     },
+    markDayDone(day) {
+      if (repository.sync().dayDoneOn === day) return;
+      try {
+        repository.commit({ ...repository.getSnapshot(), dayDoneOn: day });
+      } catch {
+        // It may play once more, which is harmless.
+      }
+    },
     reset() {
       if (repository.readStatus === 'newer') return;
       try {
-        repository.commit({ seen: {}, started: false });
+        repository.commit({ seen: {}, started: false, dayDoneOn: repository.sync().dayDoneOn });
       } catch {
         // Nothing lost: at worst, a milestone stays marked as reached.
       }
