@@ -15,7 +15,6 @@ import { useOpenReview } from '../components/review/useOpenReview';
 import type { JournalPrefill } from '../components/ReflectionJournal';
 import { GreetingLine } from '../components/GreetingLine';
 import { WelcomeBackPanel } from '../components/WelcomeBackPanel';
-import { WelcomeInvite } from '../components/onboarding/WelcomeInvite';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
 import { topicInSentence, topicLabel } from '../content/topics';
@@ -31,14 +30,13 @@ import { journeyNudge } from '../domain/journeys';
 import { isSessionComplete, isSessionStep, returnStep, type SessionStep } from '../domain/session';
 import { GOING_BACK, GOING_FORWARD } from '../domain/navigation';
 import { previewTopic, tomorrowPreview } from '../domain/tomorrow';
-import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useHabit } from '../hooks/useHabit';
 import { useDailyXp } from '../hooks/useProgress';
 import { thisWeek } from '../domain/progress';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { useReview } from '../hooks/useReview';
-import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
+import { useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 import { useDayPart, useToday } from '../hooks/useToday';
 import type { DateKey, JournalEntry, TopicId, TranslationId } from '../domain/types';
 
@@ -90,6 +88,12 @@ function getDailyScenarioMemo(date: string, proverbId: string, focus: readonly T
   return hit;
 }
 
+/** Notes a finished day in the setup log (once a day, on this device only). */
+function LogFinishedDay({ day }: { day: DateKey }) {
+  useEffect(() => services.setupLog.sessionCompleted(day), [day]);
+  return null;
+}
+
 export function TodayScreen() {
   const params = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -105,16 +109,6 @@ export function TodayScreen() {
   // Prefill requests are tied to the editor they were made for, so moving to
   // another day never carries one across.
   const [prefill, setPrefill] = useState<(JournalPrefill & { editorKey: string }) | null>(null);
-  const bookmarks = useBookmarks();
-  // Decided once when Today opens (see shouldShowWelcome). After that it closes
-  // only when dismissed, here or in another open tab.
-  const [welcomeOpen, setWelcomeOpen] = useState(() =>
-    shouldShowWelcome({
-      dismissed: prefs.welcomeDismissed,
-      hasUsedWize: entries.some((e) => !isEntryEmpty(e)) || bookmarks.list.length > 0 || Object.keys(scenarioProgress).length > 0,
-      isToday: params.date === undefined,
-    }),
-  );
   const habit = useHabit();
   const dayPart = useDayPart();
   const [onArrival, setOnArrival] = useState<{ key: string; facts: Omit<GreetingFacts, 'dayPart'> } | null>(null);
@@ -124,13 +118,12 @@ export function TodayScreen() {
   // The replay of the learner's answers, memoised; each lesson only adds a cheap check of its own answers.
   const adaptiveLevel = useAdaptiveLevel();
   // Welcome back after a missed day: decided once for each day Today is open
-  // (so also when the app wakes on a later day), and never alongside the
-  // first-run welcome.
+  // (so also when the app wakes on a later day).
   const [arrival, setArrival] = useState<{ day: DateKey; welcomeBack: WelcomeBack | null } | null>(null);
   if (params.date === undefined && arrival?.day !== habit.today) {
     setArrival({
       day: habit.today,
-      welcomeBack: welcomeOpen ? null : welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn),
+      welcomeBack: welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn),
     });
   }
   const welcomeBack = params.date === undefined ? (arrival?.welcomeBack ?? null) : null;
@@ -282,21 +275,6 @@ export function TodayScreen() {
       )
     ) : null;
 
-  const closeWelcome = () => {
-    setWelcomeOpen(false);
-    try {
-      services.preferences.update({ welcomeDismissed: true });
-    } catch {
-      // Storage unavailable: it stays closed for this visit, which is all we can do.
-    }
-  };
-
-  const dismissWelcome = () => {
-    closeWelcome();
-    // The panel's buttons disappear: hand focus to the day's heading above it.
-    window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
-  };
-
   const lessonOpen = step === 'practise' && heldDate !== undefined;
 
   // Close the loop on a recent intention: today only, until today's notes follow it up.
@@ -438,8 +416,7 @@ export function TodayScreen() {
           </button>
         </nav>
       )}
-      {/* After the page heading, so headings stay in order for screen readers. */}
-      {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomeInvite onDismiss={dismissWelcome} />}
+      {isToday && isSessionComplete(progress) && <LogFinishedDay day={date} />}
     </div>
   );
 
@@ -454,15 +431,12 @@ export function TodayScreen() {
   const week = thisWeek(dailyXp.daily, dailyXp.covered, today, date);
 
   const changeStep = (s: SessionStep) => {
-    // Moving on from Read means the user has started, so the welcome has done its job.
-    if (welcomeOpen && s !== 'read') closeWelcome();
     if (welcomeBack && s !== 'read') closeWelcomeBack();
     // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
     if (s !== 'reflect') setPrefill(null);
     setView({ step: s });
   };
   const openLesson = () => {
-    if (welcomeOpen) closeWelcome();
     if (welcomeBack) closeWelcomeBack();
     // Pushed, not replaced, so Back closes the lesson and returns to where it was opened.
     setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {

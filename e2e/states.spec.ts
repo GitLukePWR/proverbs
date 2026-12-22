@@ -163,16 +163,25 @@ for (const theme of ['light', 'dark'] as const) {
         await seed(page, theme, { returning: false });
         await page.goto('#/welcome');
         await settle(page);
-        await expect(page.getByRole('heading', { name: 'A little about you' })).toBeVisible();
+        const step = (name: string) => page.locator(`[data-onboarding-step="${name}"]`);
+        const next = page.getByRole('button', { name: 'Next', exact: true });
+        await expect(step('welcome')).toBeVisible();
         await check(page, errors);
-        await page.getByText('Better words and relationships').click();
-        await page.getByText('New to it', { exact: true }).click();
-        for (const next of ['What would you like wisdom for?', 'Your daily rhythm', 'Find your level']) {
-          await page.getByRole('button', { name: 'Next', exact: true }).click();
-          await expect(page.getByRole('heading', { name: next })).toBeFocused();
+        await page.getByRole('button', { name: 'Get started' }).click();
+        for (const name of ['why', 'where', 'try', 'know', 'time', 'when', 'name', 'week', 'offer']) {
+          await expect(step(name)).toBeVisible();
+          await settle(page);
+          if (name === 'try') await page.getByRole('group', { name: 'How do you respond?' }).locator('label').first().click();
+          if (name === 'know') await page.getByText('I know it well', { exact: true }).click();
           await check(page, errors);
+          if (name === 'week') await page.getByRole('button', { name: /Looks good/ }).click();
+          else if (name !== 'offer') await next.click();
         }
-        await page.getByRole('button', { name: /Try three questions/ }).click();
+        // The level check, back on step 4.
+        for (let i = 0; i < 5; i++) await page.goBack();
+        await expect(step('know')).toBeVisible();
+        await settle(page);
+        await page.getByRole('button', { name: /Check my level/ }).click();
         for (let i = 0; i < 3; i++) {
           await expect(page.locator('[data-item-type]')).toBeVisible();
           if (i === 0) await check(page, errors);

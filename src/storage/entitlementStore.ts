@@ -8,11 +8,14 @@ import { createRepository, type Repository } from './repository';
  * this buyer. The mock provider reads it back on Restore.
  */
 export interface MockAccount {
-  plan: Plan;
+  /** The plan bought. None for the free trial, which becomes nothing. */
+  plan?: Plan;
   /** ISO time of the (simulated) purchase. */
   purchasedAt: string;
   /** ISO time the demo subscription was ended, if it was. */
   endedAt?: string;
+  /** ISO time the free trial ends, if this was one. */
+  trialEndsAt?: string;
 }
 
 /**
@@ -35,8 +38,11 @@ export interface EntitlementState {
 const isIsoTime = (v: unknown): v is string => typeof v === 'string' && v.length <= 40 && !Number.isNaN(Date.parse(v));
 
 function sanitizeAccount(raw: unknown): MockAccount | null {
-  if (!isObject(raw) || !isPlan(raw.plan) || !isIsoTime(raw.purchasedAt)) return null;
-  const account: MockAccount = { plan: raw.plan, purchasedAt: raw.purchasedAt };
+  if (!isObject(raw) || !isIsoTime(raw.purchasedAt)) return null;
+  const account: MockAccount = { purchasedAt: raw.purchasedAt };
+  if (isIsoTime(raw.trialEndsAt)) account.trialEndsAt = raw.trialEndsAt;
+  else if (isPlan(raw.plan)) account.plan = raw.plan;
+  else return null;
   if (isIsoTime(raw.endedAt)) account.endedAt = raw.endedAt;
   return account;
 }

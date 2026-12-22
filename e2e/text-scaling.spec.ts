@@ -104,7 +104,7 @@ for (const c of CASES) {
       });
     }
 
-    test('onboarding step 2, with Back beside Next', async ({ page, context }) => {
+    test('every onboarding step', async ({ page, context }) => {
       if (c.fontSize !== 16) {
         const cdp = await context.newCDPSession(page);
         await cdp.send('Page.enable');
@@ -112,12 +112,16 @@ for (const c of CASES) {
       }
       await page.goto('#/welcome');
       await settle(page);
-      await page.getByRole('button', { name: 'Next', exact: true }).click();
-      await settle(page);
-      await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
-      expect(await horizontalOverflow(page), 'no sideways scrolling').toBeLessThanOrEqual(0);
-      expect(await clippedText(page), 'no text cut off').toEqual([]);
-      expect(await offScreenActions(page), 'no action off the screen').toEqual([]);
+      await page.getByRole('button', { name: 'Get started' }).click();
+      for (const name of ['why', 'where', 'try', 'know', 'time', 'when', 'name', 'week', 'offer']) {
+        await expect(page.locator(`[data-onboarding-step="${name}"]`)).toBeVisible();
+        await settle(page);
+        if (name === 'try') await page.getByRole('group', { name: 'How do you respond?' }).locator('label').first().click();
+        expect(await horizontalOverflow(page), `${name}: no sideways scrolling`).toBeLessThanOrEqual(0);
+        expect(await clippedText(page), `${name}: no text cut off`).toEqual([]);
+        expect(await offScreenActions(page), `${name}: no action off the screen`).toEqual([]);
+        if (name !== 'offer') await page.getByRole('button', { name: name === 'week' ? /Looks good/ : /^Next/ }).click();
+      }
     });
   });
 }

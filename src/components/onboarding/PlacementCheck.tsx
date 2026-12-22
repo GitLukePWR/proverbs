@@ -35,6 +35,8 @@ interface Props {
   headingLevel?: 1 | 2;
   /** The line about skipping (default: where lessons start if it is skipped). */
   skipNote?: string;
+  /** Start at the first question: the offer was already taken up. Leaving then skips. */
+  immediate?: boolean;
   /** Told when the questions start and stop (so a surrounding flow can hide its own close button). */
   onCheckingChange?: (checking: boolean) => void;
 }
@@ -58,10 +60,10 @@ const RESULT_MESSAGES: Record<Difficulty, string> = {
  * the starting level. Nothing is recorded as practice: only the level the
  * caller saves (see `buildPlacementFrom`).
  */
-export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, finishLabel, onBack, children, focusOnMount = false, onCheckingChange, skipNote, familiarity = null, headingLevel = 2 }: Props) {
+export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, finishLabel, onBack, children, focusOnMount = false, onCheckingChange, skipNote, familiarity = null, headingLevel = 2, immediate = false }: Props) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2';
   const prefs = usePreferences();
-  const [stage, setStage] = useState<Stage>('offer');
+  const [stage, setStage] = useState<Stage>(immediate ? 'check' : 'offer');
   // A fresh run each time the check starts, so leaving and trying again starts at question 1.
   const [run, setRun] = useState(0);
   const [outcomes, setOutcomes] = useState<Record<string, boolean | null>>({});
@@ -101,7 +103,7 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
         lesson={lesson}
         attempts={[]}
         onRecord={record}
-        onClose={() => setStage('offer')}
+        onClose={() => (immediate ? onSkip() : setStage('offer'))}
         onFinish={() => onDone(level)}
         finishLabel={finishLabel}
         onSound={sound}

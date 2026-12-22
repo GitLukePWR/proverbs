@@ -40,6 +40,8 @@ export function createLazyEntitlementProvider(kind: EntitlementProvider['kind'],
       ready().catch(() => undefined);
       return () => void listeners.delete(listener);
     },
+    canStartTrial: () => inner?.canStartTrial() ?? false,
+    startTrial: async (plan) => (await ready()).startTrial(plan),
     purchase: async (plan) => (await ready()).purchase(plan),
     restore: async () => (await ready()).restore(),
     manage: async () => (await ready()).manage(),

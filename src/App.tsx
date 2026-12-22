@@ -1,13 +1,15 @@
-import { Navigate, RouterProvider, createHashRouter } from 'react-router';
+import { Navigate, RouterProvider, createHashRouter, useLocation } from 'react-router';
 import { AppShell } from './components/AppShell';
 import { Splash } from './components/Skeleton';
 import { ToastProvider } from './components/Toast';
 import { UpdateNotice } from './components/UpdateNotice';
 import { warmUp, withRetry } from './platform/chunkLoad';
-import { trackBrowserTransitions } from './platform/history';
+import { startAt, trackBrowserTransitions } from './platform/history';
 import { NotFoundScreen } from './screens/NotFoundScreen';
 import { RouteErrorScreen } from './screens/RouteErrorScreen';
 import { TodayScreen } from './screens/TodayScreen';
+import { isFirstRun } from './app/firstRun';
+import { useState } from 'react';
 
 /*
  * Today is in the main bundle so the daily proverb appears without waiting.
@@ -49,6 +51,20 @@ export function warmUpScreens(): void {
 // Before the router, which starts listening for Back and Forward as it is created.
 trackBrowserTransitions();
 
+// A new visitor starts with setup. Decided before the router starts, so Today never shows first.
+if (isFirstRun()) startAt('/welcome');
+
+/**
+ * Today, or setup for a new visitor who came in another way (a shared
+ * proverb) and is only now opening it. An address with a step of the day in
+ * it is a day already under way, so it always opens Today.
+ */
+function Home() {
+  const { search } = useLocation();
+  const [firstRun] = useState(() => search === '' && isFirstRun());
+  return firstRun ? <Navigate to="/welcome" replace /> : <TodayScreen />;
+}
+
 /**
  * Hash-based routing (`/#/journal`) works on GitHub Pages without server
  * rewrites and inside a Capacitor WebView without configuration. A data
@@ -69,7 +85,7 @@ const router = createHashRouter([
         // Errors render inside the shell, so navigation stays usable.
         errorElement: <RouteErrorScreen />,
         children: [
-          { index: true, element: <TodayScreen /> },
+          { index: true, element: <Home /> },
           { path: 'day/:date', element: <TodayScreen /> },
           { path: 'journal', lazy: screens.journal },
           { path: 'journal/:id', lazy: screens.journalEntry },

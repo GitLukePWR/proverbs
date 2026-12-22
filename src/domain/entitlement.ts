@@ -22,6 +22,8 @@ export interface Entitlement {
   source: EntitlementSource;
   /** ISO time Premium ends, if known (a cancelled subscription runs to the end of its period). */
   expiresAt?: string;
+  /** True during a free trial: Premium stops at `expiresAt` unless it becomes a paid plan. */
+  trial?: true;
   /** ISO time the entitlement was last confirmed by its source. */
   verifiedAt?: string;
 }
@@ -39,6 +41,8 @@ export function sanitizeEntitlement(raw: unknown): Entitlement {
   const out: Entitlement = { premium: true, source };
   if (isPlan(raw.plan)) out.plan = raw.plan;
   if (isIsoTime(raw.expiresAt)) out.expiresAt = raw.expiresAt;
+  // A trial always has an end: without one it is not a trial.
+  if (raw.trial === true && out.expiresAt) out.trial = true;
   if (isIsoTime(raw.verifiedAt)) out.verifiedAt = raw.verifiedAt;
   return out;
 }
@@ -49,6 +53,53 @@ export function isPremium(entitlement: Entitlement | null | undefined, now: Date
   if (entitlement.expiresAt && Date.parse(entitlement.expiresAt) <= now.getTime()) return false;
   return true;
 }
+
+/* ------------------------------------------------------------------ */
+/* The free trial                                                      */
+/* ------------------------------------------------------------------ */
+
+export const TRIAL_DAYS = 14;
+export const TRIAL_ENDED_MESSAGE = 'Your free trial has ended. You’re on Free, and everything you’ve done is kept.';
+/** A paid trial is followed by a payment, so a reminder goes out this many days before it ends. */
+export const TRIAL_REMINDER_DAYS = 3;
+
+/** What the offer in onboarding is: a preview with no payment, or a trial that becomes a paid plan. */
+export type OfferForm = 'preview' | 'paid';
+
+/** The app's own addresses for the pages a paid trial must link to. */
+export interface OfferLinks {
+  terms: string;
+  privacy: string;
+}
+
+/**
+ * The switch for the paid trial. Null until those pages exist and everything
+ * under "Free trial" in docs/payments-setup.md is done. While it is null a
+ * real provider offers no trial at all, whatever it says it can do.
+ */
+export const OFFER_LINKS: OfferLinks | null = null;
+
+export const offerForm = (demo: boolean, links: OfferLinks | null = OFFER_LINKS): OfferForm | null => (demo ? 'preview' : links ? 'paid' : null);
+
+/** When a trial started now ends: the same time of day, `TRIAL_DAYS` later. */
+export function trialEnd(start: Date): Date {
+  const end = new Date(start);
+  end.setDate(end.getDate() + TRIAL_DAYS);
+  return end;
+}
+
+/** When the reminder for a trial goes out. */
+export function trialReminder(start: Date): Date {
+  const day = trialEnd(start);
+  day.setDate(day.getDate() - TRIAL_REMINDER_DAYS);
+  return day;
+}
+
+/** The price line for a plan, e.g. "£4.99 a month". */
+export const planPrice = (plan: Plan) => `${formatPounds(PRICES[plan])} a ${plan === 'monthly' ? 'month' : 'year'}`;
+
+/** Whether this is a trial whose time is up. */
+export const trialExpired = (e: Entitlement, now: Date = new Date()): boolean => e.trial === true && !isPremium(e, now);
 
 /* ------------------------------------------------------------------ */
 /* Features                                                            */

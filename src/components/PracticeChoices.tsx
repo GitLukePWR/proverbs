@@ -124,6 +124,8 @@ export function ChoiceCards<T extends string | number>({
   options,
   columns = 1,
   describedBy,
+  legendHidden = false,
+  large = false,
 }: {
   value: T | null;
   onChange: (next: T) => void;
@@ -131,12 +133,16 @@ export function ChoiceCards<T extends string | number>({
   options: readonly { value: T; label: string; detail: string; note?: string }[];
   columns?: 1 | 2 | 3;
   describedBy?: string;
+  /** For screen readers only, where the page's own heading asks the question. */
+  legendHidden?: boolean;
+  /** Larger labels, where the label is a price. */
+  large?: boolean;
 }) {
   const name = useId();
   const grid = columns === 3 ? 'sm:grid-cols-3' : columns === 2 ? 'sm:grid-cols-2' : '';
   return (
     <fieldset aria-describedby={describedBy}>
-      <legend className="mb-3 text-body-sm font-medium text-ink">{legend}</legend>
+      <legend className={legendHidden ? 'sr-only' : 'mb-3 text-body-sm font-medium text-ink'}>{legend}</legend>
       <div className={`grid gap-2 ${grid}`}>
         {options.map((option) => {
           const checked = value === option.value;
@@ -149,7 +155,7 @@ export function ChoiceCards<T extends string | number>({
             >
               <input type="radio" name={name} value={String(option.value)} checked={checked} onChange={() => onChange(option.value)} className="sr-only scroll-mb-24" />
               <span className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-ink">{option.label}</span>
+                <span className={large ? 'font-serif text-title font-medium leading-tight text-forest' : 'font-semibold text-ink'}>{option.label}</span>
                 {checked && <Check size={16} className="shrink-0 text-forest" aria-hidden />}
               </span>
               {option.note && <span className="text-caption font-medium text-sage-deep">{option.note}</span>}

@@ -334,6 +334,13 @@ Test every premium candidate against these questions:
 
 There is **no roadmap**. Each run decides what to build next using its own judgement against §1.1, §6.1 and §15 (owner direction, 2026-12-05). This section is a record of past work. It is not a plan, and its order implies no priority. It exists so runs don't repeat work and can see known limitations.
 
+**Onboarding redesign** (branch `ux/onboarding-redesign`, 2026-12-22; research, flow and test plan in `docs/ONBOARDING-PROPOSAL.md`, approved by the owner)
+- A welcome and nine short steps replace the card on Today and the four-step form. It gives before it asks: step 3 is a real situation and its proverb, and step 8 is a first week built from real content.
+- Every question has a neutral answer and none is preselected. Progress is saved as you go, Back works by button or gesture, and Skip setup is on every step.
+- It ends in an honest offer: 14 days of Premium with no card and no charge, or Free, as two buttons of the same size. The paid trial screen is built and tested but switched off until payments, reminder emails, terms and privacy pages exist.
+- An on-device setup log (never sent, never what was answered) that Settings › Privacy can download or clear.
+- Known limitations: no one outside the project has tried it yet (the proposal's plan is to watch 5 to 8 people first); no situation covers Trust in God; wisdom and discipline borrow the nearest journey; checked in Chromium only.
+
 **UX polish programme** (PRs #47 onward, 2026-12-21 to 2026-12-22; one note per group in `notes/`, `2026-12-2*-ux-*.md`)
 - Saving never claims more than the browser did. Shared type, icon, spacing and action-bar styles; screens move the way you went, and tabs answer at once.
 - Today greets by the moment, with one short card after missed days. The day's one celebration is at Done; the lesson finish has no accuracy score.

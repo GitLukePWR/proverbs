@@ -117,6 +117,8 @@ export function DataSettings() {
       try {
         // Milestones go with the XP and streak they came from; the next look starts quietly again.
         services.achievements.reset();
+        // The setup log holds the days practice was finished.
+        services.setupLog.clear();
       } catch {
         // At worst a milestone stays marked as reached; it never blocks the rest.
       }

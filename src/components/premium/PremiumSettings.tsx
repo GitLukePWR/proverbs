@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { services } from '../../app/services';
 import { DOWNGRADE_NOTE, PLAN_LABELS } from '../../domain/entitlement';
+import { formatFullDate } from '../../domain/dates';
 import { usePremium } from '../../hooks/usePremium';
 import { RESTORE_FAILED } from '../../platform/entitlement/provider';
 import { useToast } from '../Toast';
@@ -23,6 +24,7 @@ export function PremiumSettings() {
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const trialEnds = premium && entitlement.trial && entitlement.expiresAt ? formatFullDate(new Date(entitlement.expiresAt)) : null;
   const statusRef = useRef<HTMLDivElement>(null);
 
   const restore = async () => {
@@ -56,6 +58,7 @@ export function PremiumSettings() {
   const endDemo = () => {
     try {
       services.demoPayments?.end();
+      if (trialEnds) services.setupLog.add({ name: 'trial_ended', how: 'cancelled' });
       setConfirmEnd(false);
       setMessage(null);
       toast(PREMIUM_ENDED_MESSAGE);
@@ -75,7 +78,7 @@ export function PremiumSettings() {
             <>
               <strong className="font-semibold">Wize Premium</strong>
               {entitlement.plan ? `, ${PLAN_LABELS[entitlement.plan].toLowerCase()} plan` : ''}
-              {demo ? ' (demo, on this device, free)' : ''}
+              {trialEnds ? `, free trial until ${trialEnds}` : demo ? ' (demo, on this device, free)' : ''}
             </>
           ) : (
             <>
@@ -85,7 +88,13 @@ export function PremiumSettings() {
         </p>
       </div>
 
-      {demo && <p className="text-caption">Payments aren’t set up yet, so Premium here is a demo: it costs nothing and lives only on this device.</p>}
+      {demo && (
+        <p className="text-caption">
+          {trialEnds
+            ? `Payments aren’t set up yet, so this is a preview: we have no card details, nothing renews and you can’t be charged. Premium turns itself off on ${trialEnds}, or you can end it now.`
+            : 'Payments aren’t set up yet, so Premium here is a demo: it costs nothing and lives only on this device.'}
+        </p>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {!premium && (
@@ -111,7 +120,7 @@ export function PremiumSettings() {
         confirmEnd ? (
           <div role="alertdialog" aria-labelledby="end-demo" className="space-y-3">
             <p id="end-demo" className="text-ink">
-              End demo Premium on this device? Nothing you’ve done is deleted; the free limits apply again.
+              {trialEnds ? 'End your free trial now?' : 'End demo Premium on this device?'} Nothing you’ve done is deleted; the free limits apply again.{trialEnds ? ' The trial can’t be started a second time.' : ''}
             </p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="btn-quiet" onClick={() => setConfirmEnd(false)} autoFocus>
@@ -124,7 +133,7 @@ export function PremiumSettings() {
           </div>
         ) : (
           <button type="button" className="inline-flex min-h-11 items-center gap-2 text-body-sm text-forest hover:underline" onClick={() => setConfirmEnd(true)}>
-            End demo Premium on this device
+            {trialEnds ? 'End the free trial now' : 'End demo Premium on this device'}
           </button>
         )
       )}
