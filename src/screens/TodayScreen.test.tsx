@@ -9,7 +9,7 @@ import type { DateKey, JournalEntry } from '../domain/types';
 import { forgetSessionSteps, TodayScreen } from './TodayScreen';
 
 function renderAt(path: string) {
-  const router = createMemoryRouter([{ path: '/', element: <TodayScreen /> }, { path: '/journal', element: <p>Journal</p> }], { initialEntries: [path] });
+  const router = createMemoryRouter([{ path: '/', element: <TodayScreen /> }, { path: '/day/:date', element: <TodayScreen /> }, { path: '/journal', element: <p>Journal</p> }], { initialEntries: [path] });
   render(
     <ToastProvider>
       <RouterProvider router={router} />
@@ -199,6 +199,48 @@ describe('Today: the greeting', () => {
     act(() => store({ ...entry('2026-12-08', { reflect: 'Fair beats big.' }), proverbId: 'prov-15-1' }));
     expect(line()).toBe('Good morning. Here’s today’s proverb.');
     fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(line()).toBe('That’s today done.');
+  });
+
+  it('keeps its words while you write as the clock moves on to the afternoon', () => {
+    renderAt('/?step=reflect');
+    act(() => store(entry('2026-12-08', { reflect: 'Fair beats big.' })));
+    act(() => {
+      vi.advanceTimersByTime(3 * 3600_000 + 2000);
+    });
+    expect(line()).toBe('Good afternoon. Here’s today’s proverb.');
+  });
+
+  it('keeps its words while you write in the one-page view, and says the day is done when you come back', async () => {
+    const router = renderAt('/?view=full');
+    act(() => store(entry('2026-12-08', { reflect: 'F' })));
+    expect(line()).toBe('Good morning. Here’s today’s proverb.');
+    // An earlier day and back is a new arrival, and so is another tab.
+    await act(() => router.navigate('/day/2026-12-07?view=full'));
+    expect(line()).toBeUndefined();
+    await act(() => router.navigate('/?view=full'));
+    expect(line()).toBe('That’s today done.');
+    act(() => store());
+    await act(() => router.navigate('/journal'));
+    await act(() => router.navigate('/?view=full'));
+    expect(line()).toBe('Good morning. Here’s today’s proverb.');
+  });
+
+  it('keeps the welcome back card while you write in the one-page view', () => {
+    const earlier = entry('2026-12-03', { reflect: 'One.' });
+    store(earlier);
+    renderAt('/?view=full');
+    const words = 'Welcome back.Your reflection is right where you left it.';
+    expect(screen.getByRole('region', { name: 'Welcome back' })).toHaveTextContent(words);
+    act(() => store(earlier, entry('2026-12-08', { reflect: 'F' })));
+    expect(screen.getByRole('region', { name: 'Welcome back' })).toHaveTextContent(words);
+    // The clock moving on does not take it away either.
+    act(() => {
+      vi.advanceTimersByTime(3 * 3600_000 + 2000);
+    });
+    expect(screen.getByRole('region', { name: 'Welcome back' })).toHaveTextContent(words);
+    // Closed, the day is done.
+    fireEvent.click(screen.getByRole('button', { name: 'Close welcome back' }));
     expect(line()).toBe('That’s today done.');
   });
 

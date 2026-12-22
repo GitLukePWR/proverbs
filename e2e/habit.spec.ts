@@ -207,6 +207,34 @@ test('welcome back closes, handing focus to the day', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('writing in the one-page view leaves the welcome back card, and the box you type in, where they are', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  const errors = watchForErrors(page);
+  await seed(page, journalOn([5]));
+  await page.goto('./#/?view=full');
+  // As in a browser without scroll anchoring, where a change above moves the page.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  await settle(page);
+  const words = 'Welcome back.Your reflection is right where you left it.';
+  const greeting = page.locator('[data-greeting]');
+  await expect(greeting).toHaveText(words);
+
+  const box = page.getByRole('textbox', { name: /^Understand/ });
+  await box.focus();
+  await settle(page);
+  const before = (await box.boundingBox())!.y;
+  await page.keyboard.type('S');
+  await expect(page.getByText(/Saved on this device/)).toBeVisible();
+  await expect(greeting).toHaveText(words);
+  await expect(box).toBeFocused();
+  expect((await box.boundingBox())!.y).toBe(before);
+
+  // The next arrival says the day is done.
+  await page.reload();
+  await expect(greeting).toHaveText('That’s today done.');
+  expect(errors).toEqual([]);
+});
+
 test('the greeting fits the hour, and the day’s arrows stay put on an earlier day', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-12-22T17:59:30') });
   await page.setViewportSize(VIEWPORTS.phone);

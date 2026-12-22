@@ -24,7 +24,7 @@ import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatDayHeading, formatLongDate, isValidDateKey } from '../domain/dates';
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
-import { greetingFor, isReturnGreeting, type Greeting } from '../domain/greeting';
+import { greetingFor, isReturnGreeting, type GreetingFacts } from '../domain/greeting';
 import { welcomeBackFor, type WelcomeBack } from '../domain/habit';
 import { isEntryEmpty } from '../domain/journal';
 import { journeyNudge } from '../domain/journeys';
@@ -117,7 +117,7 @@ export function TodayScreen() {
   );
   const habit = useHabit();
   const dayPart = useDayPart();
-  const [heldGreeting, setHeldGreeting] = useState<{ key: string; greeting: Greeting } | null>(null);
+  const [onArrival, setOnArrival] = useState<{ key: string; facts: Omit<GreetingFacts, 'dayPart'> } | null>(null);
   const [exploredOnOpen, setExploredOnOpen] = useState<{ id: string; explored: boolean }>({ id: '', explored: false });
   // Each day's practice, as the streak and Progress count it, for the Done panel's week.
   const dailyXp = useDailyXp();
@@ -302,15 +302,16 @@ export function TodayScreen() {
       ? { intention: recentIntention, dayName: recentDayName, followedUp: hasFollowedUp(dayEntry?.notes, recentDayName) }
       : null;
 
-  // One greeting for the moment (greetingFor), today only. It is worked out
-  // when you arrive at a step and then held, so the first saved word or a
-  // finished answer never changes the words above what you are doing. The day
-  // and the time of day still move it on.
-  const greetingKey = [today, dayPart, step, lessonOpen, fullPage, !!welcomeBack].join('|');
-  const latestGreeting = (): Greeting => {
+  // One greeting for the moment (greetingFor), today only. What it says about
+  // your progress is taken when you arrive at a step (or at the one-page view,
+  // which is a single place, whatever step progress would resume at) and then
+  // held, so the first saved word or a finished answer never changes the words
+  // above what you are doing. Only the time of day moves on by itself. Leaving
+  // for another tab, day or view and coming back is a new arrival.
+  const arrivalKey = [today, fullPage ? 'full' : step, lessonOpen, !!welcomeBack].join('|');
+  const factsNow = (): Omit<GreetingFacts, 'dayPart'> => {
     const theme = previewTopic(proverb, prefs.focusTopics);
-    return greetingFor({
-      dayPart,
+    return {
       finished: isSessionComplete(progress),
       practised: progress.practised,
       lesson: lessonRun,
@@ -318,13 +319,12 @@ export function TodayScreen() {
       topic: theme && topicInSentence(theme.topic),
       reflections: entries.filter((e) => !isEntryEmpty(e)).length,
       plannedYesterday: recentIntention?.day === addDays(today, -1) && !recentIntention.followThrough,
-    });
+    };
   };
-  let greeting: Greeting | null = null;
-  if (isToday) {
-    greeting = heldGreeting?.key === greetingKey ? heldGreeting.greeting : latestGreeting();
-    if (heldGreeting?.key !== greetingKey) setHeldGreeting({ key: greetingKey, greeting });
-  }
+  let held = isToday ? onArrival : null;
+  if (isToday && held?.key !== arrivalKey) held = { key: arrivalKey, facts: factsNow() };
+  if (held !== onArrival) setOnArrival(held);
+  const greeting = held && greetingFor({ ...held.facts, dayPart });
 
   const card = greeting && isReturnGreeting(greeting) ? greeting : null;
 
