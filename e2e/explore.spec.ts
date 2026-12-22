@@ -3,8 +3,8 @@ import { VIEWPORTS, horizontalOverflow, seriousViolations, settle, watchForError
 
 /*
  * Explore, end to end: the studies list a page at a time (by touch and by
- * keyboard), coming back to the same place in it from a study, and a search
- * with no matches that leads somewhere.
+ * keyboard), coming back to the same place in it from a study, a search with
+ * no matches that leads somewhere.
  */
 
 test.beforeEach(async ({ page }) => {
@@ -105,3 +105,19 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(errors).toEqual([]);
   });
 }
+
+test('a screen inside a tab lights that tab, and tapping it goes to the tab', async ({ page }) => {
+  for (const viewport of Object.values(VIEWPORTS)) {
+    await page.setViewportSize(viewport);
+    const tab = (name: string) => page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name }).filter({ visible: true });
+    for (const [path, name] of [['review', 'Learn'], ['proverb/prov-15-1', 'Explore'], ['journey/jr-words', 'Explore'], ['day/2026-12-01', 'Today']] as const) {
+      await page.goto(`#/${path}`);
+      await settle(page);
+      await expect(tab(name)).toHaveAttribute('aria-current', 'true');
+      await expect(tab(name)).toHaveClass(/text-forest/);
+      await expect(page.locator('nav[aria-label="Primary"]:visible [aria-current]')).toHaveCount(1);
+      await tab(name).click();
+      await expect(tab(name)).toHaveAttribute('aria-current', 'page');
+    }
+  }
+});

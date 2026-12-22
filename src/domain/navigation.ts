@@ -64,10 +64,21 @@ const trimPath = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') || '/' : p
 export const TAB_PATHS = ['/', '/learn', '/journal', '/explore'] as const;
 export type TabPath = (typeof TAB_PATHS)[number];
 
-/** The tab a screen belongs to: Today covers past days; a study, a review or a full page belongs to none. */
+/** Screens with an address of their own that sit inside a tab. */
+const INSIDE_TAB: ReadonlyMap<string, TabPath> = new Map([
+  ['day', '/'],
+  ['review', '/learn'],
+  ['proverb', '/explore'],
+  ['wisdom', '/explore'],
+  ['journey', '/explore'],
+]);
+
+/** The tab a screen belongs to. A full page (Profile, Settings, Progress) belongs to none. */
 function tabOf(pathname: string): TabPath | null {
   const path = trimPath(pathname);
-  if (path === '/' || path.startsWith('/day/')) return '/';
+  if (path === '/') return '/';
+  const inside = INSIDE_TAB.get(path.split('/')[1]!);
+  if (inside) return inside;
   return TAB_PATHS.find((tab) => tab !== '/' && (path === tab || path.startsWith(`${tab}/`))) ?? null;
 }
 
@@ -78,6 +89,12 @@ function tabOf(pathname: string): TabPath | null {
  */
 export function litTab(pathname: string, pending: string | null = null): TabPath | null {
   return (pending === null ? null : tabOf(pending)) ?? tabOf(pathname);
+}
+
+/** What the tab says to a screen reader (`aria-current`): this very page, a page inside it, or neither. */
+export function tabCurrent(pathname: string, tab: TabPath): 'page' | 'true' | undefined {
+  if (tabOf(pathname) !== tab) return undefined;
+  return isActiveTabTap(pathname, tab) ? 'page' : 'true';
 }
 
 /**
