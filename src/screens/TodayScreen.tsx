@@ -473,7 +473,6 @@ export function TodayScreen() {
         }
         lessonOpen={lessonOpen}
         lessonHeading={isToday ? 'Today’s lesson' : 'Lesson'}
-        lessonDone={lessonDone}
         lessonStarted={lessonRun.started}
         onStartLesson={openLesson}
         prefill={prefill?.editorKey === editorKey ? prefill : null}

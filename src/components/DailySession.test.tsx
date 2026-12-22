@@ -17,7 +17,8 @@ const TODAY = '2026-12-07';
 interface HarnessProps {
   practise?: ReactNode;
   lessonOpen?: boolean;
-  lessonDone?: boolean;
+  onStartLesson?: () => void;
+  review?: ReactNode;
   initialStep?: SessionStep;
   progress?: SessionProgress;
   isToday?: boolean;
@@ -29,7 +30,7 @@ interface HarnessProps {
 }
 
 /** Holds the step like TodayScreen does (there it lives in the URL). */
-function Harness({ entry, practise, lessonOpen, lessonDone, initialStep = 'read', progress = { reflected: false, practised: false }, isToday = true, stepPinned = true, dailyTime = 'standard', onPinStep = () => {}, onShowFull = () => {} }: HarnessProps) {
+function Harness({ entry, practise, lessonOpen, onStartLesson, review, initialStep = 'read', progress = { reflected: false, practised: false }, isToday = true, stepPinned = true, dailyTime = 'standard', onPinStep = () => {}, onShowFull = () => {} }: HarnessProps) {
   const [step, setStep] = useState<SessionStep>(initialStep);
   return (
     <DailySession
@@ -44,7 +45,8 @@ function Harness({ entry, practise, lessonOpen, lessonDone, initialStep = 'read'
       activity={<p>Scenario goes here</p>}
       practise={practise}
       lessonOpen={lessonOpen}
-      lessonDone={lessonDone}
+      onStartLesson={onStartLesson}
+      review={review}
       prefill={null}
       step={step}
       stepPinned={stepPinned}
@@ -187,8 +189,33 @@ describe('DailySession', () => {
     expect(screen.queryByRole('button', { name: 'Add one small thing to try' })).toBeNull();
   });
 
-  it('names a finished lesson on the Done panel', () => {
-    setup({ initialStep: 'done', practise: <p>lesson</p>, lessonDone: true, progress: { reflected: true, practised: true } });
-    expect(screen.getByRole('list', { name: 'What you did' })).toHaveTextContent('Finished today’s lesson, done');
+  it('keeps the Done card to the finish, the plan, this week and tomorrow, with the rest below it', () => {
+    const entry = createEntry({ proverb, dailyDate: TODAY, writtenOn: TODAY, now: new Date(), answers: { reflect: 'A hard week.', act: 'Call Mum on Thursday.' } });
+    setup({ initialStep: 'done', practise: <p>lesson</p>, onStartLesson: () => {}, progress: { reflected: true, practised: false }, entry, review: <p>A review waits</p> });
+    const card = screen.getByRole('region', { name: 'Done for today' });
+    expect(within(card).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Done for today', 'This week', 'Tomorrow']);
+    expect(within(card).getByRole('figure')).toHaveTextContent('Call Mum on Thursday.');
+    expect(within(card).queryAllByRole('button')).toEqual([]);
+    for (const below of [
+      screen.getByText('A review waits'),
+      screen.getByRole('button', { name: /Start today’s lesson/ }),
+      screen.getByRole('button', { name: /Review your reflection/ }),
+      screen.getByRole('region', { name: 'A gentle reminder tomorrow?' }),
+    ]) {
+      expect(card).not.toContainElement(below);
+    }
+  });
+
+  it('offers the lesson from Done only when it was skipped', async () => {
+    const onStartLesson = vi.fn();
+    const { user } = setup({ initialStep: 'done', practise: <p>lesson</p>, onStartLesson, progress: { reflected: true, practised: false } });
+    await user.click(screen.getByRole('button', { name: /Start today’s lesson/ }));
+    expect(onStartLesson).toHaveBeenCalledOnce();
+  });
+
+  it('a day with its lesson done offers no lesson on Done, and its steps say so', () => {
+    setup({ initialStep: 'done', practise: <p>lesson</p>, onStartLesson: () => {}, progress: { reflected: true, practised: true } });
+    expect(screen.queryByRole('button', { name: /lesson/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Practise, done' })).toBeInTheDocument();
   });
 });
