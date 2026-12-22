@@ -129,6 +129,7 @@ test('Edit brings the answer into view, and a keyboard delete goes straight to U
   await page.getByRole('button', { name: 'Delete this entry' }).press('Enter');
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).press('Enter');
   await expect(page).toHaveURL(/#\/journal$/);
+  await expect(page.getByRole('heading', { name: 'Your reflections' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('a[href*="/journal/je_e2e-1"]')).toBeFocused();
