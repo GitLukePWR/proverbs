@@ -109,8 +109,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const [opened] = useState({ started: !!draft.createdAt, edited: draft.savedAt !== draft.createdAt });
 
   return (
-    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card @container scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
+      <header className="flex flex-col gap-x-4 gap-y-2 @xl:flex-row @xl:items-start @xl:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <PenLine size={16} className="text-sage-deep" aria-hidden />
@@ -172,15 +172,15 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         )}
       </ol>
 
-      <SaveProblem status={draft.status} />
-
       {hiddenCount > 0 && (
         <button type="button" className="mt-5 inline-flex min-h-11 items-center gap-2 text-body-sm font-medium text-forest hover:underline" onClick={showMore}>
           <Plus size={16} aria-hidden /> More questions and notes
         </button>
       )}
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption text-faint">
+      <SaveProblem status={draft.status} />
+
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption text-faint">
         <span className="inline-flex items-center gap-1.5">
           <Lock size={16} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
         </span>

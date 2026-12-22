@@ -61,6 +61,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       // that are cleared are kept (empty) rather than silently deleted; empty
       // entries are hidden from the journal and can be removed explicitly.
       if (!existing && isEntryEmpty(draft)) {
+        failedRef.current = false;
         setStatus('idle');
         return;
       }
@@ -86,8 +87,9 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
 
   const schedule = useCallback(() => {
     dirtyRef.current = true;
-    // In memory only, "Saving…" would be a false promise.
-    setStatus(services.storageIsPersistent ? 'pending' : 'unsaved');
+    // In memory only, "Saving…" would be a false promise. Once a save has failed, it stays failed
+    // until one succeeds, so the warning is said once and never comes and goes while you write.
+    setStatus(!services.storageIsPersistent ? 'unsaved' : failedRef.current ? 'error' : 'pending');
     window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(persist, AUTOSAVE_DELAY_MS);
   }, [persist]);

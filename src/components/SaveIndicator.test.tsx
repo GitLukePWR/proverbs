@@ -22,7 +22,7 @@ describe('SaveIndicator', () => {
     expect(container.querySelector('.animate-tick')).not.toBeNull();
   });
 
-  it('keeps a failed save short above the words and explains it below them', () => {
+  it('says what to do about a failed save above the words, and why below them', () => {
     const { rerender } = render(<SaveProblem status="saved" />);
     expect(screen.queryByRole('alert')).toBeNull();
     rerender(
@@ -31,7 +31,7 @@ describe('SaveIndicator', () => {
         <SaveProblem status="error" />
       </>,
     );
-    expect(screen.getByRole('status')).toHaveTextContent('Not saved yet. Trying again.');
-    expect(screen.getByRole('alert')).toHaveTextContent(/storage is full or blocked\. Keep this tab open/);
+    expect(screen.getByRole('status')).toHaveTextContent('Not saved yet. Keep this tab open.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Browser storage is full or blocked.');
   });
 });
