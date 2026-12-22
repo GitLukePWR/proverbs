@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { journeyFor, situationFor } from '../content/onboarding';
 import { TOPICS } from '../content/topics';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
-import { joinAnd, nextStage, ONBOARDING_STEPS, orderTopics, preferencesFrom, previousStage, rhythmLine, sanitizeAnswers, stepsFor } from './onboarding';
+import { joinAnd, nextStage, ONBOARDING_STEPS, orderTopics, preferencesFrom, previousStage, rhythmLine, sanitizeAnswers, stepsFor, WEEK_LINES, weekLine } from './onboarding';
 import { trialEnd, trialReminder } from './entitlement';
 import type { TopicId } from './types';
 
@@ -64,6 +64,13 @@ describe('content for every topic', () => {
 });
 
 describe('wording', () => {
+  it('says the week was built from answers only when there are some', () => {
+    expect(weekLine({})).toBe(WEEK_LINES.looking);
+    expect(weekLine({ where: [] })).toBe(WEEK_LINES.looking);
+    expect(weekLine({ when: 'evening' })).toBe(`Built from your answers. ${WEEK_LINES.looking}`);
+    expect(weekLine({ why: 'decisions' })).toBe('Built from your answers. Each day, one proverb to help you make wiser decisions.');
+  });
+
   it('reads naturally', () => {
     expect([[], ['work'], ['work', 'money'], ['work', 'money', 'speech']].map(joinAnd)).toEqual(['', 'work', 'work and money', 'work, money and speech']);
     expect(rhythmLine({})).toBe('About 5 minutes');

@@ -12,7 +12,7 @@ export function WeekStep({ answers, onNext, headingRef, today, onChange }: Pick<
   const journey = journeyFor(topics);
   const names = topics.map(topicInSentence);
   return (
-    <StepPage stage="week" title="Here’s a good first week" intro={weekLine(answers.why)} headingRef={headingRef}>
+    <StepPage stage="week" title="Your first week in Wize" intro={weekLine(answers)} headingRef={headingRef}>
       <dl className="card divide-y divide-line">
         <Row term="Today">
           <span className="block font-serif text-title-sm leading-relaxed text-ink">{today.text}</span>
@@ -23,8 +23,10 @@ export function WeekStep({ answers, onNext, headingRef, today, onChange }: Pick<
           <span className="mt-0.5 block text-body-sm text-muted">{rhythmLine(answers)}</span>
         </Row>
         <Row term="When you want more">
-          <span className="block text-ink">{journey.title}</span>
-          <span className="mt-0.5 block text-body-sm text-muted">A journey in Explore: {journey.steps.length} proverbs, one step at a time</span>
+          <span className="block text-ink">
+            “{journey.title}”: a journey about {topicInSentence(journey.topic)}
+          </span>
+          <span className="mt-0.5 block text-body-sm text-muted">{journey.steps.length} proverbs, one at a time. Find it in Explore.</span>
         </Row>
       </dl>
       <StepActions label="Looks good" onNext={onNext}>

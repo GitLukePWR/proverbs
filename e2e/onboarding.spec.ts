@@ -87,7 +87,9 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await checkScreen(page);
     await page.getByRole('textbox', { name: 'First name' }).press('Enter');
 
-    await expect(page.getByRole('heading', { name: 'Here’s a good first week' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Your first week in Wize' })).toBeFocused();
+    await expect(page.getByText('Built from your answers. Each day, one proverb to help you listen, speak and treat people well.')).toBeVisible();
+    await expect(page.getByText('“Words that build”: a journey about speech')).toBeVisible();
     await expect(page.getByText('About 2 minutes, in the evening')).toBeVisible();
     await checkScreen(page);
     await button(page, /Looks good/).click();

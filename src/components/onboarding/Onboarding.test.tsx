@@ -149,7 +149,7 @@ describe('Onboarding', () => {
     expect(prefs().goal).toBeNull();
     await click(user, /^Next/);
 
-    expect(screen.getByText('A few better ways to start the conversations that matter.')).toBeInTheDocument();
+    expect(screen.getByText('Built from your answers. Each day, one proverb to help you listen, speak and treat people well.')).toBeInTheDocument();
     expect(screen.getByText('Proverbs on work')).toBeInTheDocument();
     expect(screen.getByText('About 2 minutes, in the evening')).toBeInTheDocument();
     const today = getProverb(getDailyProverbId(toDateKey(new Date()), ['work']))!;
@@ -194,7 +194,7 @@ describe('Onboarding', () => {
     await pick(user, /No set time/);
     await click(user, /^Next/);
     await click(user, /^Next/);
-    expect(screen.getByText('One thought worth carrying into each day.')).toBeInTheDocument();
+    expect(screen.getByText('Built from your answers. Each day, one proverb and one small way to live it.')).toBeInTheDocument();
     expect(screen.getByText('A mix from across the book')).toBeInTheDocument();
     expect(screen.getByText('About 5 minutes')).toBeInTheDocument();
     await click(user, /Looks good/);
