@@ -25,8 +25,8 @@ test('in a lesson, the action button stays under the thumb on a phone, whatever 
     const type = (await item.getAttribute('data-item-type'))!;
     if (seen.has(type) && type !== 'match') break;
     seen.add(type);
-    await expect(page.locator('[data-lesson-actions]')).toBeVisible();
-    await inView(page, '[data-lesson-actions] button');
+    await expect(page.locator('[data-action-bar="pinned"]')).toBeVisible();
+    await inView(page, '[data-action-bar="pinned"] button');
     if (type === 'match') break;
     await page.keyboard.press('1');
     await page.keyboard.press('Enter');

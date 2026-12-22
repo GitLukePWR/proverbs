@@ -1,4 +1,4 @@
-import { Check, Lock, Sparkles } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Character } from '../components/character/Character';
 import { FullPage } from '../components/FullPage';
@@ -67,7 +67,7 @@ export function CharacterScreen() {
       <section
         ref={previewRef}
         aria-labelledby="character-preview-name"
-        className="card mt-6 flex scroll-mt-24 items-center gap-5 px-5 py-5 md:gap-7 md:px-7 md:py-6"
+        className="card mt-6 flex scroll-mt-24 items-center gap-5 p-card md:gap-7"
         data-character-preview={previewId}
       >
         <div key={`${previewId}-${look.outfit === previewId}`} className={`shrink-0 ${wearing ? 'animate-pop' : ''}`}>
@@ -107,7 +107,7 @@ export function CharacterScreen() {
         {announcement}
       </p>
 
-      <section aria-labelledby="character-outfits" className="mt-8">
+      <section aria-labelledby="character-outfits" className="mt-section">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="character-outfits" className="eyebrow">
             Outfits
@@ -133,11 +133,11 @@ export function CharacterScreen() {
         </ul>
       </section>
 
-      <section aria-labelledby="character-appearance" className="mt-9">
+      <section aria-labelledby="character-appearance" className="mt-section">
         <h2 id="character-appearance" className="eyebrow">
           Appearance
         </h2>
-        <div className="card mt-3 space-y-5 px-5 py-5 md:px-6">
+        <div className="card mt-3 space-y-5 p-card">
           <SwatchGroup
             legend="Skin tone"
             options={SKIN_TONES.map((id) => ({ id, label: SKIN_TONE_LABELS[id], colour: TONE_SWATCH[id] }))}
@@ -157,7 +157,7 @@ export function CharacterScreen() {
             onChange={(hairColour) => setAppearance({ hairColour })}
           />
         </div>
-        <p className="mt-3 px-1 text-body-sm leading-relaxed text-muted">{services.storageIsPersistent ? 'Saved on this device, and in your backups.' : 'Kept only while this tab is open.'}</p>
+        <p className="mt-3 text-body-sm leading-relaxed text-muted">{services.storageIsPersistent ? 'Saved on this device, and in your backups.' : 'Kept only while this tab is open.'}</p>
       </section>
     </FullPage>
   );
@@ -197,22 +197,21 @@ function OutfitTile({
       <span className="relative">
         <Character look={{ ...look, outfit: outfit.id }} size={56} className={unlocked ? '' : 'opacity-70 grayscale-[0.5]'} />
         {!unlocked && (
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-paper text-muted" aria-hidden>
+          <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-paper text-muted" aria-hidden>
             <Lock size={16} strokeWidth={2.2} />
           </span>
         )}
         {wearing && (
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-forest text-cream" aria-hidden>
+          <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-forest text-cream" aria-hidden>
             <Check size={16} strokeWidth={2.6} />
           </span>
         )}
       </span>
       <span className={`text-caption font-semibold leading-tight ${unlocked ? 'text-ink' : 'text-muted'}`}>{outfit.name}</span>
       <span
-        className={`inline-flex items-center gap-1 text-micro font-medium leading-none ${wearing ? 'text-sage-deep' : isNew && unlocked ? 'text-clay' : 'text-muted'}`}
+        className={`inline-flex items-center gap-1 text-micro font-medium leading-none ${wearing || (isNew && unlocked) ? 'text-sage-deep' : 'text-muted'}`}
         aria-hidden
       >
-        {isNew && unlocked && !wearing && <Sparkles size={16} aria-hidden />}
         {status}
       </span>
     </button>

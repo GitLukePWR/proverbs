@@ -4,9 +4,11 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { services } from '../../app/services';
 import { isEntryEmpty } from '../../domain/journal';
 import { pickLookBack } from '../../domain/lookBack';
+import { useChanged } from '../../hooks/useChanged';
 import { useJournalEntries } from '../../hooks/useStores';
 import { useToday } from '../../hooks/useToday';
 import { useWideLayout } from '../../hooks/useWideLayout';
+import { EmptyArt } from '../EmptyArt';
 import { LookingBack } from '../LookingBack';
 import { PageHeader } from '../PageHeader';
 import { JournalBrowser, useJournalFilters } from './JournalBrowser';
@@ -62,14 +64,26 @@ export function JournalHome({ selectedId, onEditing }: { selectedId?: string; on
       }
     >
       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, {services.storageIsPersistent ? 'stored privately on this device' : 'kept only while this tab is open'}. To write about another proverb, open it in{' '}
-      <Link to="/explore" className="font-medium text-forest underline underline-offset-2 hover:no-underline">
-        Explore
-      </Link>
-      .
+      {/* The full stop stays with the link: a 44px-tall inline box would otherwise let it wrap alone. */}
+      <span className="whitespace-nowrap">
+        <Link to="/explore" className="-mx-1 -my-3.5 inline-flex min-h-11 items-center px-1 font-medium text-forest underline underline-offset-2 hover:no-underline">
+          Explore
+        </Link>
+        .
+      </span>
     </PageHeader>
   );
   // Above the search and not hidden while searching, so typing never shifts the field.
   const looking = lookBack && lookBackHiddenOn !== today ? <LookingBack lookBack={lookBack} onDismiss={dismissLookBack} /> : null;
+
+  // An entry being edited stays open, even when its new words no longer match
+  // the search or another entry becomes the newest. Once done it stays until
+  // the filters change.
+  const filterKey = [filters.text, filters.month, filters.proverbId].join('\n');
+  const openId = selectedId ?? (edited && (edited.now || edited.filterKey === filterKey) ? edited.id : undefined);
+  const open = (openId ? all.find((e) => e.id === openId) : undefined) ?? filters.results[0];
+  // A filter can change which one is open; opening one from the list is a navigation (useScreenMotion).
+  const openChanged = useChanged(open?.id);
 
   if (!wide) {
     // A tablet turned upright mid-sentence: the entry gets the whole screen,
@@ -84,12 +98,6 @@ export function JournalHome({ selectedId, onEditing }: { selectedId?: string; on
     );
   }
 
-  // An entry being edited stays open, even when its new words no longer match
-  // the search or another entry becomes the newest. Once done it stays until
-  // the filters change.
-  const filterKey = [filters.text, filters.month, filters.proverbId].join('\n');
-  const openId = selectedId ?? (edited && (edited.now || edited.filterKey === filterKey) ? edited.id : undefined);
-  const open = (openId ? all.find((e) => e.id === openId) : undefined) ?? filters.results[0];
   return (
     <div className="mx-auto max-w-6xl">
       {header}
@@ -100,7 +108,7 @@ export function JournalHome({ selectedId, onEditing }: { selectedId?: string; on
         </div>
         <section aria-label="Open reflection" className="min-w-0">
           {open ? (
-            <div key={open.id} className="animate-rise">
+            <div key={open.id} data-screen-part className={openChanged ? 'animate-fade' : ''}>
               <JournalEntryDetail
                 entry={open}
                 titleLevel={2}
@@ -112,7 +120,10 @@ export function JournalHome({ selectedId, onEditing }: { selectedId?: string; on
             </div>
           ) : (
             // The list says why, and offers the way out: nothing is repeated here.
-            <p className="py-10 text-center text-body-sm text-muted">Nothing to show here</p>
+            <div className="flex flex-col items-center px-card py-10 text-center">
+              <EmptyArt art="journal" />
+              <p className="mt-4 text-body-sm text-muted">Nothing to show here</p>
+            </div>
           )}
         </section>
       </div>

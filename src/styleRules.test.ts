@@ -18,4 +18,21 @@ describe('style rules', () => {
   it('draws interface icons at 16, 20 or 24 (artwork is 28 and up)', () => {
     expect(uses(/\bsize=\{(\d+)\}/g, (m) => [16, 20, 24].includes(Number(m[1])) || Number(m[1]) >= 28)).toEqual([]);
   });
+
+  it('pads every card with the one card padding (p-card, px-card)', () => {
+    // The lesson, onboarding and level-check cards are laid out with their own action bar.
+    const own = /^components[\\/](lesson|onboarding)[\\/]/;
+    expect(uses(/(?<=["'` ])card [^"'`\n]*?\b(?:p|px)-\d[\d.]*/g).filter((u) => !own.test(u))).toEqual([]);
+  });
+
+  it('uses the shared Select for every menu', () => {
+    expect(uses(/<select\b/g)).toEqual(['components/Select.tsx: <select']);
+  });
+
+  it('keeps clay for errors and deletion', () => {
+    // A file here shows an error or deletes something. Good news and rewards are sage.
+    const allowed = ['DataSettings', 'JournalEntryDetail', 'PremiumScreen', 'SaveIndicator', 'SettingsScreen', 'StorageWarning'];
+    const files = uses(/\b(?:bg|text|border|accent|fill|stroke)-clay\b/g).map((u) => u.split(':')[0]!);
+    expect([...new Set(files)].filter((f) => f !== 'index.css' && !allowed.some((a) => f.endsWith(`${a}.tsx`)))).toEqual([]);
+  });
 });

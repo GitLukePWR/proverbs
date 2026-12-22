@@ -1,4 +1,4 @@
-import { BookOpen, NotebookPen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { EmptyState } from '../components/EmptyState';
@@ -30,7 +30,7 @@ function EmptyJournal({ takeFocus }: { takeFocus: boolean }) {
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow="Journal" title="Your reflections" />
       <EmptyState
-        icon={<NotebookPen size={24} />}
+        art="journal"
         title="Nothing written yet"
         action={
           <Link to="/" className="btn-primary">

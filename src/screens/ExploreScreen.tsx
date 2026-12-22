@@ -20,6 +20,7 @@ import { searchProverbs, searchVerses } from '../domain/search';
 import type { TopicId } from '../domain/types';
 import { practisedLevel, reviewLinkLabel } from '../domain/review';
 import { isKnownProverb, useReview } from '../hooks/useReview';
+import { useChanged } from '../hooks/useChanged';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 const isTopic = (v: string | null): v is TopicId => !!v && TOPICS.some((t) => t.id === v);
@@ -34,6 +35,7 @@ export function ExploreScreen() {
   const { list: bookmarks } = useBookmarks();
   const progress = useScenarioProgress();
   const tab = parseExploreTab(params.get('tab'));
+  const tabChanged = useChanged(tab);
   const explored = listScenarios().filter((s) => progress[s.id]).length;
 
   const setTab = (next: ExploreTab) => {
@@ -45,7 +47,7 @@ export function ExploreScreen() {
 
   const panel = (id: ExploreTab, children: ReactNode) =>
     tab === id && (
-      <div id={`explore-panel-${id}`} role="tabpanel" aria-labelledby={`explore-tab-${id}`} tabIndex={-1} className="animate-rise pt-6 focus:outline-none">
+      <div id={`explore-panel-${id}`} role="tabpanel" aria-labelledby={`explore-tab-${id}`} tabIndex={-1} className={`pt-6 focus:outline-none ${tabChanged ? 'animate-fade' : ''}`}>
         {children}
       </div>
     );
@@ -137,13 +139,13 @@ function StudiesPanel() {
       </div>
 
       {!filtering && (
-        <div className="mt-6">
+        <div className="mt-6 space-y-section">
           <ReviewLink />
           <JourneysSection />
         </div>
       )}
 
-      <div className="mb-3 mt-5 flex min-h-11 flex-wrap items-center justify-between gap-2 px-1">
+      <div className={`mb-1 flex min-h-11 flex-wrap items-center justify-between gap-2 ${filtering ? 'mt-3' : 'mt-section'}`}>
         <p className="text-body-sm text-muted" aria-live="polite">
           {filtering ? (
             <>
@@ -175,12 +177,12 @@ function StudiesPanel() {
       )}
 
       {results.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-muted">
+        <div className="rounded-2xl border border-dashed border-line-strong px-card py-10 text-center text-muted">
           <p>No guided studies match{q ? ` “${q}”` : ''}{topic ? ` in ${topicLabel(topic)}` : ''}.</p>
           {verseHits.length > 0 && <p className="mt-1 text-body-sm">There are matches in the full text below.</p>}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-stack md:grid-cols-2">
           {results.map((p) => (
             <li key={p.id}>
               <ProverbListItem proverb={p} mastery={practisedLevel(learning.mastery, p.id)} />
@@ -190,14 +192,14 @@ function StudiesPanel() {
       )}
 
       {verseHits.length > 0 && (
-        <section aria-labelledby="verses-heading" className="mt-10">
-          <h2 id="verses-heading" className="eyebrow mb-3 px-1">
+        <section aria-labelledby="verses-heading" className="mt-section">
+          <h2 id="verses-heading" className="eyebrow mb-3">
             In the full text of Proverbs
           </h2>
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
             {verseHits.map((v) => (
               <li key={`${v.chapter}:${v.number}`}>
-                <Link to={`/explore/chapter/${v.chapter}?v=${v.number}`} className="block px-5 py-3.5 hover:bg-sage-wash/50">
+                <Link to={`/explore/chapter/${v.chapter}?v=${v.number}`} className="block px-card py-3.5 hover:bg-sage-wash/50">
                   <span className="text-caption font-semibold text-sage-deep">
                     {v.chapter}:{v.number}
                   </span>
@@ -225,7 +227,7 @@ function ReviewLink() {
   return (
     <Link
       to="/review"
-      className="mb-6 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40 md:px-5"
+      className="flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-card py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40"
     >
       <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
         <RotateCcw size={16} />
@@ -246,27 +248,27 @@ function JourneysSection() {
   const entries = useJournalEntries();
   const reflected = useMemo(() => reflectedProverbIds(entries), [entries]);
   return (
-    <section aria-labelledby="journeys-heading" className="mb-7">
-      <div className="flex items-center gap-2 px-1">
+    <section aria-labelledby="journeys-heading">
+      <div className="flex items-center gap-2">
         <Route size={16} className="text-sage-deep" aria-hidden />
         <h2 id="journeys-heading" className="eyebrow">
           Journeys
         </h2>
       </div>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 px-1">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
         <p className="text-body-sm text-muted">A few studies on one theme, in an order that builds.</p>
-        <Link to="/learn" className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline">
+        <Link to="/learn" className="-mx-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline">
           Practise them in Learn <ChevronRight size={16} aria-hidden />
         </Link>
       </div>
-      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
+      <ul className="-mx-5 mt-3 flex snap-x snap-mandatory scroll-px-5 gap-stack overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
         {JOURNEYS.map((j) => {
           const p = journeyProgress(j, reflected);
           return (
             <li key={j.id} className="w-[min(16.5rem,78vw)] shrink-0 snap-start md:w-auto">
               <Link
                 to={`/journey/${j.id}`}
-                className="card group flex h-full flex-col px-4 py-4 transition-colors hover:border-line-strong"
+                className="card group flex h-full flex-col p-card transition-colors hover:border-line-strong"
               >
                 <span className="flex items-start justify-between gap-2">
                   <span className="font-serif text-title-sm leading-snug text-forest">{j.title}</span>
@@ -295,7 +297,7 @@ function ChaptersPanel() {
       <h2 id="chapters-heading" className="sr-only">
         Chapters
       </h2>
-      <p className="mb-4 px-1 text-body-sm text-muted">Read any of the 31 chapters in full.</p>
+      <p className="mb-4 text-body-sm text-muted">Read any of the 31 chapters in full.</p>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2 md:grid-cols-[repeat(11,minmax(0,1fr))]">
         {Array.from({ length: CHAPTER_COUNT }, (_, i) => i + 1).map((chapter) => {
           const studies = studiesInChapter(chapter).length;
@@ -313,7 +315,7 @@ function ChaptersPanel() {
           );
         })}
       </ul>
-      <p className="mt-4 px-1 text-caption text-faint">
+      <p className="mt-4 text-caption text-faint">
         <span aria-hidden className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-sage-deep align-middle" />
         Includes a guided study
       </p>
@@ -326,7 +328,7 @@ function WisdomPanel({ explored }: { explored: number }) {
   const prefs = usePreferences();
   return (
     <section aria-labelledby="wisdom-heading">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-1">
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="wisdom-heading" className="font-serif text-title text-forest">
           Wisdom in Action
         </h2>
@@ -334,10 +336,10 @@ function WisdomPanel({ explored }: { explored: number }) {
           {explored} of {SCENARIO_COUNT} explored
         </span>
       </div>
-      <p className="mb-5 px-1 text-body-sm leading-relaxed text-muted">
+      <p className="mb-5 text-body-sm leading-relaxed text-muted">
         Short, realistic decisions. Choose a response, see how it might play out, and connect it to Scripture. About two minutes each.
       </p>
-      <ul className="grid gap-2.5 md:grid-cols-2">
+      <ul className="grid gap-stack md:grid-cols-2">
         {listScenarios().map((sc) => {
           const done = !!progress[sc.id];
           const linked = getProverb(sc.proverbId, prefs.translationId);
@@ -345,7 +347,7 @@ function WisdomPanel({ explored }: { explored: number }) {
             <li key={sc.id}>
               <Link
                 to={`/wisdom/${sc.id}`}
-                className="group flex min-h-[4.5rem] items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong"
+                className="group flex min-h-[4.5rem] items-center gap-3 rounded-2xl border border-line bg-paper px-card py-3 transition-colors hover:border-line-strong"
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium leading-snug text-ink">{sc.title}</span>
@@ -381,7 +383,7 @@ function SavedPanel({ onBrowse }: { onBrowse: () => void }) {
   if (saved.length === 0) {
     return (
       <EmptyState
-        icon={<Bookmark size={24} />}
+        art="saved"
         title="No saved proverbs yet"
         action={
           <button type="button" onClick={onBrowse} className="btn-primary">
@@ -399,7 +401,7 @@ function SavedPanel({ onBrowse }: { onBrowse: () => void }) {
       <h2 id="saved-heading" className="sr-only">
         Saved proverbs
       </h2>
-      <ul className="space-y-3">
+      <ul className="space-y-stack">
         {saved.map((p) => (
           <li key={p.id}>
             <ProverbListItem

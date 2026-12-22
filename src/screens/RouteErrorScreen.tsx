@@ -1,4 +1,3 @@
-import { CloudOff, TriangleAlert } from 'lucide-react';
 import { Link, useRouteError } from 'react-router';
 import { services } from '../app/services';
 import { EmptyState } from '../components/EmptyState';
@@ -19,7 +18,7 @@ export function RouteErrorScreen({ standalone = false }: { standalone?: boolean 
     <div role="alert">
       <EmptyState
         headingLevel={1}
-        icon={loadFailed ? <CloudOff size={24} aria-hidden /> : <TriangleAlert size={24} aria-hidden />}
+        art={loadFailed ? 'offline' : 'lost'}
         title={loadFailed ? 'This page couldn’t load' : 'Something went wrong'}
         action={
           <div className="flex flex-wrap items-center justify-center gap-3">

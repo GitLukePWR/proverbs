@@ -9,7 +9,7 @@ import { useReflectionDraft } from '../hooks/useReflectionDraft';
 import { AutoTextarea } from './AutoTextarea';
 import { EntryFooter } from './EntryFooter';
 import { useFocusCelebrationHold } from '../hooks/useProgress';
-import { SaveIndicator } from './SaveIndicator';
+import { SaveIndicator, SaveProblem } from './SaveIndicator';
 import { StorageWarning } from './StorageWarning';
 import type { CaretPlace } from './journal/journalVisit';
 import { useToast } from './Toast';
@@ -119,6 +119,10 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
     if (prefillNonce !== undefined) applyPrefill();
   }, [prefillNonce]);
 
+  // Decided when it opens. A first save would otherwise add a line here just as you leave the
+  // field for the button below, and move that button from under your finger.
+  const [opened] = useState({ started: !!draft.createdAt, edited: draft.savedAt !== draft.createdAt });
+
   const focusFirstAnswer = useEffectEvent(() => {
     if (!openAt) return;
     const fieldFor = (part: string) => document.getElementById(`${baseId}-${part}`) as HTMLTextAreaElement | null;
@@ -160,8 +164,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   };
 
   return (
-    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card @container scroll-mt-24 p-card">
+      <header className="flex flex-col gap-x-4 gap-y-2 @xl:flex-row @xl:items-start @xl:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <PenLine size={16} className="text-sage-deep" aria-hidden />
@@ -169,7 +173,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-title text-forest md:text-title">{reopened ? 'What you wrote' : showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
+          <p className="mt-2 font-serif text-title text-forest">{reopened ? 'What you wrote' : showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
@@ -231,13 +235,15 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         </button>
       )}
 
+      <SaveProblem status={draft.status} />
+
       {onDone && (
         <button type="button" className="btn-primary mt-6 w-full sm:w-auto sm:min-w-32" onClick={done}>
           Done
         </button>
       )}
 
-      <EntryFooter createdAt={draft.createdAt} updatedAt={draft.savedAt} />
+      <EntryFooter createdAt={opened.started ? draft.createdAt : undefined} updatedAt={opened.edited ? draft.savedAt : undefined} />
     </section>
   );
 }

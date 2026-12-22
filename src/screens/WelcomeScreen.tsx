@@ -6,6 +6,7 @@ import { PlacementCheck } from '../components/onboarding/PlacementCheck';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import { DIFFICULTY_LABELS } from '../domain/difficulty';
+import { GOING_BACK } from '../domain/navigation';
 import type { Difficulty } from '../domain/exercises';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { usePreferences } from '../hooks/useStores';
@@ -61,7 +62,7 @@ export function LevelCheckScreen() {
   const location = useLocation();
   // Back to Settings › Your level: the Settings already in history (so its own Back
   // still leads where it did), or, opened directly, Settings in this one's place.
-  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/settings#level', { replace: true }));
+  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/settings#level', { replace: true, state: GOING_BACK }));
 
   const done = (level: Difficulty) => {
     try {

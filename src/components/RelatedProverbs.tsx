@@ -17,13 +17,13 @@ export function RelatedProverbs({ proverbId, translationId }: { proverbId: strin
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="eyebrow mb-3 flex items-center gap-2 px-1">
+      <h2 id={headingId} className="eyebrow mb-3 flex items-center gap-2">
         <Shapes size={16} aria-hidden /> Read alongside
       </h2>
-      <ul className="space-y-3">
+      <ul className="space-y-stack">
         {related.map(({ id, proverb, sharedTopics, similarMeaning }) => (
           <li key={id}>
-            <Link to={`/proverb/${id}`} className="card group flex items-start gap-3 px-4 py-4 transition-colors hover:border-line-strong">
+            <Link to={`/proverb/${id}`} className="card group flex items-start gap-3 px-card py-4 transition-colors hover:border-line-strong">
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-title-sm leading-snug text-forest">{proverb.reference}</span>
                 <span className="mt-1 line-clamp-3 font-serif text-ui leading-relaxed text-ink/85">{proverb.text}</span>
@@ -33,7 +33,7 @@ export function RelatedProverbs({ proverbId, translationId }: { proverbId: strin
                       <Scale size={16} className="shrink-0 text-sage-deep" aria-hidden /> A similar thought, to compare
                     </>
                   ) : (
-                    <>Also on {sharedTopics.map(topicLabel).join(' · ')}</>
+                    <>Also on {sharedTopics.map(topicLabel).join('\u00a0· ')}</>
                   )}
                 </span>
               </span>

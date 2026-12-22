@@ -13,6 +13,7 @@ import {
 import type { Difficulty } from '../../domain/exercises';
 import { defaultGoalFor } from '../../domain/habit';
 import type { DailyGoal, DailyTime, TopicId } from '../../domain/types';
+import { ActionBar } from '../ActionBar';
 import { ChoiceCards, DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../PracticeChoices';
 import { PlacementCheck } from './PlacementCheck';
 
@@ -215,15 +216,20 @@ function Step({
 
 function StageNav({ onBack, onNext }: { onBack?: () => void; onNext: () => void }) {
   return (
-    <div className={`mt-6 flex items-center gap-3 border-t border-line pt-4 ${onBack ? 'justify-between' : 'justify-end'}`}>
+    <ActionBar inlineClassName={`mt-6 flex items-center gap-3 border-t border-line pt-4 ${onBack ? 'justify-between' : 'justify-end'}`}>
       {onBack && (
-        <button type="button" className="btn-quiet" onClick={onBack}>
+        <button type="button" className="btn-quiet min-h-12 md:min-h-11" onClick={onBack}>
           <ArrowLeft size={16} aria-hidden /> Back
         </button>
       )}
-      <button type="button" className="btn-primary" onClick={onNext}>
+      <button
+        type="button"
+        className="btn-primary min-h-12 flex-1 md:min-h-11 md:flex-none"
+        // Next stays in the same place, so a double tap must not skip the step after.
+        onClick={(event) => event.detail < 2 && onNext()}
+      >
         Next <ArrowRight size={16} aria-hidden />
       </button>
-    </div>
+    </ActionBar>
   );
 }

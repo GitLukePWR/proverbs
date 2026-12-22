@@ -47,12 +47,12 @@ export function WelcomeBackPanel({
 }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="card animate-rise relative mt-6 px-5 py-5 md:mt-8 md:px-7 md:py-6">
+    <section aria-labelledby={titleId} className="card animate-rise relative mt-6 p-card md:mt-8">
       <button type="button" onClick={onClose} className="icon-btn absolute right-2 top-2 md:right-3 md:top-3" aria-label="Close welcome back">
         <X size={20} aria-hidden />
       </button>
       <p className="eyebrow pr-12">Welcome back</p>
-      <h2 id={titleId} className="mt-1 pr-10 font-serif text-title-lg leading-snug text-forest md:text-title-lg">
+      <h2 id={titleId} className="mt-1 pr-10 font-serif text-title-lg leading-snug text-forest">
         {info.streakKept ? 'Your streak carried on' : 'Good to see you again'}
       </h2>
 
@@ -76,7 +76,7 @@ export function WelcomeBackPanel({
             <BookOpen size={16} aria-hidden />
           </span>
           <p className="min-w-0 text-body-sm leading-relaxed">
-            <span className="block font-semibold text-ink">Today’s proverb · {todayProverb.reference}</span>
+            <span className="block font-semibold text-ink">Today’s proverb · <span className="whitespace-nowrap">{todayProverb.reference}</span></span>
             <span className="block text-muted">{todayProverb.gist}</span>
           </p>
         </li>

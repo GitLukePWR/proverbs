@@ -39,7 +39,7 @@ function Outline() {
 export function LockedStats() {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="card px-5 py-6 md:px-7">
+    <section aria-labelledby={headingId} className="card p-card">
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
           <Lock size={16} aria-hidden />

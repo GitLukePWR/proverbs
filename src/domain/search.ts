@@ -12,7 +12,8 @@ const normalise = (s: string) =>
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
-    .replace(/[’‘]/g, "'");
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"');
 
 /**
  * Client-side search across curated studies. Input that looks like a

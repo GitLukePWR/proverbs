@@ -2,7 +2,7 @@ import { Footprints, PenLine } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { services } from '../../app/services';
 import { PROMPT_LABELS, writtenParts } from '../../domain/journal';
-import type { JournalEntry } from '../../domain/types';
+import type { JournalEntry, ReflectionPrompts } from '../../domain/types';
 import { EntryFooter } from '../EntryFooter';
 import { StorageWarning } from '../StorageWarning';
 
@@ -12,7 +12,7 @@ import { StorageWarning } from '../StorageWarning';
  * Edit opens the same entry in the editor (ReflectionJournal), which shares
  * this card's heading and foot so the change is calm.
  */
-export function EntryReading({ entry, onEdit, focusEdit = false }: { entry: JournalEntry; onEdit: () => void; focusEdit?: boolean }) {
+export function EntryReading({ entry, prompts, onEdit, focusEdit = false }: { entry: JournalEntry; prompts: ReflectionPrompts; onEdit: () => void; focusEdit?: boolean }) {
   const headingId = useId();
   const editRef = useRef<HTMLButtonElement>(null);
   const parts = writtenParts(entry);
@@ -23,7 +23,7 @@ export function EntryReading({ entry, onEdit, focusEdit = false }: { entry: Jour
   }, [focusEdit]);
 
   return (
-    <section aria-labelledby={headingId} className="card px-5 py-6 md:px-8 md:py-8" data-entry-reading>
+    <section aria-labelledby={headingId} className="card p-card" data-entry-reading>
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -44,7 +44,7 @@ export function EntryReading({ entry, onEdit, focusEdit = false }: { entry: Jour
       {parts.length > 0 ? (
         <dl className="mt-6 space-y-7">
           {parts.map(({ part, text }) => {
-            const question = part === 'notes' ? '' : entry.snapshot.prompts[part].trim();
+            const question = part === 'notes' ? '' : prompts[part].trim();
             return (
               <div key={part} data-entry-part={part}>
                 <dt>

@@ -65,7 +65,7 @@ export function DailyTimePicker({ value, onChange, legend }: { value: DailyTime;
                 checked ? 'border-forest bg-sage-wash/70' : 'border-line bg-paper hover:border-line-strong'
               }`}
             >
-              <input type="radio" name={name} value={time} checked={checked} onChange={() => onChange(time)} className="sr-only" />
+              <input type="radio" name={name} value={time} checked={checked} onChange={() => onChange(time)} className="sr-only scroll-mb-24" />
               <span className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-ink">{info.label}</span>
                 {checked && <Check size={16} className="text-forest" aria-hidden />}
@@ -97,7 +97,7 @@ export function DailyGoalPicker({ value, onChange, legend, id }: { value: DailyG
                 checked ? 'border-forest bg-sage-wash/70' : 'border-line bg-paper hover:border-line-strong'
               }`}
             >
-              <input type="radio" name={name} value={goal} checked={checked} onChange={() => onChange(goal)} className="sr-only" />
+              <input type="radio" name={name} value={goal} checked={checked} onChange={() => onChange(goal)} className="sr-only scroll-mb-24" />
               <span className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-ink">{info.label}</span>
                 {checked && <Check size={16} className="text-forest" aria-hidden />}
@@ -147,7 +147,7 @@ export function ChoiceCards<T extends string | number>({
                 checked ? 'border-forest bg-sage-wash/70' : 'border-line bg-paper hover:border-line-strong'
               }`}
             >
-              <input type="radio" name={name} value={String(option.value)} checked={checked} onChange={() => onChange(option.value)} className="sr-only" />
+              <input type="radio" name={name} value={String(option.value)} checked={checked} onChange={() => onChange(option.value)} className="sr-only scroll-mb-24" />
               <span className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-ink">{option.label}</span>
                 {checked && <Check size={16} className="shrink-0 text-forest" aria-hidden />}

@@ -16,6 +16,7 @@ import {
   yearlyPerMonth,
   yearlySaving,
 } from '../domain/entitlement';
+import { GOING_BACK } from '../domain/navigation';
 import { usePremium } from '../hooks/usePremium';
 import { PURCHASE_FAILED, RESTORE_FAILED } from '../platform/entitlement/provider';
 import { DemoOutcomePicker } from '../components/premium/DemoOutcomePicker';
@@ -54,7 +55,7 @@ export function PremiumScreen() {
   const headingId = useId();
   const planLegendId = useId();
 
-  const close = () => (location.key !== 'default' ? navigate(-1) : navigate('/'));
+  const close = () => (location.key !== 'default' ? navigate(-1) : navigate('/', { state: GOING_BACK }));
 
   const justUnlocked = purchase.state === 'done';
   useEffect(() => {
@@ -95,7 +96,7 @@ export function PremiumScreen() {
   const pendingLabel = demo ? 'Turning on Premium…' : 'Opening checkout…';
 
   return (
-    <div className="animate-rise mx-auto max-w-[40rem] lg:max-w-[62rem]">
+    <div className="mx-auto max-w-[40rem] lg:max-w-[62rem]">
       {/* Close stays in view however far the page scrolls. */}
       <div className="pointer-events-none sticky top-[calc(4.75rem+env(safe-area-inset-top))] z-20 flex h-0 justify-end">
         <button
@@ -133,7 +134,7 @@ export function PremiumScreen() {
 
           {/* Phone: one column. Wide screens: what Premium adds on the left and the plans beside it, in view without scrolling. */}
           <div className="lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-x-12">
-            <section aria-labelledby="premium-includes" className="mt-8 lg:col-start-1 lg:row-start-1 lg:mt-0">
+            <section aria-labelledby="premium-includes" className="mt-section lg:col-start-1 lg:row-start-1 lg:mt-0">
               <h2 id="premium-includes" className="eyebrow">
                 What Premium adds
               </h2>
@@ -157,7 +158,7 @@ export function PremiumScreen() {
 
             <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
               {demo && <DemoNotice />}
-              <section aria-labelledby={planLegendId} className="card mt-4 px-5 py-6 md:px-7 lg:px-6">
+              <section aria-labelledby={planLegendId} className="card mt-4 p-card">
                 <h2 id={planLegendId} className="font-serif text-title leading-tight text-forest">
                   Choose a plan
                 </h2>
@@ -198,14 +199,14 @@ export function PremiumScreen() {
 
                 <p id="premium-terms" className="mt-4 text-caption leading-relaxed text-muted">
                   {demo
-                    ? 'Demo: no payment is taken. Premium turns on for this device only, and you can end it in Settings › Premium.'
-                    : `${planPrice(plan)}, including VAT. Renews automatically until you cancel. Cancel any time in Settings › Premium; Premium stays until the end of the period you’ve paid for. You’ll see the full terms, and your right to cancel, before you pay.`}
+                    ? 'Demo: no payment is taken. Premium turns on for this device only, and you can end it in Settings\u00a0› Premium.'
+                    : `${planPrice(plan)}, including VAT. Renews automatically until you cancel. Cancel any time in Settings\u00a0› Premium; Premium stays until the end of the period you’ve paid for. You’ll see the full terms, and your right to cancel, before you pay.`}
                 </p>
               </section>
             </div>
 
             <div className="lg:col-start-1 lg:row-start-2">
-              <section aria-labelledby="free-forever" className="mt-8">
+              <section aria-labelledby="free-forever" className="mt-section">
                 <h2 id="free-forever" className="eyebrow">
                   Free, always
                 </h2>
@@ -220,7 +221,7 @@ export function PremiumScreen() {
                 <p className="mt-3 text-body-sm leading-relaxed text-muted">Your journal and everything you write are yours. They’re never locked, whatever your plan.</p>
               </section>
 
-              <section aria-labelledby="restore-heading" className="mt-8 border-t border-line pt-6">
+              <section aria-labelledby="restore-heading" className="mt-section border-t border-line pt-6">
                 <h2 id="restore-heading" className="font-medium text-ink">
                   Already have Premium?
                 </h2>
@@ -267,7 +268,7 @@ export function PremiumScreen() {
 
 function DemoNotice() {
   return (
-    <div className="mt-8 flex gap-3 rounded-2xl border border-dashed lg:mt-0 border-line-strong bg-cream/60 px-4 py-3.5 text-body-sm leading-relaxed text-ink" data-demo-notice>
+    <div className="mt-section flex gap-3 rounded-2xl border border-dashed lg:mt-0 border-line-strong bg-cream/60 px-card py-3.5 text-body-sm leading-relaxed text-ink" data-demo-notice>
       <span className="mt-0.5 h-fit shrink-0 rounded-full bg-forest px-2 py-0.5 text-micro font-semibold uppercase tracking-wide text-cream">Demo</span>
       <p>
         Payments aren’t set up yet. Choosing a plan turns on Premium on this device for free, so you can try it. Nothing is charged and no card is asked for.

@@ -5,6 +5,7 @@ import { entryDay, filterEntries, filterIsUseful, groupByMonth } from '../../dom
 import { getProverb } from '../../content/library';
 import type { JournalEntry } from '../../domain/types';
 import { EntryCard } from '../EntryCard';
+import { Select } from '../Select';
 import { SearchField } from '../SearchField';
 import { journalVisit } from './journalVisit';
 
@@ -102,27 +103,27 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
             {shown.month && (
               <label className="block">
                 <span className="sr-only">Filter by month</span>
-                <select value={month} onChange={(e) => setFilter('month', e.target.value)} className="field min-h-11 py-2.5 text-body-sm">
+                <Select value={month} onChange={(e) => setFilter('month', e.target.value)}>
                   <option value="">All dates</option>
                   {months.map((m) => (
                     <option key={m} value={m}>
                       {monthLabel(m)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             )}
             {shown.proverb && (
               <label className="block">
                 <span className="sr-only">Filter by proverb</span>
-                <select value={proverbId} onChange={(e) => setFilter('proverb', e.target.value)} className="field min-h-11 py-2.5 text-body-sm">
+                <Select value={proverbId} onChange={(e) => setFilter('proverb', e.target.value)}>
                   <option value="">All proverbs</option>
                   {references.map(([id, ref]) => (
                     <option key={id} value={id}>
                       {ref}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             )}
           </div>
@@ -145,7 +146,7 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
       {results.length === 0 && !filtering ? (
         <p className="px-1 text-body-sm text-muted">Nothing written yet.</p>
       ) : results.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-muted">
+        <div className="rounded-2xl border border-dashed border-line-strong px-card py-10 text-center text-muted">
           <p>{!month && !proverbId ? 'No reflections match that search.' : text ? 'No reflections match that search and those filters.' : 'No reflections match those filters.'}</p>
           <button type="button" className="btn-quiet mt-4" onClick={clearAll}>
             <X size={16} aria-hidden /> {clearLabel}
@@ -153,16 +154,16 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
         </div>
       ) : (
         // By month, newest first: over weeks of entries, the headings say where in time you are.
-        <div className="space-y-7">
+        <div className="space-y-section">
           {groupByMonth(results).map((group) => (
             <section key={group.month} aria-labelledby={`journal-month-${group.month}`}>
-              <h3 id={`journal-month-${group.month}`} className="eyebrow mb-2.5 flex items-baseline justify-between gap-3 px-1" data-journal-month={group.month}>
+              <h3 id={`journal-month-${group.month}`} className="eyebrow mb-3 flex items-baseline justify-between gap-3" data-journal-month={group.month}>
                 {monthLabel(group.month)}
                 <span className="text-micro font-medium normal-case tracking-normal text-muted">
                   {group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'}
                 </span>
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-stack">
                 {group.entries.map((e) => (
                   <li key={e.id}>
                     <EntryCard entry={e} compact={split} current={e.id === selectedId} search={search} replace={split} />

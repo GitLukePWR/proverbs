@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from './Toast';
@@ -43,7 +43,7 @@ describe('UpdateNotice', () => {
     expect(screen.getByRole('status')).toHaveTextContent('A new version of Wize is ready');
     await user.click(screen.getByRole('button', { name: 'Refresh' }));
     expect(apply).toHaveBeenCalledOnce();
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    await waitFor(() => expect(screen.getByRole('status')).toBeEmptyDOMElement());
   });
 
   it('stays until dismissed, rather than timing out', async () => {
@@ -58,6 +58,6 @@ describe('UpdateNotice', () => {
     }
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    await waitFor(() => expect(screen.getByRole('status')).toBeEmptyDOMElement());
   });
 });

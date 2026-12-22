@@ -427,7 +427,7 @@ function StorageProtection() {
   ) : (
     <div className="space-y-2 text-body-sm">
       <p className="flex gap-2">
-        <ShieldAlert size={16} className="mt-0.5 shrink-0 text-clay" aria-hidden />
+        <ShieldAlert size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden />
         <span>This browser may clear Wize’s data if your device runs low on space or you don’t visit for a while.</span>
       </p>
       <button type="button" className="btn-quiet" onClick={ask}>

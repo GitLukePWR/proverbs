@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
+import { Select } from '../components/Select';
 import { studiesInChapter } from '../content/library';
 import { CHAPTER_COUNT, getChapterVerses, getTranslation } from '../content/translations';
 import { containsVerse, formatReference } from '../domain/reference';
@@ -34,7 +35,7 @@ export function ChapterScreen() {
   const goTo = (n: number) => navigate(`/explore/chapter/${n}`, { replace: true });
 
   return (
-    <div className="mx-auto max-w-2xl animate-rise">
+    <div className="mx-auto max-w-2xl">
       <BackLink fallback="/explore?tab=chapters" />
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -47,13 +48,13 @@ export function ChapterScreen() {
           </button>
           <label>
             <span className="sr-only">Go to chapter</span>
-            <select value={chapter} onChange={(e) => goTo(Number(e.target.value))} className="field min-h-11 w-auto rounded-full py-2 pl-4 pr-8 text-body-sm">
+            <Select pill value={chapter} onChange={(e) => goTo(Number(e.target.value))}>
               {Array.from({ length: CHAPTER_COUNT }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   Chapter {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <button type="button" onClick={() => goTo(chapter + 1)} disabled={chapter >= CHAPTER_COUNT} className="icon-btn border border-line disabled:opacity-35" aria-label={`Next chapter, Proverbs ${chapter + 1}`}>
             <ChevronRight size={20} aria-hidden />

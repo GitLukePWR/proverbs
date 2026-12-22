@@ -27,6 +27,7 @@ import { isEntryEmpty } from '../domain/journal';
 import { nextSessionStates } from '../domain/review';
 import { journeyNudge } from '../domain/journeys';
 import { isSessionStep, returnStep, type SessionStep } from '../domain/session';
+import { GOING_BACK, GOING_FORWARD } from '../domain/navigation';
 import { tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
@@ -201,7 +202,7 @@ export function TodayScreen() {
   const fullPage = searchParams.get('view') === 'full';
   const stepParam = searchParams.get('step');
   const step: SessionStep = isSessionStep(stepParam) ? stepParam : returnStep(lastSessionStep.get(date), progress);
-  const setView = (patch: ViewPatch) => setSearchParams((prev) => patchView(prev, patch), { replace: true, preventScrollReset: true });
+  const setView = (patch: ViewPatch, state?: unknown) => setSearchParams((prev) => patchView(prev, patch), { replace: true, preventScrollReset: true, state });
   const pinStep = (s: SessionStep) => setView({ step: s });
   // Changing between the guided session and the one-page view is a new way of
   // reading the day, so it starts at the top with the day's heading, not at
@@ -359,7 +360,7 @@ export function TodayScreen() {
               <ChevronRight size={20} />
             </span>
           ) : (
-            <Link to={nextHref} className="icon-btn" aria-label={`Next day, ${formatLongDate(next)}`}>
+            <Link to={nextHref} state={GOING_FORWARD} className="icon-btn" aria-label={`Next day, ${formatLongDate(next)}`}>
               <ChevronRight size={20} aria-hidden />
             </Link>
           )}
@@ -461,7 +462,7 @@ export function TodayScreen() {
             onOpen={openLesson}
             onClose={() => {
               if ((location.state as { lessonPushed?: boolean } | null)?.lessonPushed) navigate(-1);
-              else setView({ lesson: false });
+              else setView({ lesson: false }, GOING_BACK);
             }}
             // Opened from Done after reflecting, the lesson hands back to Done, not to a finished Reflect.
             onFinish={() => changeStep(reflected ? 'done' : 'reflect')}
@@ -536,7 +537,7 @@ function Shortcut({ target, icon, label, done, doneLabel, hideCheck = false }: {
       type="button"
       onClick={() => scrollToElement(target)}
       aria-label={done ? `${label}, ${doneLabel}` : `Jump to ${label}`}
-      className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-paper px-3.5 text-body-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:px-4"
+      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-3 text-body-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:gap-2 sm:px-4"
     >
       {icon}
       <span className="min-w-0 leading-tight">{label}</span>

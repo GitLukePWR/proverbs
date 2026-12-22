@@ -52,7 +52,7 @@ export function ProfileButton() {
         <GoalRing fraction={goal.fraction} met={goal.met} size={36} stroke={3} className={celebrate ? 'animate-goal-met' : ''}>
           <Character look={look} size={28} className="absolute" />
           {fresh.length > 0 && (
-            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-cream bg-clay" aria-hidden data-profile-new-outfit />
+            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-cream bg-sage-deep" aria-hidden data-profile-new-outfit />
           )}
         </GoalRing>
         {streak.streak > 0 && (

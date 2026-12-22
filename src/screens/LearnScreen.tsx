@@ -11,6 +11,7 @@ import { LEARNING_PATH, pathRoundStarted, pathRoundToOpen } from '../content/pat
 import type { Attempt } from '../domain/learning';
 import { canOpen, parseRound, PATH_LIMIT_MESSAGE, unitOf, type PathLessonAllowance, type PathState } from '../domain/path';
 import { paywallPath } from '../domain/entitlement';
+import { GOING_BACK } from '../domain/navigation';
 import { useLearnPath } from '../hooks/useLearnPath';
 import { usePremium } from '../hooks/usePremium';
 import { useLearning } from '../hooks/useStores';
@@ -141,7 +142,7 @@ export function LearnScreen({ premium: override }: Props) {
           next.delete('round');
           return next;
         },
-        { replace: true, preventScrollReset: true },
+        { replace: true, preventScrollReset: true, state: GOING_BACK },
       );
   };
 
@@ -244,11 +245,11 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
   const locked = state.units.filter((u) => !u.open).length;
 
   return (
-    <div className="animate-rise mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
+    <div className="mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
       <UnitIndex state={state} onGo={(unitId) => ask({ unitId, smooth: true, focus: true })} />
 
       <div>
-        <header className="mb-6 px-1 md:mb-8">
+        <header className="mb-6 md:mb-8">
           <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Learn</h1>
           <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted text-pretty">
             Every proverb in Wize, theme by theme. Each lesson takes about three minutes, and what you practise comes back in Review.
@@ -258,7 +259,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
 
         <UpNext state={state} premium={premium} locked={locked} allowance={allowance} onStart={onStart} />
 
-        <div className="mt-10">
+        <div className="mt-section">
           <PathMap state={state} onStart={onStart} collapsed={collapsed} expanded={expanded} onToggleExpanded={() => setExpanded((e) => !e)} />
         </div>
       </div>
@@ -307,7 +308,7 @@ function UpNext({
 
   if (!next) {
     return (
-      <section aria-labelledby={headingId} className="card px-5 py-6 md:px-7">
+      <section aria-labelledby={headingId} className="card p-card">
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Sparkles size={16} aria-hidden /> Up next
         </p>
@@ -331,7 +332,7 @@ function UpNext({
   const line = allowanceLine(allowance);
   return (
     <section aria-labelledby={headingId} className="card overflow-hidden" data-up-next={node.proverbId} data-at-limit={atLimit || undefined}>
-      <div className="px-5 pb-5 pt-6 md:px-7">
+      <div className="p-card">
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Sparkles size={16} aria-hidden /> {node.inProgress ? 'Pick up where you left off' : 'Up next'}
         </p>
@@ -342,7 +343,7 @@ function UpNext({
           {nodeReference(node.proverbId)} · Unit {unit.number}, {unit.unit.title}
         </p>
       </div>
-      <div className="flex flex-col gap-3 border-t border-line bg-cream/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-7">
+      <div className="flex flex-col gap-3 border-t border-line bg-cream/40 px-card py-4 sm:flex-row sm:items-center sm:justify-between">
         {atLimit ? (
           <div className="flex flex-col gap-1">
             <p className="text-body-sm leading-relaxed text-muted text-pretty">{PATH_LIMIT_MESSAGE}</p>

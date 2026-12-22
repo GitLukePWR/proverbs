@@ -26,7 +26,7 @@ function Bone({ className = '' }: { className?: string }) {
 }
 
 function Card({ children, className = '' }: { children?: ReactNode; className?: string }) {
-  return <div className={`card space-y-3 px-5 py-5 md:px-6 ${className}`}>{children}</div>;
+  return <div className={`card space-y-3 p-card ${className}`}>{children}</div>;
 }
 
 function Header() {
@@ -50,7 +50,7 @@ export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
       <div aria-hidden>
         <Header />
         {variant === 'list' && (
-          <div className="space-y-3 lg:max-w-3xl">
+          <div className="space-y-stack lg:max-w-3xl">
             <Bone className="h-12 w-full rounded-xl" />
             {[0, 1, 2, 3].map((i) => (
               <Card key={i}>
@@ -62,8 +62,8 @@ export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
           </div>
         )}
         {variant === 'study' && (
-          <div className="max-w-[44rem] space-y-6">
-            <Card className="py-7">
+          <div className="max-w-[44rem] space-y-section">
+            <Card>
               <Bone className="h-3 w-16" />
               <Bone className="h-6 w-40" />
               <div className="space-y-3 pt-4">
@@ -71,7 +71,7 @@ export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
                 <Bone className="h-6 w-4/5" />
               </div>
             </Card>
-            <div className="space-y-3 px-1">
+            <div className="space-y-3">
               <Bone className="h-3 w-28" />
               <Bone className="h-4 w-full" />
               <Bone className="h-4 w-full" />
@@ -87,7 +87,7 @@ export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
               ))}
             </div>
             <div className="space-y-4">
-              <Card className="py-6">
+              <Card>
                 <Bone className="h-3 w-20" />
                 <Bone className="h-6 w-1/2" />
                 <Bone className="h-4 w-1/3" />
@@ -105,10 +105,10 @@ export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
           </div>
         )}
         {variant === 'grid' && (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-stack lg:grid-cols-2">
             <Card className="h-36" />
             <Card className="h-36" />
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:col-span-2">
+            <div className="grid grid-cols-2 gap-stack md:grid-cols-4 lg:col-span-2">
               {[0, 1, 2, 3].map((i) => (
                 <Card key={i} className="h-24" />
               ))}
@@ -116,7 +116,7 @@ export function ScreenSkeleton({ variant }: { variant: SkeletonVariant }) {
           </div>
         )}
         {variant === 'page' && (
-          <div className="max-w-2xl space-y-4">
+          <div className="max-w-2xl space-y-stack">
             {[0, 1, 2].map((i) => (
               <Card key={i}>
                 <Bone className="h-5 w-2/5" />

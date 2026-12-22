@@ -12,11 +12,11 @@ import { MasteryIndicator } from './MasteryIndicator';
 export function ProverbListItem({ proverb, trailing, mastery }: { proverb: Proverb; trailing?: React.ReactNode; mastery?: MasteryLevel }) {
   return (
     <div className="card group flex items-stretch transition-colors hover:border-line-strong">
-      <Link to={`/proverb/${proverb.id}`} className="flex min-w-0 flex-1 items-start gap-4 rounded-2xl px-5 py-4 md:px-6">
+      <Link to={`/proverb/${proverb.id}`} className="flex min-w-0 flex-1 items-start gap-4 rounded-2xl px-card py-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="font-serif text-title-sm text-forest">{proverb.reference}</span>
-            <span className="text-caption text-faint">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
+            <span className="text-caption text-faint">{proverb.topics.slice(0, 3).map(topicLabel).join('\u00a0· ')}</span>
           </div>
           <p className="mt-1.5 line-clamp-2 font-serif text-lead leading-relaxed text-ink/85">{proverb.text}</p>
           {mastery !== undefined && <MasteryIndicator level={mastery} className="mt-2.5" />}

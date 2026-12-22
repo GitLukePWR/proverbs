@@ -33,7 +33,7 @@ export function EntryCard({
       replace={replace}
       preventScrollReset={replace}
       aria-current={current ? 'page' : undefined}
-      className={`card group flex scroll-mb-28 scroll-mt-24 items-start gap-4 px-5 py-4 transition-colors hover:border-line-strong md:px-6 ${
+      className={`card group flex scroll-mb-28 scroll-mt-24 items-start gap-4 px-card py-4 transition-colors hover:border-line-strong ${
         current ? 'border-forest/60 bg-sage-wash/60 shadow-[inset_3px_0_0_var(--color-forest)]' : ''
       }`}
     >

@@ -6,7 +6,9 @@ import { getProverb } from '../../content/library';
 import { getTranslation } from '../../content/translations';
 import { compareDateKeys, formatLongDate } from '../../domain/dates';
 import { entryDay } from '../../domain/journal';
+import { GOING_BACK } from '../../domain/navigation';
 import type { JournalEntry, Proverb } from '../../domain/types';
+import { curlyContent } from '../../domain/typography';
 import { ReflectionJournal } from '../ReflectionJournal';
 import { EntryReading } from './EntryReading';
 import { holdEditing, journalVisit } from './journalVisit';
@@ -39,8 +41,10 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
 
   // Prefer the live study (for the explanation); fall back to the snapshot saved with the entry.
   const live = getProverb(entry.proverbId, entry.snapshot.translationId);
+  // Entries saved before Wize showed curly quotes hold straight ones: made curly here, and left as stored.
+  const prompts = curlyContent(entry.snapshot.prompts);
   const proverb: Proverb = live
-    ? { ...live, prompts: entry.snapshot.prompts }
+    ? { ...live, prompts }
     : {
         id: entry.proverbId,
         book: 'Proverbs',
@@ -55,7 +59,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
         gist: '',
         keyword: { word: '', distractors: ['', '', ''] },
         practice: '',
-        prompts: entry.snapshot.prompts,
+        prompts,
         topics: [],
       };
   const day = entryDay(entry);
@@ -70,7 +74,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
       // could be dozens of Tabs away otherwise, and focus holds it there.
       if (removed) offerUndo(removed, toast, event.detail === 0);
       // Back to the list with its filters kept; focus not on Undo goes there (see JournalHome, JournalScreen).
-      navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true } });
+      navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true, ...GOING_BACK } });
     } catch {
       toast('Could not delete — browser storage is unavailable');
     }
@@ -92,8 +96,8 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
         </p>
       </header>
 
-      <div className="space-y-6">
-        <figure className="card px-6 py-6 md:px-8">
+      <div className="space-y-section">
+        <figure className="card p-card">
           <blockquote className="scripture text-title text-ink md:text-title-lg">{entry.snapshot.text}</blockquote>
           <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-2 text-caption text-muted">
             <span>
@@ -117,13 +121,14 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
               proverb={proverb}
               entry={entry}
               dailyDate={entry.dailyDate}
-              prompts={entry.snapshot.prompts}
+              prompts={prompts}
               openAt={() => journalVisit.editing?.place ?? null}
               onDone={() => setEditing(false)}
             />
           ) : (
             <EntryReading
               entry={entry}
+              prompts={prompts}
               focusEdit={editing === false}
               onEdit={() => setEditing(true)}
             />
@@ -135,7 +140,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
 
         {live && <MeaningSection proverb={live} />}
 
-        <div className="rounded-2xl border border-line px-5 py-4">
+        <div className="rounded-2xl border border-line px-card py-4">
           {confirming ? (
             <div className="flex flex-wrap items-center justify-between gap-3" role="alertdialog" aria-labelledby="delete-confirm">
               <p id="delete-confirm" className="text-body-sm text-ink">
@@ -189,7 +194,7 @@ function focusRestored(id: string) {
 function PlanOutcome({ entry }: { entry: JournalEntry }) {
   const answer = useAnswerFollowThrough();
   return (
-    <section aria-labelledby="entry-plan" className="card px-5 py-5 md:px-6" data-entry-plan>
+    <section aria-labelledby="entry-plan" className="card p-card" data-entry-plan>
       <h2 id="entry-plan" className="eyebrow flex items-center gap-1.5">
         <Footprints size={16} aria-hidden /> Your plan
       </h2>
