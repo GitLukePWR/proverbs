@@ -1,5 +1,5 @@
 import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
-import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, type Location } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, type Location } from 'react-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabit, useHabitSync } from '../hooks/useHabit';
@@ -15,7 +15,7 @@ import { NavigationProgress, useSlowNavigation } from './NavigationProgress';
 import { ScreenSkeleton, skeletonFor } from './Skeleton';
 import { applyTheme } from '../platform/theme';
 import { getPersistenceState, requestPersistence } from '../platform/persistence';
-import { isActiveTabTap, isFocusedPractice, isFullPage, litTab } from '../domain/navigation';
+import { isActiveTabTap, isFocusedPractice, isFullPage, litTab, tabCurrent } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { useScreenMotion } from '../hooks/useScreenMotion';
 import { useTypingFocus } from '../hooks/useTypingFocus';
@@ -40,10 +40,10 @@ function useRequestPersistence(hasWritten: boolean) {
 }
 
 const NAV = [
-  { to: '/', label: 'Today', icon: BookOpen, end: true },
-  { to: '/learn', label: 'Learn', icon: Route, end: false },
-  { to: '/journal', label: 'Journal', icon: NotebookPen, end: false },
-  { to: '/explore', label: 'Explore', icon: Compass, end: false },
+  { to: '/', label: 'Today', icon: BookOpen },
+  { to: '/learn', label: 'Learn', icon: Route },
+  { to: '/journal', label: 'Journal', icon: NotebookPen },
+  { to: '/explore', label: 'Explore', icon: Compass },
 ] as const;
 
 /** A calm toast when an achievement is newly reached, with a way to see it. */
@@ -215,18 +215,18 @@ export function AppShell() {
 
             <nav aria-label="Primary" className="hidden md:block">
               <ul className="flex items-center gap-1">
-                {NAV.map(({ to, label, end }) => (
+                {NAV.map(({ to, label }) => (
                   <li key={to}>
-                    <NavLink
+                    <Link
                       to={to}
-                      end={end}
+                      aria-current={tabCurrent(pathname, to)}
                       onClick={onTabClick(to)}
                       className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
                         lit === to ? 'bg-sage-wash text-forest' : 'text-muted hover:text-forest'
                       }`}
                     >
                       {label}
-                    </NavLink>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -260,11 +260,11 @@ export function AppShell() {
         className="tab-bar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-4">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.map(({ to, label, icon: Icon }) => (
             <li key={to}>
-              <NavLink
+              <Link
                 to={to}
-                end={end}
+                aria-current={tabCurrent(pathname, to)}
                 onClick={onTabClick(to)}
                 className={`flex flex-col items-center gap-1 px-0.5 py-2.5 text-center text-micro font-medium leading-tight tracking-wide transition-colors ${
                   lit === to ? 'text-forest' : 'text-faint hover:text-muted'
@@ -276,7 +276,7 @@ export function AppShell() {
                   <Icon size={20} strokeWidth={lit === to ? 2 : 1.6} aria-hidden />
                 </span>
                 {label}
-              </NavLink>
+              </Link>
             </li>
           ))}
         </ul>

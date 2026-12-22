@@ -140,10 +140,11 @@ test('welcome back after a missed day: a streak freeze covers it and the streak 
   await page.goto('./');
   await settle(page);
 
-  const panel = page.getByRole('region', { name: 'Your streak carried on' });
-  await expect(panel).toBeVisible();
-  await expect(panel).toContainText('A streak freeze covered yesterday, so your 7-day streak carries on.');
-  await expect(panel).toContainText('A short catch-up');
+  const panel = page.getByRole('region', { name: 'Welcome back' });
+  await expect(panel).toContainText('A streak freeze covered yesterday.');
+  await expect(panel).toContainText('You’re on 7 days.');
+  // One greeting, not a stack.
+  await expect(page.locator('[data-greeting]')).toHaveCount(1);
   await expect(panel).not.toContainText(/lost|lose/i);
   await expect(page.getByRole('link', { name: 'Profile: 0 of 20 XP today, 7-day streak' })).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);
@@ -152,51 +153,41 @@ test('welcome back after a missed day: a streak freeze covers it and the streak 
   expect(habit.data.frozenDays).toEqual([dayKey(daysAgo(1))]);
   expect(habit.data.welcomeBackSeenOn).toBe(dayKey(new Date()));
 
-  // "Start with today's proverb" closes it and takes you to the reading.
-  await panel.getByRole('button', { name: /Start with today’s proverb/ }).click();
+  // Today's Scripture starts well up the first screen, above the tab bar.
+  expect((await page.locator('.scripture').boundingBox())!.y).toBeLessThan(560);
+
+  // Moving on to the next step closes it.
+  await page.getByRole('button', { name: 'Next: Practise' }).click();
   await expect(panel).toHaveCount(0);
 
   // Once a day: a reload doesn't bring it back.
   await page.reload();
   await settle(page);
-  await expect(page.getByRole('region', { name: /Welcome back|Your streak carried on|Good to see you again/ })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Welcome back' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('welcome back after a longer break never mentions a lost streak, and offers up to three reviews in a review session', async ({ page }) => {
-  await page.setViewportSize(VIEWPORTS.desktop);
-  const errors = watchForErrors(page);
-  const due = dayKey(daysAgo(1));
-  const mastery = Object.fromEntries(
-    ['prov-15-1', 'prov-3-5-6', 'prov-4-23', 'prov-16-18'].map((id) => [
-      id,
-      { proverbId: id, box: 2, due, lastPractisedOn: dayKey(daysAgo(10)), correctCount: 2, missedCount: 0, updatedAt: daysAgo(10).toISOString() },
-    ]),
-  );
-  await seed(page, {
-    ...journalOn([12, 11, 10]),
-    'wize.learning': JSON.stringify({ version: 1, data: { attempts: [], mastery, seed: { at: daysAgo(12).toISOString(), proverbs: 0 } } }),
+for (const [away, days, words] of [
+  ['a day or two', [3, 4], /^Good to see you\.Today’s proverb is about \S.*\.$/],
+  ['some days', [10, 11, 12], /^Welcome back\.Your 3 reflections are right where you left them\.$/],
+  ['a month', [31, 32], /^Welcome back\.Start small: one proverb, two minutes\.$/],
+] as const) {
+  test(`welcome back after ${away} says so in one short card, with no mention of a lost streak`, async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.phone);
+    const errors = watchForErrors(page);
+    await seed(page, journalOn([...days]));
+    await page.goto('./');
+    await settle(page);
+
+    const panel = page.getByRole('region', { name: 'Welcome back' });
+    await expect(panel).toHaveText(words);
+    await expect(page.locator('[data-greeting]')).toHaveCount(1);
+    expect((await page.locator('.scripture').boundingBox())!.y).toBeLessThan(560);
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await seriousViolations(page)).toEqual([]);
+    expect(errors).toEqual([]);
   });
-  await page.goto('./');
-  await settle(page);
-
-  const panel = page.getByRole('region', { name: 'Good to see you again' });
-  await expect(panel).toBeVisible();
-  await expect(panel).toContainText('Everything you’ve done is still here: 3 days of practice. Here’s a short way back in.');
-  await expect(panel).not.toContainText(/lost|lose|broke/i);
-  await expect(panel.getByRole('listitem').filter({ hasText: 'Due for review' })).toHaveCount(3);
-  expect(await seriousViolations(page)).toEqual([]);
-
-  // "Start review" opens the review session (S6), and Back returns to Today.
-  await panel.getByRole('button', { name: 'Start review' }).click();
-  await expect(page).toHaveURL(/#\/review\?session=/);
-  await expect(page.locator('[data-item-type]')).toBeVisible();
-  await page.goBack();
-  await settle(page);
-  // Welcome back is shown once a day, so it is gone after the review.
-  await expect(panel).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
+}
 
 test('welcome back closes, handing focus to the day', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.desktop);
@@ -204,12 +195,94 @@ test('welcome back closes, handing focus to the day', async ({ page }) => {
   await seed(page, journalOn([12, 11, 10]));
   await page.goto('./');
   await settle(page);
-  const panel = page.getByRole('region', { name: 'Good to see you again' });
+  const panel = page.getByRole('region', { name: 'Welcome back' });
   await expect(panel).toBeVisible();
 
-  await panel.getByRole('button', { name: 'Close welcome back' }).click();
+  await panel.getByRole('button', { name: 'Close welcome back' }).focus();
+  await page.keyboard.press('Enter');
   await expect(panel).toHaveCount(0);
+  // The everyday greeting takes its place, and does not welcome you twice.
+  await expect(page.locator('[data-greeting]')).toHaveText(/^(Good|Hello)/);
+  await expect(page.locator('[data-greeting]')).not.toContainText('Welcome back');
   // Focus moves to the day's heading, not to the top of the page.
   await expect(page.locator('#day-heading')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('writing in the one-page view leaves the welcome back card, and the box you type in, where they are', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  const errors = watchForErrors(page);
+  await seed(page, journalOn([5]));
+  await page.goto('./#/?view=full');
+  // As in a browser without scroll anchoring, where a change above moves the page.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  await settle(page);
+  const words = 'Welcome back.Your reflection is right where you left it.';
+  const greeting = page.locator('[data-greeting]');
+  await expect(greeting).toHaveText(words);
+
+  const box = page.getByRole('textbox', { name: /^Understand/ });
+  await box.focus();
+  await settle(page);
+  const before = (await box.boundingBox())!.y;
+  await page.keyboard.type('S');
+  await expect(page.getByText(/Saved on this device/)).toBeVisible();
+  await expect(greeting).toHaveText(words);
+  await expect(box).toBeFocused();
+  expect((await box.boundingBox())!.y).toBe(before);
+
+  // The next arrival says the day is done.
+  await page.reload();
+  await expect(greeting).toHaveText('That’s today done.');
+  expect(errors).toEqual([]);
+});
+
+test('the greeting fits the hour, and the day’s arrows stay put on an earlier day', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-22T17:59:30') });
+  await page.setViewportSize(VIEWPORTS.phone);
+  const errors = watchForErrors(page);
+  await seed(page, journalOn([]));
+  await page.goto('./');
+  await page.clock.runFor(1000);
+  await settle(page);
+  const greeting = page.locator('[data-greeting]');
+  const arrow = page.getByRole('link', { name: /^Previous day/ });
+  await expect(greeting).toHaveText('Good afternoon. Here’s today’s proverb.');
+  const before = (await arrow.boundingBox())!.y;
+
+  // Six o'clock passes with Today open: the words change and nothing moves.
+  await page.clock.runFor(45_000);
+  await expect(greeting).toHaveText('Good evening. There’s still room for one proverb.');
+  expect((await arrow.boundingBox())!.y).toBe(before);
+
+  await arrow.click();
+  await expect(page.getByRole('link', { name: 'Back to today' })).toBeVisible();
+  await expect(greeting).toHaveCount(0);
+  await page.clock.runFor(1000);
+  expect((await arrow.boundingBox())!.y).toBe(before);
+  expect(errors).toEqual([]);
+});
+
+test('a lesson left part-way is what Today says next, at its real count', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  const errors = watchForErrors(page);
+  await seed(page, journalOn([]));
+  await page.goto('./#/?step=practise');
+  await settle(page);
+  const arrow = page.getByRole('link', { name: /^Previous day/ });
+  const before = (await arrow.boundingBox())!.y;
+  await page.getByRole('button', { name: 'Start the lesson' }).click();
+  await expect(page.locator('[data-item-type]')).toBeVisible();
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-tone]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  const total = await page.getByRole('progressbar', { name: 'Lesson progress' }).getAttribute('aria-valuemax');
+  await page.getByRole('button', { name: /Close|Leave/ }).first().click();
+  await expect(page.locator('[data-greeting]')).toHaveText(`You’re 1 of ${total} through today’s lesson.`);
+  // It takes two lines beside the day's arrows, which stay where they were.
+  await settle(page);
+  expect((await arrow.boundingBox())!.y).toBe(before);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });

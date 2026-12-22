@@ -10,11 +10,11 @@ import type { DailyGoal, DailyTime, TopicId } from '../domain/types';
  * they always look and behave the same.
  */
 
-export function FocusTopicPicker({ value, onChange, legend }: { value: readonly TopicId[]; onChange: (next: TopicId[]) => void; legend: string }) {
+export function FocusTopicPicker({ value, onChange, legend, id }: { value: readonly TopicId[]; onChange: (next: TopicId[]) => void; legend: string; id?: string }) {
   const hintId = useId();
   const full = value.length >= MAX_FOCUS_TOPICS;
   return (
-    <fieldset aria-describedby={hintId}>
+    <fieldset id={id} className="scroll-mt-24" aria-describedby={hintId}>
       <legend className="mb-1 text-body-sm font-medium text-ink">{legend}</legend>
       <p id={hintId} className="mb-3 text-caption text-muted" aria-live="polite">
         {value.length === 0

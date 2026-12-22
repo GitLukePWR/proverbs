@@ -148,6 +148,21 @@ export function entryDay(entry: JournalEntry): DateKey {
   return entry.dailyDate ?? entry.writtenOn;
 }
 
+/**
+ * The day of the user's first saved reflection, or null before there is one.
+ * The day it was written, not the day it belongs to: catching up on an old
+ * proverb is not reflecting since then. Days after `today` (a clock that was
+ * wrong) are ignored.
+ */
+export function reflectingSince(entries: readonly JournalEntry[], today: DateKey): DateKey | null {
+  let first: DateKey | null = null;
+  for (const e of entries) {
+    if (isEntryEmpty(e) || e.writtenOn > today) continue;
+    if (first === null || e.writtenOn < first) first = e.writtenOn;
+  }
+  return first;
+}
+
 export interface EntryFilter {
   text?: string;
   proverbId?: string | null;

@@ -55,8 +55,8 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   { id: 'mastered-30', title: '30 proverbs mastered', description: 'Thirty proverbs have settled in for the long term.', hint: 'Keep reviewing until thirty proverbs reach Mastered.' },
   // 83 is fixed on purpose: the library held 83 studies when this milestone
   // was set. It stays 83 as the library grows, so a milestone once reached
-  // is never moved; the id must never change either.
-  { id: 'mastered-83', title: '83 proverbs mastered', description: 'Eighty-three proverbs have settled in for the long term.', hint: 'Keep reviewing until eighty-three proverbs reach Mastered.' },
+  // is never moved; the id must never change either. The name says where the number comes from.
+  { id: 'mastered-83', title: 'A whole library’s worth', description: 'Eighty-three proverbs have settled in: as many as Wize held when this goal was set.', hint: 'Master 83 proverbs, as many as Wize held when this goal was set.' },
 ];
 
 /** What the achievements are decided from: plain counts, worked out once. */
@@ -218,6 +218,53 @@ export function evaluateAchievements(facts: AchievementFacts, seen: Readonly<Par
     const earned = current >= target || seenOn !== null;
     return { ...def, earned, seenOn, progress: target > 1 ? { current: Math.min(current, target), target } : null };
   });
+}
+
+/** Achievements ahead that are shown before the rest are folded. */
+const NEXT_SHOWN = 3;
+
+export interface AchievementGroups {
+  /** Reached, the most recent first. */
+  reached: AchievementStatus[];
+  /** The next few: those at least half-way there, then in the usual order, which runs from easy to hard. */
+  next: AchievementStatus[];
+  /** Everything else, folded. Never just one: it is shown with the next few instead. */
+  later: AchievementStatus[];
+}
+
+/** Every achievement in the order to show it: what you have, what is near, and the rest. */
+export function groupAchievements(statuses: readonly AchievementStatus[]): AchievementGroups {
+  // Later in the usual order wins a tie, and one only just reached (not noted yet) leads.
+  const when = (a: AchievementStatus) => a.seenOn ?? '9999';
+  const reached = statuses
+    .filter((a) => a.earned)
+    .reverse()
+    .sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
+  const near = (a: AchievementStatus) => a.progress !== null && a.progress.current * 2 >= a.progress.target;
+  const ahead = statuses.filter((a) => !a.earned);
+  const ordered = [...ahead.filter(near), ...ahead.filter((a) => !near(a))];
+  const shown = ordered.length - NEXT_SHOWN <= 1 ? ordered.length : NEXT_SHOWN;
+  return { reached, next: ordered.slice(0, shown), later: ordered.slice(shown) };
+}
+
+/**
+ * The achievement to point to next, or null when every one is reached. The
+ * counted one nearest its end once it is at least half way; otherwise the
+ * first still ahead, in the order they are listed.
+ *
+ * `run` is the streak now. Seven days running counts the best run ever, so
+ * once that run is over it is not close, and its count is left out.
+ * `journeyShown`: a journey in progress is already on screen, so the
+ * achievement for finishing one would say the same thing twice.
+ */
+export function nextAchievement(statuses: readonly AchievementStatus[], { run, journeyShown = false }: { run: number; journeyShown?: boolean }): AchievementStatus | null {
+  const ahead = statuses
+    .filter((a) => !a.earned && !(journeyShown && a.id === 'first-journey'))
+    .map((a) => (a.id === 'week-in-a-row' && a.progress && run < a.progress.current ? { ...a, progress: null } : a));
+  const share = (a: AchievementStatus) => (a.progress ? a.progress.current / a.progress.target : 0);
+  let close: AchievementStatus | null = null;
+  for (const a of ahead) if (share(a) >= 0.5 && (!close || share(a) > share(close))) close = a;
+  return close ?? ahead[0] ?? null;
 }
 
 /** Reached but not yet celebrated. */

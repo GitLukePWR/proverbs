@@ -71,10 +71,24 @@ function renderAt(path = '/progress', premium = false) {
 beforeEach(reset);
 
 describe('Progress screen', () => {
+  it('explains streak freezes beside their figure, with one quiet way to hold more', () => {
+    const t = today();
+    const days = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(t, -i), 5]));
+    act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp: days(4) }));
+    renderAt();
+    const note = document.querySelector('[data-freeze-note]') as HTMLElement;
+    expect(note).toHaveTextContent('Every 7 days of practice earn a streak freeze, which covers a missed day for you: 3 days to go.');
+    expect(within(note).queryByRole('link')).toBeNull();
+    act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp: days(7) }));
+    expect(note).toHaveTextContent('You can hold 1 at a time.');
+    expect(within(note).getByRole('link', { name: 'Hold up to 3 with Premium' })).toHaveAttribute('href', '/premium?from=extraFreezes');
+  });
+
   it('greets a brand-new user warmly, with one clear next step and nothing shaming', () => {
     renderAt();
     expect(screen.getByRole('heading', { level: 1, name: 'Your progress' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Your progress starts here' })).toBeInTheDocument();
+    expect(screen.getByText(/^What your practice adds up to/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Go to today’s proverb/ })).toHaveAttribute('href', '/');
     expect(screen.getByText(/11 milestones of real practice to reach/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/lost|behind|failed|0%/i);
@@ -84,6 +98,9 @@ describe('Progress screen', () => {
     seedActive();
     renderAt();
     expect(screen.queryByText('Your progress starts here')).not.toBeInTheDocument();
+    // One plain sentence leads, in place of the explanation.
+    expect(screen.getByText('9 days in a row, 1 reflection written.')).toBeInTheDocument();
+    expect(screen.queryByText(/What your practice adds up to/)).not.toBeInTheDocument();
     // 12 + 13 + … + 20 from practice, and 5 for today's reflection.
     expect(screen.getByText('XP in all').parentElement).toHaveTextContent('149XP in all');
     expect(screen.getByRole('progressbar', { name: /Progress to/ })).toHaveAttribute('aria-valuetext', expect.stringMatching(/XP to go/));
@@ -128,12 +145,18 @@ describe('Progress screen', () => {
     await user.click(screen.getByRole('tab', { name: /Achievements/ }));
     expect(router.state.location.search).toBe('?tab=achievements');
     const panel = screen.getByRole('tabpanel');
-    const items = within(panel).getAllByRole('listitem');
-    expect(items).toHaveLength(11);
-    const reflection = items.find((i) => i.dataset.achievement === 'first-reflection')!;
+    const items = () => within(panel).getAllByRole('listitem');
+    // What is reached, then the next three; the rest are folded.
+    expect(items().map((i) => i.dataset.achievement)).toEqual(['first-reflection', 'first-lesson', 'first-scenario', 'first-review']);
+    const more = within(panel).getByRole('button', { name: 'Show 7 more' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
+    expect(items()).toHaveLength(11);
+    expect(within(panel).getByRole('button', { name: 'Show fewer' })).toHaveFocus();
+    const reflection = items().find((i) => i.dataset.achievement === 'first-reflection')!;
     expect(reflection).toHaveAttribute('data-earned', 'true');
     expect(within(reflection).getByText('Reached')).toBeInTheDocument();
-    const mastered = items.find((i) => i.dataset.achievement === 'mastered-10')!;
+    const mastered = items().find((i) => i.dataset.achievement === 'mastered-10')!;
     expect(within(mastered).getByText('0 of 10')).toBeInTheDocument();
   });
 

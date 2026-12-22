@@ -10,8 +10,9 @@ export type SettingsPage = (typeof SETTINGS_PAGES)[number];
 
 export const isSettingsPage = (value: unknown): value is SettingsPage => (SETTINGS_PAGES as readonly unknown[]).includes(value);
 
-/** The setting inside a page that has its own link. */
+/** The settings inside a page that have their own link. */
 export const DAILY_GOAL_ID = 'daily-goal';
+export const FOCUS_AREAS_ID = 'focus-areas';
 
 /**
  * The page a `/settings#…` link means, or null for the menu itself (no
@@ -19,6 +20,6 @@ export const DAILY_GOAL_ID = 'daily-goal';
  */
 export function settingsPathFor(hash: string): string | null {
   const id = hash.replace(/^#/, '');
-  if (id === DAILY_GOAL_ID) return `/settings/practice#${DAILY_GOAL_ID}`;
+  if (id === DAILY_GOAL_ID || id === FOCUS_AREAS_ID) return `/settings/practice#${id}`;
   return isSettingsPage(id) ? `/settings/${id}` : null;
 }

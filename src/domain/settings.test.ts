@@ -5,6 +5,7 @@ import { SETTINGS_PAGES, isSettingsPage, settingsPathFor } from './settings';
 describe('settingsPathFor', () => {
   it('keeps every link from when Settings was one page', () => {
     expect(settingsPathFor('#daily-goal')).toBe('/settings/practice#daily-goal');
+    expect(settingsPathFor('#focus-areas')).toBe('/settings/practice#focus-areas');
     expect(settingsPathFor('#reminders')).toBe('/settings/reminders');
     expect(settingsPathFor('#premium')).toBe('/settings/premium');
     expect(settingsPathFor('#level')).toBe('/settings/level');

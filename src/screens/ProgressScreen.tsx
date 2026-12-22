@@ -14,14 +14,16 @@ import { XpChart } from '../components/progress/XpChart';
 import { STUDY_COUNT } from '../content/library';
 import { STUDIES } from '../content/studies';
 import { TOPICS } from '../content/topics';
-import type { AchievementStatus } from '../domain/achievements';
+import { groupAchievements, type AchievementStatus } from '../domain/achievements';
 import { followThroughSummary, type FollowThroughSummary } from '../domain/followThrough';
-import { DAILY_GOAL_XP, type HabitSummary } from '../domain/habit';
+import { paywallPath } from '../domain/entitlement';
+import { DAILY_GOAL_XP, type HabitSummary, PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import {
   accuracyByWeek,
   historyCalendar,
   masteryByTopic,
   progressAccess,
+  progressSentence,
   proverbCounts,
   reflectionThemes,
   thisWeek,
@@ -71,9 +73,7 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
       <header className="mb-6 md:mb-8">
         <p className="eyebrow mb-2">Progress</p>
         <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your progress</h1>
-        <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">
-          What your practice adds up to. It’s yours alone: worked out on this device, and never compared with anyone.
-        </p>
+        <Lead />
       </header>
 
       <div className="mb-6 max-w-sm">
@@ -96,6 +96,31 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
   );
 }
 
+/** What it all adds up to in one sentence, or what the page is for before there is anything to add up. */
+function Lead() {
+  const { streak } = useHabit();
+  const { mastery } = useLearning();
+  const journal = useJournalEntries();
+  const sentence = useMemo(
+    () => progressSentence({ streak: streak.streak, reflections: followThroughSummary(journal).reflections, practised: proverbCounts(mastery, isKnownProverb).practised }),
+    [streak.streak, journal, mastery],
+  );
+  if (!sentence)
+    return (
+      <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">
+        What your practice adds up to. It’s yours alone: worked out on this device, and never compared with anyone.
+      </p>
+    );
+  return (
+    <>
+      <p data-progress-lead className="mt-2 max-w-prose font-serif text-title leading-snug text-ink text-balance">
+        {sentence}
+      </p>
+      <p className="mt-1.5 max-w-prose text-body-sm leading-relaxed text-muted">Yours alone, worked out on this device.</p>
+    </>
+  );
+}
+
 function Overview({ statuses, premium, onAchievements }: { statuses: readonly AchievementStatus[]; premium: boolean; onAchievements: () => void }) {
   const habit = useHabit();
   const learning = useLearning();
@@ -109,7 +134,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
   const week = useMemo(() => thisWeek(daily, covered, today), [daily, covered, today]);
   const writing = useMemo(() => followThroughSummary(journal), [journal]);
   const isNew = habit.totalXp === 0 && counts.practised === 0;
-  const reached = statuses.filter((a) => a.earned);
+  const { reached } = useMemo(() => groupAchievements(statuses), [statuses]);
 
   return (
     <div className="space-y-section">
@@ -119,7 +144,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
         <Summary habit={habit} practised={counts.practised} mastered={counts.mastered} week={week} writing={writing} />
       )}
 
-      <AchievementsTeaser reached={reached.length} total={statuses.length} latest={reached[reached.length - 1]} onOpen={onAchievements} />
+      <AchievementsTeaser reached={reached.length} total={statuses.length} latest={reached[0]} onOpen={onAchievements} />
 
       <section aria-labelledby="detailed-stats" className="space-y-4">
         <h2 id="detailed-stats" className="font-serif text-title-lg text-forest">
@@ -215,6 +240,8 @@ function Summary({
         <Tile icon={<Footprints size={16} aria-hidden />} label={writing.tried === 1 ? 'Plan you tried' : 'Plans you tried'} value={writing.tried} />
       </dl>
 
+      <FreezeNote nextIn={streak.nextFreezeIn} max={habit.maxFreezes} />
+
       <div className="card p-card">
         <h3 className="font-serif text-title text-forest">This week</h3>
         <p className="mt-1 text-body-sm text-muted">
@@ -229,6 +256,25 @@ function Summary({
         </div>
       </div>
     </section>
+  );
+}
+
+/** What a streak freeze is and when the next one comes, under the figures that count them. */
+function FreezeNote({ nextIn, max }: { nextIn: number | null; max: number }) {
+  const { canUse } = usePremium();
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 text-body-sm leading-relaxed text-muted lg:col-span-2 lg:row-start-3" data-freeze-note>
+      <p>
+        {nextIn === null
+          ? `A streak freeze covers a missed day for you. You can hold ${max} at a time.`
+          : `Every ${PRACTICE_DAYS_PER_FREEZE} days of practice earn a streak freeze, which covers a missed day for you: ${plural(nextIn, 'day', 'days')} to go.`}
+      </p>
+      {nextIn === null && !canUse('extraFreezes') && (
+        <Link to={paywallPath('extraFreezes')} className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
+          Hold up to 3 with Premium
+        </Link>
+      )}
+    </div>
   );
 }
 

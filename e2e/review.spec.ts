@@ -174,7 +174,11 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.goto('#/explore');
       await settle(page);
       await expect(page.getByRole('link', { name: /Review · Nothing due/ })).toBeVisible();
-      await expect(page.locator('[data-mastery]')).toHaveCount(4);
+      // Three are among the first studies shown; the fourth is further down the list.
+      await expect(page.locator('[data-studies] [data-mastery]')).toHaveCount(3);
+      expect(await seriousViolations(page)).toEqual([]);
+      await page.goto('#/explore?show=120');
+      await expect(page.locator('[data-studies] [data-mastery]')).toHaveCount(4);
       expect(await seriousViolations(page)).toEqual([]);
       expect(errors).toEqual([]);
     });

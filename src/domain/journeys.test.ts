@@ -4,7 +4,7 @@ import { THEME_UNITS } from '../content/path';
 import { STUDY_IDS, getProverb } from '../content/library';
 import { TOPICS } from '../content/topics';
 import { createEntry } from './journal';
-import { type Journey, journeyNudge, journeyProgress, reflectedProverbIds, stepPosition } from './journeys';
+import { type Journey, journeyInProgress, journeyNudge, journeyProgress, reflectedProverbIds, stepPosition } from './journeys';
 
 const now = new Date('2026-11-01T09:00:00Z');
 const entry = (proverbId: string, answers: { reflect?: string } = {}, notes = '') =>
@@ -160,6 +160,14 @@ describe('journey nudge on the Done panel', () => {
     expect(journeyNudge(journeys, entries, 'prov-1-7', ['money'])?.journey.id).toBe('jr-test');
     const later = [...entries, at('prov-22-7', '2026-11-04T09:00:00Z')];
     expect(journeyNudge(journeys, later, 'prov-1-7', [])?.journey.id).toBe('jr-other');
+  });
+
+  it('finds the journey in progress, and none when nothing is begun or all is done', () => {
+    expect(journeyInProgress(journeys, [])).toBeNull();
+    const begun = journeyInProgress(journeys, [at('prov-18-21', '2026-11-03T09:00:00Z')]);
+    expect(begun).toMatchObject({ journey: { id: 'jr-test' }, progress: { doneCount: 1, nextIndex: 1 } });
+    const done = journey.steps.map((s) => at(s.proverbId, '2026-11-02T09:00:00Z'));
+    expect(journeyInProgress(journeys, done)).toBeNull();
   });
 
   it('skips finished journeys when continuing', () => {

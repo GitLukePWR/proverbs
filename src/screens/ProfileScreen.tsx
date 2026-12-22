@@ -1,35 +1,45 @@
-import { BarChart3, ChevronRight, Gem, Milestone, Settings, ShieldCheck, Snowflake, Sprout, Target } from 'lucide-react';
-import { useId, type ReactNode } from 'react';
+import { Gem, Settings, ShieldCheck, Shirt } from 'lucide-react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
-import { GoalRing } from '../components/GoalRing';
-import { IconBadge, MenuRow } from '../components/MenuRow';
-import { Character } from '../components/character/Character';
+import { GoalCard } from '../components/profile/GoalCard';
+import { OwnWords } from '../components/profile/OwnWords';
+import { PracticeSummary } from '../components/profile/PracticeSummary';
+import { ProfileHeader } from '../components/profile/ProfileHeader';
+import { ProfileRow } from '../components/profile/ProfileRow';
+import { WhatsNext } from '../components/profile/WhatsNext';
 import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
+import { JOURNEYS } from '../content/journeys';
+import { nextAchievement } from '../domain/achievements';
 import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
+import { followThroughSummary, latestPlan } from '../domain/followThrough';
+import { reflectingSince } from '../domain/journal';
+import { journeyInProgress } from '../domain/journeys';
 import { useCharacter } from '../hooks/useCharacter';
-import { DAILY_GOAL_LABELS, PRACTICE_DAYS_PER_FREEZE, XP } from '../domain/habit';
-import { PLAN_LABELS, paywallPath } from '../domain/entitlement';
-import { daysInARow } from '../domain/navigation';
+import { PLAN_LABELS } from '../domain/entitlement';
 import { useHabit } from '../hooks/useHabit';
+import { useAchievements } from '../hooks/useProgress';
 import { usePremium } from '../hooks/usePremium';
-import { usePreferences } from '../hooks/useStores';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { isKnownProverb } from '../hooks/useReview';
+import { useBookmarks, useJournalEntries, usePreferences } from '../hooks/useStores';
 
 /**
- * Profile, a full page: today's goal, the streak and freezes, the level,
- * how XP is earned, and the ways on to Progress, Premium and Settings.
- * Everything is worked out on this device; a new user sees the same
- * page with warm first-step wording and nothing is ever "lost".
+ * Profile, a full page about the person rather than the figures: who they
+ * are here, their own words, what is close, then today's goal and one row on
+ * to Progress, which holds the figures. Everything is worked out on this
+ * device; a new user sees the same page with warm first-step wording, parts
+ * with nothing to say stay away, and nothing is ever "lost".
  */
 export function ProfileScreen() {
   const habit = useHabit();
-  const { goal, streak, level } = habit;
-  const { dailyGoal } = usePreferences();
-  const { premium, demo, entitlement, canUse } = usePremium();
+  const { goal, streak } = habit;
+  const entries = useJournalEntries();
+  const saved = useBookmarks().list.filter((b) => isKnownProverb(b.proverbId)).length;
+  const { dailyGoal, focusTopics } = usePreferences();
+  const { premium, demo, entitlement } = usePremium();
   const isNew = habit.totalXp === 0 && streak.streak === 0;
   const character = useCharacter();
+  const journey = journeyInProgress(JOURNEYS, entries);
+  const next = nextAchievement(useAchievements().statuses, { run: streak.streak, journeyShown: journey !== null });
   const upcoming = nextOutfit(character.level);
 
   return (
@@ -46,132 +56,41 @@ export function ProfileScreen() {
         </Link>
       }
     >
-      <header className="flex items-center gap-4 md:gap-5">
-        <GoalRing fraction={goal.fraction} met={goal.met} size={72} stroke={4}>
-          <Character look={character.look} size={56} className="absolute" />
-        </GoalRing>
-        <div className="min-w-0">
-          <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your profile</h1>
-          <p className="mt-0.5 text-ui text-muted" data-profile-level>
-            Level {level.level} · {level.name}
+      <ProfileHeader
+        look={character.look}
+        title="Your profile"
+        since={reflectingSince(entries, habit.today)}
+        today={habit.today}
+        focusTopics={focusTopics}
+      >
+        {isNew && (
+          <p className="mt-5 max-w-prose text-ui leading-relaxed text-muted" data-profile-new>
+            Your practice shows here as you go: a reflection, an exercise or a scenario all count. It stays on this device.
           </p>
+        )}
+      </ProfileHeader>
+
+      <div className="mt-6 space-y-section md:mt-8">
+        <OwnWords plan={latestPlan(entries, habit.today)} reflections={followThroughSummary(entries).reflections} saved={saved} today={habit.today} />
+
+        <WhatsNext achievement={next} journey={journey} />
+
+        <div className="space-y-stack">
+          <GoalCard goal={goal} dailyGoal={dailyGoal} />
+          <PracticeSummary habit={habit} />
         </div>
-      </header>
-
-      {isNew && (
-        <p className="mt-5 max-w-prose text-ui leading-relaxed text-muted" data-profile-new>
-          Your practice shows here as you go: a reflection, an exercise or a scenario all count. It stays on this device.
-        </p>
-      )}
-
-      <div className="mt-7 space-y-stack md:mt-8">
-        <section aria-labelledby="profile-today" className="card p-card">
-          <h2 id="profile-today" className="eyebrow">
-            Today
-          </h2>
-          <div className="mt-3 flex items-center gap-4">
-            <GoalRing
-              fraction={goal.fraction}
-              met={goal.met}
-              size={64}
-              stroke={6}
-              label="Today’s goal"
-              value={Math.min(goal.xp, goal.target)}
-              max={goal.target}
-              valueText={`${goal.xp} of ${goal.target} XP`}
-            />
-            <div className="min-w-0">
-              <p className="font-serif text-title text-forest">
-                {goal.xp} of {goal.target} XP today
-              </p>
-              <p className="text-body-sm text-muted">{goal.met ? 'Daily goal reached. Well done.' : `${goal.remaining} XP to your daily goal.`}</p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
-            <p className="flex items-center gap-2 text-body-sm text-muted">
-              <Target size={16} className="shrink-0 text-sage-deep" aria-hidden />
-              Your goal: {DAILY_GOAL_LABELS[dailyGoal].label}, {goal.target} XP a day
-            </p>
-            <Link to="/settings#daily-goal" className="btn-quiet">
-              Change daily goal
-            </Link>
-          </div>
-        </section>
-
-        <div className="grid gap-stack sm:grid-cols-2">
-          <Tile icon={<Sprout size={20} aria-hidden />} title={streak.streak > 0 ? daysInARow(streak.streak) : 'Your streak starts with any practice'} testId="streak">
-            {streak.streak > 0
-              ? streak.practisedToday
-                ? 'Today counts already.'
-                : 'Any practice today adds a day.'
-              : 'A reflection, an exercise or a scenario counts.'}
-          </Tile>
-          <Tile
-            icon={<Snowflake size={20} aria-hidden />}
-            title={streak.freezesHeld > 0 ? `${plural(streak.freezesHeld, 'streak freeze', 'streak freezes')} ready` : 'No streak freeze yet'}
-            testId="freezes"
-          >
-            {streak.nextFreezeIn === null
-              ? `A freeze covers a missed day for you. You can hold ${habit.maxFreezes} at a time.`
-              : `Every ${PRACTICE_DAYS_PER_FREEZE} days of practice earn one, and it covers a missed day for you: ${plural(streak.nextFreezeIn, 'day', 'days')} to go.`}
-            {streak.nextFreezeIn === null && !canUse('extraFreezes') && (
-              <Link to={paywallPath('extraFreezes')} className="mt-1 flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
-                Hold up to 3 with Premium
-              </Link>
-            )}
-          </Tile>
-        </div>
-
-        <section aria-labelledby="profile-level" className="card p-card">
-          <div className="flex items-start gap-3">
-            <IconBadge>
-              <Milestone size={20} aria-hidden />
-            </IconBadge>
-            <div className="min-w-0 flex-1">
-              <h2 id="profile-level" className="font-semibold text-ink">
-                Level {level.level} · {level.name}
-              </h2>
-              <span className="mt-2 block h-2 overflow-hidden rounded-full bg-sage-wash" aria-hidden>
-                <span className="block h-full rounded-full bg-sage-deep transition-[width] duration-500 ease-calm" style={{ width: `${Math.round(level.fraction * 100)}%` }} />
-              </span>
-              <p className="mt-2 text-body-sm text-muted">
-                {habit.totalXp} XP in all · {level.toNext} XP to {level.nextName === level.name ? `level ${level.level + 1}` : level.nextName}
-              </p>
-            </div>
-          </div>
-          <p className="mt-4 border-t border-line pt-4 text-body-sm leading-relaxed text-muted">
-            XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed)
-            and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
-          </p>
-        </section>
-
-        <Link
-          id={PROFILE_CHARACTER_ID}
-          to="/profile/character"
-          className="card group flex items-center gap-4 px-card py-4 transition-colors duration-200 ease-calm hover:bg-sage-wash/60"
-          data-profile-character
-        >
-          <Character look={character.look} size={64} className="shrink-0" />
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold text-ink">Your character</span>
-              {character.fresh.length > 0 && (
-                <span className="rounded-full bg-sage-deep px-2 py-0.5 text-micro font-semibold text-cream" data-profile-new-outfits>
-                  {character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`}
-                </span>
-              )}
-            </span>
-            <span className="mt-0.5 block text-body-sm text-ink">{outfitById(character.look.outfit).name}</span>
-            <span className="block text-body-sm text-muted">
-              {upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP, at level ${upcoming.level}` : 'Every outfit unlocked'}
-            </span>
-          </span>
-          <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
-        </Link>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
-          <MenuRow to="/progress" icon={<BarChart3 size={20} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
-          <MenuRow
+          <ProfileRow
+            id={PROFILE_CHARACTER_ID}
+            to="/profile/character"
+            icon={<Shirt size={20} aria-hidden />}
+            title="Your character"
+            badge={character.fresh.length > 0 && (character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`)}
+            detail={`${outfitById(character.look.outfit).name}. ${upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)}\u00a0XP` : 'Every outfit unlocked'}`}
+            testId="character"
+          />
+          <ProfileRow
             to={premium ? '/settings#premium' : '/premium'}
             icon={<Gem size={20} aria-hidden />}
             title={premium ? 'Wize Premium' : 'Free plan'}
@@ -180,28 +99,15 @@ export function ProfileScreen() {
                 ? `${entitlement.plan ? `${PLAN_LABELS[entitlement.plan]} plan` : 'Premium'}${demo ? ', a demo on this device' : ''}. Manage in Settings`
                 : 'See what Premium adds'
             }
-            data-profile-row="premium"
+            testId="premium"
           />
         </nav>
 
-        <p className="flex gap-3 pt-2 text-body-sm leading-relaxed text-muted">
+        <p className="flex gap-3 text-body-sm leading-relaxed text-muted">
           <ShieldCheck size={20} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           Everything here is worked out on this device. Wize has no account, no server and no analytics, and your reflections never leave it.
         </p>
       </div>
     </FullPage>
-  );
-}
-
-function Tile({ icon, title, children, testId }: { icon: ReactNode; title: string; children: ReactNode; testId: string }) {
-  const headingId = useId();
-  return (
-    <section className="card flex gap-3 p-card" data-profile-tile={testId} aria-labelledby={headingId}>
-      <IconBadge>{icon}</IconBadge>
-      <div className="min-w-0 flex-1">
-        <h2 id={headingId} className="font-semibold leading-snug text-ink">{title}</h2>
-        <div className="mt-1 text-body-sm leading-snug text-muted">{children}</div>
-      </div>
-    </section>
   );
 }

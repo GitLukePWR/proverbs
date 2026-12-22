@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { services } from '../app/services';
 import { BackLink } from '../components/BackLink';
@@ -58,6 +59,7 @@ export function LevelCheckScreen() {
   const prefs = usePreferences();
   const toast = useToast();
   const current = useAdaptiveLevel();
+  const [checking, setChecking] = useState(false);
   // Back to Settings › Your level: the page already in history (so its own Back
   // still leads where it did), or, opened directly, that page in this one's place.
   const back = useGoBack('/settings#level');
@@ -74,8 +76,15 @@ export function LevelCheckScreen() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <BackLink fallback="/settings#level" label="Settings" onBack={back} />
-      <PageHeader eyebrow="Your level" title="Level check" />
+      {/* While the questions are on screen, the player's own close is the one way out, back to here. */}
+      {checking ? (
+        <h1 className="sr-only">Level check</h1>
+      ) : (
+        <>
+          <BackLink fallback="/settings#level" label="Settings" onBack={back} />
+          <PageHeader eyebrow="Your level" title="Level check" />
+        </>
+      )}
       <PlacementCheck
         eyebrow="About a minute"
         fallback={current}
@@ -85,6 +94,7 @@ export function LevelCheckScreen() {
         skipNote={`Lessons are on ${DIFFICULTY_LABELS[current].label} now. Keep it, and they carry on adjusting as you go.`}
         onDone={done}
         finishLabel="Save this level"
+        onCheckingChange={setChecking}
       />
     </div>
   );

@@ -21,7 +21,7 @@ import { DIFFICULTIES } from '../domain/exercises';
 import { DAILY_GOAL_LABELS, DAILY_GOAL_XP, PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import { GOING_BACK } from '../domain/navigation';
 import { formatReminderTime } from '../domain/reminders';
-import { DAILY_GOAL_ID, isSettingsPage, settingsPathFor, type SettingsPage } from '../domain/settings';
+import { DAILY_GOAL_ID, FOCUS_AREAS_ID, isSettingsPage, settingsPathFor, type SettingsPage } from '../domain/settings';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { openedDirectly, VIA_FALLBACK } from '../hooks/useGoBack';
 import { usePremium } from '../hooks/usePremium';
@@ -135,10 +135,10 @@ export function SettingsPageScreen() {
   const { page } = useParams();
   const { hash } = useLocation();
 
-  // "Change daily goal" on Profile lands on the goal. Here rather than in the page's
+  // "Change daily goal" and "Change focus areas" on Profile land on them. Here rather than in the page's
   // content, so it runs after FullPage has put focus on the heading.
   useEffect(() => {
-    if (hash === `#${DAILY_GOAL_ID}`) scrollToElement(DAILY_GOAL_ID, { focus: true });
+    for (const id of [DAILY_GOAL_ID, FOCUS_AREAS_ID]) if (hash === `#${id}`) scrollToElement(id, { focus: true });
   }, [hash, page]);
 
   if (!isSettingsPage(page)) return <Navigate to="/settings" replace />;
@@ -279,7 +279,7 @@ function PracticePage() {
   return (
     <>
       <Card>
-        <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
+        <FocusTopicPicker id={FOCUS_AREAS_ID} value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
         <p className="text-caption">
           Two days in three, your proverb comes from these areas; the third keeps the whole book in view. Changes apply straight away,
           including to today’s proverb, unless you’ve already reflected on it.

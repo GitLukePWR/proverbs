@@ -1,8 +1,12 @@
-/** Scroll an element into view (respecting reduced motion) and optionally focus it. */
-export function scrollToElement(id: string, { focus = false }: { focus?: boolean } = {}): void {
+/**
+ * Scroll an element into view (respecting reduced motion) and optionally focus
+ * it. `block: 'nearest'` moves only as far as it must, so what comes just
+ * before the element stays in view and one already on screen does not move.
+ */
+export function scrollToElement(id: string, { focus = false, block = 'start' }: { focus?: boolean; block?: 'start' | 'nearest' } = {}): void {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block });
   if (focus) {
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
@@ -17,6 +21,27 @@ export function prefersReducedMotion(): boolean {
 export function pageScroll(): { y: number; maxY: number } {
   const root = document.documentElement;
   return { y: window.scrollY, maxY: Math.max(0, root.scrollHeight - window.innerHeight) };
+}
+
+/**
+ * Call `onSeen` once, when all of `el` is on screen and clear of the header
+ * and tab bar. At once where the browser cannot tell. Returns a cancel.
+ */
+export function whenSeen(el: Element, onSeen: () => void): () => void {
+  if (typeof IntersectionObserver === 'undefined') {
+    onSeen();
+    return () => {};
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      onSeen();
+    },
+    { threshold: 1, rootMargin: '-72px 0px -88px' },
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
 }
 
 /** Call `onScroll` at most once a frame while the page scrolls. Returns an unsubscribe. */

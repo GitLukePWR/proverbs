@@ -13,31 +13,33 @@ import { ProverbStudyView } from '../components/ProverbStudyView';
 import { ReviewCard } from '../components/review/ReviewCard';
 import { useOpenReview } from '../components/review/useOpenReview';
 import type { JournalPrefill } from '../components/ReflectionJournal';
+import { GreetingLine } from '../components/GreetingLine';
 import { WelcomeBackPanel } from '../components/WelcomeBackPanel';
 import { WelcomeInvite } from '../components/onboarding/WelcomeInvite';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
+import { topicInSentence } from '../content/topics';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
 import { addDays, compareDateKeys, formatDayHeading, formatLongDate, isValidDateKey } from '../domain/dates';
 import { followUpStarter, hasFollowedUp, intentionDayName, latestIntention } from '../domain/followThrough';
-import { welcomeBackFor } from '../domain/habit';
+import { greetingFor, isReturnGreeting, type GreetingFacts } from '../domain/greeting';
+import { welcomeBackFor, type WelcomeBack } from '../domain/habit';
 import { isEntryEmpty } from '../domain/journal';
-import { nextSessionStates } from '../domain/review';
 import { journeyNudge } from '../domain/journeys';
-import { isSessionStep, returnStep, type SessionStep } from '../domain/session';
+import { isSessionComplete, isSessionStep, returnStep, type SessionStep } from '../domain/session';
 import { GOING_BACK, GOING_FORWARD } from '../domain/navigation';
-import { tomorrowPreview } from '../domain/tomorrow';
+import { previewTopic, tomorrowPreview } from '../domain/tomorrow';
 import { shouldShowWelcome } from '../domain/welcome';
 import { services } from '../app/services';
 import { useHabit } from '../hooks/useHabit';
 import { useDailyXp } from '../hooks/useProgress';
 import { thisWeek } from '../domain/progress';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
-import { isKnownProverb, useReview } from '../hooks/useReview';
+import { useReview } from '../hooks/useReview';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
-import { useToday } from '../hooks/useToday';
+import { useDayPart, useToday } from '../hooks/useToday';
 import type { DateKey, JournalEntry, TopicId, TranslationId } from '../domain/types';
 
 interface ViewPatch {
@@ -114,16 +116,25 @@ export function TodayScreen() {
     }),
   );
   const habit = useHabit();
+  const dayPart = useDayPart();
+  const [onArrival, setOnArrival] = useState<{ key: string; facts: Omit<GreetingFacts, 'dayPart'> } | null>(null);
   const [exploredOnOpen, setExploredOnOpen] = useState<{ id: string; explored: boolean }>({ id: '', explored: false });
   // Each day's practice, as the streak and Progress count it, for the Done panel's week.
   const dailyXp = useDailyXp();
   // The replay of the learner's answers, memoised; each lesson only adds a cheap check of its own answers.
   const adaptiveLevel = useAdaptiveLevel();
-  // Welcome back after a missed day: also decided once when Today opens, and
-  // never alongside the first-run welcome.
-  const [welcomeBack, setWelcomeBack] = useState(() =>
-    params.date === undefined && !welcomeOpen ? welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn) : null,
-  );
+  // Welcome back after a missed day: decided once for each day Today is open
+  // (so also when the app wakes on a later day), and never alongside the
+  // first-run welcome.
+  const [arrival, setArrival] = useState<{ day: DateKey; welcomeBack: WelcomeBack | null } | null>(null);
+  if (params.date === undefined && arrival?.day !== habit.today) {
+    setArrival({
+      day: habit.today,
+      welcomeBack: welcomeOpen ? null : welcomeBackFor(habit, habit.today, services.habit.repository.getSnapshot().welcomeBackSeenOn),
+    });
+  }
+  const welcomeBack = params.date === undefined ? (arrival?.welcomeBack ?? null) : null;
+  const closeWelcomeBack = () => setArrival((prev) => prev && { ...prev, welcomeBack: null });
   // Shown once a day: remember it as soon as it appears, so a reload doesn't bring it back.
   // Back from onboarding: start at the day's heading, so the proverb is next.
   const fromWelcome = (location.state as { fromWelcome?: boolean } | null)?.fromWelcome === true;
@@ -281,28 +292,41 @@ export function TodayScreen() {
     window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
   };
 
-  const startFromWelcomeBack = () => {
-    setWelcomeBack(null);
-    if (fullPage || step === 'read') window.setTimeout(() => scrollToElement(`proverb-${proverb.id}`, { focus: true }), 0);
-    else setView({ step: 'read' });
-  };
-  // Up to three of the proverbs the review session takes (or the one under
-  // way holds), so the catch-up shows what "Start review" opens.
-  const catchUpIds = !welcomeBack
-    ? []
-    : review.status.kind === 'in-progress'
-      ? review.status.session.proverbs.map((p) => p.proverbId)
-      : review.status.kind === 'ready'
-        ? nextSessionStates({ mastery: learning.mastery, attempts: learning.attempts, session: null, today, isKnown: isKnownProverb }).map((s) => s.proverbId)
-        : [];
-  const catchUpReviews = catchUpIds
-    .map((id) => getProverb(id, prefs.translationId))
-    .filter((p) => p !== undefined)
-    .slice(0, 3);
-  const catchUpReview =
-    review.status.kind === 'in-progress' || review.status.kind === 'ready'
-      ? { label: review.status.kind === 'in-progress' ? 'Continue review' : 'Start review', onStart: openReview }
+  const lessonOpen = step === 'practise' && heldDate !== undefined;
+
+  // Close the loop on a recent intention: today only, until today's notes follow it up.
+  const recentIntention = isToday ? latestIntention(entries, today) : null;
+  const recentDayName = recentIntention && intentionDayName(recentIntention.day, today, 'en-GB');
+  const checkIn =
+    recentIntention && recentDayName
+      ? { intention: recentIntention, dayName: recentDayName, followedUp: hasFollowedUp(dayEntry?.notes, recentDayName) }
       : null;
+
+  // One greeting for the moment (greetingFor), today only. What it says about
+  // your progress is taken when you arrive at a step (or at the one-page view,
+  // which is a single place, whatever step progress would resume at) and then
+  // held, so the first saved word or a finished answer never changes the words
+  // above what you are doing. Only the time of day moves on by itself. Leaving
+  // for another tab, day or view and coming back is a new arrival.
+  const arrivalKey = [today, fullPage ? 'full' : step, lessonOpen, !!welcomeBack].join('|');
+  const factsNow = (): Omit<GreetingFacts, 'dayPart'> => {
+    const theme = previewTopic(proverb, prefs.focusTopics);
+    return {
+      finished: isSessionComplete(progress),
+      practised: progress.practised,
+      lesson: lessonRun,
+      away: welcomeBack,
+      topic: theme && topicInSentence(theme.topic),
+      reflections: entries.filter((e) => !isEntryEmpty(e)).length,
+      plannedYesterday: recentIntention?.day === addDays(today, -1) && !recentIntention.followThrough,
+    };
+  };
+  let held = isToday ? onArrival : null;
+  if (isToday && held?.key !== arrivalKey) held = { key: arrivalKey, facts: factsNow() };
+  if (held !== onArrival) setOnArrival(held);
+  const greeting = held && greetingFor({ ...held.facts, dayPart });
+
+  const card = greeting && isReturnGreeting(greeting) ? greeting : null;
 
   const previous = addDays(date, -1);
   const next = addDays(date, 1);
@@ -311,6 +335,17 @@ export function TodayScreen() {
 
   const intro = (
     <div className="mb-6 md:mb-8">
+      {/* After missed days the greeting is a short card you can close; otherwise it is the label line. Never both. */}
+      {card && (
+        <WelcomeBackPanel
+          greeting={card}
+          onClose={() => {
+            closeWelcomeBack();
+            // The close button disappears: hand focus to the day's heading below it.
+            window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
+          }}
+        />
+      )}
       {/*
         The row never changes shape between days: the arrows are always the
         same two buttons (the next one dimmed on today), and the way back to
@@ -319,38 +354,43 @@ export function TodayScreen() {
         ("Wednesday, December 9") keeps the heading on one line and the
         proverb starts higher. Their 44px targets reach above and below that
         line without making it taller. From md, they sit beside the heading.
+        Today's label is its greeting (or "Today" under the welcome back card).
       */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 md:items-end">
-        <p className="eyebrow col-start-1 row-start-1 flex items-center gap-2">
-          {isToday ? (
-            'Today'
-          ) : (
-            <>
-              {/* On the narrowest phones "Back to today" says it alone, so the label line stays one line beside the arrows. */}
-              <span className="max-[22.5rem]:sr-only">Looking back</span>
-              <span aria-hidden className="text-faint max-[22.5rem]:hidden">
-                ·
-              </span>
-              {/* A 44px target in a label-height line: the padding reaches out without growing the row. */}
-              <Link
-                to={`/${keepView}`}
-                className="-my-3.5 inline-flex min-h-11 items-center rounded-md px-1 -mx-1 normal-case tracking-normal text-caption font-semibold text-forest underline underline-offset-2 hover:no-underline"
-              >
-                Back to today
-              </Link>
-            </>
-          )}
-        </p>
+        {greeting && !card ? (
+          <GreetingLine greeting={greeting} />
+        ) : (
+          <p className="eyebrow col-start-1 row-start-1 flex min-h-6 items-center gap-2">
+            {isToday ? (
+              'Today'
+            ) : (
+              <>
+                {/* On the narrowest phones "Back to today" says it alone, so the label line stays one line beside the arrows. */}
+                <span className="max-[22.5rem]:sr-only">Looking back</span>
+                <span aria-hidden className="text-faint max-[22.5rem]:hidden">
+                  ·
+                </span>
+                {/* A 44px target in a label-height line: the padding reaches out without growing the row. */}
+                <Link
+                  to={`/${keepView}`}
+                  className="-my-3.5 inline-flex min-h-11 items-center rounded-md px-1 -mx-1 normal-case tracking-normal text-caption font-semibold text-forest underline underline-offset-2 hover:no-underline"
+                >
+                  Back to today
+                </Link>
+              </>
+            )}
+          </p>
+        )}
         <h1
           id="day-heading"
           tabIndex={-1}
-          className="col-span-2 row-start-2 mt-1 font-serif text-display-sm leading-tight tracking-[-0.015em] text-forest outline-none text-balance md:col-span-1 md:text-display-lg"
+          className="col-span-2 row-start-3 mt-1 font-serif text-display-sm leading-tight tracking-[-0.015em] text-forest outline-none text-balance md:col-span-1 md:row-start-2 md:text-display-lg"
         >
           <time dateTime={date}>{formatDayHeading(date, today)}</time>
         </h1>
         <nav
           aria-label="Change day"
-          className="col-start-2 row-start-1 -my-3.5 -mr-2 flex items-center gap-1 md:row-span-2 md:my-0"
+          className="col-start-2 row-start-1 -my-2.5 -mr-2 flex items-center gap-1 self-start md:row-span-2 md:my-0 md:self-end"
         >
           <Link to={`/day/${previous}${keepView}`} className="icon-btn" aria-label={`Previous day, ${formatLongDate(previous)}`}>
             <ChevronLeft size={20} aria-hidden />
@@ -391,49 +431,23 @@ export function TodayScreen() {
       )}
       {/* After the page heading, so headings stay in order for screen readers. */}
       {welcomeOpen && isToday && !prefs.welcomeDismissed && <WelcomeInvite onDismiss={dismissWelcome} />}
-      {welcomeBack && isToday && (
-        <WelcomeBackPanel
-          info={welcomeBack}
-          today={today}
-          todayProverb={proverb}
-          reviews={catchUpReviews}
-          levelName={habit.level.level > 1 ? `level ${habit.level.level}, ${habit.level.name}` : null}
-          practiceDays={habit.streak.practiceDayCount}
-          onStart={startFromWelcomeBack}
-          review={catchUpReview}
-          onClose={() => {
-            setWelcomeBack(null);
-            // The panel's buttons disappear: hand focus to the day's heading above it.
-            window.setTimeout(() => document.getElementById('day-heading')?.focus(), 0);
-          }}
-        />
-      )}
     </div>
   );
 
   const label = isToday ? 'Proverb of the day' : 'Proverb for this day';
   const week = thisWeek(dailyXp.daily, dailyXp.covered, today, date);
 
-  // Close the loop on a recent intention: today only, until today's notes follow it up.
-  const recentIntention = isToday ? latestIntention(entries, today) : null;
-  const recentDayName = recentIntention && intentionDayName(recentIntention.day, today, 'en-GB');
-  const checkIn =
-    recentIntention && recentDayName
-      ? { intention: recentIntention, dayName: recentDayName, followedUp: hasFollowedUp(dayEntry?.notes, recentDayName) }
-      : null;
-
   const changeStep = (s: SessionStep) => {
     // Moving on from Read means the user has started, so the welcome has done its job.
     if (welcomeOpen && s !== 'read') closeWelcome();
-    if (welcomeBack && s !== 'read') setWelcomeBack(null);
+    if (welcomeBack && s !== 'read') closeWelcomeBack();
     // A journal prefill is applied when Reflect opens; don't replay it on a later visit.
     if (s !== 'reflect') setPrefill(null);
     setView({ step: s });
   };
-  const lessonOpen = step === 'practise' && heldDate !== undefined;
   const openLesson = () => {
     if (welcomeOpen) closeWelcome();
-    if (welcomeBack) setWelcomeBack(null);
+    if (welcomeBack) closeWelcomeBack();
     // Pushed, not replaced, so Back closes the lesson and returns to where it was opened.
     setSearchParams((prev) => patchView(prev, { step: 'practise', lesson: date }), {
       preventScrollReset: true,
@@ -473,7 +487,6 @@ export function TodayScreen() {
         }
         lessonOpen={lessonOpen}
         lessonHeading={isToday ? 'Today’s lesson' : 'Lesson'}
-        lessonDone={lessonDone}
         lessonStarted={lessonRun.started}
         onStartLesson={openLesson}
         prefill={prefill?.editorKey === editorKey ? prefill : null}

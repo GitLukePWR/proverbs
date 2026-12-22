@@ -10,6 +10,7 @@ import {
   intentionDayName,
   isFollowThroughOutcome,
   latestIntention,
+  latestPlan,
   withFollowThrough,
 } from './followThrough';
 import { createEntry } from './journal';
@@ -64,6 +65,32 @@ describe('latestIntention', () => {
 
   it('returns nothing when there is no journal yet', () => {
     expect(latestIntention([], today)).toBeNull();
+  });
+});
+
+describe('latestPlan', () => {
+  it('is the plan written most recently, however old, with what was said about it', () => {
+    const old = entry('2026-08-01', ' Ring Dad. ');
+    const said = withFollowThrough(old, 'tried', '2026-08-02');
+    expect(latestPlan([said, entry('2026-11-10', '  ')], today)).toEqual({
+      entryId: old.id,
+      day: '2026-08-01',
+      proverbReference: 'Proverbs 15:1',
+      text: 'Ring Dad.',
+      followThrough: { outcome: 'tried', on: '2026-08-02' },
+    });
+  });
+
+  it('counts today’s, goes by the day written, then by the last edit', () => {
+    const caughtUp = entry('2026-10-01', 'caught up today', { writtenOn: today, at: '2026-11-12T08:00:00Z' });
+    expect(latestPlan([entry('2026-11-11', 'yesterday'), caughtUp], today)).toMatchObject({ text: 'caught up today', day: today });
+    const later = entry(today, 'later', { at: '2026-11-12T09:00:00Z' });
+    expect(latestPlan([later, caughtUp], today)?.text).toBe('later');
+  });
+
+  it('is null with no plan, and ignores days still to come', () => {
+    expect(latestPlan([], today)).toBeNull();
+    expect(latestPlan([entry('2026-11-13', 'tomorrow')], today)).toBeNull();
   });
 });
 

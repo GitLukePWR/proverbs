@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, Footprints, History, NotebookPen, PenLine, Play, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Footprints, History, NotebookPen, PenLine, Play, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { formatLongDate } from '../domain/dates';
@@ -15,12 +15,15 @@ import {
 } from '../domain/session';
 import type { JourneyNudge } from '../domain/journeys';
 import type { TomorrowPreview } from '../domain/tomorrow';
-import { topicLabel } from '../content/topics';
+import { topicInSentence } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
+import { useCelebrationHold, useDayCelebration } from '../hooks/useProgress';
 import { useWideLayout } from '../hooks/useWideLayout';
 import { IntentionCheckIn, useAnswerFollowThrough } from './IntentionCheckIn';
+import { AchievementMoment } from './progress/AchievementList';
 import { WeekStrip } from './progress/PracticeCalendar';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
+import { DoneMark } from './DoneMark';
 import { ProverbCard } from './ProverbCard';
 import { ReminderOffer } from './ReminderOffer';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
@@ -51,8 +54,6 @@ interface Props {
   lessonOpen?: boolean;
   /** The page heading while the lesson is open, for screen readers: "Today’s lesson", then the date. */
   lessonHeading?: string;
-  /** Today's lesson is finished (for the Done panel). */
-  lessonDone?: boolean;
   /** Some of the day's lesson is answered already (for "Continue" rather than "Start"). */
   lessonStarted?: boolean;
   /** Open the day's lesson straight from Done, when it was skipped. */
@@ -81,7 +82,7 @@ interface Props {
   journey?: JourneyNudge | null;
   /** What tomorrow brings, shown once today is done (today only). */
   tomorrow?: TomorrowPreview | null;
-  /** A review to do, shown after the Done panel (today only). */
+  /** A review to do, shown below the Done card (today only). */
   review?: ReactNode;
   translationId: TranslationId;
 }
@@ -131,9 +132,16 @@ export function DailySession(props: Props) {
     if (shownStep.current === step) return;
     shownStep.current = step;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    // Done opens at its top at once, so its celebration is never played out of view while the page glides up.
+    window.scrollTo({ top: 0, behavior: reduce || step === 'done' ? 'auto' : 'smooth' });
     stepRef.current?.focus({ preventScroll: true });
   }, [step]);
+
+  // An achievement reached by writing waits for Done, which shows it in its
+  // card. Tapping Finish takes focus from the editor first, so without this
+  // the toast would slip out just before Done and land on it. Leaving Reflect
+  // for anywhere else still brings the toast.
+  useCelebrationHold(step === 'reflect');
 
   const index = SESSION_PROGRESS_STEPS.indexOf(step as (typeof SESSION_PROGRESS_STEPS)[number]);
   const stepName = step === 'done' ? 'Finished' : `Step ${index + 1} of ${SESSION_PROGRESS_STEPS.length}: ${SESSION_STEP_LABELS[step]}`;
@@ -213,8 +221,7 @@ export function DailySession(props: Props) {
           <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={date} prefill={prefill} anchorId="today-journal" compact={dailyTime === 'quick'} />
         )}
 
-        {step === 'done' && <DonePanel {...props} />}
-        {step === 'done' && props.review}
+        {step === 'done' && <DonePanel {...props} arrived={motion.direction !== null} />}
 
         {step !== 'done' && (
           <nav aria-label="Session" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
@@ -248,25 +255,28 @@ export function DailySession(props: Props) {
     </div>
   );
 
-  if (!sideBySide) {
-    return (
-      <div className="mx-auto max-w-[44rem]">
-        {intro}
-        {session}
-      </div>
-    );
-  }
+  // One tree at every width: turning a tablet adds or drops the proverb
+  // beside the session, and never rebuilds the step (which would lose an
+  // achievement on Done, or play the step's arrival again).
   return (
     // The aside comes after the session in reading order (the day's heading
     // stays first) but sits in the left column.
-    <div className="mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14">
-      <div className="col-start-2 row-start-1 min-w-0">
+    <div
+      className={
+        sideBySide
+          ? 'mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14'
+          : 'mx-auto max-w-[44rem]'
+      }
+    >
+      <div className={sideBySide ? 'col-start-2 row-start-1 min-w-0' : undefined}>
         {intro}
         {session}
       </div>
-      <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
-        <ProverbCard proverb={proverb} label={label} />
-      </aside>
+      {sideBySide && (
+        <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
+          <ProverbCard proverb={proverb} label={label} />
+        </aside>
+      )}
     </div>
   );
 }
@@ -334,97 +344,125 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
   );
 }
 
-function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, translationId, practise, lessonDone = false, lessonStarted = false, onStartLesson }: Props) {
+/**
+ * The day's finish. The card holds what the day was, and no more: that it is
+ * done, your plan, this week and tomorrow (the steps above already tick off
+ * what you did). Anything to do next (the lesson if it was skipped, a review,
+ * a journey, a reminder) sits below it, on the page.
+ */
+function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, review, translationId, practise, lessonStarted = false, onStartLesson, arrived }: Props & { arrived: boolean }) {
   const complete = isSessionComplete(progress);
+  const celebrate = useDayCelebration(date, isToday, complete, arrived);
   const plan = entry?.answers.act.trim() ?? '';
   const practisedThisWeek = week.filter((d) => d.state === 'practised').length;
 
   return (
-    <section aria-labelledby="session-done" className="card p-card text-center">
-      <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${complete ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-muted'}`}>
-        {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={24} aria-hidden />}
-      </span>
-      <h2 id="session-done" className="mt-4 font-serif text-display-sm leading-tight text-forest md:text-display">
-        {complete ? (isToday ? 'Done for today' : 'Done for this day') : 'One step to go'}
-      </h2>
-      <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted">
-        {complete
-          ? `You spent time with ${proverb.reference} and put it into your own words.`
-          : 'A line or two of reflection completes the day. It doesn’t need to be polished.'}
-      </p>
-
-      <ul className="mx-auto mt-6 max-w-xs space-y-2 text-left text-body-sm" aria-label="What you did">
-        <DoneItem done>Read {proverb.reference}</DoneItem>
-        <DoneItem
-          done={progress.practised}
-          optional
-          action={
-            // A day finished without its lesson can still take it: one tap, straight in.
-            !progress.practised && practise && onStartLesson ? (
-              <button type="button" className="group -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-forest" onClick={onStartLesson} data-done-lesson>
-                <Play size={16} aria-hidden />
-                <span className="font-medium underline decoration-1 underline-offset-4 group-hover:no-underline">{lessonStarted ? 'Continue the lesson' : 'Start it'}</span>
-                <span className="text-muted">· about 3 minutes</span>
-              </button>
-            ) : null
-          }
-        >
-          {lessonDone
-            ? `Finished ${isToday ? 'today’s' : 'the day’s'} lesson`
-            : progress.practised || !practise
-              ? 'Practised it in Wisdom in Action'
-              : `${isToday ? 'Today’s' : 'The day’s'} lesson`}
-        </DoneItem>
-        <DoneItem done={progress.reflected}>Wrote a reflection</DoneItem>
-      </ul>
-
-      {complete && plan && <PlanNote plan={plan} />}
-      {complete && !plan && dailyTime !== 'quick' && (
-        <p className="mx-auto mt-5 max-w-xs text-body-sm text-muted">
-          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline decoration-1 underline-offset-4" onClick={() => onStepChange('reflect')} data-plan-add>
-            <Footprints size={16} aria-hidden /> Add one small thing to try
-          </button>
-        </p>
-      )}
-
-      <div className="mt-7 border-t border-line pt-6">
-        <h3 className="eyebrow">This week</h3>
-        <div className="mx-auto mt-3 max-w-xs">
-          <WeekStrip days={week} current={date} />
-        </div>
-        <p className="mt-3 text-body-sm text-muted">
-          {practisedThisWeek === 0 ? 'Every day is a fresh start.' : `You’ve practised on ${practisedThisWeek} ${practisedThisWeek === 1 ? 'day' : 'days'} this week.`}
-          {isToday && complete && !tomorrow && (journey ? ' A new proverb arrives tomorrow.' : ' Come back tomorrow for the next proverb.')}
-        </p>
-        {isToday && complete && tomorrow && <TomorrowNote preview={tomorrow} />}
-      </div>
-
-      {complete && journey && <JourneyNudgeCard nudge={journey} translationId={translationId} isToday={isToday} />}
-
-      <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:justify-center">
+    <>
+      <section aria-labelledby="session-done" className="card p-card text-center">
         {complete ? (
-          <button type="button" className="btn-quiet" onClick={() => onStepChange('reflect')}>
-            <PenLine size={16} aria-hidden /> Review your reflection
-          </button>
+          <DoneMark celebrate={celebrate} />
         ) : (
-          <button type="button" className="btn-primary" onClick={() => onStepChange('reflect')}>
+          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-cream text-muted">
+            <PenLine size={24} aria-hidden />
+          </span>
+        )}
+        <h2 id="session-done" className="mt-4 font-serif text-display-sm leading-tight text-forest md:text-display">
+          {complete ? (isToday ? 'Done for today' : 'Done for this day') : 'One step to go'}
+        </h2>
+        <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted text-balance">
+          {complete ? (
+            <>
+              You spent time with <span className="whitespace-nowrap">{proverb.reference}</span> and put it into your own words.
+            </>
+          ) : (
+            'A line or two of reflection completes the day. It doesn’t need to be polished.'
+          )}
+        </p>
+        {!complete && (
+          <button type="button" className="btn-primary mt-5" onClick={() => onStepChange('reflect')}>
             <PenLine size={16} aria-hidden /> Write a reflection
           </button>
         )}
-        <Link to="/journal" className="btn-quiet">
-          <NotebookPen size={16} aria-hidden /> Your journal
-        </Link>
+
+        <AchievementMoment className="mt-6 max-w-sm" />
+
+        {complete && plan && <PlanNote plan={plan} />}
+        {complete && !plan && dailyTime !== 'quick' && (
+          <p className="mx-auto mt-4 max-w-xs text-body-sm text-muted">
+            <button type="button" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline decoration-1 underline-offset-4" onClick={() => onStepChange('reflect')} data-plan-add>
+              <Footprints size={16} aria-hidden /> Add one small thing to try
+            </button>
+          </p>
+        )}
+
+        <div className="mt-6 border-t border-line pt-6">
+          <h3 className="eyebrow">This week</h3>
+          <div className="mx-auto mt-3 max-w-xs">
+            <WeekStrip days={week} current={date} />
+          </div>
+          <p className="mt-2 text-body-sm text-muted">
+            {practisedThisWeek === 0 ? 'Every day is a fresh start.' : `You’ve practised on ${practisedThisWeek} ${practisedThisWeek === 1 ? 'day' : 'days'} this week.`}
+          </p>
+        </div>
+
+        {isToday && complete && (
+          <div className="mt-6 border-t border-line pt-6">
+            <TomorrowNote preview={tomorrow ?? null} />
+          </div>
+        )}
+      </section>
+
+      <div className="space-y-stack">
+        {/* A day finished without its lesson can still take it: one tap, straight in. */}
+        {!progress.practised && practise && onStartLesson && (
+          <LessonOffer isToday={isToday} started={lessonStarted} onStart={onStartLesson} />
+        )}
+        {review}
+        {complete && journey && <JourneyNudgeCard nudge={journey} translationId={translationId} isToday={isToday} />}
+        {isToday && complete && <ReminderOffer />}
+        {complete && (
+          <nav aria-label="Look back" className="flex flex-col gap-2 pt-2 sm:flex-row sm:flex-wrap sm:justify-center">
+            <button type="button" className="btn-quiet" onClick={() => onStepChange('reflect')}>
+              <PenLine size={16} aria-hidden /> Review your reflection
+            </button>
+            <Link to="/journal" className="btn-quiet">
+              <NotebookPen size={16} aria-hidden /> Your journal
+            </Link>
+          </nav>
+        )}
+        {dailyTime === 'deep' && (
+          <p className="text-center text-body-sm text-muted">
+            Going deeper?{' '}
+            <Link to={`/explore/chapter/${proverb.chapter}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline-offset-2 hover:underline">
+              <BookOpen size={16} aria-hidden /> Read all of Proverbs {proverb.chapter}
+            </Link>
+          </p>
+        )}
       </div>
-      {isToday && complete && <ReminderOffer />}
-      {dailyTime === 'deep' && (
-        <p className="mt-5 border-t border-line pt-5 text-body-sm text-muted">
-          Going deeper?{' '}
-          <Link to={`/explore/chapter/${proverb.chapter}`} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-forest underline-offset-2 hover:underline">
-            <BookOpen size={16} aria-hidden /> Read all of Proverbs {proverb.chapter}
-          </Link>
-        </p>
-      )}
-    </section>
+    </>
+  );
+}
+
+/** The day's lesson, when the day was finished without it. A quiet row: the day is already done. */
+function LessonOffer({ isToday, started, onStart }: { isToday: boolean; started: boolean; onStart: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onStart}
+      data-done-lesson
+      className="card group flex min-h-16 w-full items-center gap-3.5 px-card py-3.5 text-left transition-[border-color,scale] hover:border-line-strong"
+    >
+      <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+        <Play size={20} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-medium text-ink">
+          {started ? 'Continue' : 'Start'} {isToday ? 'today’s' : 'the day’s'} lesson
+        </span>
+        <span className="block text-body-sm text-muted">Optional, about 3 minutes</span>
+      </span>
+      <ArrowRight size={20} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </button>
   );
 }
 
@@ -444,48 +482,30 @@ function PlanNote({ plan }: { plan: string }) {
   );
 }
 
-/** A topic label mid-sentence: "Trust in God" → "trust in God". */
-const inSentence = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
-
 /** A calm look ahead: tomorrow's theme, and the check-in on today's plan. */
-function TomorrowNote({ preview }: { preview: TomorrowPreview }) {
+function TomorrowNote({ preview }: { preview: TomorrowPreview | null }) {
   return (
-    <div className="mx-auto mt-5 w-fit max-w-xs text-left">
-      <h3 className="eyebrow text-center">Tomorrow</h3>
-      <ul className="mt-2.5 space-y-2 text-body-sm text-muted">
-        <li className="flex items-start gap-2.5">
-          <CalendarDays size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
-          <span>
-            A proverb on {inSentence(topicLabel(preview.topic))}
-            {preview.fromFocus && ', one of your focus areas'}
-          </span>
-        </li>
-        {preview.planCheckIn && (
+    <>
+      <h3 className="eyebrow">Tomorrow</h3>
+      {preview ? (
+        <ul className="mx-auto mt-3 w-fit max-w-xs space-y-2 text-left text-body-sm text-muted">
           <li className="flex items-start gap-2.5">
-            <History size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
-            <span>When you reflect, a look back at the plan you wrote today</span>
+            <CalendarDays size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+            <span>
+              A proverb on {topicInSentence(preview.topic)}
+              {preview.fromFocus && ', one of your focus areas'}
+            </span>
           </li>
-        )}
-      </ul>
-    </div>
-  );
-}
-
-function DoneItem({ done, optional = false, action = null, children }: { done: boolean; optional?: boolean; action?: ReactNode; children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-2.5">
-      <span
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done ? 'bg-sage-deep text-cream' : 'border border-muted'}`}
-        aria-hidden
-      >
-        {done && <Check size={16} />}
-      </span>
-      <span className={done ? 'text-ink' : 'text-muted'}>
-        {children}
-        {!done && optional && <span className="text-faint"> (optional)</span>}
-        <span className="sr-only">{done ? ', done' : ', not yet'}</span>
-        {action && <span className="-mb-2 block">{action}</span>}
-      </span>
-    </li>
+          {preview.planCheckIn && (
+            <li className="flex items-start gap-2.5">
+              <History size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+              <span>When you reflect, a look back at the plan you wrote today</span>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <p className="mt-2 text-body-sm text-muted">A new proverb arrives.</p>
+      )}
+    </>
   );
 }
