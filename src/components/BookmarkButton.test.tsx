@@ -25,6 +25,21 @@ describe('BookmarkButton', () => {
     expect(container.querySelector('.animate-pop')).toBeNull();
   });
 
+  it('does not pop again for a proverb saved earlier, once another has been shown', () => {
+    const button = (proverbId: string) => (
+      <MemoryRouter>
+        <BookmarkButton proverbId={proverbId} reference="Proverbs 12:25" />
+      </MemoryRouter>
+    );
+    const { container, rerender } = render(button('prov-12-25'));
+    act(() => screen.getByRole('button').click());
+    expect(container.querySelector('.animate-pop')).not.toBeNull();
+    rerender(button('prov-3-5'));
+    rerender(button('prov-12-25'));
+    expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelector('.animate-pop')).toBeNull();
+  });
+
   it('stays still when the proverb was already saved', () => {
     services.bookmarks.toggle('prov-16-9');
     const container = show('prov-16-9');
