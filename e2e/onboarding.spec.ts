@@ -86,7 +86,6 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.getByRole('textbox', { name: 'First name' }).fill('Ruth');
     await checkScreen(page);
     await page.getByRole('textbox', { name: 'First name' }).press('Enter');
-    await next(page);
 
     await expect(page.getByRole('heading', { name: 'Here’s a good first week' })).toBeFocused();
     await expect(page.getByText('About 2 minutes, in the evening')).toBeVisible();

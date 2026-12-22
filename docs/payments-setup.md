@@ -70,7 +70,20 @@ Everything below is the **web** option.
   - **Monthly**: £4.99, billed every month.
   - **Yearly**: £34.99, billed every year. (12 × £4.99 = £59.88, so the yearly plan saves £24.89, about 41%. It works out at £2.92 a month, rounded up so it is never understated. The paywall works these out from `PRICES` in `src/domain/entitlement.ts`, which must match what Stripe charges.)
 - [ ] Note the two **price IDs** (`price_…`). The server needs them, not the app.
-- [ ] Decide whether to offer a free trial. The app does not mention one today. If you add one, the paywall copy must say so plainly, including when the first charge happens.
+- [ ] A free trial: see [Free trial](#free-trial) below.
+
+### Free trial
+
+Onboarding offers a **14-day preview** today: no card, no charge, and it ends by itself. A trial that turns into a paid plan is a different promise. Its screen is built (`OfferStep`, form `paid`) but **switched off**. Turn it on only when all of these are true:
+
+- [ ] The server can start a trial and end it, and the app reads it back with `trial` and `expiresAt`.
+- [ ] The **reminder email** really goes out 3 days before the trial ends, with the date, the price and how to cancel. The screen promises it. This needs an email address and consent to use it.
+- [ ] Notices and the cooling-off right meet the UK subscription rules. The proposal found that new rules are due and could not confirm their final text. **(check with an adviser)**
+- [ ] Cancelling works online in Settings › Premium, in as few steps as starting.
+- [ ] **Terms** and **privacy** pages exist. Put their addresses in `OFFER_LINKS` (`src/domain/entitlement.ts`).
+- [ ] The provider's `canStartTrial()` returns true only for someone who has not had a trial.
+
+The app shows the paid trial only when `OFFER_LINKS` is set **and** the provider says a trial can start.
 
 ## 4. Payment Links or Checkout?
 

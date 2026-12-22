@@ -4,6 +4,7 @@ import { TOPICS } from '../../content/topics';
 import { FAMILIARITIES, FAMILIARITY_LABELS, LEARNING_GOALS, LEARNING_GOAL_LABELS } from '../../domain/difficulty';
 import { orderTopics, type KnowAnswer, type OnboardingAnswers, type TimeAnswer, type WhenAnswer, type WhyAnswer } from '../../domain/onboarding';
 import { MAX_FOCUS_TOPICS, toggleFocusTopic } from '../../domain/personalise';
+import { formatReminderTime, type ReminderTime } from '../../domain/reminders';
 import { NameField } from '../NameField';
 import { ChoiceCards } from '../PracticeChoices';
 import { once, StepActions, StepPage } from './SetupFrame';
@@ -130,10 +131,11 @@ const WHEN: readonly { value: WhenAnswer; label: string; detail: string }[] = [
   { value: 'any', label: 'No set time', detail: 'Whenever it suits.' },
 ];
 
-export function WhenStep({ answers, onAnswer, onNext, headingRef }: StepProps) {
+export function WhenStep({ answers, onAnswer, onNext, headingRef, reminderAt }: StepProps & { reminderAt: ReminderTime | null }) {
   return (
     <StepPage stage="when" title="When does your day have a little room?" headingRef={headingRef}>
       <ChoiceCards legend="When does your day have a little room?" legendHidden value={answers.when ?? null} onChange={(when) => onAnswer({ when })} options={WHEN} />
+      {reminderAt && <p className="mt-3 text-body-sm leading-relaxed text-muted">Your reminder stays at {formatReminderTime(reminderAt)}. You can change it in Settings.</p>}
       <StepActions onNext={onNext} />
     </StepPage>
   );
@@ -142,7 +144,14 @@ export function WhenStep({ answers, onAnswer, onNext, headingRef }: StepProps) {
 export function NameStep({ answers, onAnswer, onNext, headingRef }: StepProps) {
   return (
     <StepPage stage="name" title="What should we call you?" intro="It’s only used to greet you here. Leave it blank if you’d rather." headingRef={headingRef}>
-      <NameField label="First name" value={answers.name ?? null} onChange={(name) => onAnswer({ name })} />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onNext();
+        }}
+      >
+        <NameField label="First name" value={answers.name ?? null} onChange={(name) => onAnswer({ name })} />
+      </form>
       <StepActions onNext={onNext} />
     </StepPage>
   );

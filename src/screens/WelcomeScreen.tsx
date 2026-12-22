@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { isFirstRun, leaveSetup } from '../app/firstRun';
 import { services } from '../app/services';
 import { BackLink } from '../components/BackLink';
@@ -13,8 +13,7 @@ import { WelcomeStep } from '../components/onboarding/WelcomeStep';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import { getDailyProverbId, getProverb } from '../content/library';
-import { situationFor } from '../content/onboarding';
-import { formatFullDate, toDateKey } from '../domain/dates';
+import { formatFullDate, fromDateKey, toDateKey } from '../domain/dates';
 import { DIFFICULTY_LABELS, startingPoint } from '../domain/difficulty';
 import { OFFER_LINKS, offerForm, type Plan } from '../domain/entitlement';
 import type { Difficulty } from '../domain/exercises';
@@ -25,6 +24,7 @@ import {
   ONBOARDING_VERSION,
   type OnboardingAnswers,
   type OnboardingStage,
+  settingsBasis,
   preferencesFrom,
   previousStage,
   shownAnswers,
@@ -33,6 +33,7 @@ import {
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
 import { useGoBack } from '../hooks/useGoBack';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
+import { useToday } from '../hooks/useToday';
 import { RESTORE_FAILED, TRIAL_FAILED } from '../platform/entitlement/provider';
 import type { OnboardingDraft } from '../storage/onboardingStore';
 
@@ -62,6 +63,13 @@ const seconds = (since: number | string) => Math.max(0, Math.round((Date.now() -
  *   finishing, or by skipping, which keeps the answers given so far.
  */
 export function WelcomeScreen() {
+  const place = useLocation().state as SetupPlace | null;
+  // Forward from Today into a setup that has ended: there is nothing to carry on with, so stay on Today.
+  const [over] = useState(() => !!place?.run && !isFirstRun() && services.onboarding.repository.getSnapshot() === null);
+  return over ? <Navigate to="/" replace /> : <Setup />;
+}
+
+function Setup() {
   const prefs = usePreferences();
   const entries = useJournalEntries();
   const navigate = useNavigate();
@@ -72,10 +80,10 @@ export function WelcomeScreen() {
   const [form] = useState(() => (services.storageIsPersistent && services.entitlement.canStartTrial() ? offerForm(services.entitlement.demo) : null));
   const [steps] = useState(() => stepsFor(form !== null));
   const [opened] = useState<{ draft: OnboardingDraft; saved: boolean }>(() => {
-    const draft = services.onboarding.resume(new Date(), returning);
+    const draft = services.onboarding.resume(new Date(), returning ? settingsBasis(prefs) : null);
     if (draft) return { draft, saved: true };
     const now = new Date().toISOString();
-    return { draft: { stage: 'welcome', answers: {}, startedAt: now, updatedAt: now }, saved: false };
+    return { draft: { stage: 'welcome', answers: {}, startedAt: now, updatedAt: now, ...(returning ? { basis: settingsBasis(prefs) } : {}) }, saved: false };
   });
   const run = opened.draft.startedAt;
   const [answers, setAnswers] = useState<OnboardingAnswers>(opened.draft.answers);
@@ -91,7 +99,8 @@ export function WelcomeScreen() {
 
   const [checking, setChecking] = useState(false);
   const [offer, setOffer] = useState<{ busy: boolean; problem: string | null }>({ busy: false, problem: null });
-  const [now] = useState(() => new Date());
+  // Kept current, so the dates and today's proverb are right in a setup left open overnight.
+  const today = useToday();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Which way this step arrives: forward from the right, back from the left.
@@ -104,8 +113,21 @@ export function WelcomeScreen() {
 
   // Saved on every answer and every step, so this is where it opens again.
   useEffect(() => {
-    if (leaving === null) services.onboarding.save({ stage, answers, startedAt: run, updatedAt: new Date().toISOString() });
-  }, [stage, answers, run, leaving]);
+    if (leaving === null) services.onboarding.save({ ...opened.draft, stage, answers, updatedAt: new Date().toISOString() });
+  }, [stage, answers, opened, leaving]);
+
+  // Where setup is now, for what finishes later than the render that started it (the trial).
+  const current = useRef({ stage, depth });
+  const gone = useRef(false);
+  useEffect(() => {
+    current.current = { stage, depth };
+  }, [stage, depth]);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
 
   // The setup log, on this device only: once per run, then once per step shown.
   const logged = useRef<OnboardingStage | null>(null);
@@ -136,21 +158,22 @@ export function WelcomeScreen() {
   }, [leaving, depth, navigate]);
 
   const leave = () => {
+    if (gone.current) return;
+    gone.current = true;
     const at = new Date().toISOString();
     try {
       services.preferences.update({ ...preferencesFrom(answers, services.preferences.repository.getSnapshot(), at), welcomeDismissed: true });
+      services.onboarding.clear();
     } catch {
       toast('Couldn’t save your choices — browser storage is unavailable. You can set them in Settings.');
     }
-    services.onboarding.clear();
     leaveSetup();
     setLeaving(stage);
-    if (depth > 0) void navigate(-depth);
+    if (current.current.depth > 0) void navigate(-current.current.depth);
   };
 
   const doneWithStep = () => {
-    const nothingToAnswer = stage === 'try' && situationFor(shown.where ?? []) === null;
-    services.setupLog.add({ name: 'onboarding_step_done', step: stage, answered: nothingToAnswer ? null : howAnswered(stage, shown), seconds: seconds(since.current) });
+    services.setupLog.add({ name: 'onboarding_step_done', step: stage, answered: howAnswered(stage, shown), seconds: seconds(since.current) });
   };
 
   const open = (to: OnboardingStage) => void navigate('/welcome', { state: { run, stage: to, from: stage, depth: depth + 1 } satisfies SetupPlace });
@@ -158,14 +181,15 @@ export function WelcomeScreen() {
   const next = () => {
     doneWithStep();
     const to = nextStage(stage, steps);
-    if (to) return open(to);
+    // Someone who went back while their trial was starting already has it: no second offer.
+    if (to && !(to === 'offer' && services.entitlement.getEntitlement().premium)) return open(to);
     services.setupLog.add({ name: 'onboarding_completed', seconds: seconds(run) });
     leave();
   };
 
   const back = () => {
     const to = previousStage(stage, steps);
-    if (!to) return;
+    if (!to || offer.busy) return;
     services.setupLog.add({ name: 'onboarding_back', step: stage });
     if (depth > 0 && here?.from === to) void navigate(-1);
     // Opened here (a saved step), or by Change something: the step before takes this one's place.
@@ -173,6 +197,7 @@ export function WelcomeScreen() {
   };
 
   const skip = () => {
+    if (offer.busy || gone.current) return;
     services.setupLog.add({ name: 'onboarding_skipped', step: stage });
     leave();
   };
@@ -192,28 +217,32 @@ export function WelcomeScreen() {
     next();
   };
 
+  const stillOnOffer = () => !gone.current && current.current.stage === 'offer';
+
   const startTrial = async (plan: Plan) => {
     setOffer({ busy: true, problem: null });
     const outcome = await services.entitlement.startTrial(plan).catch(() => ({ status: 'failed' as const, message: TRIAL_FAILED }));
+    setOffer({ busy: false, problem: null });
     if (outcome.status !== 'purchased') {
       setOffer({ busy: false, problem: outcome.status === 'failed' ? outcome.message : 'Nothing changed and nothing was charged.' });
       return;
     }
     const until = outcome.entitlement.expiresAt;
     toast(until ? `Premium is on until ${formatFullDate(new Date(until))}` : 'Premium is on');
-    choose('trial', form === 'paid' ? plan : null);
+    // The browser's own Back can leave the offer meanwhile: the trial is on, and setup stays where it is.
+    if (stillOnOffer()) choose('trial', form === 'paid' ? plan : null);
   };
 
   const restore = async () => {
     setOffer({ busy: true, problem: null });
     const outcome = await services.entitlement.restore().catch(() => ({ status: 'failed' as const, message: RESTORE_FAILED }));
+    setOffer({ busy: false, problem: null });
     if (outcome.status === 'restored') {
       toast('Premium restored');
-      next();
+      if (stillOnOffer()) next();
     } else setOffer({ busy: false, problem: outcome.status === 'failed' ? outcome.message : 'No Premium purchase was found.' });
   };
 
-  const today = toDateKey(now);
   const written = entries.find((e) => e.dailyDate === today && getProverb(e.proverbId));
   const todaysProverb = getProverb(written?.proverbId ?? getDailyProverbId(today, shown.where ?? []), prefs.translationId);
   const step = { answers: shown, onAnswer: answer, onNext: next, headingRef };
@@ -242,15 +271,15 @@ export function WelcomeScreen() {
 
   return (
     <div className="mx-auto max-w-xl">
-      {stage !== 'welcome' && <SetupBar stage={stage} steps={steps} onBack={back} onSkip={skip} />}
+      {stage !== 'welcome' && <SetupBar stage={stage} steps={steps} onBack={back} onSkip={skip} returning={returning} />}
       <div key={stage} className={motion.dir === 'in' ? 'animate-step-in' : motion.dir === 'back' ? 'animate-step-back' : undefined}>
-        {stage === 'welcome' && <WelcomeStep onNext={next} onSkip={skip} headingRef={headingRef} />}
+        {stage === 'welcome' && <WelcomeStep onNext={next} onSkip={skip} returning={returning} headingRef={headingRef} />}
         {stage === 'why' && <WhyStep {...step} />}
         {stage === 'where' && <WhereStep {...step} />}
         {stage === 'try' && <TryStep {...step} />}
         {stage === 'know' && <KnowStep {...step} onCheckLevel={() => setChecking(true)} />}
         {stage === 'time' && <TimeStep {...step} />}
-        {stage === 'when' && <WhenStep {...step} />}
+        {stage === 'when' && <WhenStep {...step} reminderAt={prefs.reminders.enabled ? prefs.reminders.time : null} />}
         {stage === 'name' && <NameStep {...step} />}
         {stage === 'week' && todaysProverb && <WeekStep {...step} today={todaysProverb} onChange={() => open('why')} />}
         {stage === 'offer' && form && (
@@ -258,7 +287,7 @@ export function WelcomeScreen() {
             form={form}
             links={OFFER_LINKS}
             line={offerLine(shown)}
-            now={now}
+            now={fromDateKey(today)}
             busy={offer.busy}
             problem={offer.problem}
             onTrial={(plan) => void startTrial(plan)}

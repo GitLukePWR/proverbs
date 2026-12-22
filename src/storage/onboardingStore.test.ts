@@ -10,18 +10,20 @@ describe('setup part-way through', () => {
   it('is there on the next visit, however late, for someone new', () => {
     const kv = createMemoryStore();
     createOnboardingStore(kv).save(draft);
-    expect(createOnboardingStore(kv).resume(new Date('2027-06-01'), false)).toEqual(draft);
+    expect(createOnboardingStore(kv).resume(new Date('2027-06-01'), null)).toEqual(draft);
   });
   it('lasts a day for someone running it again', () => {
     const store = createOnboardingStore(createMemoryStore());
-    store.save(draft);
-    expect(store.resume(new Date('2026-12-02T08:00:00Z'), true)).toEqual(draft);
-    expect(store.resume(new Date('2026-12-02T10:00:00Z'), true)).toBeNull();
+    const again = { ...draft, basis: 'A' };
+    store.save(again);
+    expect(store.resume(new Date('2026-12-02T08:00:00Z'), 'A')).toEqual(again);
+    expect(store.resume(new Date('2026-12-02T08:00:00Z'), 'B')).toBeNull();
+    expect(store.resume(new Date('2026-12-02T10:00:00Z'), 'A')).toBeNull();
   });
   it('begins again from anything it can’t read', () => {
     const kv = createMemoryStore();
     kv.set('wize.onboarding', JSON.stringify({ version: 1, data: { stage: 'gone', answers: {} } }));
-    expect(createOnboardingStore(kv).resume(new Date(), false)).toBeNull();
+    expect(createOnboardingStore(kv).resume(new Date(), null)).toBeNull();
   });
 });
 

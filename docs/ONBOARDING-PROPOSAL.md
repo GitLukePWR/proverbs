@@ -1,6 +1,6 @@
 # Onboarding redesign: proposal
 
-**Status: awaiting Luke's approval. No code has been written.** Researched 22 December 2026.
+**Status: approved and built, 22 December 2026** (branch `ux/onboarding-redesign`). The paid trial (Form B) is built but switched off. The user test in section 8 has not been run.
 
 Contents: [1. The app today](#1-the-app-today) · [2. Research](#2-research) · [3. Your five ideas](#3-your-five-ideas) · [4. The proposed flow](#4-the-proposed-flow) · [5. What each answer changes](#5-what-each-answer-changes) · [6. Events](#6-events) · [7. Risks](#7-risks) · [8. Test plan](#8-test-plan) · [9. Decisions needed](#9-decisions-needed)
 

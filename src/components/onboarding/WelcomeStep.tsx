@@ -5,7 +5,7 @@ import { Wordmark } from '../Wordmark';
 import { once, StepPage } from './SetupFrame';
 
 /** Before the questions: what Wize is, what the questions are for, and the way past them. */
-export function WelcomeStep({ onNext, onSkip, headingRef }: { onNext: () => void; onSkip: () => void; headingRef: RefObject<HTMLHeadingElement | null> }) {
+export function WelcomeStep({ onNext, onSkip, returning, headingRef }: { onNext: () => void; onSkip: () => void; returning: boolean; headingRef: RefObject<HTMLHeadingElement | null> }) {
   return (
     <div className="md:pt-10">
       <Wordmark plain />
@@ -26,7 +26,7 @@ export function WelcomeStep({ onNext, onSkip, headingRef }: { onNext: () => void
               Get started
             </button>
             <button type="button" className="btn min-h-12 w-full text-muted hover:text-forest md:w-auto" onClick={once(onSkip)}>
-              Skip setup
+              {returning ? 'Not now' : 'Skip setup'}
             </button>
           </ActionBar>
         </StepPage>

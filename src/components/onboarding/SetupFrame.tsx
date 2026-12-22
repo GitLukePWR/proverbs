@@ -9,7 +9,7 @@ export const once = (action: () => void) => (event: MouseEvent) => {
 };
 
 /** The top row on every step: Back, where you are, and the way out. */
-export function SetupBar({ stage, steps, onBack, onSkip }: { stage: OnboardingStep; steps: readonly OnboardingStep[]; onBack: () => void; onSkip: () => void }) {
+export function SetupBar({ stage, steps, onBack, onSkip, returning }: { stage: OnboardingStep; steps: readonly OnboardingStep[]; onBack: () => void; onSkip: () => void; returning: boolean }) {
   const at = steps.indexOf(stage) + 1;
   return (
     <div className="mb-6">
@@ -21,7 +21,8 @@ export function SetupBar({ stage, steps, onBack, onSkip }: { stage: OnboardingSt
           Step {at} of {steps.length}
         </p>
         <button type="button" onClick={once(onSkip)} className="-mr-3 inline-flex min-h-11 items-center rounded-full px-3 text-body-sm font-medium text-muted transition-colors duration-200 ease-calm hover:bg-sage-wash hover:text-forest">
-          Skip setup
+          {/* Leaving keeps what was answered. For someone changing their settings, the button says so. */}
+          {returning ? 'Save and close' : 'Skip setup'}
         </button>
       </div>
       <div

@@ -3,7 +3,7 @@ import { GOAL_TOPICS, isDifficulty, isFamiliarity, isLearningGoal, type Familiar
 import { defaultGoalFor } from './habit';
 import { sanitizeName } from './name';
 import { DEFAULT_DAILY_TIME, isDailyTime, sanitizeFocusTopics } from './personalise';
-import type { ReminderTime } from './reminders';
+import { DEFAULT_REMINDER_TIME, type ReminderTime } from './reminders';
 import type { DailyTime, Preferences, ScenarioOptionId, TopicId } from './types';
 
 /**
@@ -154,13 +154,23 @@ export function preferencesFrom(a: OnboardingAnswers, prefs: Preferences, now: s
     if (a.level !== undefined) {
       // A level check is a fresh start: answers from before it no longer move the level.
       Object.assign(out, { startingDifficulty: a.level, startingDifficultySetAt: now, levelCheckpoint: null });
-    } else if (familiarity !== prefs.familiarity) {
-      // A new answer starts again from that answer, not from an older level.
+    } else if (familiarity !== prefs.familiarity || (a.know === 'unsure' && prefs.startingDifficulty !== null)) {
+      // A new answer starts again from that answer, not from an older level. "Not sure" promises the middle.
       Object.assign(out, { startingDifficulty: null, startingDifficultySetAt: now, levelCheckpoint: null });
     }
   }
   return out;
 }
+
+/** The part of the day a reminder time stands for. The untouched default stands for none. */
+function whenFrom({ reminders }: Preferences): WhenAnswer | undefined {
+  if (!reminders.enabled && reminders.time === DEFAULT_REMINDER_TIME) return undefined;
+  return WHEN_ANSWERS.find((w) => w !== 'any' && WHEN_TIMES[w] === reminders.time);
+}
+
+/** The settings a second run through setup starts from. If they change meanwhile, a half-finished run is out of date. */
+export const settingsBasis = (p: Preferences): string =>
+  JSON.stringify([p.name, p.goal, p.focusTopics, p.familiarity, p.startingDifficulty, p.dailyTime, p.dailyGoal, p.reminders.enabled, p.reminders.time]);
 
 /** What someone who has set Wize up before sees chosen already. */
 export function shownAnswers(a: OnboardingAnswers, prefs: Preferences, returning: boolean): OnboardingAnswers {
@@ -170,6 +180,7 @@ export function shownAnswers(a: OnboardingAnswers, prefs: Preferences, returning
     ...(prefs.focusTopics.length > 0 ? { where: prefs.focusTopics } : {}),
     ...(prefs.familiarity ? { know: prefs.familiarity } : {}),
     time: prefs.dailyTime,
+    ...(whenFrom(prefs) ? { when: whenFrom(prefs) } : {}),
     name: prefs.name,
     ...a,
   };

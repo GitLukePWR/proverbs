@@ -9,10 +9,18 @@ export function leaveSetup(): void {
   left = true;
 }
 
+/** Tests only: start each test as a new visit. */
+export function forgetLeftSetup(): void {
+  left = false;
+}
+
 /** Whether this is a new visitor, read from what is stored now. Used by the route for Today, before it draws anything. */
 export function isFirstRun(): boolean {
   if (left) return false;
   const prefs = services.preferences.repository.getSnapshot();
+  // A first setup under way is carried on, even if a shared proverb was saved or answered in between.
+  const draft = services.onboarding.repository.getSnapshot();
+  if (!prefs.welcomeDismissed && draft && draft.stage !== 'welcome' && draft.basis === undefined) return true;
   return shouldStartOnboarding({
     dismissed: prefs.welcomeDismissed,
     hasUsedWize:

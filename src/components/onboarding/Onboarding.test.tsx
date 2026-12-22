@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isFirstRun } from '../../app/firstRun';
+import { forgetLeftSetup, isFirstRun } from '../../app/firstRun';
 import { services } from '../../app/services';
 import { placementLesson } from '../../content/lessons';
 import { getDailyProverbId, getProverb } from '../../content/library';
@@ -68,6 +68,7 @@ async function answerPlacement(user: ReturnType<typeof userEvent.setup>, rights:
 }
 
 beforeEach(() => {
+  forgetLeftSetup();
   act(() => services.preferences.repository.commit({ ...DEFAULT_PREFERENCES, focusTopics: [] }));
   act(() => {
     services.learning.clear();
@@ -408,9 +409,34 @@ describe('Onboarding', () => {
       while (step() !== 'name') await click(user, /^Next/);
       expect(screen.getByRole('textbox')).toHaveValue('Ruth');
       const before = prefs();
-      await click(user, 'Skip setup');
+      await click(user, 'Save and close');
       await atToday(router);
       expect(prefs()).toEqual(before);
+    });
+
+    it('a half-finished run never puts old choices back over newer settings', async () => {
+      const first = renderAt('/welcome');
+      await goTo(first.user, 'where');
+      await click(first.user, 'Speech');
+      first.unmount();
+      act(() => services.preferences.update({ focusTopics: ['justice'] }));
+      const { user } = renderAt('/welcome');
+      expect(step()).toBe('welcome');
+      await goTo(user, 'where');
+      expect(screen.getByRole('button', { name: 'Justice' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: 'Speech' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('says a running reminder keeps its time, and “Not sure” goes back to the middle', async () => {
+      const { user, router } = renderAt('/welcome');
+      await goTo(user, 'know');
+      await pick(user, /Not sure/);
+      await click(user, /^Next/);
+      await click(user, /^Next/);
+      expect(screen.getByText(/Your reminder stays at .*7:15/)).toBeInTheDocument();
+      await click(user, 'Save and close');
+      await atToday(router);
+      expect(prefs()).toMatchObject({ familiarity: null, startingDifficulty: null, reminders: { enabled: true, time: '07:15' } });
     });
 
     it('changes only what is answered differently; a running reminder and a chosen goal stay', async () => {
@@ -426,10 +452,66 @@ describe('Onboarding', () => {
       await pick(user, /Evening/);
       await click(user, /^Next/);
       await user.clear(screen.getByRole('textbox'));
-      await click(user, 'Skip setup');
+      await click(user, 'Save and close');
       await atToday(router);
       expect(prefs()).toMatchObject({ goal: 'scripture', focusTopics: [], familiarity: 'new', startingDifficulty: null, dailyTime: 'standard', dailyGoal: 'gentle', reminders: { enabled: true, time: '07:15' }, name: null });
     });
+  });
+
+  it('logs the same thing whichever topic is chosen, Trust in God included', async () => {
+    const logs: unknown[] = [];
+    for (const topic of ['Trust in God', 'Work']) {
+      act(() => {
+        services.setupLog.clear();
+        services.onboarding.clear();
+      });
+      const { user, unmount } = renderAt('/welcome');
+      await goTo(user, 'where');
+      await click(user, topic);
+      await click(user, /^Next/);
+      await click(user, /^Next/);
+      logs.push(log().map((e) => ({ ...e, at: '', seconds: 0 })));
+      unmount();
+    }
+    expect(logs[0]).toEqual(logs[1]);
+  });
+
+  it('going back while the trial starts keeps setup in place, and never leaves it twice', async () => {
+    const { user, router } = renderAt('/welcome');
+    await goTo(user, 'offer');
+    await click(user, 'Try Premium for 14 days');
+    // The buttons wait for the answer; the browser's own Back can't be stopped.
+    await click(user, 'Skip setup');
+    await click(user, 'Back');
+    expect(step()).toBe('offer');
+    await act(() => router.navigate(-1));
+    expect(step()).toBe('week');
+    expect(await screen.findByText(/^Premium is on until/, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(step()).toBe('week');
+    expect(router.state.location.pathname).toBe('/welcome');
+    // They have it now, so there is no second offer.
+    await click(user, /Looks good/);
+    await atToday(router);
+    expect(premium().trial).toBe(true);
+    expect(log().filter((e) => e.name === 'onboarding_completed')).toHaveLength(1);
+  });
+
+  it('Forward from Today stays on Today', async () => {
+    const { user, router } = renderAt('/welcome');
+    await goTo(user, 'where');
+    await click(user, 'Skip setup');
+    await atToday(router);
+    await act(() => router.navigate(1));
+    await atToday(router);
+    expect(draft()).toBeNull();
+  });
+
+  it('a first setup under way is carried on, even after saving a shared proverb', async () => {
+    const { user } = renderAt('/welcome');
+    await goTo(user, 'where');
+    act(() => services.scenarioProgress.save({ scenarioId: 'sc-unfair-criticism', proverbId: 'prov-15-1', selectedOptionId: 'a', viewedOptionIds: ['a'], completed: true, completedOn: '2026-12-01', completedAt: '2026-12-01T09:00:00.000Z', updatedAt: '2026-12-01T09:00:00.000Z', journalPrompted: false }));
+    expect(isFirstRun()).toBe(true);
+    act(() => services.scenarioProgress.clear());
   });
 
   it('the setup log never holds an answer', async () => {
@@ -462,6 +544,8 @@ describe('Onboarding', () => {
       expect(await screen.findByText(/Couldn’t save your choices/)).toBeInTheDocument();
       // Today must not send them straight back.
       expect(isFirstRun()).toBe(false);
+      // What was answered is still there for next time.
+      expect(draft()).not.toBeNull();
     } finally {
       setItem.mockRestore();
     }
