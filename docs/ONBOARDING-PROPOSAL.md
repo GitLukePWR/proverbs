@@ -298,24 +298,24 @@ Blank is the neutral option.
 
 A preview built from real content. There is no loading screen.
 
-> **Here's a good first week**
-> *(one outcome line, from the table below)*
+> **Your first week in Wize**
+> Built from your answers. *(one line, from the table below)*
 >
 > **Today:** *(today's actual proverb and its reference)*
 > **Most days:** *(the topics chosen, or "a mix from across the book")*, *about 5 minutes, in the evening*
-> **When you want more:** *(a matching journey, for example "Slow to anger")*
+> **When you want more:** *(a matching journey, for example "Slow to anger": a journey about emotions)*
 >
 > [ Looks good ]   Change something
 
-| Step 1 answer | Outcome line |
+| Step 1 answer | Line |
 |---|---|
-| Decisions | By the weekend, you'll have a few good questions to ask before you say yes. |
-| Character | Small things to try, in the moments that usually test you. |
-| Relationships | A few better ways to start the conversations that matter. |
-| Proverbs | Seven sayings read slowly enough to remember. |
-| Just looking | One thought worth carrying into each day. |
+| Decisions | Each day, one proverb to help you make wiser decisions. |
+| Character | Each day, one proverb and a small way to practise patience, honesty or self-control. |
+| Relationships | Each day, one proverb to help you listen, speak and treat people well. |
+| Proverbs | Each day, one proverb explained in plain words. |
+| Just looking, or blank | Each day, one proverb and one small way to live it. |
 
-"Seven sayings" is only true for someone who opens the app every day. The build will show it as "up to seven".
+Reworded after launch (22 December 2026): the first version ("By the weekend, you'll have a few good questions to ask before you say yes") was unclear on a real phone and promised a result by a date. "Built from your answers" is left out when nothing was answered.
 
 **Change something** goes back to step 1 with every answer kept.
 

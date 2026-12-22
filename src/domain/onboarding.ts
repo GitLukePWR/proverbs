@@ -193,15 +193,21 @@ export const joinAnd = (words: readonly string[]): string => (words.length < 2 ?
 /* Your first week                                                     */
 /* ------------------------------------------------------------------ */
 
-/** What a good first week could hold: things to do, never a promise about who someone will become. */
+/** What each day holds, in plain words. Never a result by a date, nor a promise about who someone will become. */
 export const WEEK_LINES: Readonly<Record<WhyAnswer, string>> = {
-  decisions: 'By the weekend, you’ll have a few good questions to ask before you say yes.',
-  character: 'Small things to try, in the moments that usually test you.',
-  relationships: 'A few better ways to start the conversations that matter.',
-  scripture: 'Up to seven sayings, read slowly enough to remember.',
-  looking: 'One thought worth carrying into each day.',
+  decisions: 'Each day, one proverb to help you make wiser decisions.',
+  character: 'Each day, one proverb and a small way to practise patience, honesty or self-control.',
+  relationships: 'Each day, one proverb to help you listen, speak and treat people well.',
+  scripture: 'Each day, one proverb explained in plain words.',
+  looking: 'Each day, one proverb and one small way to live it.',
 };
-export const weekLine = (why: WhyAnswer | undefined): string => WEEK_LINES[why ?? 'looking'];
+
+/** The line under "Your first week in Wize". It says it was built from answers only when there are some. */
+export function weekLine(a: OnboardingAnswers): string {
+  const line = WEEK_LINES[a.why ?? 'looking'];
+  const answered = a.why !== undefined || (a.where?.length ?? 0) > 0 || a.time !== undefined || a.when !== undefined;
+  return answered ? `Built from your answers. ${line}` : line;
+}
 
 const LENGTHS: Readonly<Record<DailyTime, string>> = { quick: 'about 2 minutes', standard: 'about 5 minutes', deep: '10 minutes or more' };
 const MOMENTS: Readonly<Record<WhenAnswer, string>> = { morning: ', first thing', midday: ', in the middle of the day', evening: ', in the evening', any: '' };
