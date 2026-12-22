@@ -113,6 +113,84 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
   });
 }
 
+test('the day arrows, a closing lesson and the one-page view move as one screen', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await start(page, '/?step=practise');
+  await arrivals(page);
+  await page.getByRole('link', { name: /Previous day/ }).click();
+  expect(await arrivals(page)).toEqual(['back']);
+  await page.getByRole('link', { name: /Next day/ }).click();
+  await expect(page).not.toHaveURL(/day/);
+  expect(await arrivals(page)).toEqual(['forward']);
+
+  await page.getByRole('button', { name: /as one page/ }).click();
+  await expect(page).toHaveURL(/view=full/);
+  expect(await arrivals(page)).toEqual(['fade']);
+  await page.getByRole('button', { name: 'Guided session' }).click();
+  await expect(page).not.toHaveURL(/view=full/);
+  expect(await arrivals(page)).toEqual(['fade']);
+
+  await tab(page, 'Learn').click();
+  expect(await arrivals(page)).toEqual(['fade']);
+  await page.locator('[data-up-next-start]').click();
+  await expect(page).toHaveURL(/lesson=/);
+  expect(await arrivals(page)).toEqual([]);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/lesson=/);
+  expect(await arrivals(page)).toEqual(['back']);
+});
+
+test('a swipe the browser has animated is not animated again, and the next Back is', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { get: () => (window as unknown as { __swipe: boolean }).__swipe });
+  });
+  await start(page);
+  const swipe = (on: boolean) => page.evaluate((v) => void ((window as unknown as { __swipe: boolean }).__swipe = v), on);
+  await tab(page, 'Learn').click();
+  await expect(page).toHaveURL(/learn/);
+  await tab(page, 'Explore').click();
+  await expect(page).toHaveURL(/explore/);
+  await arrivals(page);
+  await swipe(true);
+  await page.goBack();
+  await expect(page).toHaveURL(/learn/);
+  expect(await arrivals(page)).toEqual([]);
+  await swipe(false);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/learn/);
+  expect(await arrivals(page)).toEqual(['back']);
+});
+
+test('tapping the current tab calls off a Back that is still loading, and keeps history whole', async ({ page }) => {
+  // Learn's file is held on a fresh load, so going Back to it has to wait.
+  await start(page, '/journal');
+  await tab(page, 'Learn').click();
+  await expect(page).toHaveURL(/learn/);
+  await tab(page, 'Explore').click();
+  await expect(page).toHaveURL(/explore/);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/LearnScreen/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.reload();
+  await settle(page);
+
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/learn/);
+  await tab(page, 'Explore').click();
+  await expect(page).toHaveURL(/explore/);
+  await expect(page.locator('main')).not.toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByRole('heading', { level: 1, name: 'Explore' })).toBeVisible();
+
+  release();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/journal/);
+});
+
 test('reduced motion shows each screen at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
@@ -141,7 +219,53 @@ test('writing never moves as it is saved', async ({ page }) => {
     };
   });
   await field.fill('Listen first, then speak.');
-  await expect(page.getByText('Not saved yet. Trying again.')).toBeVisible();
-  await expect(page.getByRole('alert')).toContainText('Keep this tab open');
+  await expect(page.getByText('Not saved yet. Keep this tab open.')).toBeInViewport();
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('storage is full');
+  expect(await top()).toBe(before);
+
+  // Writing on while it still fails: the same warning stays, and is not announced again.
+  const first = await alert.elementHandle();
+  await field.press('End');
+  await field.pressSequentially(' Slowly.');
+  expect(await first!.evaluate((el) => el.isConnected)).toBe(true);
+  await expect(page.getByRole('status').filter({ hasText: 'Not saved yet' })).toBeVisible();
+});
+
+test('writing never moves in an open journal entry, at the width where the message only just fits', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await start(page, '/journal/je_e2e-1');
+  const field = page.locator('main textarea').first();
+  const top = () => field.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const before = await top();
+  await field.fill('Listen first.');
+  await expect(page.locator('[data-save-status="pending"]')).toBeVisible();
+  expect(await top()).toBe(before);
+  await expect(page.locator('[data-save-status="saved"]')).toBeVisible();
   expect(await top()).toBe(before);
 });
+
+for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+  test(`one tap on Next is enough when saving fails (${size})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await start(page, '/?step=reflect');
+    await page.evaluate(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      };
+    });
+    // Notes sit just above Next, so both are on screen.
+    await page.locator('main textarea').last().pressSequentially('Listen first.');
+    const next = page.getByRole('navigation', { name: 'Session' }).getByRole('button', { name: /Next|Finish/ });
+    await next.scrollIntoViewIfNeeded();
+    const box = (await next.boundingBox())!;
+    // Leaving the field saves at once, and the save fails while the button is held.
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect(page.getByRole('alert')).toBeVisible();
+    // Within a pixel: a pressed button shrinks slightly.
+    expect(Math.abs((await next.boundingBox())!.y - box.y)).toBeLessThan(1);
+    await page.mouse.up();
+    await expect(page).toHaveURL(/step=done/);
+  });
+}
