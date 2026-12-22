@@ -63,12 +63,12 @@ test('hit a limit, unlock Premium (demo), restore it, then end it with nothing l
   await expect(limit).toBeVisible();
   await limit.getByRole('link', { name: 'Unlimited review is part of Premium' }).click();
 
-  // The paywall, with the reason, the demo notice, and Close in view.
+  // The paywall, with the reason, the demo notice, and Back in view.
   await expect(page).toHaveURL(/#\/premium\?from=unlimitedReview$/);
   await settle(page);
   await expect(page.locator('[data-paywall-reason]')).toHaveText('Unlimited review is part of Premium');
   await expect(page.locator('[data-demo-notice]')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeInViewport();
   await expect(page.getByRole('radio', { name: /Monthly/ })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('radio', { name: /Yearly/ })).toContainText('£2.92 a month, billed once a year. Save £24.89 a year compared with monthly.');
   await expect(page.locator('[data-demo-outcome]')).toHaveCount(0); // development-only controls never ship
@@ -106,7 +106,7 @@ test('hit a limit, unlock Premium (demo), restore it, then end it with nothing l
     doc.data.entitlement = { premium: false, source: 'none' };
     localStorage.setItem('wize.entitlement', JSON.stringify(doc));
   });
-  await page.goto('#/settings');
+  await page.goto('#/settings/premium');
   await page.reload();
   await settle(page);
   const settings = page.locator('[data-premium-settings]');
@@ -138,7 +138,7 @@ test('hit a limit, unlock Premium (demo), restore it, then end it with nothing l
   expect(errors).toEqual([]);
 });
 
-test('a locked unit opens the paywall, and Close goes back', async ({ page }) => {
+test('a locked unit opens the paywall, and Back goes back', async ({ page }) => {
   const errors = watchForErrors(page);
   await seed(page, 0);
   await page.goto('#/learn');
@@ -147,7 +147,7 @@ test('a locked unit opens the paywall, and Close goes back', async ({ page }) =>
   await locked.getByRole('link', { name: /Included with Wize Premium/ }).click();
   await expect(page).toHaveURL(/#\/premium\?from=allUnits$/);
   await expect(page.locator('[data-paywall-reason]')).toHaveText('Every lesson on the path is part of Premium');
-  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/#\/learn$/);
   expect(errors).toEqual([]);
 });
@@ -166,11 +166,11 @@ for (const scheme of ['light', 'dark'] as const) {
       if (size === 'desktop') await expect(page.locator('[data-paywall-buy]')).toBeInViewport({ ratio: 1 });
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
-      // Close stays in view at the foot of the page too.
+      // Back stays in view at the foot of the page too.
       await page.getByRole('button', { name: 'Restore purchases' }).scrollIntoViewIfNeeded();
-      await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport();
-      // Opened directly, Close goes to Today.
-      await page.getByRole('button', { name: 'Close' }).click();
+      await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeInViewport();
+      // Opened directly, Back goes to Today.
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
       await expect(page).toHaveURL(/#\/(\?step=\w+)?$/);
       expect(errors).toEqual([]);
     });

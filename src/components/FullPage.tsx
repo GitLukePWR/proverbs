@@ -1,8 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router';
-import { GOING_BACK } from '../domain/navigation';
-import { restoreReturnFocus, setReturnFocus } from '../platform/returnFocus';
+import { useGoBack } from '../hooks/useGoBack';
+import { restoreReturnFocus } from '../platform/returnFocus';
 import { focusMainHeading } from '../platform/scroll';
 
 /**
@@ -33,12 +32,7 @@ export function FullPage({
   wide?: boolean;
   children: ReactNode;
 }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  // Opened directly (or reached by an earlier fallback, which took a direct link's
-  // place): there is nothing in Wize to go back to, so Back follows `fallback`.
-  const viaFallback = (location.state as { viaFallback?: boolean } | null)?.viaFallback === true;
-  const hasHistory = location.key !== 'default' && !viaFallback;
+  const back = useGoBack(fallback, returnFocus);
   const column = wide ? 'max-w-[48rem] lg:max-w-6xl' : 'max-w-2xl';
 
   // Opening: focus the heading, unless coming back to a control on this page.
@@ -49,13 +43,6 @@ export function FullPage({
     focused.current = true;
     if (!restoreReturnFocus()) focusMainHeading();
   }, []);
-
-  const back = () => {
-    setReturnFocus(returnFocus ?? null);
-    if (hasHistory) navigate(-1);
-    // In the direct link's place, so Back never cycles between two full pages.
-    else navigate(fallback, { replace: true, state: { viaFallback: true, ...GOING_BACK } });
-  };
 
   return (
     <div>

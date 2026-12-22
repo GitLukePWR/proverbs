@@ -1,7 +1,8 @@
-import { BarChart3, Check, CircleCheck, Infinity as InfinityIcon, Map as MapIcon, RotateCcw, Snowflake, Sparkles, X } from 'lucide-react';
+import { BarChart3, Check, CircleCheck, Infinity as InfinityIcon, Map as MapIcon, RotateCcw, Snowflake, Sparkles } from 'lucide-react';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { services } from '../app/services';
+import { FullPage } from '../components/FullPage';
 import {
   type Feature,
   FREE_FOREVER,
@@ -16,7 +17,7 @@ import {
   yearlyPerMonth,
   yearlySaving,
 } from '../domain/entitlement';
-import { GOING_BACK } from '../domain/navigation';
+import { useGoBack } from '../hooks/useGoBack';
 import { usePremium } from '../hooks/usePremium';
 import { PURCHASE_FAILED, RESTORE_FAILED } from '../platform/entitlement/provider';
 import { DemoOutcomePicker } from '../components/premium/DemoOutcomePicker';
@@ -37,16 +38,14 @@ export const planPrice = (plan: Plan) => `${formatPounds(PRICES[plan])} a ${plan
 /**
  * The paywall: what Premium adds, the price, what stays free, and restore.
  * Calm and honest (vision §5.1, roadmap §4): no countdowns, no pressure,
- * the monthly plan chosen by default (the smaller commitment), and Close is
- * always in view. While the provider is the demo it says so plainly: no
+ * the monthly plan chosen by default (the smaller commitment). A full page,
+ * like Settings and Progress, so Back is always in view. While the provider is the demo it says so plainly: no
  * payment is taken and Premium is turned on for free on this device.
  * Opened with `?from=<feature>` it starts by naming what led here.
  */
 export function PremiumScreen() {
   const { premium, entitlement, demo } = usePremium();
   const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const location = useLocation();
   const reason = paywallReason(params.get('from'));
   const [plan, setPlan] = useState<Plan>('monthly');
   const [purchase, setPurchase] = useState<Purchase>({ state: 'idle' });
@@ -55,7 +54,8 @@ export function PremiumScreen() {
   const headingId = useId();
   const planLegendId = useId();
 
-  const close = () => (location.key !== 'default' ? navigate(-1) : navigate('/', { state: GOING_BACK }));
+  // Not now and Continue leave the same way as the page's own Back.
+  const close = useGoBack('/');
 
   const justUnlocked = purchase.state === 'done';
   useEffect(() => {
@@ -96,27 +96,14 @@ export function PremiumScreen() {
   const pendingLabel = demo ? 'Turning on Premium…' : 'Opening checkout…';
 
   return (
-    <div className="mx-auto max-w-[40rem] lg:max-w-[62rem]">
-      {/* Close stays in view however far the page scrolls. */}
-      <div className="pointer-events-none sticky top-[calc(4.75rem+env(safe-area-inset-top))] z-20 flex h-0 justify-end">
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close"
-          data-paywall-close
-          className="icon-btn pointer-events-auto -mr-2 -mt-1 border border-line bg-paper/95 shadow-[0_4px_14px_-8px_rgb(35_56_44/0.4)] backdrop-blur-sm"
-        >
-          <X size={20} aria-hidden />
-        </button>
-      </div>
-
+    <FullPage fallback="/" wide>
       {justUnlocked || premium ? (
         <div className="lg:max-w-[40rem]">
           <PremiumOn justUnlocked={justUnlocked} plan={entitlement.plan} demo={demo} headingRef={doneRef} onContinue={close} />
         </div>
       ) : (
         <>
-          <header className="pr-12">
+          <header>
             {reason ? (
               <p className="inline-flex items-center gap-1.5 rounded-full bg-sage-wash px-3 py-1.5 text-body-sm font-medium text-forest" data-paywall-reason>
                 <Sparkles size={16} aria-hidden className="text-sage-deep" /> {reason}
@@ -124,7 +111,7 @@ export function PremiumScreen() {
             ) : (
               <p className="eyebrow">Wize Premium</p>
             )}
-            <h1 id={headingId} className="mt-4 font-serif text-display leading-tight tracking-[-0.015em] text-forest text-balance md:text-display-lg">
+            <h1 id={headingId} className={`${reason ? 'mt-4' : 'mt-2'} font-serif text-display leading-tight tracking-[-0.015em] text-forest text-balance md:text-display-lg`}>
               Go deeper with Proverbs
             </h1>
             <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted text-pretty">
@@ -262,7 +249,7 @@ export function PremiumScreen() {
           </div>
         </>
       )}
-    </div>
+    </FullPage>
   );
 }
 
@@ -338,7 +325,7 @@ function PremiumOn({
       <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-full bg-sage-wash text-sage-deep animate-pop">
         <CircleCheck size={28} />
       </span>
-      <h1 id="premium-on" ref={headingRef} tabIndex={-1} className="mt-5 pr-12 font-serif text-display leading-tight tracking-[-0.015em] text-forest outline-none md:text-display-lg">
+      <h1 id="premium-on" ref={headingRef} tabIndex={-1} className="mt-5 font-serif text-display leading-tight tracking-[-0.015em] text-forest outline-none md:text-display-lg">
         {justUnlocked ? 'Premium is on' : 'You have Premium'}
       </h1>
       <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">

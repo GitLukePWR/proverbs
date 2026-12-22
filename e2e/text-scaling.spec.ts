@@ -44,6 +44,10 @@ const ROUTES = [
   '#/premium',
   '#/profile',
   '#/settings',
+  '#/settings/appearance',
+  '#/settings/practice',
+  '#/settings/reminders',
+  '#/settings/data',
   '#/welcome',
   '#/level',
 ];

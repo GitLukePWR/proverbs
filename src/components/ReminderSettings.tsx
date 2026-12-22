@@ -113,9 +113,9 @@ export function ReminderSettings() {
       <div className="space-y-3 border-t border-line pt-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 id={labelId} className="flex items-center gap-2 text-body-sm font-medium text-ink">
+            <h2 id={labelId} className="flex items-center gap-2 text-body-sm font-medium text-ink">
               <BellRing size={16} className="text-sage-deep" aria-hidden /> Daily notification
-            </h3>
+            </h2>
             <p id={hintId} className="mt-1 text-caption">
               Shown at {time} while Wize is open in a tab, or installed and running. Browsers can’t show it when Wize is closed. It waits while you’re using
               Wize, and stays quiet if you’ve already practised that day.
@@ -151,9 +151,9 @@ export function ReminderSettings() {
       </div>
 
       <div className="space-y-3 border-t border-line pt-4">
-        <h3 className="flex items-center gap-2 text-body-sm font-medium text-ink">
+        <h2 className="flex items-center gap-2 text-body-sm font-medium text-ink">
           <CalendarPlus size={16} className="text-sage-deep" aria-hidden /> Calendar reminder
-        </h3>
+        </h2>
         <p className="text-caption">
           Downloads a small calendar file with an event at {time} every day. Open it to add it to your calendar app (Apple, Google or Outlook). Your calendar then
           reminds you even when Wize is closed. To change the time later, add a new file and remove the old event.

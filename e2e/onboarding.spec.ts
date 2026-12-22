@@ -140,7 +140,7 @@ test('someone who onboarded before is never sent through it again', async ({ pag
 
   // Their choices are intact, and lessons stay at standard until they adjust it.
   expect(await prefs(page)).toMatchObject({ welcomeDismissed: true, focusTopics: ['work'], dailyTime: 'deep' });
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/level');
   await settle(page);
   await expect(page.getByText(/Lessons are on Standard now/)).toBeVisible();
   expect(await firstQuestionOptions(page)).toBe(4);
@@ -153,7 +153,7 @@ test('Settings › Your level adjusts the level, and offers the check again', as
     if (localStorage.getItem('wize.preferences') === null) localStorage.setItem('wize.preferences', JSON.stringify({ version: 1, data: { welcomeDismissed: true } }));
   });
   const errors = watchForErrors(page);
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/level');
   await settle(page);
 
   const group = page.getByRole('group', { name: 'Adjust your level' });
@@ -167,7 +167,7 @@ test('Settings › Your level adjusts the level, and offers the check again', as
   expect(await firstQuestionOptions(page)).toBe(3);
 
   // The check on its own.
-  await page.goto('./#/settings');
+  await page.goto('./#/settings/level');
   await settle(page);
   await page.getByRole('link', { name: /Take the three-question check/ }).click();
   await expect(page.getByRole('heading', { name: 'Find your level' })).toBeVisible();
@@ -183,7 +183,7 @@ test('Settings › Your level adjusts the level, and offers the check again', as
   }
   await expect(page.getByRole('heading', { name: /^You’ll start on/ })).toBeVisible();
   await page.getByRole('button', { name: /Save this level/ }).click();
-  await expect(page).toHaveURL(/#\/settings/);
+  await expect(page).toHaveURL(/#\/settings\/level$/);
   await expect(page.getByRole('heading', { name: 'Your level' })).toBeVisible();
   expect((await prefs(page)).startingDifficultySetAt).not.toBeNull();
   expect(errors).toEqual([]);

@@ -109,7 +109,7 @@ test('Back closes the lesson and returns to its card, keeping the answers', asyn
 
 test('lesson sounds are off by default and can be turned on in Settings', async ({ page }) => {
   const errors = watchForErrors(page);
-  await page.goto('#/settings');
+  await page.goto('#/settings/appearance');
   await settle(page);
   const group = page.getByRole('group', { name: 'Lesson sounds' });
   await expect(group.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true');

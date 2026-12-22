@@ -1,16 +1,21 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
-import { SettingsScreen } from '../screens/SettingsScreen';
+import { SettingsPageScreen, SettingsScreen } from '../screens/SettingsScreen';
 import { ToastProvider } from './Toast';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
 
-function renderSettings(path = '/settings') {
+function renderSettings(path = '/settings/practice') {
   const user = userEvent.setup();
-  const router = createMemoryRouter([{ path: '/settings', element: <SettingsScreen /> }], { initialEntries: [path] });
+  const router = createMemoryRouter(
+    [
+      { path: '/settings', element: <SettingsScreen /> },
+      { path: '/settings/:page', element: <SettingsPageScreen /> },
+    ],
+    { initialEntries: [path] });
   render(
     <ToastProvider>
       <RouterProvider router={router} />
@@ -46,11 +51,11 @@ describe('Settings: daily goal', () => {
     expect(screen.getByText(/Any practice keeps your streak going, goal or not/)).toHaveTextContent('Every 7 days of practice earn a streak freeze');
   });
 
-  it('opening #daily-goal brings the goal into view and focuses it', () => {
+  it('opening #daily-goal brings the goal into view and focuses it', async () => {
     const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
     renderSettings('/settings#daily-goal');
-    const group = screen.getByRole('group', { name: 'Daily goal' });
-    expect(group).toHaveFocus();
+    const group = await screen.findByRole('group', { name: 'Daily goal' });
+    await waitFor(() => expect(group).toHaveFocus());
     expect(spy).toHaveBeenCalled();
   });
 });

@@ -31,6 +31,7 @@ const loaders = {
   profile: () => import('./screens/ProfileScreen').then((m) => ({ Component: m.ProfileScreen })),
   character: () => import('./screens/CharacterScreen').then((m) => ({ Component: m.CharacterScreen })),
   settings: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsScreen })),
+  settingsPage: () => import('./screens/SettingsScreen').then((m) => ({ Component: m.SettingsPageScreen })),
   premium: () => import('./screens/PremiumScreen').then((m) => ({ Component: m.PremiumScreen })),
   welcome: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.WelcomeScreen })),
   level: () => import('./screens/WelcomeScreen').then((m) => ({ Component: m.LevelCheckScreen })),
@@ -82,10 +83,11 @@ const router = createHashRouter([
           { path: 'progress', lazy: screens.progress },
           // Saved now lives inside Explore; keep the old address working.
           { path: 'saved', element: <Navigate to="/explore?tab=saved" replace /> },
-          // Profile, Settings and Progress open as full pages (no header or tab bar; see FullPage).
+          // Profile, Settings, Progress and Premium open as full pages (no header or tab bar; see FullPage).
           { path: 'profile', lazy: screens.profile },
           { path: 'profile/character', lazy: screens.character },
           { path: 'settings', lazy: screens.settings },
+          { path: 'settings/:page', lazy: screens.settingsPage },
           { path: 'premium', lazy: screens.premium },
           { path: 'welcome', lazy: screens.welcome },
           { path: 'level', lazy: screens.level },

@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -6,7 +6,7 @@ import { services } from '../../app/services';
 import { placementLesson } from '../../content/lessons';
 import type { ExerciseItem } from '../../domain/exercises';
 import { LevelCheckScreen, WelcomeScreen } from '../../screens/WelcomeScreen';
-import { SettingsScreen } from '../../screens/SettingsScreen';
+import { SettingsPageScreen, SettingsScreen } from '../../screens/SettingsScreen';
 import { DEFAULT_PREFERENCES } from '../../storage/preferencesStore';
 import { ToastProvider } from '../Toast';
 
@@ -18,6 +18,7 @@ function renderAt(path: string) {
       { path: '/welcome', element: <WelcomeScreen /> },
       { path: '/level', element: <LevelCheckScreen /> },
       { path: '/settings', element: <SettingsScreen /> },
+      { path: '/settings/:page', element: <SettingsPageScreen /> },
     ],
     { initialEntries: [path] },
   );
@@ -233,8 +234,8 @@ describe('Onboarding', () => {
 describe('Settings › Your level', () => {
   it('shows the current level and lets the learner adjust it', async () => {
     act(() => services.preferences.update({ familiarity: 'new' }));
-    const { user } = renderAt('/settings');
-    const section = screen.getByRole('heading', { name: 'Your level' }).closest('section') as HTMLElement;
+    const { user } = renderAt('/settings/level');
+    const section = document.querySelector<HTMLElement>('[data-settings-page="level"]')!;
     expect(within(section).getByText(/They started from “New to it”/)).toBeInTheDocument();
     const group = within(section).getByRole('group', { name: 'Adjust your level' });
     expect(within(group).getByRole('radio', { name: /Gentle/ })).toBeChecked();
@@ -251,7 +252,7 @@ describe('Settings › Your level', () => {
     expect(screen.getByText(/Lessons are on Standard now/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Keep my level' }));
     expect(prefs().startingDifficulty).toBeNull();
-    expect(router.state.location.pathname).toBe('/settings');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/level'));
 
     await act(() => router.navigate('/level'));
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
@@ -266,7 +267,7 @@ describe('Settings › Your level', () => {
     await answerPlacement(user, [true, true, false]);
     await user.click(screen.getByRole('button', { name: /Save this level/ }));
     expect(prefs().startingDifficulty).toBe(2);
-    expect(router.state.location.pathname).toBe('/settings');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/level'));
     expect(await screen.findByText('Lessons now start on Standard')).toBeInTheDocument();
   });
 });

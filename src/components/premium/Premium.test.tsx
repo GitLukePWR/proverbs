@@ -93,7 +93,7 @@ describe('the paywall', () => {
     expect(screen.getByRole('radio', { name: /Yearly.*£34\.99 a year.*£2\.92 a month.*Save £24\.89 a year/ })).toHaveAttribute('aria-checked', 'false');
     expect(within(screen.getByRole('region', { name: 'Free, always' })).getByText('Your journal, reflections, backup and export')).toBeInTheDocument();
     expect(screen.getByText(/Payments aren’t set up yet/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Restore purchases' })).toBeInTheDocument();
   });
 
@@ -174,10 +174,10 @@ describe('the paywall', () => {
     expect(screen.getByRole('link', { name: 'Manage in Settings' })).toHaveAttribute('href', '/settings#premium');
   });
 
-  it('Close goes back to where it was opened from', async () => {
+  it('Back goes back to where it was opened from', async () => {
     const user = userEvent.setup();
     const router = renderAt('/premium', []);
-    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(router.state.location.pathname).toBe('/');
   });
 });

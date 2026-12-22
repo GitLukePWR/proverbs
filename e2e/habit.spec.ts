@@ -84,13 +84,15 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
 
   // Settings shows and changes the same goal. A hash-only goto resolves before the
   // router has loaded the lazy Settings screen, so wait for it before looking inside.
-  await page.goto('./#/settings');
-  await expect(page.getByRole('heading', { level: 1, name: 'Settings & privacy' })).toBeVisible({ timeout: 15_000 });
+  await page.goto('./#/settings/practice');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your daily practice' })).toBeVisible({ timeout: 15_000 });
   await settle(page);
   const goal = page.getByRole('group', { name: 'Daily goal' });
   await expect(goal.getByRole('radio', { name: /Full/ })).toBeChecked();
   await goal.getByText('Gentle', { exact: true }).click();
-  // Settings (opened directly) is a full page whose Back leads to Profile, then on to Today.
+  // A page of Settings (opened directly) goes Back to the menu, then to Profile, then on to Today.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('link', { name: /^Your daily practice/ })).toContainText('Gentle goal, 10 XP a day');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('progressbar', { name: 'Today’s goal' })).toHaveAttribute('aria-valuetext', '0 of 10 XP');
   await page.getByRole('button', { name: 'Back', exact: true }).click();

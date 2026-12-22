@@ -84,7 +84,7 @@ export function DailyTimePicker({ value, onChange, legend }: { value: DailyTime;
 export function DailyGoalPicker({ value, onChange, legend, id }: { value: DailyGoal; onChange: (next: DailyGoal) => void; legend: string; id?: string }) {
   const name = useId();
   return (
-    <fieldset id={id} className="scroll-mt-24">
+    <fieldset id={id} className="scroll-mt-24 focus-visible:rounded-lg focus-visible:outline-offset-8">
       <legend className="mb-3 text-body-sm font-medium text-ink">{legend}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {DAILY_GOALS.map((goal) => {

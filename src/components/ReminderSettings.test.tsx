@@ -1,10 +1,10 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
-import { SettingsScreen } from '../screens/SettingsScreen';
+import { SettingsPageScreen, SettingsScreen } from '../screens/SettingsScreen';
 import { ReminderOffer } from './ReminderOffer';
 import { ToastProvider } from './Toast';
 
@@ -33,11 +33,12 @@ function removeNotifications() {
   Reflect.deleteProperty(window, 'Notification');
 }
 
-function renderIn(element: React.ReactNode, path = '/settings') {
+function renderIn(element: React.ReactNode, path = '/settings/reminders') {
   const user = userEvent.setup();
   const router = createMemoryRouter(
     [
-      { path: '/settings', element },
+      { path: '/settings', element: <SettingsScreen /> },
+      { path: '/settings/:page', element: <SettingsPageScreen /> },
       { path: '/', element },
     ],
     { initialEntries: [path] },
@@ -62,7 +63,7 @@ afterEach(removeNotifications);
 describe('Settings › Reminders', () => {
   it('unsupported: explains calmly and offers the calendar', async () => {
     removeNotifications();
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     expect(screen.getByRole('heading', { name: 'Reminders' })).toBeInTheDocument();
     expect(notificationSwitch()).toBeDisabled();
     expect(notificationSwitch()).not.toBeChecked();
@@ -78,7 +79,7 @@ describe('Settings › Reminders', () => {
 
   it('default: off at 08:00, explains its limits, and asks for permission only when turned on', async () => {
     const request = mockNotifications('default', 'granted');
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     expect(screen.getByLabelText('Reminder time')).toHaveValue('08:00');
     expect(notificationSwitch()).not.toBeChecked();
     expect(notificationSwitch()).toHaveAccessibleDescription(/while Wize is open in a tab, or installed and running. Browsers can’t show it when Wize is closed/);
@@ -93,7 +94,7 @@ describe('Settings › Reminders', () => {
 
   it('granted: turns on without asking again, changes the time, and turns off', async () => {
     const request = mockNotifications('granted');
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     await user.click(notificationSwitch());
     expect(request).not.toHaveBeenCalled();
     expect(notificationSwitch()).toBeChecked();
@@ -116,7 +117,7 @@ describe('Settings › Reminders', () => {
 
   it('denied when asked: stays off and points to the calendar, without blame', async () => {
     mockNotifications('default', 'denied');
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     await user.click(notificationSwitch());
     expect(notificationSwitch()).not.toBeChecked();
     expect(notificationSwitch()).toBeDisabled();
@@ -126,7 +127,7 @@ describe('Settings › Reminders', () => {
 
   it('denied in the browser: explains how to allow them and offers the calendar', () => {
     mockNotifications('denied');
-    renderIn(<SettingsScreen />);
+    renderIn(<SettingsPageScreen />);
     expect(notificationSwitch()).toBeDisabled();
     expect(screen.getByText(/Notifications are turned off for Wize in this browser/)).toHaveTextContent(/allow notifications for this site in your browser’s settings/);
     expect(screen.getByRole('button', { name: 'Add to calendar' })).toBeEnabled();
@@ -135,7 +136,7 @@ describe('Settings › Reminders', () => {
   it('on but not yet allowed in this browser (e.g. restored from a backup): says so and offers to allow', async () => {
     const request = mockNotifications('default', 'granted');
     act(() => services.preferences.update({ reminders: { enabled: true, time: '08:00' } }));
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     expect(notificationSwitch()).toBeChecked();
     expect(screen.getByText(/hasn’t allowed notifications yet/)).toBeInTheDocument();
     expect(screen.queryByText(/On: a reminder at/)).not.toBeInTheDocument();
@@ -147,7 +148,7 @@ describe('Settings › Reminders', () => {
   it('denied while on: can still be turned off, but not back on', async () => {
     mockNotifications('denied');
     act(() => services.preferences.update({ reminders: { enabled: true, time: '08:00' } }));
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     expect(notificationSwitch()).toBeChecked();
     expect(notificationSwitch()).toBeEnabled();
     expect(screen.queryByText(/On: a reminder at/)).not.toBeInTheDocument();
@@ -159,16 +160,16 @@ describe('Settings › Reminders', () => {
 
   it('keeps the “On” line out of the live region', async () => {
     mockNotifications('granted');
-    const { user } = renderIn(<SettingsScreen />);
+    const { user } = renderIn(<SettingsPageScreen />);
     await user.click(notificationSwitch());
     expect(screen.getByText('On: a reminder at 8:00am each day.').closest('[aria-live]')).toBeNull();
   });
 
-  it('opening #reminders brings the section into view', () => {
-    const spy = vi.spyOn(Element.prototype, 'scrollIntoView');
-    renderIn(<SettingsScreen />, '/settings#reminders');
-    expect(spy).toHaveBeenCalled();
-    expect(document.getElementById('reminders')).toContainElement(screen.getByRole('heading', { name: 'Reminders' }));
+  it('opening #reminders opens the page', async () => {
+    renderIn(<SettingsPageScreen />, '/settings#reminders');
+    const heading = await screen.findByRole('heading', { level: 1, name: 'Reminders' });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(notificationSwitch()).toBeInTheDocument();
   });
 });
 

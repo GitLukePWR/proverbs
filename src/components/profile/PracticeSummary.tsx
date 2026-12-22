@@ -2,7 +2,7 @@ import { BarChart3, ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { HabitSummary } from '../../domain/habit';
-import { IconBadge } from './ProfileRow';
+import { IconBadge } from '../MenuRow';
 
 /**
  * The streak, streak freezes and level in one row that opens Progress, where

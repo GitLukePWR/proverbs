@@ -1,10 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-
-export function IconBadge({ children }: { children: ReactNode }) {
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">{children}</span>;
-}
+import { IconBadge } from '../MenuRow';
 
 /** One way on from Profile: an icon, a title, a line about it and, if it has one, a badge or its progress (`children`). */
 export function ProfileRow({
