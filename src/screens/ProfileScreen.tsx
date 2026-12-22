@@ -1,18 +1,19 @@
-import { ChevronDown, ChevronRight, Gem, Settings, ShieldCheck, Target } from 'lucide-react';
+import { ChevronDown, ChevronRight, Gem, Settings, ShieldCheck, Shirt, Target } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
 import { GoalRing } from '../components/GoalRing';
-import { Character } from '../components/character/Character';
 import { PracticeSummary } from '../components/profile/PracticeSummary';
+import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
 import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
+import { reflectingSince } from '../domain/journal';
 import { useCharacter } from '../hooks/useCharacter';
 import { DAILY_GOAL_LABELS, XP } from '../domain/habit';
 import { PLAN_LABELS } from '../domain/entitlement';
 import { useHabit } from '../hooks/useHabit';
 import { usePremium } from '../hooks/usePremium';
-import { usePreferences } from '../hooks/useStores';
+import { useJournalEntries, usePreferences } from '../hooks/useStores';
 
 /**
  * Profile, a full page about the person rather than the figures: who they
@@ -24,7 +25,8 @@ import { usePreferences } from '../hooks/useStores';
 export function ProfileScreen() {
   const habit = useHabit();
   const { goal, streak } = habit;
-  const { dailyGoal } = usePreferences();
+  const entries = useJournalEntries();
+  const { dailyGoal, focusTopics } = usePreferences();
   const { premium, demo, entitlement } = usePremium();
   const isNew = habit.totalXp === 0 && streak.streak === 0;
   const character = useCharacter();
@@ -44,17 +46,16 @@ export function ProfileScreen() {
         </Link>
       }
     >
-      <header className="flex items-center gap-4 md:gap-5">
-        <GoalRing fraction={goal.fraction} met={goal.met} size={72} stroke={4}>
-          <Character look={character.look} size={56} className="absolute" />
-        </GoalRing>
-        <div className="min-w-0">
-          <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your profile</h1>
-        </div>
-      </header>
+      <ProfileHeader
+        look={character.look}
+        title="Your profile"
+        since={reflectingSince(entries, habit.today)}
+        today={habit.today}
+        focusTopics={focusTopics}
+      />
 
       {isNew && (
-        <p className="mt-5 max-w-prose text-ui leading-relaxed text-muted" data-profile-new>
+        <p className="mt-3 max-w-prose text-ui leading-relaxed text-muted" data-profile-new>
           Your practice shows here as you go: a reflection, an exercise or a scenario all count. It stays on this device.
         </p>
       )}
@@ -105,31 +106,16 @@ export function ProfileScreen() {
 
         <PracticeSummary habit={habit} />
 
-        <Link
-          id={PROFILE_CHARACTER_ID}
-          to="/profile/character"
-          className="card group flex items-center gap-4 px-card py-4 transition-colors duration-200 ease-calm hover:bg-sage-wash/60"
-          data-profile-character
-        >
-          <Character look={character.look} size={64} className="shrink-0" />
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="font-semibold text-ink">Your character</span>
-              {character.fresh.length > 0 && (
-                <span className="rounded-full bg-sage-deep px-2 py-0.5 text-micro font-semibold text-cream" data-profile-new-outfits>
-                  {character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`}
-                </span>
-              )}
-            </span>
-            <span className="mt-0.5 block text-body-sm text-ink">{outfitById(character.look.outfit).name}</span>
-            <span className="block text-body-sm text-muted">
-              {upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP, at level ${upcoming.level}` : 'Every outfit unlocked'}
-            </span>
-          </span>
-          <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
-        </Link>
-
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
+          <Row
+            id={PROFILE_CHARACTER_ID}
+            to="/profile/character"
+            icon={<Shirt size={20} aria-hidden />}
+            title="Your character"
+            badge={character.fresh.length > 0 && (character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`)}
+            detail={`${outfitById(character.look.outfit).name}. ${upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP` : 'Every outfit unlocked'}`}
+            testId="character"
+          />
           <Row
             to={premium ? '/settings#premium' : '/premium'}
             icon={<Gem size={20} aria-hidden />}
@@ -156,13 +142,20 @@ function IconBadge({ children }: { children: ReactNode }) {
   return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">{children}</span>;
 }
 
-function Row({ to, icon, title, detail, testId }: { to: string; icon: ReactNode; title: string; detail: string; testId?: string }) {
+function Row({ id, to, icon, title, badge, detail, testId }: { id?: string; to: string; icon: ReactNode; title: string; badge?: ReactNode; detail: string; testId: string }) {
   return (
-    <Link to={to} className="group flex min-h-16 items-center gap-3 px-card py-3.5 transition-colors duration-200 ease-calm hover:bg-sage-wash/60" data-profile-row={testId}>
+    <Link id={id} to={to} className="group flex min-h-16 items-center gap-3 px-card py-3.5 transition-colors duration-200 ease-calm hover:bg-sage-wash/60" data-profile-row={testId}>
       <IconBadge>{icon}</IconBadge>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-ink">{title}</span>
-        <span className="block text-body-sm text-muted">{detail}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold text-ink">{title}</span>
+          {badge && (
+            <span className="rounded-full bg-sage-deep px-2 py-0.5 text-micro font-semibold text-cream" data-profile-badge>
+              {badge}
+            </span>
+          )}
+        </span>
+        <span className="mt-0.5 block text-body-sm text-muted">{detail}</span>
       </span>
       <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
     </Link>

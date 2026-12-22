@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, mergeWords, sortEntries, writtenParts } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, mergeWords, reflectingSince, sortEntries, writtenParts } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -138,5 +138,18 @@ describe('mergeWords', () => {
     expect(merged('', 'Mine.', 'Theirs.')).toBe('Theirs.\n\nMine.');
     expect(merged('Start.', 'Start. One. Two.', 'Start. One.')).toBe('Start. One. Two.');
     expect(merged('Start.', '', 'Start. Theirs.')).toBe('Start. Theirs.');
+  });
+});
+
+describe('reflectingSince', () => {
+  const on = (writtenOn: string, reflect = 'x', dailyDate: string | null = writtenOn) => createEntry({ proverb, dailyDate, writtenOn, now, answers: { reflect } });
+
+  it('is the day the first reflection was written, whatever day it belongs to', () => {
+    expect(reflectingSince([on('2026-11-04'), on('2026-11-02', 'caught up', '2026-10-01'), on('2026-11-06')], '2026-11-10')).toBe('2026-11-02');
+  });
+
+  it('claims nothing without a written entry, and ignores blank ones and days still to come', () => {
+    expect(reflectingSince([], '2026-11-10')).toBeNull();
+    expect(reflectingSince([on('2026-10-01', '  '), on('2027-01-01')], '2026-11-10')).toBeNull();
   });
 });

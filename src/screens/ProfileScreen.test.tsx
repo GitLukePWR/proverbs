@@ -70,6 +70,30 @@ describe('Profile', () => {
     expect(document.body).not.toHaveTextContent(/lost|lose/i);
   });
 
+  it('leads with the person: since when they have reflected, and what they chose to focus on', () => {
+    const day = today();
+    act(() => {
+      services.preferences.update({ focusTopics: ['speech', 'faith'] });
+      for (const back of [2, 40]) {
+        const on = addDays(day, -back);
+        services.journal.save(createEntry({ proverb, dailyDate: on, writtenOn: on, now: new Date(), answers: { reflect: 'x' } }));
+      }
+    });
+    setup();
+    const since = document.querySelector('[data-profile-since]')!;
+    expect(since).toHaveTextContent(/^Reflecting since /);
+    expect(since.querySelector('time')).toHaveAttribute('datetime', addDays(day, -40));
+    const focus = document.querySelector('[data-profile-focus]')!;
+    expect([...focus.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Speech', 'Trust in God']);
+    expect(screen.getByRole('link', { name: 'Change focus areas' })).toHaveAttribute('href', '/settings#focus-areas');
+  });
+
+  it('claims no start date before anything is written, and offers focus areas', () => {
+    setup();
+    expect(document.body).not.toHaveTextContent(/since|joined/i);
+    expect(screen.getByRole('link', { name: 'Choose focus areas' })).toHaveAttribute('href', '/settings#focus-areas');
+  });
+
   it('shows today’s goal, with the streak and level in one row that opens Progress', () => {
     const day = today();
     act(() => services.journal.save(createEntry({ proverb, dailyDate: day, writtenOn: day, now: new Date(), answers: { understand: 'a', reflect: 'b', act: 'c' } })));
