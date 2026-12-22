@@ -1,11 +1,11 @@
 # UX run state
 
 - **Run:** active
-- **Heartbeat (UTC):** 2026-12-22T00:38Z
-- **Feature:** PR 1 Shared styles in review; PR 2 Shared motion and PR 6 Journal building
+- **Heartbeat (UTC):** 2026-12-22T00:40Z
+- **Feature:** PR 1 Shared styles in review fixes; PR 2 Shared motion and PR 6 Journal built and reviewed
 - **Branch:** ux/shared-styles, ux/shared-motion, ux/journal
-- **Done:** PR 0 done (#47). PR 1 built, all items
-- **Next step:** review ux/shared-styles, full checks, PR (base ux/honest-saving)
+- **Done:** PR 0 done (#47); motion and journal built, reviewed, fixed
+- **Next step:** finish shared-styles, merge it into shared-motion, merge that into journal, full checks, open PRs in that order
 
 ## For review
 
