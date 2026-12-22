@@ -1,42 +1,66 @@
-import { Award, ChevronDown, Circle } from 'lucide-react';
+import { Award, ChevronDown, Circle, EyeOff } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { groupAchievements, type AchievementStatus } from '../../domain/achievements';
+import { followingInSet, groupAchievements, type AchievementStatus } from '../../domain/achievements';
+import { itemFrom } from '../../domain/character';
+import { TIER_LABELS } from '../../domain/progression';
 import { useClaimAchievements } from '../../hooks/useProgress';
 import { shortDay } from './ChartCard';
 
+/** Reached ones shown before the rest are folded. */
+const REACHED_SHOWN = 6;
+
 /**
  * Every achievement: what you have reached first, then the next few, then
- * the rest behind "Show more". All free; nothing compares you with anyone.
+ * the rest behind "Show more". Of a set (10, 50, 200 days) only the next is
+ * shown ahead, with a line on what follows. Hidden ones are only counted.
+ * All free; nothing compares you with anyone.
  */
 export function AchievementList({ statuses, run }: { statuses: readonly AchievementStatus[]; /** Days in a row now. */ run: number }) {
-  const { reached, next, later } = groupAchievements(statuses, run);
-  const [open, setOpen] = useState(false);
-  const moreId = useId();
+  const { reached, next, later, hidden } = groupAchievements(statuses, run);
+  const fold = reached.length - REACHED_SHOWN > 1 ? REACHED_SHOWN : reached.length;
   return (
     <div className="space-y-section">
       {reached.length > 0 && (
         <Group title="Reached">
-          <Cards statuses={reached} />
+          <Cards statuses={reached.slice(0, fold)} />
+          <Folded statuses={reached.slice(fold)} />
         </Group>
       )}
       {next.length > 0 && (
         <Group title="Next">
           <Cards statuses={next} />
-          {later.length > 0 && (
-            <>
-              <button type="button" className="btn-quiet mt-stack w-full sm:w-auto" aria-expanded={open} aria-controls={moreId} onClick={() => setOpen((o) => !o)}>
-                {open ? 'Show fewer' : `Show ${later.length} more`}
-                <ChevronDown size={16} aria-hidden className={`transition-transform duration-[var(--motion-base)] ease-calm ${open ? 'rotate-180' : ''}`} />
-              </button>
-              <div id={moreId} hidden={!open} className="animate-fade mt-stack">
-                {open && <Cards statuses={later} />}
-              </div>
-            </>
-          )}
+          <Folded statuses={later} />
+        </Group>
+      )}
+      {hidden > 0 && (
+        <Group title="Hidden">
+          <p className="flex items-center gap-3.5 rounded-2xl border border-dashed border-line-strong p-card text-body-sm leading-relaxed text-muted" data-achievements-hidden={hidden}>
+            <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line-strong text-faint">
+              <EyeOff size={20} strokeWidth={1.5} />
+            </span>
+            {hidden === 1 ? 'One still to find. It appears here once you reach it.' : `${hidden} still to find. Each appears here once you reach it.`}
+          </p>
         </Group>
       )}
     </div>
+  );
+}
+
+function Folded({ statuses }: { statuses: readonly AchievementStatus[] }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  if (statuses.length === 0) return null;
+  return (
+    <>
+      <button type="button" className="btn-quiet mt-stack w-full sm:w-auto" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        {open ? 'Show fewer' : `Show ${statuses.length} more`}
+        <ChevronDown size={16} aria-hidden className={`transition-transform duration-[var(--motion-base)] ease-calm ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <div id={id} hidden={!open} className="animate-fade mt-stack">
+        {open && <Cards statuses={statuses} />}
+      </div>
+    </>
   );
 }
 
@@ -77,7 +101,9 @@ function Cards({ statuses }: { statuses: readonly AchievementStatus[] }) {
             <h4 className={`text-ui font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h4>
             <p className="mt-0.5 text-body-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
             {a.earned ? (
-              <p className="mt-1.5 text-caption font-medium text-sage-deep">{a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}</p>
+              <p className="mt-1.5 text-caption font-medium text-sage-deep">
+                {TIER_LABELS[a.tier]} · {a.seenOn && !a.undated ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}
+              </p>
             ) : (
               a.progress && (
                 <div className="mt-2">
@@ -93,11 +119,25 @@ function Cards({ statuses }: { statuses: readonly AchievementStatus[] }) {
                 </div>
               )
             )}
+            <Also status={a} />
           </div>
         </li>
       ))}
     </ul>
   );
+}
+
+/** Its tier while ahead, what it unlocks, and what follows it in a set. */
+function Also({ status }: { status: AchievementStatus }) {
+  const item = itemFrom(status.id);
+  const following = status.earned ? null : followingInSet(status);
+  const parts = [
+    !status.earned && TIER_LABELS[status.tier],
+    item && (status.earned ? `Unlocked the ${item.name}` : `Unlocks the ${item.name}`),
+    following && `Then ${following.title}`,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <p className="mt-1.5 text-caption text-muted">{parts.join(' · ')}</p>;
 }
 
 /**

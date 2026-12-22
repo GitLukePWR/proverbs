@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { ItemId } from '../domain/progression';
+import { createAchievementStore } from './achievementStore';
 import { getProverb } from '../content/library';
 import { createEntry } from '../domain/journal';
 import type { JournalEntry, ScenarioProgress } from '../domain/types';
@@ -8,7 +10,7 @@ import { isObject } from './document';
 import { createJournalStore, journalSpec } from './journalStore';
 import { createLearningStore } from './learningStore';
 import { createHabitStore } from './habitStore';
-import { emptyHabitRecord, type HabitRecord } from '../domain/habit';
+import { emptyHabitRecord, type HabitRecord, headStartFor } from '../domain/habit';
 import { type Attempt, emptyLearningRecord, type LearningRecord, type MasteryState } from '../domain/learning';
 import { createMemoryStore, type KeyValueStore } from './kv';
 import { createPreferencesStore, DEFAULT_PREFERENCES, preferencesSpec } from './preferencesStore';
@@ -163,6 +165,8 @@ describe('restore planning', () => {
       learningUpdated: 0,
       attemptsAdded: 0,
       practiceDaysAdded: 0,
+      levelRaised: false,
+      achievementsAdded: 0,
       preferencesChanged: false,
       skippedEntries: 0,
     });
@@ -468,13 +472,13 @@ describe('learning in backups', () => {
 });
 
 describe('backup: the habit record (XP and streak)', () => {
-  const habit: HabitRecord = { dailyXp: { '2026-11-01': 15, '2026-11-02': 4 }, reflectionXp: { '2026-11-03': 5 }, entryXp: { je_b: 5 }, frozenDays: ['2026-10-30'], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
+  const habit: HabitRecord = { dailyXp: { '2026-11-01': 15, '2026-11-02': 4 }, reflectionXp: { '2026-11-03': 5 }, entryXp: { je_b: 5 }, frozenDays: ['2026-10-30'], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY, headStart: 0 };
   const current = (h?: HabitRecord) => ({ journal: {}, bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: {}, learning: emptyLearningRecord(), habit: h });
 
   it('round-trips XP per day and covered days, but not the welcome-back day', () => {
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null, habit }));
     expect(raw.version).toBe(BACKUP_VERSION);
-    expect(raw.habit).toEqual({ dailyXp: habit.dailyXp, reflectionXp: habit.reflectionXp, entryXp: habit.entryXp, frozenDays: habit.frozenDays, settledThrough: habit.settledThrough });
+    expect(raw.habit).toEqual({ dailyXp: habit.dailyXp, reflectionXp: habit.reflectionXp, entryXp: habit.entryXp, frozenDays: habit.frozenDays, settledThrough: habit.settledThrough, headStart: 0 });
     expect(parsed(JSON.stringify(raw)).habit).toEqual({ ...habit, welcomeBackSeenOn: null });
   });
 
@@ -487,7 +491,7 @@ describe('backup: the habit record (XP and streak)', () => {
   it('sanitises the habit part of a file', () => {
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: DEFAULT_PREFERENCES, scenarioProgress: [], learning: null }));
     raw.habit = { dailyXp: { '2026-11-01': 5, bad: 3, '2026-11-02': -1 }, frozenDays: ['nope'], settledThrough: 7 };
-    expect(parsed(JSON.stringify(raw)).habit).toEqual({ dailyXp: { '2026-11-01': 5 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: null, welcomeBackSeenOn: null });
+    expect(parsed(JSON.stringify(raw)).habit).toEqual({ dailyXp: { '2026-11-01': 5 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: null, welcomeBackSeenOn: null, headStart: null });
   });
 
   it('keeps the format at version 1, so older Wize restores everything else', () => {
@@ -498,7 +502,7 @@ describe('backup: the habit record (XP and streak)', () => {
   });
 
   it('merges by the higher XP per day and counts the days it adds', () => {
-    const here: HabitRecord = { dailyXp: { '2026-11-01': 20 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY };
+    const here: HabitRecord = { dailyXp: { '2026-11-01': 20 }, reflectionXp: {}, entryXp: {}, frozenDays: [], settledThrough: '2026-11-09', welcomeBackSeenOn: TODAY, headStart: 0 };
     const backup = parsed(createBackup({ journal: [], bookmarks: [], preferences: null, scenarioProgress: [], learning: null, habit }));
     const plan = planRestore(current(here), backup, TODAY);
     expect(plan.habit.dailyXp).toEqual({ '2026-11-01': 20, '2026-11-02': 4 });
@@ -532,7 +536,7 @@ describe('backup: the habit record (XP and streak)', () => {
       set(k, v);
     };
     expect(() => applyRestore(failingStores, plan)).toThrow('quota');
-    expect(failingStores.habit.repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(failingStores.habit.repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
   });
 
   it('keeps this device’s daily goal when the file was made before the daily goal existed', () => {
@@ -589,23 +593,78 @@ describe('backup: the habit record (XP and streak)', () => {
     expect(plan.preferences).toMatchObject(level);
   });
 
-  it('carries the character’s look, keeps this device’s when the file was made before it, and never forgets outfits already looked at', () => {
+  it('carries the character’s look, keeps this device’s when the file was made before it, and never forgets items already looked at', () => {
     const look = { outfit: 'cloak', skinTone: 'tone-4', hairStyle: 'curly', hairColour: 'grey' } as const;
-    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, ...look, outfitsSeenLevel: 3 } };
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, ...look, itemsSeen: ['scarf', 'cloak'] as ItemId[] } };
     const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
-    for (const key of ['outfit', 'skinTone', 'hairStyle', 'hairColour', 'outfitsSeenLevel']) delete raw.preferences[key];
+    for (const key of ['outfit', 'skinTone', 'hairStyle', 'hairColour', 'itemsSeen']) delete raw.preferences[key];
     const old = parsed(JSON.stringify(raw));
     expect(old.noCharacter).toBe(true);
-    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', ...look, outfitsSeenLevel: 3 });
+    expect(planRestore(here, old, TODAY).preferences).toMatchObject({ theme: 'dark', ...look, itemsSeen: ['scarf', 'cloak'] });
 
-    const withLook = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, outfit: 'shawl', outfitsSeenLevel: 1 }, scenarioProgress: [], learning: null }));
+    const withLook = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, outfit: 'shawl', itemsSeen: ['shawl'] }, scenarioProgress: [], learning: null }));
     expect(withLook.noCharacter).toBeUndefined();
     const plan = planRestore(here, withLook, TODAY);
-    expect(plan.preferences).toMatchObject({ outfit: 'shawl', skinTone: 'tone-2', outfitsSeenLevel: 3 });
+    expect(plan.preferences).toMatchObject({ outfit: 'shawl', skinTone: 'tone-2', itemsSeen: ['scarf', 'cloak', 'shawl'] });
 
     // The "looked at" mark alone is not a change worth restoring.
-    const onlySeen = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, outfitsSeenLevel: 5 }, scenarioProgress: [], learning: null }));
+    const onlySeen = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, itemsSeen: ['scarf'] }, scenarioProgress: [], learning: null }));
     expect(planRestore(current(), onlySeen, TODAY).summary.preferencesChanged).toBe(false);
+  });
+
+  it('carries accessories and backgrounds, and keeps this device’s when the file was made before them', () => {
+    const worn = { accessory: 'owl', backdrop: 'vineyard' } as const;
+    const file = createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, ...worn, outfit: 'cloak' }, scenarioProgress: [], learning: null });
+    expect(planRestore(current(), parsed(file), TODAY).preferences).toMatchObject(worn);
+    const raw = JSON.parse(file);
+    for (const key of ['accessory', 'backdrop', 'itemsSeen']) delete raw.preferences[key];
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, accessory: 'sparrow' as const } };
+    expect(planRestore(here, parsed(JSON.stringify(raw)), TODAY).preferences).toMatchObject({ outfit: 'cloak', accessory: 'sparrow', backdrop: null });
+  });
+
+  it('carries the level: the head start in a new file, or worked out from the XP in an old one', () => {
+    const old: HabitRecord = { ...emptyHabitRecord(), dailyXp: { '2026-11-01': 3100 }, headStart: null };
+    const file = (h: HabitRecord) => createBackup({ journal: [], bookmarks: [], preferences: null, scenarioProgress: [], learning: null, habit: h });
+    expect('headStart' in JSON.parse(file(old)).habit).toBe(false);
+    const here = current(emptyHabitRecord());
+    for (const h of [old, { ...old, headStart: 610 }]) {
+      const plan = planRestore(here, parsed(file(h)), TODAY);
+      expect(plan.habit).toMatchObject({ dailyXp: old.dailyXp, headStart: 610 });
+      // And once restored, the same file has nothing more to bring.
+      expect(isEmptyPlan(planRestore(current(plan.habit), parsed(file(h)), TODAY))).toBe(true);
+    }
+    // Someone who began on the new levels carries no head start.
+    expect(planRestore(here, parsed(file({ ...old, headStart: 0 })), TODAY).habit.headStart).toBe(0);
+    // A file from before the habit system: worked out from the reflections in it.
+    const journal = Array.from({ length: 100 }, (_, i) => ({ ...entry({ understand: 'x', reflect: 'x', act: 'x' }), id: `je_old${i}`, proverbId: `prov-${i}`, writtenOn: '2026-11-01' }));
+    const before = JSON.parse(createBackup({ journal, bookmarks: [], preferences: null, scenarioProgress: [], learning: null }));
+    delete before.habit;
+    expect(planRestore(here, parsed(JSON.stringify(before)), TODAY).habit.headStart).toBe(headStartFor(1500));
+    // The same XP on both sides, but only the file remembers the level: worth restoring, and said.
+    const plan = planRestore(current({ ...old, headStart: 0 }), parsed(file({ ...old, headStart: 610 })), TODAY);
+    expect(plan.summary).toMatchObject({ practiceDaysAdded: 0, levelRaised: true });
+    expect(isEmptyPlan(plan)).toBe(false);
+  });
+
+  it('carries the day each achievement was reached, keeps the earlier, and grants none twice', () => {
+    const file = createBackup({ journal: [], bookmarks: [], preferences: null, scenarioProgress: [], learning: null, achievements: { 'run-30': '2026-11-01', 'first-lesson': '2026-11-02', 'full-week': '2026-12-01' } });
+    const raw = JSON.parse(file);
+    raw.achievements['gold-medal'] = '2026-11-01';
+    raw.achievements['first-review'] = 'yesterday';
+    const kv = createMemoryStore();
+    const stores = { ...storesFor(kv), achievements: createAchievementStore(kv) };
+    stores.achievements.start(['first-lesson', 'full-week'], '2026-11-20');
+    const planNow = () => planRestore({ ...current(), achievements: stores.achievements.repository.sync() }, parsed(JSON.stringify(raw)), TODAY);
+    const plan = planNow();
+    expect(plan.summary.achievementsAdded).toBe(1);
+    expect(isEmptyPlan(plan)).toBe(false);
+    applyRestore(stores, plan);
+    expect(createAchievementStore(kv).repository.getSnapshot()).toMatchObject({ seen: { 'run-30': '2026-11-01', 'first-lesson': '2026-11-02', 'full-week': '2026-11-20' }, started: true });
+    expect(planNow().achievements).toBeNull();
+    expect(stores.achievements.claim(['run-30'], TODAY)).toEqual([]);
+    // A file from before this holds none, and takes none away.
+    delete raw.achievements;
+    expect(planNow().achievements).toBeNull();
   });
 
   it('carries the name, and keeps this device’s when the file has none', () => {

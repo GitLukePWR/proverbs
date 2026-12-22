@@ -4,14 +4,17 @@ import { JOURNEYS } from '../content/journeys';
 import { lessonSizeFromId } from '../content/lessons';
 import { getScenario, SCENARIO_THEMES } from '../content/scenarioLibrary';
 import { STUDIES } from '../content/studies';
-import { achievementFacts, type AchievementStatus, achievementToast, evaluateAchievements, unseenAchievements } from '../domain/achievements';
+import { TOPICS } from '../content/topics';
+import { achievementFacts, type AchievementStatus, achievementToast, alreadyReachedToast, evaluateAchievements, unseenAchievements } from '../domain/achievements';
 import { combinedDailyXp, type DailyXp, practiceDaysOf, withPractice } from '../domain/habit';
+import { ACHIEVEMENT_CATALOGUE } from '../domain/progression';
 import type { DateKey } from '../domain/types';
 import { useHabit, useXpSources } from './useHabit';
 import { isKnownProverb } from './useReview';
 import { useJournalEntries, useLearning, useRepository, useReviewState, useScenarioProgress } from './useStores';
 import { useToday } from './useToday';
 
+const TOPIC_IDS = TOPICS.map((t) => t.id);
 const studyTopics = new Map(STUDIES.map((s) => [s.id, s.topics]));
 export const topicsOfProverb = (proverbId: string) => studyTopics.get(proverbId);
 const scenarioTopics = (scenarioId: string) => getScenario(scenarioId)?.topics;
@@ -21,23 +24,26 @@ const scenarioTopics = (scenarioId: string) => getScenario(scenarioId)?.topics;
  * brought up to date with what is stored now), and the days a streak
  * freeze covered.
  */
-export function useDailyXp(): { daily: DailyXp; covered: ReadonlySet<DateKey> } {
+export function useDailyXp(): { daily: DailyXp; covered: ReadonlySet<DateKey>; reflectionDays: DateKey[]; exerciseDays: DateKey[] } {
   const sources = useXpSources();
   const record = useRepository(services.habit.repository);
   const { frozenDays } = useHabit();
-  const daily = useMemo(() => combinedDailyXp(withPractice(record, sources)), [record, sources]);
-  return { daily, covered: frozenDays };
+  const days = useMemo(() => {
+    const current = withPractice(record, sources);
+    return { daily: combinedDailyXp(current), reflectionDays: practiceDaysOf(current.reflectionXp), exerciseDays: practiceDaysOf(current.dailyXp) };
+  }, [record, sources]);
+  return { ...days, covered: frozenDays };
 }
 
 /** Every achievement, reached or not, kept current as the user practises. */
-export function useAchievements(): { statuses: AchievementStatus[]; started: boolean; today: DateKey } {
+export function useAchievements(): { statuses: AchievementStatus[]; started: boolean; /** Wize has gained achievements this device hasn't taken in yet. */ behind: boolean; today: DateKey } {
   const learning = useLearning();
   const journal = useJournalEntries();
   const scenarios = useScenarioProgress();
   const review = useReviewState();
   const habit = useRepository(services.habit.repository);
   const log = useRepository(services.achievements.repository);
-  const { daily, covered } = useDailyXp();
+  const { daily, covered, reflectionDays, exerciseDays } = useDailyXp();
   const today = useToday();
 
   const facts = useMemo(
@@ -50,18 +56,22 @@ export function useAchievements(): { statuses: AchievementStatus[]; started: boo
         scenarioProgress: Object.values(scenarios),
         practiceDays: practiceDaysOf(daily),
         coveredDays: [...covered],
+        reflectionDays,
+        exerciseDays,
         reviewSession: review.session,
         journeys: JOURNEYS,
         scenarioTopics,
         scenarioThemes: SCENARIO_THEMES,
+        proverbTopics: topicsOfProverb,
+        topics: TOPIC_IDS,
         lessonSize: lessonSizeFromId,
         isKnown: isKnownProverb,
         today,
       }),
-    [learning, journal, habit.entryXp, scenarios, daily, covered, review.session, today],
+    [learning, journal, habit.entryXp, scenarios, daily, covered, reflectionDays, exerciseDays, review.session, today],
   );
-  const statuses = useMemo(() => evaluateAchievements(facts, log.seen), [facts, log.seen]);
-  return { statuses, started: log.started, today };
+  const statuses = useMemo(() => evaluateAchievements(facts, log.seen, log.undated), [facts, log.seen, log.undated]);
+  return { statuses, started: log.started, behind: log.started && log.catalogue < ACHIEVEMENT_CATALOGUE, today };
 }
 
 /* ------------------------------------------------------------------ */
@@ -133,7 +143,7 @@ export function useFocusCelebrationHold(): { onFocus: () => void; onBlur: (event
  */
 let quietToken = 0;
 const quietListeners = new Set<() => void>();
-const quietStore = {
+export const quietStore = {
   subscribe(listener: () => void) {
     quietListeners.add(listener);
     return () => quietListeners.delete(listener);
@@ -150,10 +160,11 @@ export function noteAchievementsQuietly() {
 /**
  * Mounted once, in the app shell: when an achievement is newly reached,
  * note it (once across tabs) and show a calm toast with a way to see it.
- * The first look on a device notes what is already reached, quietly.
+ * The first look on a device notes what is already reached, quietly; when
+ * Wize gains achievements, those already reached get one message between them.
  */
 export function useAchievementCelebration(show: (message: string, onSee: () => void) => void, onSee: () => void) {
-  const { statuses, started, today } = useAchievements();
+  const { statuses, started, behind, today } = useAchievements();
   const held = useSyncExternalStore(holdStore.subscribe, holdStore.get, holdStore.get);
   const quiet = useSyncExternalStore(quietStore.subscribe, quietStore.get, quietStore.get);
   const quietDone = useRef(quiet);
@@ -164,6 +175,7 @@ export function useAchievementCelebration(show: (message: string, onSee: () => v
       quietDone.current = quiet;
       const reached = statuses.filter((a) => a.earned).map((a) => a.id);
       if (!started) services.achievements.start(reached, today);
+      else if (behind) services.achievements.catchUp(reached, today);
       else services.achievements.claim(reached, today);
       return;
     }
@@ -174,14 +186,23 @@ export function useAchievementCelebration(show: (message: string, onSee: () => v
       );
       return;
     }
-    if (held > 0 || holdStore.get() > 0 || unseen.length === 0) return;
+    if (held > 0 || holdStore.get() > 0) return;
+    if (behind) {
+      const already = services.achievements.catchUp(
+        unseen.map((a) => a.id),
+        today,
+      );
+      if (already.length > 0) show(alreadyReachedToast(already.length), onSee);
+      return;
+    }
+    if (unseen.length === 0) return;
     const claimed = services.achievements.claim(
       unseen.map((a) => a.id),
       today,
     );
     if (claimed.length === 0) return;
     show(achievementToast(unseen.filter((a) => claimed.includes(a.id))), onSee);
-  }, [started, held, quiet, unseen, statuses, today, show, onSee]);
+  }, [started, behind, held, quiet, unseen, statuses, today, show, onSee]);
 }
 
 /**
@@ -210,8 +231,9 @@ export function useDayCelebration(day: DateKey, isToday: boolean, complete: bool
  */
 export function useClaimAchievements(): AchievementStatus[] {
   useCelebrationHold(true);
-  const { statuses, started, today } = useAchievements();
-  const claimable = useMemo(() => (started ? unseenAchievements(statuses) : []), [started, statuses]);
+  const { statuses, started, behind, today } = useAchievements();
+  // Never those Wize has only just gained: they have their own message.
+  const claimable = useMemo(() => (started && !behind ? unseenAchievements(statuses) : []), [started, behind, statuses]);
   const ids = claimable.map((a) => a.id).join(',');
   // Remember what this screen showed: claiming them makes them "seen", which must not hide them here.
   const [shown, setShown] = useState<AchievementStatus[]>([]);

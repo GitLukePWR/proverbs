@@ -68,7 +68,7 @@ export const services = {
 const userStores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
 // Device bookkeeping, the demo entitlement and the short-lived review session: kept in step across
 // tabs, but never worth a warning if they had to be reset.
-const stores = [...userStores, services.review, services.reminderLog, services.achievements, services.onboarding, services.setupLog, entitlementStore];
+const stores = [...userStores, services.review, services.reminderLog, services.achievements, { repository: services.preferences.worn }, services.onboarding, services.setupLog, entitlementStore];
 
 export const storageRecoveredFromError = userStores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 

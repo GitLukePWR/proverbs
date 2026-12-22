@@ -93,7 +93,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('[data-progress-lead]')).toHaveText(/1 reflection written/);
       await expect(page.getByText('XP in all')).toBeVisible();
       await expect(page.getByRole('list', { name: 'This week, Monday to Sunday' }).getByRole('listitem')).toHaveCount(7);
-      await expect(page.getByText(/^\d+ of 11 reached/)).toBeVisible();
+      await expect(page.getByText(/^\d+ of 43 reached/)).toBeVisible();
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);
       // Already reached before this device ever looked: noted quietly, no toast.
@@ -106,7 +106,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('[data-achievement]').first()).toHaveAttribute('data-earned', 'true');
       await expect(page.locator('[data-achievement="mastered-10"]')).toHaveCount(0);
       await page.getByRole('button', { name: /^Show \d+ more$/ }).click();
-      await expect(page.locator('[data-achievement]')).toHaveCount(11);
+      // One card for each set, plus those reached; the hidden ones are only counted.
+      expect(await page.locator('[data-achievement]').count()).toBeGreaterThan(15);
+      await expect(page.locator('[data-achievements-hidden]')).toBeVisible();
       await expect(page.locator('[data-achievement="mastered-10"]')).toHaveAttribute('data-earned', 'false');
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
       expect(await seriousViolations(page)).toEqual([]);

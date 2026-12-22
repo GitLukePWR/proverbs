@@ -10,8 +10,10 @@ import { WhatsNext } from '../components/profile/WhatsNext';
 import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
 import { JOURNEYS } from '../content/journeys';
 import { nextAchievement } from '../domain/achievements';
-import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
+import { itemById, newItemsLabel, nextItem, unlockedItems, xpToUnlock } from '../domain/character';
+import { formatXp } from '../domain/habit';
 import { followThroughSummary, latestPlan } from '../domain/followThrough';
+import { ITEMS } from '../domain/progression';
 import { reflectingSince } from '../domain/journal';
 import { journeyInProgress } from '../domain/journeys';
 import { useCharacter } from '../hooks/useCharacter';
@@ -40,7 +42,7 @@ export function ProfileScreen() {
   const character = useCharacter();
   const journey = journeyInProgress(JOURNEYS, entries);
   const next = nextAchievement(useAchievements().statuses, { run: streak.streak, journeyShown: journey !== null });
-  const upcoming = nextOutfit(character.level);
+  const upcoming = nextItem(character.have.level);
 
   return (
     <FullPage
@@ -86,8 +88,8 @@ export function ProfileScreen() {
             to="/profile/character"
             icon={<Shirt size={20} aria-hidden />}
             title="Your character"
-            badge={character.fresh.length > 0 && (character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`)}
-            detail={`${outfitById(character.look.outfit).name}. ${upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)}\u00a0XP` : 'Every outfit unlocked'}`}
+            badge={character.fresh.length > 0 && (character.fresh.length === 1 ? `1 ${newItemsLabel(character.fresh)}` : newItemsLabel(character.fresh))}
+            detail={`${itemById(character.look.outfit).name}. ${upcoming ? `Next item in ${formatXp(xpToUnlock(upcoming, habit.levelXp))}\u00a0XP` : unlockedItems(character.have).length === ITEMS.length ? 'Everything unlocked' : 'More to unlock from achievements'}`}
             testId="character"
           />
           <ProfileRow

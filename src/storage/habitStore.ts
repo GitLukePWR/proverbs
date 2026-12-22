@@ -7,6 +7,9 @@ import { createRepository, type Repository } from './repository';
 /** No real day comes near this; anything above is treated as damage and dropped. */
 const MAX_DAILY_XP = 100_000;
 
+/** Likewise for a head start: no real history earns one near this. */
+const MAX_HEAD_START = 10_000_000;
+
 const dateOrNull = (v: unknown) => (isValidDateKey(v) ? v : null);
 
 function sanitizeDailyXp(raw: unknown): DailyXp {
@@ -42,19 +45,24 @@ export function sanitizeHabit(data: unknown): HabitRecord {
     frozenDays: sanitizeDays(data.frozenDays),
     settledThrough: dateOrNull(data.settledThrough),
     welcomeBackSeenOn: dateOrNull(data.welcomeBackSeenOn),
+    // Added without a version bump. A record saved before it existed has none: worked out at the next reconcile.
+    headStart: Number.isInteger(data.headStart) && (data.headStart as number) >= 0 && (data.headStart as number) <= MAX_HEAD_START ? (data.headStart as number) : null,
   };
 }
 
 /**
  * The habit record (`wize.habit`): what the habit system cannot derive (see
- * `domain/habit.ts`). Each day's exercise and scenario XP, reflection XP per day and per entry, the days a streak freeze covered, the
- * last settled day and when "welcome back" was last shown. Its own document,
+ * `domain/habit.ts`). Each day's exercise and scenario XP, reflection XP per
+ * day and per entry, the head start on the level curve, the days a streak
+ * freeze covered, the last settled day and when "welcome back" was last
+ * shown. Its own document,
  * so nothing else is rewritten for it; every field is checked on read.
  */
 export const habitSpec: DocumentSpec<HabitRecord> = {
   key: `${NAMESPACE}.habit`,
   version: 1,
-  defaultValue: emptyHabitRecord,
+  // No head start worked out yet: someone may have a journal from before the habit system. It comes to 0 for anyone new.
+  defaultValue: () => ({ ...emptyHabitRecord(), headStart: null }),
   sanitize: sanitizeHabit,
 };
 

@@ -22,11 +22,11 @@ describe('habit document: sanitising', () => {
   it('is stored under wize.habit at version 1, empty by default', () => {
     expect(habitSpec.key).toBe('wize.habit');
     expect(habitSpec.version).toBe(1);
-    expect(createHabitStore(createMemoryStore()).repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(createHabitStore(createMemoryStore()).repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
   });
 
   it('keeps valid values', () => {
-    const data = { dailyXp: { '2026-12-01': 15, '2026-12-02': 4 }, reflectionXp: { '2026-12-01': 5 }, entryXp: { je_1: 5 }, frozenDays: ['2026-11-30'], settledThrough: '2026-12-06', welcomeBackSeenOn: '2026-12-05' };
+    const data = { dailyXp: { '2026-12-01': 15, '2026-12-02': 4 }, reflectionXp: { '2026-12-01': 5 }, entryXp: { je_1: 5 }, frozenDays: ['2026-11-30'], settledThrough: '2026-12-06', welcomeBackSeenOn: '2026-12-05', headStart: 610 };
     expect(sanitizeHabit(data)).toEqual(data);
   });
 
@@ -37,7 +37,7 @@ describe('habit document: sanitising', () => {
       settledThrough: 'yesterday',
       welcomeBackSeenOn: 7,
     });
-    expect(record).toEqual({ dailyXp: { '2026-12-01': 15 }, reflectionXp: {}, entryXp: {}, frozenDays: ['2026-11-01', '2026-12-03'], settledThrough: null, welcomeBackSeenOn: null });
+    expect(record).toEqual({ dailyXp: { '2026-12-01': 15 }, reflectionXp: {}, entryXp: {}, frozenDays: ['2026-11-01', '2026-12-03'], settledThrough: null, welcomeBackSeenOn: null, headStart: null });
   });
 
   it.each([null, 'text', 42, []])('reads %j as an empty record', (data) => {
@@ -48,7 +48,7 @@ describe('habit document: sanitising', () => {
     const kv = createMemoryStore({ 'wize.habit': '{not json' });
     const store = createHabitStore(kv);
     expect(store.repository.readStatus).toBe('recovered');
-    expect(store.repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(store.repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
     expect(kv.keys().some((k) => k.startsWith('wize.habit.unreadable-'))).toBe(true);
   });
 });
@@ -115,7 +115,7 @@ describe('habit store', () => {
       throw new Error('quota');
     };
     expect(() => store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1)).toThrow('quota');
-    expect(store.repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(store.repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
   });
 });
 

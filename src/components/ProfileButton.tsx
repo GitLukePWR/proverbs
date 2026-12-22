@@ -1,6 +1,7 @@
 import { Sprout } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { newItemsLabel } from '../domain/character';
 import { profileLabel } from '../domain/navigation';
 import { useHabit } from '../hooks/useHabit';
 import { useCharacter } from '../hooks/useCharacter';
@@ -10,7 +11,7 @@ import { GoalRing } from './GoalRing';
 export const PROFILE_BUTTON_ID = 'profile-button';
 /** Profile's Settings button, where focus lands on Back from Settings. */
 export const PROFILE_SETTINGS_ID = 'profile-settings';
-/** Profile's "Your character" link, where focus lands on Back from the outfit screen. */
+/** Profile's "Your character" link, where focus lands on Back from that screen. */
 export const PROFILE_CHARACTER_ID = 'profile-character';
 
 /**
@@ -37,7 +38,7 @@ export function ProfileButton() {
     wasMet.current = goal.met;
   }, [goal.met]);
 
-  const label = `${profileLabel(goal.xp, goal.target, goal.met, streak.streak)}${fresh.length ? `, ${fresh.length === 1 ? 'a new outfit' : 'new outfits'} to try` : ''}`;
+  const label = `${profileLabel(goal.xp, goal.target, goal.met, streak.streak)}${fresh.length ? `, ${fresh.length === 1 ? 'a ' : ''}${newItemsLabel(fresh)} to try` : ''}`;
 
   return (
     <>
@@ -52,7 +53,7 @@ export function ProfileButton() {
         <GoalRing fraction={goal.fraction} met={goal.met} size={36} stroke={3} className={celebrate ? 'animate-goal-met' : ''}>
           <Character look={look} size={28} className="absolute" />
           {fresh.length > 0 && (
-            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-cream bg-sage-deep" aria-hidden data-profile-new-outfit />
+            <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-cream bg-sage-deep" aria-hidden data-profile-new-item />
           )}
         </GoalRing>
         {streak.streak > 0 && (

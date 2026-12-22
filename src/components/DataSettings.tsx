@@ -40,7 +40,7 @@ export function DataSettings() {
   const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0 && !hasLearning && !hasXp;
 
   const downloadBackup = () => {
-    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning, habit });
+    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning, habit, achievements: services.achievements.repository.getSnapshot().seen });
     downloadFile(`wize-backup-${toDateKey(new Date())}.json`, json, 'application/json');
     toast(`Backup downloaded: ${plural(written.length, 'entry', 'entries')}`);
   };
@@ -167,7 +167,7 @@ export function DataSettings() {
         <input ref={fileInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden onChange={onFileChosen} />
       </div>
       <p className="text-caption">
-        A backup holds your journal, learning progress, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
+        A backup holds your journal, learning progress, XP, achievements, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
         device. Markdown is easy to read or print, but can’t be restored.
       </p>
 
@@ -213,7 +213,7 @@ export function DataSettings() {
                 <span>
                   Also clear my learning progress, XP and streak
                   <span className="block text-caption text-muted">
-                    Leave this unticked to keep what you’ve learned, when each proverb comes back for review, and your XP and streak.
+                    This also takes away your level, achievements and the character items they unlocked. Leave it unticked to keep them all, and when each proverb comes back for review.
                   </span>
                 </span>
               </label>
@@ -252,6 +252,7 @@ function planAgainstStored(backup: ParsedBackup): RestorePlan {
       scenarioProgress: services.scenarioProgress.repository.sync(),
       learning: services.learning.repository.sync(),
       habit: services.habit.repository.sync(),
+      achievements: services.achievements.repository.sync(),
     },
     backup,
     toDateKey(new Date()),
@@ -361,6 +362,8 @@ function RestorePreview({
     s.learningUpdated > 0 && `More recent learning progress for ${plural(s.learningUpdated, 'proverb', 'proverbs')}`,
     s.attemptsAdded > 0 && `${plural(s.attemptsAdded, 'answer', 'answers')} from past practice`,
     s.practiceDaysAdded > 0 && `XP from ${plural(s.practiceDaysAdded, 'day', 'days')} of practice`,
+    s.levelRaised && 'Your place in the levels',
+    s.achievementsAdded > 0 && plural(s.achievementsAdded, 'achievement', 'achievements'),
     plan.preferences && plan.preferences.name !== name && `The name “${plan.preferences.name}”${name ? ` in place of “${name}”` : ''}`,
     s.preferencesChanged && 'Your appearance, text size and translation settings from the backup',
   ].filter((line): line is string => !!line);

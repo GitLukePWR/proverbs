@@ -123,7 +123,7 @@ describe('ProfileButton', () => {
     setup();
     expect(profileButton()).toHaveAccessibleName('Profile: 0 of 20 XP today, 7-day streak, a new outfit to try');
     // 35 XP reaches level 2, which unlocks the Morning scarf: a quiet dot until it is looked at.
-    expect(document.querySelector('[data-profile-new-outfit]')).not.toBeNull();
+    expect(document.querySelector('[data-profile-new-item]')).not.toBeNull();
   });
 
   it('opens Profile', async () => {

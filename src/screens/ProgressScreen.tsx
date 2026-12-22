@@ -15,9 +15,10 @@ import { STUDY_COUNT } from '../content/library';
 import { STUDIES } from '../content/studies';
 import { TOPICS } from '../content/topics';
 import { groupAchievements, type AchievementStatus } from '../domain/achievements';
+import { itemAtLevel } from '../domain/character';
 import { followThroughSummary, type FollowThroughSummary } from '../domain/followThrough';
 import { paywallPath } from '../domain/entitlement';
-import { DAILY_GOAL_XP, type HabitSummary, PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
+import { DAILY_GOAL_XP, formatXp, type HabitSummary, PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import {
   accuracyByWeek,
   historyCalendar,
@@ -194,6 +195,7 @@ function Summary({
 }) {
   const { level, streak } = habit;
   const daysThisWeek = week.filter((d) => d.state === 'practised').length;
+  const unlocks = itemAtLevel(level.level + 1);
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="grid grid-cols-1 gap-stack lg:grid-cols-2">
@@ -210,7 +212,7 @@ function Summary({
             <p className="font-serif text-display-sm leading-tight text-forest">{level.name}</p>
           </div>
           <p className="text-right">
-            <span className="block font-serif text-display-sm leading-tight tabular-nums text-forest">{habit.totalXp}</span>
+            <span className="block font-serif text-display-sm leading-tight tabular-nums text-forest">{formatXp(habit.totalXp)}</span>
             <span className="block text-body-sm text-muted">XP in all</span>
           </p>
         </div>
@@ -219,14 +221,15 @@ function Summary({
           aria-label={`Progress to ${level.nextName === level.name ? `level ${level.level + 1}` : level.nextName}`}
           aria-valuemin={0}
           aria-valuemax={level.next - level.from}
-          aria-valuenow={habit.totalXp - level.from}
-          aria-valuetext={`${level.toNext} XP to go`}
+          aria-valuenow={habit.levelXp - level.from}
+          aria-valuetext={`${formatXp(level.toNext)} XP to go`}
           className="mt-4 h-2 overflow-hidden rounded-full bg-sage-wash"
         >
           <span className="block h-full rounded-full bg-sage-deep transition-[width] duration-500 ease-calm" style={{ width: `${Math.round(level.fraction * 100)}%` }} />
         </div>
         <p className="mt-2 text-body-sm text-muted">
-          {level.toNext} XP to {level.nextName === level.name ? `level ${level.level + 1}` : level.nextName}
+          {formatXp(level.toNext)} XP to {level.nextName === level.name ? `level ${level.level + 1}` : level.nextName}
+          {unlocks && `, which unlocks the ${unlocks.name}`}
         </p>
       </div>
 
