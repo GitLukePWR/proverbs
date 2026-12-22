@@ -254,6 +254,14 @@ describe('Settings › Your level', () => {
     expect(router.state.location.pathname).toBe('/settings');
 
     await act(() => router.navigate('/level'));
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Try three questions/ }));
+    // One way out during the check: its own close, back to the offer, where Settings is.
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Level check' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Leave the level check' }));
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Find your level' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: /Try three questions/ }));
     await answerPlacement(user, [true, true, false]);
     await user.click(screen.getByRole('button', { name: /Save this level/ }));
