@@ -19,6 +19,27 @@ export function pageScroll(): { y: number; maxY: number } {
   return { y: window.scrollY, maxY: Math.max(0, root.scrollHeight - window.innerHeight) };
 }
 
+/**
+ * Call `onSeen` once, when all of `el` is on screen and clear of the header
+ * and tab bar. At once where the browser cannot tell. Returns a cancel.
+ */
+export function whenSeen(el: Element, onSeen: () => void): () => void {
+  if (typeof IntersectionObserver === 'undefined') {
+    onSeen();
+    return () => {};
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      onSeen();
+    },
+    { threshold: 1, rootMargin: '-72px 0px -88px' },
+  );
+  observer.observe(el);
+  return () => observer.disconnect();
+}
+
 /** Call `onScroll` at most once a frame while the page scrolls. Returns an unsubscribe. */
 export function subscribeToScroll(onScroll: () => void): () => void {
   let frame = 0;

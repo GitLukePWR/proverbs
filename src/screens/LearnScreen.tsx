@@ -3,12 +3,13 @@ import { useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { MasteryIndicator } from '../components/MasteryIndicator';
 import { PathLesson } from '../components/path/PathLesson';
-import { PathMap, collapsedUnitIds, nodeReference, nodeTitle, unitAnchor } from '../components/path/PathMap';
+import { PathMap, collapsedUnitIds, nodeReference, nodeTitle, unitAnchor, type JustPractised } from '../components/path/PathMap';
 import { useToast } from '../components/Toast';
 import { services } from '../app/services';
 import { getProverb } from '../content/library';
 import { LEARNING_PATH, pathRoundStarted, pathRoundToOpen } from '../content/path';
-import type { Attempt } from '../domain/learning';
+import type { Attempt, MasteryLevel } from '../domain/learning';
+import { masteryOf } from '../domain/review';
 import { canOpen, parseRound, PATH_LIMIT_MESSAGE, unitOf, type PathLessonAllowance, type PathState } from '../domain/path';
 import { paywallPath } from '../domain/entitlement';
 import { GOING_BACK } from '../domain/navigation';
@@ -58,7 +59,10 @@ export function LearnScreen({ premium: override }: Props) {
   // Where the open lesson was started from: closing it comes back there.
   const [openedFromUpNext, setOpenedFromUpNext] = useState(false);
   // The lesson opened in this visit: kept on screen until it is closed.
-  const [held, setHeld] = useState<{ proverbId: string; round: number } | null>(null);
+  const [held, setHeld] = useState<HeldLesson | null>(null);
+  // The lesson last left, by its own close or the browser's Back: what it earned fills in on the path.
+  const [practised, setPractised] = useState<JustPractised | null>(null);
+  const [wasOpen, setWasOpen] = useState(false);
   // A unit to bring into view because a locked lesson's address led here.
   const [lockedUnit, setLockedUnit] = useState<string | null>(null);
 
@@ -76,7 +80,16 @@ export function LearnScreen({ premium: override }: Props) {
   const isHeld = held !== null && held.proverbId === lessonParam && held.round === round;
   const addressVerdict: Verdict | null = lessonParam === null ? null : isHeld ? 'ok' : round === null ? (getProverb(lessonParam) ? 'ok' : 'unknown') : verdict(lessonParam, round);
   const lessonOpen = lessonParam !== null && round !== null && addressVerdict === 'ok';
-  if (lessonOpen && !isHeld) setHeld({ proverbId: lessonParam, round });
+  // The level before the lesson travels with its history entry, so a reload part-way keeps it.
+  const openedAt = location.state as OpenedLesson | null;
+  if (lessonOpen && !isHeld) setHeld({ proverbId: lessonParam, round, from: openedAt?.levelBefore ?? masteryOf(record.mastery, lessonParam) });
+  if (lessonOpen !== wasOpen) {
+    setWasOpen(lessonOpen);
+    if (!lessonOpen && held) {
+      setPractised({ proverbId: held.proverbId, from: held.from });
+      setHeld(null);
+    }
+  }
   // A locked lesson's address brings its unit into view instead.
   const lockedTarget = addressVerdict === 'locked' && lessonParam ? (unitOf(LEARNING_PATH, lessonParam)?.id ?? null) : null;
   if (lockedTarget && lockedTarget !== lockedUnit) setLockedUnit(lockedTarget);
@@ -120,20 +133,20 @@ export function LearnScreen({ premium: override }: Props) {
       return;
     }
     if (v !== 'ok') return;
-    setHeld({ proverbId, round: r });
+    const from = masteryOf(record.mastery, proverbId);
+    setHeld({ proverbId, round: r, from });
     setOpenedFromUpNext(fromUpNext);
     const next = new URLSearchParams(params);
     next.delete('unit');
     next.set('lesson', proverbId);
     next.set('round', String(r));
-    navigate({ search: `?${next}` }, { state: { lessonPushed: true } });
+    navigate({ search: `?${next}` }, { state: { lessonPushed: true, levelBefore: from } satisfies OpenedLesson });
   };
 
   const close = () => {
     if (lessonParam) setReturnTo({ proverbId: lessonParam, fromUpNext: openedFromUpNext });
     setOpenedFromUpNext(false);
-    setHeld(null);
-    if ((location.state as { lessonPushed?: boolean } | null)?.lessonPushed) navigate(-1);
+    if (openedAt?.lessonPushed) navigate(-1);
     else
       setParams(
         (prev) => {
@@ -166,11 +179,25 @@ export function LearnScreen({ premium: override }: Props) {
       premium={premium}
       allowance={allowance}
       onStart={start}
+      practised={practised}
       returnTo={returnTo}
       onReturned={() => setReturnTo(null)}
       requestedUnit={lockedUnit ?? params.get('unit')}
     />
   );
+}
+
+/** The lesson on screen, and how well its proverb was known when it was opened. */
+interface HeldLesson {
+  proverbId: string;
+  round: number;
+  from: MasteryLevel;
+}
+
+/** Location state of a lesson opened from the path. */
+interface OpenedLesson {
+  lessonPushed?: boolean;
+  levelBefore?: MasteryLevel;
 }
 
 /** The lesson just closed, and whether Up next (rather than its node on the path) started it. */
@@ -184,6 +211,7 @@ interface OverviewProps {
   premium: boolean;
   allowance: PathLessonAllowance;
   onStart: (proverbId: string, fromUpNext?: boolean) => void;
+  practised: JustPractised | null;
   /** The lesson just closed: focus goes back to what started it. */
   returnTo: LessonReturn | null;
   onReturned: () => void;
@@ -197,7 +225,7 @@ interface ScrollRequest {
   focus: boolean;
 }
 
-function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned, requestedUnit }: OverviewProps) {
+function PathOverview({ state, premium, allowance, onStart, practised, returnTo, onReturned, requestedUnit }: OverviewProps) {
   const collapsed = useMemo(() => (premium ? new Set<string>() : collapsedUnitIds(state)), [premium, state]);
   // Where Learn opens (the scroll policy):
   // - arriving (the tab, a link): at the top, where Up next leads into the
@@ -260,7 +288,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
         <UpNext state={state} premium={premium} locked={locked} allowance={allowance} onStart={onStart} />
 
         <div className="mt-section">
-          <PathMap state={state} onStart={onStart} collapsed={collapsed} expanded={expanded} onToggleExpanded={() => setExpanded((e) => !e)} />
+          <PathMap state={state} onStart={onStart} practised={practised} collapsed={collapsed} expanded={expanded} onToggleExpanded={() => setExpanded((e) => !e)} />
         </div>
       </div>
     </div>

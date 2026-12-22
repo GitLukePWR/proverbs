@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { getProverb } from '../../content/library';
 import { topicLabel } from '../../content/topics';
 import type { NodeState, PathState, UnitState } from '../../domain/path';
-import { MASTERY_LABELS } from '../../domain/learning';
+import { MASTERY_LABELS, type MasteryLevel } from '../../domain/learning';
 import { paywallPath } from '../../domain/entitlement';
 import { MasteryIndicator } from '../MasteryIndicator';
 
@@ -39,9 +39,16 @@ export function collapsedUnitIds(state: PathState): Set<string> {
   return new Set(locked.slice(LOCKED_UNITS_SHOWN).map((u) => u.unit.id));
 }
 
+export interface JustPractised {
+  proverbId: string;
+  from: MasteryLevel;
+}
+
 interface Props {
   state: PathState;
   onStart: (proverbId: string) => void;
+  /** The lesson just come back from, and how well its proverb was known before: what was gained fills once. */
+  practised?: JustPractised | null;
   /** Units folded into the "more units" disclosure (see `collapsedUnitIds`). */
   collapsed?: ReadonlySet<string>;
   expanded?: boolean;
@@ -57,10 +64,10 @@ interface Props {
  * two are folded into one "N more units with Wize Premium" disclosure.
  * Each locked unit, and the disclosure, opens the paywall in one tap.
  */
-export function PathMap({ state, onStart, collapsed = new Set(), expanded = false, onToggleExpanded }: Props) {
+export function PathMap({ state, onStart, practised = null, collapsed = new Set(), expanded = false, onToggleExpanded }: Props) {
   const panelId = useId();
   const nextId = state.next?.proverbId ?? null;
-  const unit = (u: UnitState) => <Unit unit={u} current={state.currentUnitId === u.unit.id} nextId={nextId} onStart={onStart} />;
+  const unit = (u: UnitState) => <Unit unit={u} current={state.currentUnitId === u.unit.id} nextId={nextId} practised={practised} onStart={onStart} />;
   const folded = state.units.filter((u) => collapsed.has(u.unit.id));
   return (
     <ol aria-label="Learning path" className="space-y-section">
@@ -122,7 +129,19 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
   );
 }
 
-function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: boolean; nextId: string | null; onStart: (proverbId: string) => void }) {
+function Unit({
+  unit,
+  current,
+  nextId,
+  practised,
+  onStart,
+}: {
+  unit: UnitState;
+  current: boolean;
+  nextId: string | null;
+  practised: JustPractised | null;
+  onStart: (proverbId: string) => void;
+}) {
   const headingId = useId();
   const { unit: u, open } = unit;
   const kind = u.kind === 'journey' ? 'Journey' : `Theme · ${topicLabel(u.topic)}`;
@@ -198,7 +217,14 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
       {open && (
         <ol aria-label={`Lessons in ${u.title}`} className="relative mt-stack space-y-stack">
           {unit.nodes.map((n, i) => (
-            <PathNodeItem key={n.proverbId} node={n} next={n.proverbId === nextId} last={i === unit.nodes.length - 1} onStart={onStart} />
+            <PathNodeItem
+              key={n.proverbId}
+              node={n}
+              next={n.proverbId === nextId}
+              last={i === unit.nodes.length - 1}
+              from={practised?.proverbId === n.proverbId ? practised.from : undefined}
+              onStart={onStart}
+            />
           ))}
         </ol>
       )}
@@ -227,7 +253,7 @@ function UnitProgress({ done, total }: { done: number; total: number }) {
  * continues) the lesson. The marker on the line says where it stands:
  * practised (a tick), up next (filled, with a play mark), started, or not yet.
  */
-function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: boolean; last: boolean; onStart: (proverbId: string) => void }) {
+function PathNodeItem({ node, next, last, from, onStart }: { node: NodeState; next: boolean; last: boolean; from?: MasteryLevel; onStart: (proverbId: string) => void }) {
   const reference = nodeReference(node.proverbId);
   const marker = next
     ? 'bg-forest text-cream ring-4 ring-sage-wash animate-pop'
@@ -282,7 +308,7 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
           </span>
           <span className="mt-0.5 block text-body-sm leading-snug text-muted">{nodeTitle(node)}</span>
           <span className="mt-1.5 block">
-            <MasteryIndicator level={node.level} />
+            <MasteryIndicator level={node.level} from={from} />
           </span>
         </span>
         <span

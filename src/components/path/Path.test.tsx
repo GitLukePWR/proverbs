@@ -144,6 +144,9 @@ describe('Learn path', () => {
     const node = document.querySelector<HTMLElement>(`[data-node="${proverbId}"]`)!;
     expect(node).toHaveAccessibleName(/Mastery: Learning.*Practise again/);
     expect(node).toHaveFocus();
+    // The step just earned fills in, and only that one.
+    expect(document.querySelectorAll('[data-gained]')).toHaveLength(1);
+    expect(node.querySelectorAll('[data-gained="filled"]')).toHaveLength(1);
     // The next lesson moves on.
     expect(document.querySelector('[data-next]')).toHaveAttribute('data-node', FIRST.nodes[1]!.proverbId);
     expect(screen.getByText('1 of 5 practised')).toBeInTheDocument();
