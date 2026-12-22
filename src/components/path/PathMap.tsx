@@ -1,4 +1,4 @@
-import { Check, ChevronRight, CircleCheck, Lock, Play, Route } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, CircleCheck, Lock, Play, Route } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { getProverb } from '../../content/library';
@@ -14,6 +14,15 @@ export function nodeTitle(node: Pick<NodeState, 'proverbId' | 'title'>): string 
 }
 
 export const nodeReference = (proverbId: string) => getProverb(proverbId)?.reference ?? proverbId;
+
+/** Folded units named on their card; the count says how many there are. */
+const NAMES_SHOWN = 3;
+
+/** "Enough, Staying teachable, Friends worth keeping and more". */
+export function namesInBrief(titles: readonly string[]): string {
+  if (titles.length > NAMES_SHOWN) return `${titles.slice(0, NAMES_SHOWN).join(', ')} and more`;
+  return titles.length < 2 ? (titles[0] ?? '') : `${titles.slice(0, -1).join(', ')} and ${titles.at(-1)}`;
+}
 
 /** The DOM id of a unit, for links from the unit index and scrolling to the current unit. */
 export const unitAnchor = (unitId: string) => `unit-${unitId}`;
@@ -68,22 +77,25 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
             aria-controls={panelId}
             onClick={onToggleExpanded}
             data-more-units
-            className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-card py-3.5 text-left transition-colors hover:bg-sage-wash/40"
+            className="flex min-h-14 w-full items-start gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-card py-3.5 text-left transition-colors hover:bg-sage-wash/40"
           >
             <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
               <Lock size={16} />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-medium text-forest">
-                {folded.length} more units with Wize Premium
+            <span className="flex min-w-0 flex-1 flex-col gap-x-4 gap-y-1.5 sm:flex-row sm:items-center sm:justify-between">
+              <span className="min-w-0">
+                <span className="block font-medium text-forest">
+                  {folded.length} more {folded.length === 1 ? 'unit' : 'units'} with Wize Premium
+                </span>
+                <span aria-hidden className="mt-0.5 block text-body-sm leading-snug text-muted text-pretty">
+                  {namesInBrief(folded.map((u) => u.unit.title))}
+                </span>
               </span>
-              <span aria-hidden className="block line-clamp-1 text-body-sm text-muted">{folded.map((u) => u.unit.title).join(' · ')}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-body-sm font-medium text-forest">
+                {expanded ? 'Show fewer' : 'See all'}
+                <ChevronDown size={16} aria-hidden className={`transition-transform duration-[var(--motion-base)] ease-calm ${expanded ? 'rotate-180' : ''}`} />
+              </span>
             </span>
-            <ChevronRight
-              size={20}
-              aria-hidden
-              className={`shrink-0 text-faint transition-transform duration-[var(--motion-base)] ease-calm ${expanded ? 'rotate-90' : ''}`}
-            />
           </button>
           <p className="mt-2 text-body-sm text-muted">
             <Link
@@ -97,7 +109,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
           </p>
           <div id={panelId} hidden={!expanded}>
             {expanded && (
-              <ol aria-label="More units with Wize Premium" className="mt-section space-y-section">
+              <ol aria-label="More units with Wize Premium" className="animate-fade mt-section space-y-section">
                 {folded.map((u) => (
                   <li key={u.unit.id}>{unit(u)}</li>
                 ))}

@@ -76,7 +76,7 @@ describe('Learn path', () => {
     // Free: two open units and two locked ones in full; the rest are folded away.
     const openUnits = new Set([FIRST.id, TODAY_UNIT.id]).size;
     expect(within(path).getAllByRole('region')).toHaveLength(openUnits + 2);
-    expect(within(path).getByRole('button', { name: `${LEARNING_PATH.length - openUnits - 2} more units with Wize Premium` })).toHaveAttribute(
+    expect(within(path).getByRole('button', { name: new RegExp(`^${LEARNING_PATH.length - openUnits - 2} more units with Wize Premium\\s*See all$`) })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
@@ -277,8 +277,12 @@ describe('Learn path: free allowance, locked links and folding', () => {
     const folded = LEARNING_PATH.filter((u) => u.id !== FIRST.id && u.id !== TODAY_UNIT.id).slice(2);
     expect(screen.queryByRole('region', { name: folded[0]!.title })).not.toBeInTheDocument();
     const more = screen.getByRole('button', { name: /more units with Wize Premium/ });
+    // The count and three names, not every name.
+    expect(more).toHaveTextContent(`${folded[0]!.title}, ${folded[1]!.title}, ${folded[2]!.title} and more`);
+    expect(more).not.toHaveTextContent(folded[3]!.title);
     await user.click(more);
     expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(more).toHaveTextContent('Show fewer');
     for (const u of folded) expect(unitSection(u.title)).toHaveAttribute('data-locked', 'true');
     await user.click(more);
     expect(screen.queryByRole('region', { name: folded[0]!.title })).not.toBeInTheDocument();
