@@ -49,7 +49,7 @@ export function EntryCard({
         {plan && (
           <p className="mt-2 flex items-start gap-2 text-body-sm leading-snug text-muted" data-entry-plan-line>
             <Footprints size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
-            <span className={`min-w-0 font-serif ${words ? 'line-clamp-1' : 'line-clamp-2'}`}>
+            <span className="line-clamp-2 min-w-0 font-serif">
               <span className="sr-only">Your plan: </span>
               {plan}
             </span>
