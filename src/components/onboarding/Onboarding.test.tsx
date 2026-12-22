@@ -496,6 +496,14 @@ describe('Onboarding', () => {
     expect(log().filter((e) => e.name === 'onboarding_completed')).toHaveLength(1);
   });
 
+  it('Enter in the name field goes on to the next step', async () => {
+    const { user } = renderAt('/welcome');
+    await goTo(user, 'name');
+    await user.type(screen.getByRole('textbox', { name: 'First name' }), 'Ruth{Enter}');
+    expect(step()).toBe('week');
+    expect(draft()?.answers.name).toBe('Ruth');
+  });
+
   it('Forward from Today stays on Today', async () => {
     const { user, router } = renderAt('/welcome');
     await goTo(user, 'where');

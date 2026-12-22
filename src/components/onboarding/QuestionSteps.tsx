@@ -144,14 +144,7 @@ export function WhenStep({ answers, onAnswer, onNext, headingRef, reminderAt }: 
 export function NameStep({ answers, onAnswer, onNext, headingRef }: StepProps) {
   return (
     <StepPage stage="name" title="What should we call you?" intro="It’s only used to greet you here. Leave it blank if you’d rather." headingRef={headingRef}>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          onNext();
-        }}
-      >
-        <NameField label="First name" value={answers.name ?? null} onChange={(name) => onAnswer({ name })} />
-      </form>
+      <NameField label="First name" value={answers.name ?? null} onChange={(name) => onAnswer({ name })} onEnter={onNext} />
       <StepActions onNext={onNext} />
     </StepPage>
   );

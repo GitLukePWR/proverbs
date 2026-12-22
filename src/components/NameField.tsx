@@ -7,7 +7,7 @@ import { MAX_NAME_LENGTH, sanitizeName } from '../domain/name';
  * The field keeps what is being typed (a trailing space included); `onChange`
  * gets the tidy name, or null when it is empty.
  */
-export function NameField({ value, onChange, label = 'What should we call you?' }: { value: string | null; onChange: (name: string | null) => void; label?: string }) {
+export function NameField({ value, onChange, label = 'What should we call you?', onEnter }: { value: string | null; onChange: (name: string | null) => void; label?: string; onEnter?: () => void }) {
   const [text, setText] = useState(value ?? '');
   const id = useId();
   return (
@@ -27,14 +27,18 @@ export function NameField({ value, onChange, label = 'What should we call you?' 
         autoComplete="given-name"
         autoCapitalize="words"
         spellCheck={false}
-        enterKeyHint="done"
+        enterKeyHint={onEnter ? 'next' : 'done'}
         aria-describedby={`${id}-hint`}
         onChange={(event) => {
           setText(event.target.value);
           onChange(sanitizeName(event.target.value));
         }}
-        // Done on a phone's keyboard puts it away. Not while an input method is still composing.
-        onKeyDown={(event) => event.key === 'Enter' && !event.nativeEvent.isComposing && event.currentTarget.blur()}
+        // Enter puts a phone's keyboard away, then moves on where there is a next step. Not while an input method is still composing.
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.repeat) return;
+          event.currentTarget.blur();
+          onEnter?.();
+        }}
       />
     </div>
   );
