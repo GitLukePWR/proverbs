@@ -5,7 +5,7 @@ import { VIEWPORTS, finishLesson, horizontalOverflow, seriousViolations, settle,
  * Progress: opening it from the goal ring's panel, a brand-new user's warm
  * empty state, an active user's summary and the locked detailed stats, the
  * achievements tab, and earning first achievements (on the lesson's finish
- * screen, then as a toast that leads to them). With axe throughout.
+ * screen, in the Done card, or as a toast elsewhere). With axe throughout.
  */
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -115,7 +115,7 @@ for (const scheme of ['light', 'dark'] as const) {
   }
 }
 
-test('earning first achievements: a moment on the lesson’s finish, then a toast that leads to them', async ({ page }) => {
+test('earning first achievements: a moment on the lesson’s finish, then one in the Done card', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.phone);
   await seed(page, { 'wize.preferences': JSON.stringify({ version: 1, data: { welcomeDismissed: true } }) });
   const errors = watchForErrors(page);
@@ -136,15 +136,23 @@ test('earning first achievements: a moment on the lesson’s finish, then a toas
 
   await page.getByRole('button', { name: 'Next: Reflect' }).click();
   await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently when I am criticised at work.');
-  const toast = page.getByRole('status').filter({ hasText: 'Achievement reached: First reflection' });
-  // Never while writing: it waits until the editor is left.
+  // Never while writing, nor when the field is left: it waits for Done.
   await page.waitForTimeout(1200);
-  await expect(toast).toHaveCount(0);
+  await page.getByRole('textbox', { name: /^Reflect/ }).blur();
+  await expect(page.getByText(/Achievement reached/)).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Session', exact: true }).getByRole('button', { name: /Finish|Next: Done/ }).click();
-  await expect(toast).toBeVisible();
+  // In the card, with nothing floating over it.
+  const card = page.getByRole('region', { name: 'Done for today' });
+  await expect(card.getByRole('region', { name: 'Achievement reached' })).toContainText('Achievement reached: First reflection');
   await settle(page);
+  await expect(page.getByRole('status').filter({ hasText: 'Achievement reached' })).toHaveCount(0);
   expect(await seriousViolations(page)).toEqual([]);
-  await toast.getByRole('button', { name: 'See it' }).click();
+  // Turning a tablet (one column to two and back) doesn't lose it.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await settle(page);
+  await expect(card.getByRole('region', { name: 'Achievement reached' })).toBeVisible();
+  await page.setViewportSize(VIEWPORTS.phone);
+  await card.getByRole('link', { name: 'See your achievements' }).click();
 
   await expect(page).toHaveURL(/#\/progress\?tab=achievements/);
   await settle(page);
@@ -160,4 +168,25 @@ test('earning first achievements: a moment on the lesson’s finish, then a toas
   expect(log).toContain('first-reflection');
   expect(log).not.toContain('criticised');
   expect(errors).toEqual([]);
+});
+
+test('an achievement reached on Reflect still comes as a toast when you leave without finishing', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await seed(page, { 'wize.preferences': JSON.stringify({ version: 1, data: { welcomeDismissed: true } }) });
+  await page.goto('#/?step=reflect');
+  await settle(page);
+  await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently.');
+  await expect(page.getByText(/Saved on this device/)).toBeVisible();
+  await page.getByRole('textbox', { name: /^Reflect/ }).blur();
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Learn' }).click();
+  const toast = page.getByRole('status').filter({ hasText: 'Achievement reached: First reflection' });
+  await expect(toast).toBeVisible();
+  await toast.getByRole('button', { name: 'See it' }).click();
+  await expect(page).toHaveURL(/#\/progress\?tab=achievements/);
+
+  // Said once: Done doesn't say it again.
+  await page.goto('#/?step=done');
+  await settle(page);
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Achievement reached' })).toHaveCount(0);
 });

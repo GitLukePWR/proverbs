@@ -240,6 +240,45 @@ describe('one entry open in two tabs', () => {
     expect(reflect()).toHaveValue('First words. From B.\n\nFrom A.');
     expect(services.journal.get('je_tab')).toMatchObject({ answers: { reflect: 'First words. From B.\n\nFrom A.' }, notes: 'B’s note' });
   });
+
+  /** Today's own editor, which stays open when the entry goes. */
+  const typeAfterDelete = async () => {
+    services.journal.save(otherTab('First words.'));
+    const user = show();
+    let removed: JournalEntry | undefined;
+    act(() => void (removed = services.journal.remove('je_tab')));
+    await user.type(reflect(), ' From A.');
+    await user.tab();
+    return { user, removed: removed! };
+  };
+  const stored = () => services.journal.list().map((e) => e.answers.reflect).sort();
+
+  it('words typed after the other tab deletes it are kept, as an entry of their own', async () => {
+    const { user } = await typeAfterDelete();
+    expect(stored()).toEqual(['First words. From A.']);
+    expect(services.journal.get('je_tab')).toBeUndefined();
+    expect(document.querySelector('[data-save-status="saved"]')).toBeInTheDocument();
+    await user.type(reflect(), ' And more.');
+    await user.tab();
+    expect(stored()).toEqual(['First words. From A. And more.']);
+  });
+
+  it('and Undo in the other tab brings the old entry back beside them', async () => {
+    const { removed } = await typeAfterDelete();
+    act(() => void services.journal.restore(removed));
+    expect(services.journal.get('je_tab')).toEqual(removed);
+    expect(stored()).toEqual(['First words.', 'First words. From A.']);
+  });
+
+  it('clearing it after the other tab deletes it leaves nothing behind', async () => {
+    services.journal.save(otherTab('First words.'));
+    const user = show();
+    act(() => void services.journal.remove('je_tab'));
+    await user.clear(reflect());
+    await user.tab();
+    expect(services.journal.list()).toEqual([]);
+    expect(document.querySelector('[data-save-status="pending"]')).toBeNull();
+  });
 });
 
 describe('deleting an entry', () => {
@@ -392,6 +431,50 @@ describe('finding an entry', () => {
     await user.selectOptions(month()!, '');
     expect(month()).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Your plan:\s*Pause first/ })).toHaveLength(2);
+  });
+
+  describe('opened from Profile’s “How did it go?”', () => {
+    const plan = () => screen.getByRole('region', { name: 'Your plan' });
+    const arrive = async (from: ReturnType<typeof open>, state: object | null = { toPlan: true }) => act(() => from.router.navigate('/journal/je_a', { state }));
+
+    it.each([false, true])('brings the question into view and focuses it (wide: %s)', async (wide) => {
+      services.journal.save(entry('je_a'));
+      layout(wide);
+      const view = open('/other');
+      await arrive(view);
+      expect(plan()).toHaveFocus();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ block: 'nearest' }));
+      expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toBe(plan());
+
+      // Answering stays put, and coming back to the entry keeps its place.
+      await view.user.click(within(plan()).getByRole('button', { name: 'Partly' }));
+      await act(() => view.router.navigate('/other'));
+      await act(() => view.router.navigate(-1));
+      expect(plan()).toBeInTheDocument();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    });
+
+    it('coming back to a plan still unanswered keeps the place it was left at', async () => {
+      services.journal.save(entry('je_a'));
+      const view = open('/other');
+      await arrive(view);
+      await act(() => view.router.navigate('/other'));
+      await act(() => view.router.navigate(-1));
+      expect(plan()).not.toHaveFocus();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    });
+
+    it('opens at the top from anywhere else, and once the plan is answered', async () => {
+      services.journal.save(entry('je_a'));
+      const view = open('/other');
+      await arrive(view, null);
+      expect(plan()).not.toHaveFocus();
+      act(() => services.journal.save(entry('je_a', { followThrough: { outcome: 'tried', on: '2026-12-02' } })));
+      await act(() => view.router.navigate('/other'));
+      await arrive(view);
+      expect(plan()).not.toHaveFocus();
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    });
   });
 
   it('keeps a filter that was shown when an entry is opened', async () => {

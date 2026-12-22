@@ -247,6 +247,26 @@ export function groupAchievements(statuses: readonly AchievementStatus[]): Achie
   return { reached, next: ordered.slice(0, shown), later: ordered.slice(shown) };
 }
 
+/**
+ * The achievement to point to next, or null when every one is reached. The
+ * counted one nearest its end once it is at least half way; otherwise the
+ * first still ahead, in the order they are listed.
+ *
+ * `run` is the streak now. Seven days running counts the best run ever, so
+ * once that run is over it is not close, and its count is left out.
+ * `journeyShown`: a journey in progress is already on screen, so the
+ * achievement for finishing one would say the same thing twice.
+ */
+export function nextAchievement(statuses: readonly AchievementStatus[], { run, journeyShown = false }: { run: number; journeyShown?: boolean }): AchievementStatus | null {
+  const ahead = statuses
+    .filter((a) => !a.earned && !(journeyShown && a.id === 'first-journey'))
+    .map((a) => (a.id === 'week-in-a-row' && a.progress && run < a.progress.current ? { ...a, progress: null } : a));
+  const share = (a: AchievementStatus) => (a.progress ? a.progress.current / a.progress.target : 0);
+  let close: AchievementStatus | null = null;
+  for (const a of ahead) if (share(a) >= 0.5 && (!close || share(a) > share(close))) close = a;
+  return close ?? ahead[0] ?? null;
+}
+
 /** Reached but not yet celebrated. */
 export function unseenAchievements(statuses: readonly AchievementStatus[]): AchievementStatus[] {
   return statuses.filter((a) => a.earned && a.seenOn === null);

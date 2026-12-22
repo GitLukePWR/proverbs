@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, mergeWords, sortEntries, writtenParts } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, mergeWords, reflectingSince, sortEntries, writtenParts } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -56,6 +56,9 @@ describe('journal entries', () => {
     const b = createEntry({ proverb: getProverb('prov-27-17')!, dailyDate: null, writtenOn: '2026-10-20', now, answers: { act: 'call Sam' } });
     expect(sortEntries([a, b]).map((e) => e.id)).toEqual([b.id, a.id]);
     expect(filterEntries([a, b], { text: 'listen' })).toEqual([a]);
+    // A phone types curly quotes, a desktop straight ones: either finds the other.
+    const quoted = { ...a, notes: `I said "it's fine"` };
+    expect(filterEntries([quoted, b], { text: '“it’s fine”' })).toEqual([quoted]);
     expect(filterEntries([a, b], { proverbId: 'prov-27-17' })).toEqual([b]);
     expect(filterEntries([a, b], { month: '2026-10' })).toHaveLength(2);
   });
@@ -138,5 +141,18 @@ describe('mergeWords', () => {
     expect(merged('', 'Mine.', 'Theirs.')).toBe('Theirs.\n\nMine.');
     expect(merged('Start.', 'Start. One. Two.', 'Start. One.')).toBe('Start. One. Two.');
     expect(merged('Start.', '', 'Start. Theirs.')).toBe('Start. Theirs.');
+  });
+});
+
+describe('reflectingSince', () => {
+  const on = (writtenOn: string, reflect = 'x', dailyDate: string | null = writtenOn) => createEntry({ proverb, dailyDate, writtenOn, now, answers: { reflect } });
+
+  it('is the day the first reflection was written, whatever day it belongs to', () => {
+    expect(reflectingSince([on('2026-11-04'), on('2026-11-02', 'caught up', '2026-10-01'), on('2026-11-06')], '2026-11-10')).toBe('2026-11-02');
+  });
+
+  it('claims nothing without a written entry, and ignores blank ones and days still to come', () => {
+    expect(reflectingSince([], '2026-11-10')).toBeNull();
+    expect(reflectingSince([on('2026-10-01', '  '), on('2027-01-01')], '2026-11-10')).toBeNull();
   });
 });

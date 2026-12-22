@@ -97,7 +97,7 @@ Every route below was opened at 375×812 (phone), 768×1024 (tablet) and 1366×9
 | Scenario (`/wisdom/:id`) | n/a | Scenario and choices | "Scenario not found" | — | Not-found now has an `h1` |
 | Journey (`/journey/:id`) | Not started | Steps and progress | "Journey not found" | — | — |
 | Review (`/review`) | "Nothing due", with a way to today’s lesson | Due count, mastery levels, your proverbs | Free limit reached explains when more come; start errors say what to do | — | Clearer start-error copy; mastery labels wrap |
-| Profile (`/profile`, full page) | Warm first-steps line, empty ring, "Your streak starts with any practice" | Today's goal, streak, freezes, level, XP, progress, plan | — | Centred column (42rem) | Added 2026-12-08 |
+| Profile (`/profile`, full page) | Warm first-steps line, first achievement, empty ring, "Any practice starts a streak" | Character, reflecting since, focus areas, latest plan, counts, journey, next achievement, today's goal, one progress row, Premium status | — | Centred column (42rem) | Added 2026-12-08 |
 | Progress (`/progress`, full page) | "Your progress starts here" | Summary, week, achievements, stats or locked stats | — | Summary and week side by side, charts in a grid | Grid layout; week strip reflows |
 | Progress › Achievements | All to reach | Reached first | — | Three per row | — |
 | Premium (`/premium`) | Plans, what stays free | Premium active | Purchase failure explains and keeps the plan | — | — |

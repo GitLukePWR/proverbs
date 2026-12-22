@@ -5,13 +5,13 @@ import { createMemoryStore } from './kv';
 describe('achievement log', () => {
   it('starts empty and not started', () => {
     const store = createAchievementStore(createMemoryStore());
-    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false, dayDoneOn: null });
   });
 
   it('the first look notes what is already reached, quietly, once', () => {
     const store = createAchievementStore(createMemoryStore());
     store.start(['first-reflection'], '2026-12-08');
-    expect(store.repository.getSnapshot()).toEqual({ seen: { 'first-reflection': '2026-12-08' }, started: true });
+    expect(store.repository.getSnapshot()).toEqual({ seen: { 'first-reflection': '2026-12-08' }, started: true, dayDoneOn: null });
     store.start(['first-lesson'], '2026-12-09');
     expect(store.repository.getSnapshot().seen['first-lesson']).toBeUndefined();
   });
@@ -19,7 +19,7 @@ describe('achievement log', () => {
   it('a first look with nothing reached still counts as started', () => {
     const store = createAchievementStore(createMemoryStore());
     store.start([], '2026-12-08');
-    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: true });
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: true, dayDoneOn: null });
   });
 
   it('claims each achievement once, keeping the first day', () => {
@@ -50,17 +50,29 @@ describe('achievement log', () => {
     const store = createAchievementStore(createMemoryStore());
     store.claim(['first-lesson'], '2026-12-08');
     store.reset();
-    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false, dayDoneOn: null });
+  });
+
+  it('notes the last day finished, and keeps it through a claim and a reset', () => {
+    const kv = createMemoryStore();
+    const store = createAchievementStore(kv);
+    store.markDayDone('2026-12-08');
+    store.claim(['first-reflection'], '2026-12-08');
+    expect(createAchievementStore(kv).repository.getSnapshot().dayDoneOn).toBe('2026-12-08');
+    store.reset();
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false, dayDoneOn: '2026-12-08' });
+    kv.set('wize.achievements', JSON.stringify({ version: 1, data: { seen: {}, started: true, dayDoneOn: 'today' } }));
+    expect(createAchievementStore(kv).repository.getSnapshot().dayDoneOn).toBeNull();
   });
 
   it('drops unknown ids and unreadable days, and recovers from junk', () => {
     const kv = createMemoryStore({
       'wize.achievements': JSON.stringify({ version: 1, data: { seen: { 'first-lesson': '2026-12-08', 'gold-medal': '2026-12-08', 'first-review': 'yesterday' }, started: 'yes' } }),
     });
-    expect(createAchievementStore(kv).repository.getSnapshot()).toEqual({ seen: { 'first-lesson': '2026-12-08' }, started: false });
+    expect(createAchievementStore(kv).repository.getSnapshot()).toEqual({ seen: { 'first-lesson': '2026-12-08' }, started: false, dayDoneOn: null });
     const junk = createMemoryStore({ 'wize.achievements': '{not json' });
     const store = createAchievementStore(junk);
-    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false, dayDoneOn: null });
     expect(store.repository.readStatus).toBe('recovered');
   });
 
@@ -69,7 +81,7 @@ describe('achievement log', () => {
     const kv = createMemoryStore({ 'wize.achievements': newer });
     const store = createAchievementStore(kv);
     expect(store.repository.readStatus).toBe('newer');
-    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false });
+    expect(store.repository.getSnapshot()).toEqual({ seen: {}, started: false, dayDoneOn: null });
     store.start(['first-reflection'], '2026-12-08');
     expect(store.claim(['first-reflection'], '2026-12-08')).toEqual([]);
     store.reset();
@@ -79,6 +91,6 @@ describe('achievement log', () => {
   it('holds no journal text', () => {
     const kv = createMemoryStore();
     createAchievementStore(kv).claim(['first-reflection'], '2026-12-08');
-    expect(kv.get('wize.achievements')).toBe(JSON.stringify({ version: 1, data: { seen: { 'first-reflection': '2026-12-08' }, started: true } }));
+    expect(kv.get('wize.achievements')).toBe(JSON.stringify({ version: 1, data: { seen: { 'first-reflection': '2026-12-08' }, started: true, dayDoneOn: null } }));
   });
 });

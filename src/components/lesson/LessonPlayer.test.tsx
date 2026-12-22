@@ -166,8 +166,12 @@ describe('LessonPlayer', () => {
     );
     setup({ attempts: all });
     expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeInTheDocument();
-    expect(screen.getByText('100%')).toBeInTheDocument();
-    expect(document.querySelector('.animate-glow-out')).toBeNull();
+    // Counts, never a score.
+    const graded = lesson.items.filter((i) => i.type !== 'apply').length;
+    expect(screen.getByText(`${graded} of ${graded}`)).toBeInTheDocument();
+    expect(screen.queryByText('Accuracy')).toBeNull();
+    expect(screen.queryByText(/%/)).toBeNull();
+    expect(document.querySelector('.animate-tick')).toBeNull();
   });
 
   it('keeps a way out on the finish screen, and the next step in the page flow', async () => {

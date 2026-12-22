@@ -71,6 +71,19 @@ function renderAt(path = '/progress', premium = false) {
 beforeEach(reset);
 
 describe('Progress screen', () => {
+  it('explains streak freezes beside their figure, with one quiet way to hold more', () => {
+    const t = today();
+    const days = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(t, -i), 5]));
+    act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp: days(4) }));
+    renderAt();
+    const note = document.querySelector('[data-freeze-note]') as HTMLElement;
+    expect(note).toHaveTextContent('Every 7 days of practice earn a streak freeze, which covers a missed day for you: 3 days to go.');
+    expect(within(note).queryByRole('link')).toBeNull();
+    act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp: days(7) }));
+    expect(note).toHaveTextContent('You can hold 1 at a time.');
+    expect(within(note).getByRole('link', { name: 'Hold up to 3 with Premium' })).toHaveAttribute('href', '/premium?from=extraFreezes');
+  });
+
   it('greets a brand-new user warmly, with one clear next step and nothing shaming', () => {
     renderAt();
     expect(screen.getByRole('heading', { level: 1, name: 'Your progress' })).toBeInTheDocument();

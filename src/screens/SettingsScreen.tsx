@@ -47,6 +47,8 @@ export function SettingsScreen() {
   // "Change daily goal" on Profile lands on the goal.
   useEffect(() => {
     if (hash === '#daily-goal') scrollToElement('daily-goal', { focus: true });
+    // "Change focus areas" on Profile lands on them.
+    if (hash === '#focus-areas') scrollToElement('focus-areas', { focus: true });
     // "Change the time in Settings" from the reminder offer lands on Reminders.
     if (hash === '#reminders') scrollToElement('reminders');
     // "Manage in Settings" from the paywall lands on Premium.
@@ -172,7 +174,7 @@ export function SettingsScreen() {
         </Section>
 
         <Section title="Your daily practice" icon={<Compass size={20} aria-hidden />}>
-          <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
+          <FocusTopicPicker id="focus-areas" value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
           <p className="text-caption">
             Two days in three, your proverb comes from these areas; the third keeps the whole book in view. Changes apply straight away,
             including to today’s proverb, unless you’ve already reflected on it.

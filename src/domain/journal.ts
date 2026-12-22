@@ -1,3 +1,4 @@
+import { normalise } from './search';
 import { formatLongDate, formatDateTime } from './dates';
 import { getTranslationName } from './translationNames';
 import type { DateKey, FollowThroughOutcome, JournalEntry, PromptKey, Proverb, ReflectionAnswers } from './types';
@@ -147,6 +148,21 @@ export function entryDay(entry: JournalEntry): DateKey {
   return entry.dailyDate ?? entry.writtenOn;
 }
 
+/**
+ * The day of the user's first saved reflection, or null before there is one.
+ * The day it was written, not the day it belongs to: catching up on an old
+ * proverb is not reflecting since then. Days after `today` (a clock that was
+ * wrong) are ignored.
+ */
+export function reflectingSince(entries: readonly JournalEntry[], today: DateKey): DateKey | null {
+  let first: DateKey | null = null;
+  for (const e of entries) {
+    if (isEntryEmpty(e) || e.writtenOn > today) continue;
+    if (first === null || e.writtenOn < first) first = e.writtenOn;
+  }
+  return first;
+}
+
 export interface EntryFilter {
   text?: string;
   proverbId?: string | null;
@@ -154,14 +170,12 @@ export interface EntryFilter {
 }
 
 export function filterEntries(entries: readonly JournalEntry[], filter: EntryFilter): JournalEntry[] {
-  const terms = (filter.text ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalise(filter.text ?? '').split(/\s+/).filter(Boolean);
   return entries.filter((e) => {
     if (filter.proverbId && e.proverbId !== filter.proverbId) return false;
     if (filter.month && !entryDay(e).startsWith(filter.month)) return false;
     if (terms.length === 0) return true;
-    const hay = [e.proverbReference, e.snapshot.text, ...PROMPT_KEYS.map((k) => e.answers[k]), e.notes]
-      .join(' ')
-      .toLowerCase();
+    const hay = normalise([e.proverbReference, e.snapshot.text, ...PROMPT_KEYS.map((k) => e.answers[k]), e.notes].join(' '));
     return terms.every((t) => hay.includes(t));
   });
 }
