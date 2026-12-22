@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { services } from '../app/services';
 import { MAX_NAME_LENGTH, sanitizeName } from '../domain/name';
 
 /**
@@ -15,7 +16,7 @@ export function NameField({ value, onChange }: { value: string | null; onChange:
         What should we call you?
       </label>
       <p id={`${id}-hint`} className="mb-3 text-caption text-muted">
-        Optional. It stays on this device.
+        {services.storageIsPersistent ? 'Optional. It stays on this device.' : 'Optional. It’s kept only while this tab is open.'}
       </p>
       <input
         id={id}

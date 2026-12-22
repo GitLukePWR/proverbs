@@ -12,7 +12,7 @@ describe('sanitizeName', () => {
   });
 
   it('is null for nothing, or something that is not text', () => {
-    for (const value of ['', '   ', '\n', null, undefined, 7, {}, ['Ruth']]) expect(sanitizeName(value)).toBeNull();
+    for (const value of ['', '   ', '\n', '\u200b', ' \u200d\u2060 ', null, undefined, 7, {}, ['Ruth']]) expect(sanitizeName(value)).toBeNull();
   });
 
   it('shortens a very long one without splitting a character or ending in a space', () => {

@@ -11,6 +11,8 @@ export function sanitizeName(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   // Control and direction-override characters could break the line they sit in.
   const tidy = value.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ').replace(/\s+/g, ' ').trim();
+  // Nothing but characters that draw nothing (a pasted zero-width space) is no name.
+  if (!/[^\p{Default_Ignorable_Code_Point}\s]/u.test(tidy)) return null;
   // By code point, so an accent pair or emoji is never cut in half.
   return [...tidy].slice(0, MAX_NAME_LENGTH).join('').trim() || null;
 }

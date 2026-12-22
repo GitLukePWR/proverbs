@@ -8,10 +8,12 @@ import type { Greeting } from '../domain/greeting';
  */
 /** Coming from onboarding, the line rises in: a small arrival that holds nothing up. */
 export function GreetingLine({ greeting }: { greeting: Greeting }) {
+  // A name can bring its own ending ("Ruth J.").
+  const stop = /[.!?…]$/.test(greeting.opening) ? '' : '.';
   const arrive = greeting.kind === 'arrived' ? ' animate-rise' : '';
   return (
     <p id="day-greeting" className="contents text-body-sm leading-6 text-muted md:col-start-1 md:row-start-1 md:block" data-greeting={greeting.kind}>
-      <span className={`col-start-1 row-start-1 min-w-0 font-medium text-forest text-balance wrap-anywhere${arrive}`}>{greeting.opening}.</span>
+      <span className={`col-start-1 row-start-1 min-w-0 font-medium text-forest text-balance wrap-anywhere${arrive}`}>{greeting.opening}{stop}</span>
       {greeting.detail && (
         <>
           {' '}

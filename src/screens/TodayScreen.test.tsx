@@ -288,6 +288,13 @@ describe('coming from onboarding', () => {
     expect(document.querySelector('[data-greeting]')).toHaveTextContent('Good morning, Ruth.');
   });
 
+  it('adds no second full stop to a name that ends in one', async () => {
+    vi.setSystemTime(new Date(2026, 11, 23, 9));
+    await arriveOn('2026-12-22');
+    act(() => services.preferences.update({ name: 'Ruth J.' }));
+    expect(document.querySelector('[data-greeting]')?.textContent).toMatch(/^Good morning, Ruth J\.(?!\.)/);
+  });
+
   it('gives a focus area as the reason only on a day it is the reason', () => {
     services.preferences.update({ focusTopics: ['decisions'] });
     const reason = (d: number) => {

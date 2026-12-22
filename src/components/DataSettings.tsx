@@ -349,6 +349,7 @@ function RestorePreview({
   const titleId = useId();
   const s = plan.summary;
   const empty = isEmptyPlan(plan);
+  const { name } = usePreferences();
   const lines = [
     s.entriesAdded > 0 && plural(s.entriesAdded, 'new journal entry', 'new journal entries'),
     s.entriesUpdated > 0 && `${plural(s.entriesUpdated, 'entry', 'entries')} replaced by a more recently edited version`,
@@ -358,6 +359,7 @@ function RestorePreview({
     s.learningUpdated > 0 && `More recent learning progress for ${plural(s.learningUpdated, 'proverb', 'proverbs')}`,
     s.attemptsAdded > 0 && `${plural(s.attemptsAdded, 'answer', 'answers')} from past practice`,
     s.practiceDaysAdded > 0 && `XP from ${plural(s.practiceDaysAdded, 'day', 'days')} of practice`,
+    plan.preferences && plan.preferences.name !== name && `The name “${plan.preferences.name}”${name ? ` in place of “${name}”` : ''}`,
     s.preferencesChanged && 'Your appearance, text size and translation settings from the backup',
   ].filter((line): line is string => !!line);
 
