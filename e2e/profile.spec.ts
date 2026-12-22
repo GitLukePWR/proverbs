@@ -217,7 +217,7 @@ test('Settings opens and leaves a page by keyboard, landing back on its row, and
   await page.goto('#/settings/no-such-page');
   await expect(page).toHaveURL(/#\/settings$/);
   await expect(menu(page)).toBeFocused();
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: /^Reminders/ })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeFocused();
