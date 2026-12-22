@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { ToastProvider } from '../components/Toast';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
+import { emptyHabitRecord, type HabitRecord } from '../domain/habit';
+import type { DateKey, JournalEntry } from '../domain/types';
 import { forgetSessionSteps, TodayScreen } from './TodayScreen';
 
 function renderAt(path: string) {
@@ -137,5 +139,88 @@ describe('Today: the lesson’s difficulty', () => {
     renderAt(`/?step=practise&lesson=${today}`);
     expect(screen.getByRole('progressbar', { name: 'Lesson progress' })).toHaveAttribute('aria-valuenow', '1');
     expect(services.learning.repository.getSnapshot().attempts.every((a) => a.lessonId === recorded[0]?.lessonId)).toBe(true);
+  });
+});
+
+describe('Today: the greeting', () => {
+  const line = () => document.querySelector('[data-greeting]')?.textContent;
+  const entry = (day: DateKey, answers: Partial<JournalEntry['answers']>): JournalEntry => ({
+    id: `je_${day}`,
+    proverbId: 'prov-15-1',
+    proverbReference: 'Proverbs 15:1',
+    snapshot: { text: 'A gentle answer', translationId: 'web', prompts: { understand: 'u', reflect: 'r', act: 'a' } },
+    dailyDate: day,
+    writtenOn: day,
+    createdAt: `${day}T09:00:00.000Z`,
+    updatedAt: `${day}T09:00:00.000Z`,
+    answers: { understand: '', reflect: '', act: '', ...answers },
+    notes: '',
+  });
+  const store = (...entries: JournalEntry[]) => services.journal.repository.commit(Object.fromEntries(entries.map((e) => [e.id, e])));
+  const habit = (over: Partial<HabitRecord> = {}) => services.habit.repository.commit({ ...emptyHabitRecord(), ...over });
+
+  beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 11, 8, 9, 0, 0));
+    store();
+    habit();
+  });
+  afterEach(() => {
+    cleanup();
+    store();
+    habit();
+  });
+
+  it('follows the clock while Today stays open', () => {
+    renderAt('/');
+    expect(line()).toBe('Good morning. Here’s today’s proverb.');
+    act(() => {
+      vi.advanceTimersByTime(3 * 3600_000 + 2000);
+    });
+    expect(line()).toBe('Good afternoon. Here’s today’s proverb.');
+    act(() => {
+      vi.advanceTimersByTime(6 * 3600_000);
+    });
+    expect(line()).toBe('Good evening. There’s still room for one proverb.');
+  });
+
+  it('mentions yesterday’s plan without its words, until you say how it went', () => {
+    const planned = entry('2026-12-07', { act: 'Ring my sister about the house.' });
+    store(planned);
+    renderAt('/');
+    expect(line()).toBe('Good morning. Yesterday you planned one thing to try.');
+    cleanup();
+    store({ ...planned, followThrough: { outcome: 'tried', on: '2026-12-08' } });
+    renderAt('/');
+    expect(line()).toBe('Good morning. Here’s today’s proverb.');
+  });
+
+  it('keeps its words while you write, and says the day is done on the next step', () => {
+    renderAt('/?step=reflect');
+    act(() => store({ ...entry('2026-12-08', { reflect: 'Fair beats big.' }), proverbId: 'prov-15-1' }));
+    expect(line()).toBe('Good morning. Here’s today’s proverb.');
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(line()).toBe('That’s today done.');
+  });
+
+  it('is a card after missed days, in place of the line; closed, the line takes over', async () => {
+    store(entry('2026-12-02', { reflect: 'One.' }), entry('2026-12-01', { reflect: 'Two.' }));
+    renderAt('/');
+    const card = screen.getByRole('region', { name: 'Welcome back' });
+    expect(card).toHaveTextContent('Welcome back.Your 2 reflections are right where you left them.');
+    expect(document.querySelectorAll('[data-greeting]')).toHaveLength(1);
+    fireEvent.click(within(card).getByRole('button', { name: 'Close welcome back' }));
+    expect(line()).toBe('Good morning. Here’s today’s proverb.');
+    await vi.waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+  });
+
+  it('welcomes back when the app wakes on a later day', () => {
+    store(entry('2026-12-08', { reflect: 'One.' }));
+    renderAt('/?step=read');
+    expect(line()).toBe('That’s today done.');
+    act(() => {
+      vi.setSystemTime(new Date(2026, 11, 28, 9, 0, 0));
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(screen.getByRole('region', { name: 'Welcome back' })).toHaveTextContent('Start small: one proverb, two minutes.');
   });
 });
