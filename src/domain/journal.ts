@@ -48,6 +48,36 @@ export function isEntryEmpty(entry: Pick<JournalEntry, 'answers' | 'notes'>): bo
   return PROMPT_KEYS.every((k) => !entry.answers[k].trim()) && !entry.notes.trim();
 }
 
+/** The user's words in an entry, without its dates and snapshot. */
+export type EntryWords = Pick<JournalEntry, 'answers' | 'notes'>;
+
+export function sameWords(a: EntryWords, b: EntryWords): boolean {
+  return a.notes === b.notes && PROMPT_KEYS.every((k) => a.answers[k] === b.answers[k]);
+}
+
+function mergeText(base: string, mine: string, theirs: string): string {
+  if (theirs === base || mine === theirs) return mine;
+  if (mine === base) return theirs;
+  if (mine.includes(theirs)) return mine;
+  if (theirs.includes(mine)) return theirs;
+  // Both added to the same start: keep that start once, then each addition.
+  const added = base.trim() && mine.startsWith(base) && theirs.startsWith(base) ? mine.slice(base.length) : mine;
+  return `${theirs.trimEnd()}\n\n${added.trim()}`;
+}
+
+/**
+ * Two edits of one entry, both begun from `base` (the same entry open in two
+ * tabs). Each answer takes whichever side changed it; one changed on both
+ * sides keeps both texts, so neither writer's words are lost.
+ */
+export function mergeWords(base: EntryWords, mine: EntryWords, theirs: EntryWords): EntryWords {
+  const answer = (k: PromptKey) => mergeText(base.answers[k], mine.answers[k], theirs.answers[k]);
+  return {
+    answers: { understand: answer('understand'), reflect: answer('reflect'), act: answer('act') },
+    notes: mergeText(base.notes, mine.notes, theirs.notes),
+  };
+}
+
 /** One part of an entry: an answer to a prompt, or the free notes. */
 export type EntryPart = PromptKey | 'notes';
 

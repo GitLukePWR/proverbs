@@ -87,7 +87,8 @@ export function createJournalStore(kv: KeyValueStore): JournalStore {
     list: () => Object.values(repository.getSnapshot()),
     get: (id) => repository.getSnapshot()[id],
     save(entry) {
-      repository.commit({ ...repository.getSnapshot(), [entry.id]: entry });
+      // Start from what is really stored, so another tab's writing is kept.
+      repository.commit({ ...repository.sync(), [entry.id]: entry });
     },
     remove(id) {
       // Start from what is really stored, so another tab's writing is kept.

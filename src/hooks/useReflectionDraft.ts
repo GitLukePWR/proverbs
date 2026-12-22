@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { services } from '../app/services';
 import { toDateKey } from '../domain/dates';
-import { EMPTY_ANSWERS, createEntry, isEntryEmpty } from '../domain/journal';
+import { EMPTY_ANSWERS, createEntry, isEntryEmpty, mergeWords, sameWords, type EntryWords } from '../domain/journal';
 import type { DateKey, JournalEntry, Proverb, PromptKey, ReflectionAnswers } from '../domain/types';
 
 /** `unsaved`: the browser blocks storage, so the writing is held in memory only and goes with the tab. */
@@ -9,6 +9,8 @@ export type SaveStatus = 'idle' | 'pending' | 'saved' | 'unsaved' | 'error';
 
 /** Where a successful write leaves the draft. In memory only, it is never called saved. */
 const keptStatus = (): SaveStatus => (services.storageIsPersistent ? 'saved' : 'unsaved');
+
+const wordsOf = (entry: EntryWords | undefined): EntryWords => ({ answers: entry?.answers ?? EMPTY_ANSWERS, notes: entry?.notes ?? '' });
 
 const AUTOSAVE_DELAY_MS = 600;
 const RETRY_DELAY_MS = 5000;
@@ -26,6 +28,7 @@ interface Options {
  *
  * - Nothing is stored until the user writes something.
  * - Edits are debounced, then flushed immediately on unmount, tab hide or page unload.
+ * - Another tab's edits to the same entry are followed, or merged with unsaved ones; never overwritten.
  * - Clearing every field keeps the (now empty) entry; deletion is always explicit.
  */
 export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
@@ -36,14 +39,23 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   const [createdAt, setCreatedAt] = useState<string | undefined>(entry?.createdAt);
 
   const [entryId, setEntryId] = useState(entry?.id);
-  const [adopted, setAdopted] = useState(false);
+  // The words as last read from, or written to, the stored entry. Text that
+  // differs from them is not saved yet.
+  const [base, setBase] = useState<EntryWords>(() => wordsOf(entry));
+  // The version last taken from the store after opening, if any.
+  const [adopted, setAdopted] = useState<JournalEntry | null>(null);
 
-  // An entry can come back while this blank editor is open (Undo after a
-  // delete, or another tab wrote it). Take it up, so the day never gets a
-  // second entry and the writing is there to see. Never over words typed here.
-  if (!entryId && entry && isEntryEmpty({ answers, notes })) {
+  // The entry can change while this editor is open: Undo after a delete puts
+  // it back, or another tab writes to it. While nothing here is unsaved the
+  // editor follows it, so the day never gets a second entry and later typing
+  // starts from the latest words. Unsaved words here are never replaced
+  // (persist merges the two).
+  const here = { answers, notes };
+  const canFollow = entryId ? entry?.id === entryId && sameWords(here, base) && !sameWords(entry, base) : isEntryEmpty(here);
+  if (entry && canFollow) {
     setEntryId(entry.id);
-    setAdopted(true);
+    setAdopted(entry);
+    setBase(wordsOf(entry));
     setAnswers(entry.answers);
     setNotes(entry.notes);
     setStatus(keptStatus());
@@ -52,14 +64,15 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   }
 
   const entryIdRef = useRef<string | undefined>(entry?.id);
-  const draftRef = useRef({ answers, notes });
+  const baseRef = useRef(base);
+  const draftRef = useRef<EntryWords>({ answers, notes });
   const dirtyRef = useRef(false);
   useLayoutEffect(() => {
-    if (!entryId || entryIdRef.current) return;
-    entryIdRef.current = entryId;
-    draftRef.current = { answers, notes };
+    if (!adopted) return;
+    entryIdRef.current = adopted.id;
+    baseRef.current = draftRef.current = wordsOf(adopted);
     dirtyRef.current = false;
-  }, [entryId, answers, notes]);
+  }, [adopted]);
   const timerRef = useRef<number | undefined>(undefined);
   const failedRef = useRef(false);
   // Latest context in a ref, so `persist` stays stable across parent re-renders
@@ -74,11 +87,14 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     window.clearTimeout(timerRef.current);
     if (!dirtyRef.current) return true;
     dirtyRef.current = false;
-    const draft = draftRef.current;
+    // Read what is really stored: another tab may have written since.
+    services.journal.repository.sync();
     const existing = entryIdRef.current ? services.journal.get(entryIdRef.current) : undefined;
     // The entry was deleted elsewhere (e.g. the delete button): never resurrect it.
     if (entryIdRef.current && !existing) return true;
 
+    const typed = draftRef.current;
+    const draft = existing ? mergeWords(baseRef.current, typed, existing) : typed;
     try {
       // Don't create a record until there's something to keep. Existing entries
       // that are cleared are kept (empty) rather than silently deleted; empty
@@ -93,6 +109,12 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
         : createEntry({ ...contextRef.current, writtenOn: toDateKey(now), now, answers: draft.answers, notes: draft.notes });
       services.journal.save(next);
       entryIdRef.current = next.id;
+      baseRef.current = draftRef.current = wordsOf(next);
+      setBase(wordsOf(next));
+      if (!sameWords(draft, typed)) {
+        setAnswers(next.answers);
+        setNotes(next.notes);
+      }
       setEntryId(next.id);
       setSavedAt(next.updatedAt);
       setCreatedAt(next.createdAt);
@@ -123,11 +145,9 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   // or completes a reflection.
   const setAnswer = useCallback(
     (key: PromptKey, value: string, { save = true }: { save?: boolean } = {}) => {
-      setAnswers((prev) => {
-        const next = { ...prev, [key]: value };
-        draftRef.current = { ...draftRef.current, answers: next };
-        return next;
-      });
+      const next = { ...draftRef.current.answers, [key]: value };
+      draftRef.current = { ...draftRef.current, answers: next };
+      setAnswers(next);
       if (save) schedule();
     },
     [schedule],
@@ -162,5 +182,5 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     };
   }, [persist]);
 
-  return { adopted, answers, notes, status, savedAt, createdAt, setAnswer, setNotes: updateNotes, flush: persist };
+  return { adopted: adopted !== null, answers, notes, status, savedAt, createdAt, setAnswer, setNotes: updateNotes, flush: persist };
 }

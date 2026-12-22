@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getProverb } from '../content/library';
-import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, sortEntries, writtenParts } from './journal';
+import { createEntry, entriesToMarkdown, entryExcerpt, entryPreview, filterEntries, filterIsUseful, FILTERS_FROM_ENTRIES, groupByMonth, isEntryEmpty, mergeWords, sortEntries, writtenParts } from './journal';
 import { currentStreak } from './streak';
 import { buildShareText } from './share';
 
@@ -118,5 +118,25 @@ describe('entryExcerpt', () => {
   it('returns null when every listed part is empty', () => {
     expect(entryExcerpt(e, ['reflect'])).toBeNull();
     expect(entryExcerpt({ answers: { understand: '', reflect: '  ', act: '' }, notes: '\n' }, ['understand', 'reflect', 'act', 'notes'])).toBeNull();
+  });
+});
+
+describe('mergeWords', () => {
+  const words = (reflect: string, notes = '') => ({ answers: { understand: '', reflect, act: '' }, notes });
+  const merged = (base: string, mine: string, theirs: string) => mergeWords(words(base), words(mine), words(theirs)).answers.reflect;
+
+  it('takes whichever side changed an answer', () => {
+    expect(merged('A', 'A mine', 'A')).toBe('A mine');
+    expect(merged('A', 'A', 'A theirs')).toBe('A theirs');
+    expect(merged('A', '', 'A')).toBe('');
+    expect(mergeWords(words('A'), words('A mine'), words('A', 'their note'))).toEqual(words('A mine', 'their note'));
+  });
+
+  it('keeps both texts when both changed, without repeating what they share', () => {
+    expect(merged('Start.', 'Start. Mine.', 'Start. Theirs.')).toBe('Start. Theirs.\n\nMine.');
+    expect(merged('Start.', 'Mine.', 'Theirs.')).toBe('Theirs.\n\nMine.');
+    expect(merged('', 'Mine.', 'Theirs.')).toBe('Theirs.\n\nMine.');
+    expect(merged('Start.', 'Start. One. Two.', 'Start. One.')).toBe('Start. One. Two.');
+    expect(merged('Start.', '', 'Start. Theirs.')).toBe('Start. Theirs.');
   });
 });
