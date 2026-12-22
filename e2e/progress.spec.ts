@@ -140,6 +140,11 @@ test('earning first achievements: a moment on the lesson’s finish, then one in
   await settle(page);
   await expect(page.getByRole('status').filter({ hasText: 'Achievement reached' })).toHaveCount(0);
   expect(await seriousViolations(page)).toEqual([]);
+  // Turning a tablet (one column to two and back) doesn't lose it.
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await settle(page);
+  await expect(card.getByRole('region', { name: 'Achievement reached' })).toBeVisible();
+  await page.setViewportSize(VIEWPORTS.phone);
   await card.getByRole('link', { name: 'See your achievements' }).click();
 
   await expect(page).toHaveURL(/#\/progress\?tab=achievements/);

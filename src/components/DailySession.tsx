@@ -255,25 +255,28 @@ export function DailySession(props: Props) {
     </div>
   );
 
-  if (!sideBySide) {
-    return (
-      <div className="mx-auto max-w-[44rem]">
-        {intro}
-        {session}
-      </div>
-    );
-  }
+  // One tree at every width: turning a tablet adds or drops the proverb
+  // beside the session, and never rebuilds the step (which would lose an
+  // achievement on Done, or play the step's arrival again).
   return (
     // The aside comes after the session in reading order (the day's heading
     // stays first) but sits in the left column.
-    <div className="mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14">
-      <div className="col-start-2 row-start-1 min-w-0">
+    <div
+      className={
+        sideBySide
+          ? 'mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14'
+          : 'mx-auto max-w-[44rem]'
+      }
+    >
+      <div className={sideBySide ? 'col-start-2 row-start-1 min-w-0' : undefined}>
         {intro}
         {session}
       </div>
-      <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
-        <ProverbCard proverb={proverb} label={label} />
-      </aside>
+      {sideBySide && (
+        <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
+          <ProverbCard proverb={proverb} label={label} />
+        </aside>
+      )}
     </div>
   );
 }
