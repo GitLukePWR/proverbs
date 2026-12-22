@@ -63,6 +63,9 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // Even when the study was reloaded in between.
     await far.click();
     await expect(page).toHaveURL(/#\/proverb\//);
+    // The study is on screen before the reload: the address changes first.
+    await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+    await settle(page);
     await page.reload();
     await settle(page);
     await page.goBack();
@@ -79,7 +82,8 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // A new filter starts at its own first page.
     await page.getByRole('button', { name: 'Wisdom', exact: true }).click();
     await expect(page).not.toHaveURL(/show=/);
-    expect(await studies(page).count()).toBeLessThanOrEqual(25);
+    // The address changes a moment before the list is drawn again.
+    await expect.poll(() => studies(page).count()).toBeLessThanOrEqual(25);
     expect(errors).toEqual([]);
   });
 }
