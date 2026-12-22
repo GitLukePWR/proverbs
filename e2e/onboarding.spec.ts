@@ -188,3 +188,21 @@ test('Settings › Your level adjusts the level, and offers the check again', as
   expect((await prefs(page)).startingDifficultySetAt).not.toBeNull();
   expect(errors).toEqual([]);
 });
+
+for (const viewport of [{ width: 360, height: 640 }, { width: 375, height: 667 }]) {
+  test(`a double tap on Next never presses a button on the level step (${viewport.width}x${viewport.height})`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('./#/welcome');
+    await settle(page);
+    for (let step = 1; step < 3; step++) {
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
+      await settle(page);
+    }
+    await page.getByRole('button', { name: 'Next', exact: true }).dblclick();
+    await settle(page);
+    await expect(page.getByRole('heading', { name: 'Find your level' })).toBeVisible();
+    // The step's own buttons still take a single tap.
+    await page.getByRole('button', { name: 'Skip and begin' }).click();
+    await expect(page.getByRole('heading', { name: 'Find your level' })).toBeHidden();
+  });
+}

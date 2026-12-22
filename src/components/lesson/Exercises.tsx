@@ -272,7 +272,7 @@ function CompleteView({ item, answer, onAnswer, result, promptId }: ExerciseView
         <figcaption className="mt-2.5 text-caption font-medium text-sage-deep">{item.reference}</figcaption>
       </figure>
       <div role="group" aria-labelledby={promptId}>
-        <p className="mb-2.5 px-1 text-caption text-muted">Choose the missing word</p>
+        <p className="mb-2.5 text-caption text-muted">Choose the missing word</p>
         <ul className="flex flex-wrap gap-2.5">
           {item.bank.map((word, index) => {
             const state = optionState(word, chosen, result, item.answer);
@@ -369,10 +369,10 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
 
   return (
     <div className="space-y-4" role="group" aria-labelledby={promptId}>
-      <p className="px-1 text-caption text-muted">Choose a proverb, then the meaning that fits it. Choose a matched one again to change it.</p>
+      <p className="text-caption text-muted">Choose a proverb, then the meaning that fits it. Choose a matched one again to change it.</p>
       <div className="grid gap-5 md:grid-cols-2 md:gap-4">
         <div>
-          <h3 className="eyebrow mb-2 px-1">Proverbs</h3>
+          <h3 className="eyebrow mb-2">Proverbs</h3>
           <ul className="space-y-2">
             {item.pairs.map((p) => {
               const paired = pairs[p.proverbId];
@@ -404,7 +404,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
           </ul>
         </div>
         <div>
-          <h3 className="eyebrow mb-2 px-1">Meanings</h3>
+          <h3 className="eyebrow mb-2">Meanings</h3>
           <ul className="space-y-2">
             {item.options.map((o) => {
               const owner = proverbFor(o.id);
@@ -445,7 +445,7 @@ function ApplyView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
         <h3 className="mt-1.5 font-serif text-title leading-tight text-forest">{item.title}</h3>
         <p className="prose-body mt-2.5 text-ink/90 text-pretty">{item.situation}</p>
       </div>
-      <p className="px-1 text-body-sm text-muted">Pick the response closest to what you’d really do. There’s no single right answer.</p>
+      <p className="text-body-sm text-muted">Pick the response closest to what you’d really do. There’s no single right answer.</p>
       <ChoiceList
         options={item.options}
         selected={asChoice(answer)}

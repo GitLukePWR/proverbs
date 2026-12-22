@@ -243,7 +243,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
       </div>
 
       <div key={item.id} className="animate-step-in mt-6 space-y-5" data-item-type={item.type}>
-        <div className="px-1">
+        <div>
           <p className="eyebrow">
             {PHASE_LABELS[item.phase]}
             {item.review && <span className="ml-1.5 normal-case tracking-normal text-muted">· a proverb from before</span>}

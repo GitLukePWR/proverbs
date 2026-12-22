@@ -56,7 +56,7 @@ const ROUTES = [
 function clippedText(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const out: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>('main *, header *, nav *')) {
+    for (const el of document.querySelectorAll<HTMLElement>('main *, header *, nav *, [data-action-bar] *, [data-tone] *')) {
       if (el.closest('[aria-hidden="true"], .sr-only')) continue;
       const style = getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden') continue;
@@ -69,6 +69,15 @@ function clippedText(page: Page): Promise<string[]> {
     }
     return out;
   });
+}
+
+/** Buttons in the pinned bar that run past the screen's edge: a fixed bar cannot be scrolled to, nor does it widen the page. */
+function offScreenActions(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-action-bar] button, [data-tone] button')]
+      .filter((el) => el.getBoundingClientRect().left < 0 || el.getBoundingClientRect().right > window.innerWidth)
+      .map((el) => el.textContent?.trim() ?? ''),
+  );
 }
 
 for (const c of CASES) {
@@ -90,8 +99,25 @@ for (const c of CASES) {
         expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(`${c.fontSize}px`);
         expect(await horizontalOverflow(page), 'no sideways scrolling').toBeLessThanOrEqual(0);
         expect(await clippedText(page), 'no text cut off').toEqual([]);
+        expect(await offScreenActions(page), 'no action off the screen').toEqual([]);
         expect(errors, 'no console errors').toEqual([]);
       });
     }
+
+    test('onboarding step 2, with Back beside Next', async ({ page, context }) => {
+      if (c.fontSize !== 16) {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Page.enable');
+        await cdp.send('Page.setFontSizes', { fontSizes: { standard: c.fontSize } });
+      }
+      await page.goto('#/welcome');
+      await settle(page);
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
+      await settle(page);
+      await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
+      expect(await horizontalOverflow(page), 'no sideways scrolling').toBeLessThanOrEqual(0);
+      expect(await clippedText(page), 'no text cut off').toEqual([]);
+      expect(await offScreenActions(page), 'no action off the screen').toEqual([]);
+    });
   });
 }
