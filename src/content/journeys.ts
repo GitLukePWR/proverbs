@@ -1,3 +1,4 @@
+import { curlyContent } from '../domain/typography';
 import type { Journey } from '../domain/journeys';
 
 /**
@@ -10,7 +11,7 @@ import type { Journey } from '../domain/journeys';
  * - Steps reference study IDs, which are also permanent.
  * - Append new journeys to the end of the list.
  */
-export const JOURNEYS: Journey[] = [
+const SOURCE: Journey[] = [
   {
     id: 'jr-words',
     title: 'Words that build',
@@ -181,6 +182,8 @@ export const JOURNEYS: Journey[] = [
     ],
   },
 ];
+
+export const JOURNEYS: readonly Journey[] = SOURCE.map(curlyContent);
 
 const byId = new Map(JOURNEYS.map((j) => [j.id, j]));
 
