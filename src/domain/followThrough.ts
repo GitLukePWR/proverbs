@@ -42,10 +42,29 @@ export function latestIntention(entries: readonly JournalEntry[], today: DateKey
     const byDay = compareDateKeys(day, entryDay(best));
     if (byDay > 0 || (byDay === 0 && e.updatedAt > best.updatedAt)) best = e;
   }
-  if (!best) return null;
-  const intention: Intention = { entryId: best.id, day: entryDay(best), proverbReference: best.proverbReference, text: best.answers.act.trim() };
-  if (best.followThrough) intention.followThrough = best.followThrough;
+  return best ? toIntention(best, entryDay(best)) : null;
+}
+
+function toIntention(entry: JournalEntry, day: DateKey): Intention {
+  const intention: Intention = { entryId: entry.id, day, proverbReference: entry.proverbReference, text: entry.answers.act.trim() };
+  if (entry.followThrough) intention.followThrough = entry.followThrough;
   return intention;
+}
+
+/**
+ * The plan written most recently, today's included, however long ago, for
+ * Profile. `day` is the day it was written: catching up on an old proverb
+ * today is today's plan. Days after `today` (a clock that was wrong) are
+ * ignored.
+ */
+export function latestPlan(entries: readonly JournalEntry[], today: DateKey): Intention | null {
+  let best: JournalEntry | undefined;
+  for (const e of entries) {
+    if (!e.answers.act.trim() || compareDateKeys(e.writtenOn, today) > 0) continue;
+    const byDay = best ? compareDateKeys(e.writtenOn, best.writtenOn) : 1;
+    if (!best || byDay > 0 || (byDay === 0 && e.updatedAt > best.updatedAt)) best = e;
+  }
+  return best ? toIntention(best, best.writtenOn) : null;
 }
 
 /** "yesterday", or the weekday name ("Tuesday") for an intention a few days old. */

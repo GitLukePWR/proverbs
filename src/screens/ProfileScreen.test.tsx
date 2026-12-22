@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { getProverb } from '../content/library';
 import { addDays, toDateKey } from '../domain/dates';
 import { emptyHabitRecord } from '../domain/habit';
 import { createEntry } from '../domain/journal';
+import type { JournalEntry } from '../domain/types';
 import { emptyLearningRecord } from '../domain/learning';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { ProfileScreen } from './ProfileScreen';
@@ -17,6 +18,7 @@ const today = () => toDateKey(new Date());
 function reset() {
   act(() => {
     services.journal.clear();
+    services.bookmarks.repository.commit([]);
     services.scenarioProgress.clear();
     services.learning.repository.commit(emptyLearningRecord());
     services.habit.repository.commit(emptyHabitRecord());
@@ -37,8 +39,8 @@ function setup(initialEntries: string[] = ['/profile']) {
     ],
     { initialEntries, initialIndex: initialEntries.length - 1 },
   );
-  render(<RouterProvider router={router} />);
-  return { user, router };
+  const { unmount } = render(<RouterProvider router={router} />);
+  return { user, router, unmount };
 }
 
 const progressRow = () => document.querySelector('[data-profile-row="progress"]') as HTMLElement;
@@ -92,6 +94,58 @@ describe('Profile', () => {
     setup();
     expect(document.body).not.toHaveTextContent(/since|joined/i);
     expect(screen.getByRole('link', { name: 'Choose focus areas' })).toHaveAttribute('href', '/settings#focus-areas');
+  });
+
+  const write = (act_: string, back: number, extra: Partial<JournalEntry> = {}) => {
+    const on = addDays(today(), -back);
+    const e = { ...createEntry({ proverb, dailyDate: on, writtenOn: on, now: new Date(), answers: { reflect: 'Kept calm.', act: act_ } }), ...extra };
+    act(() => services.journal.save(e));
+    return e;
+  };
+
+  it('shows the latest plan in the user’s words, whether it was tried, and ways to the rest', () => {
+    write('Old plan', 5);
+    const latest = write('Lower my voice', 1, { followThrough: { outcome: 'tried', on: today() } });
+    act(() => void services.bookmarks.toggle('prov-3-5-6'));
+    setup();
+    const words = screen.getByRole('region', { name: 'In your words' });
+    const plan = words.querySelector('[data-profile-plan]')!;
+    expect(plan).toHaveTextContent('Lower my voice');
+    expect(plan).toHaveTextContent('You tried it');
+    expect(plan).toHaveAttribute('href', `/journal/${latest.id}`);
+    expect(words).not.toHaveTextContent('Old plan');
+    expect(within(words).getByRole('link', { name: '2 reflections' })).toHaveAttribute('href', '/journal');
+    expect(within(words).getByRole('link', { name: '1 saved proverb' })).toHaveAttribute('href', '/explore?tab=saved');
+  });
+
+  it.each([
+    ['partly', 1, 'You partly tried it'],
+    ['not-yet', 1, 'Not tried yet'],
+    [null, 1, 'How did it go?'],
+    [null, 0, 'Written today'],
+  ] as const)('says only what the user has said about a plan (%s, %i days ago)', (outcome, back, words) => {
+    write('Lower my voice', back, outcome ? { followThrough: { outcome, on: today() } } : {});
+    setup();
+    expect(document.querySelector('[data-plan-status]')).toHaveTextContent(new RegExp(`^${words.replace('?', '\\?')}$`));
+  });
+
+  it('leaves out what is not there: no plan, nothing saved, or nothing at all', () => {
+    const { unmount } = setup();
+    expect(document.querySelector('[data-profile-words]')).toBeNull();
+    unmount();
+    write('', 1);
+    const second = setup();
+    expect(document.querySelector('[data-profile-plan]')).toBeNull();
+    expect(document.querySelector('[data-profile-count="reflections"]')).toHaveTextContent('1 reflection');
+    expect(document.querySelector('[data-profile-count="saved"]')).toBeNull();
+    second.unmount();
+    act(() => {
+      services.journal.clear();
+      services.bookmarks.toggle('prov-3-5-6');
+    });
+    setup();
+    // Saved proverbs are not the user's own words, so the heading doesn't say they are.
+    expect(screen.getByRole('region', { name: 'Kept by you' })).toHaveTextContent('1 saved proverb');
   });
 
   it('shows today’s goal, with the streak and level in one row that opens Progress', () => {

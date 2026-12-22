@@ -1,19 +1,21 @@
-import { ChevronDown, ChevronRight, Gem, Settings, ShieldCheck, Shirt, Target } from 'lucide-react';
+import { ChevronRight, Gem, Settings, ShieldCheck, Shirt } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
-import { GoalRing } from '../components/GoalRing';
+import { GoalCard } from '../components/profile/GoalCard';
+import { OwnWords } from '../components/profile/OwnWords';
 import { PracticeSummary } from '../components/profile/PracticeSummary';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
 import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
+import { followThroughSummary, latestPlan } from '../domain/followThrough';
 import { reflectingSince } from '../domain/journal';
 import { useCharacter } from '../hooks/useCharacter';
-import { DAILY_GOAL_LABELS, XP } from '../domain/habit';
 import { PLAN_LABELS } from '../domain/entitlement';
 import { useHabit } from '../hooks/useHabit';
 import { usePremium } from '../hooks/usePremium';
-import { useJournalEntries, usePreferences } from '../hooks/useStores';
+import { isKnownProverb } from '../hooks/useReview';
+import { useBookmarks, useJournalEntries, usePreferences } from '../hooks/useStores';
 
 /**
  * Profile, a full page about the person rather than the figures: who they
@@ -26,6 +28,7 @@ export function ProfileScreen() {
   const habit = useHabit();
   const { goal, streak } = habit;
   const entries = useJournalEntries();
+  const saved = useBookmarks().list.filter((b) => isKnownProverb(b.proverbId)).length;
   const { dailyGoal, focusTopics } = usePreferences();
   const { premium, demo, entitlement } = usePremium();
   const isNew = habit.totalXp === 0 && streak.streak === 0;
@@ -60,51 +63,13 @@ export function ProfileScreen() {
         </p>
       )}
 
-      <div className="mt-7 space-y-stack md:mt-8">
-        <section aria-labelledby="profile-today" className="card p-card">
-          <h2 id="profile-today" className="eyebrow">
-            Today
-          </h2>
-          <div className="mt-3 flex items-center gap-4">
-            <GoalRing
-              fraction={goal.fraction}
-              met={goal.met}
-              size={64}
-              stroke={6}
-              label="Today’s goal"
-              value={Math.min(goal.xp, goal.target)}
-              max={goal.target}
-              valueText={`${goal.xp} of ${goal.target} XP`}
-            />
-            <div className="min-w-0">
-              <p className="font-serif text-title text-forest">
-                {goal.xp} of {goal.target} XP today
-              </p>
-              <p className="text-body-sm text-muted">{goal.met ? 'Daily goal reached. Well done.' : `${goal.remaining} XP to your daily goal.`}</p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
-            <p className="flex items-center gap-2 text-body-sm text-muted">
-              <Target size={16} className="shrink-0 text-sage-deep" aria-hidden />
-              Your goal: {DAILY_GOAL_LABELS[dailyGoal].label}, {goal.target} XP a day
-            </p>
-            <Link to="/settings#daily-goal" className="btn-quiet">
-              Change daily goal
-            </Link>
-          </div>
-          <details className="group mt-4 border-t border-line pt-1" data-profile-xp>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-body-sm font-medium text-forest [&::-webkit-details-marker]:hidden">
-              <ChevronDown size={16} aria-hidden className="transition-transform duration-200 ease-calm group-open:rotate-180" />
-              How XP works
-            </summary>
-            <p className="pb-1 pt-1 text-body-sm leading-relaxed text-muted">
-              XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed)
-              and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
-            </p>
-          </details>
-        </section>
+      <div className="mt-6 space-y-section md:mt-8">
+        <OwnWords plan={latestPlan(entries, habit.today)} reflections={followThroughSummary(entries).reflections} saved={saved} today={habit.today} />
 
-        <PracticeSummary habit={habit} />
+        <div className="space-y-stack">
+          <GoalCard goal={goal} dailyGoal={dailyGoal} />
+          <PracticeSummary habit={habit} />
+        </div>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
           <Row
@@ -129,7 +94,7 @@ export function ProfileScreen() {
           />
         </nav>
 
-        <p className="flex gap-3 pt-2 text-body-sm leading-relaxed text-muted">
+        <p className="flex gap-3 text-body-sm leading-relaxed text-muted">
           <ShieldCheck size={20} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           Everything here is worked out on this device. Wize has no account, no server and no analytics, and your reflections never leave it.
         </p>

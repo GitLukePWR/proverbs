@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
 import { EmptyState } from '../components/EmptyState';
 import { JournalEntryDetail } from '../components/journal/JournalEntryDetail';
@@ -8,6 +8,8 @@ import { useWideLayout } from '../hooks/useWideLayout';
 
 export function JournalEntryScreen() {
   const { id = '' } = useParams();
+  // Opened from Profile, Back goes there, so it can't say "Journal".
+  const backLabel = (useLocation().state as { backLabel?: string } | null)?.backLabel ?? 'Journal';
   const entry = useJournalEntries().find((e) => e.id === id);
   const wide = useWideLayout();
 
@@ -33,7 +35,7 @@ export function JournalEntryScreen() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <BackLink fallback="/journal" label="Journal" />
+      <BackLink fallback="/journal" label={backLabel} />
       <JournalEntryDetail key={entry.id} entry={entry} />
     </div>
   );
