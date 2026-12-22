@@ -11,6 +11,7 @@ import { LEARNING_PATH, pathRoundStarted, pathRoundToOpen } from '../content/pat
 import type { Attempt } from '../domain/learning';
 import { canOpen, parseRound, PATH_LIMIT_MESSAGE, unitOf, type PathLessonAllowance, type PathState } from '../domain/path';
 import { paywallPath } from '../domain/entitlement';
+import { GOING_BACK } from '../domain/navigation';
 import { useLearnPath } from '../hooks/useLearnPath';
 import { usePremium } from '../hooks/usePremium';
 import { useLearning } from '../hooks/useStores';
@@ -141,7 +142,7 @@ export function LearnScreen({ premium: override }: Props) {
           next.delete('round');
           return next;
         },
-        { replace: true, preventScrollReset: true },
+        { replace: true, preventScrollReset: true, state: GOING_BACK },
       );
   };
 
@@ -244,7 +245,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
   const locked = state.units.filter((u) => !u.open).length;
 
   return (
-    <div className="animate-rise mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
+    <div className="mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
       <UnitIndex state={state} onGo={(unitId) => ask({ unitId, smooth: true, focus: true })} />
 
       <div>

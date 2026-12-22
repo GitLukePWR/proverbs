@@ -44,4 +44,56 @@ describe('ToastProvider', () => {
     act(() => vi.advanceTimersByTime(2800));
     expect(screen.getByRole('status')).toHaveTextContent('');
   });
+
+  it('fades a message out before it goes, whether its time is up or it is dismissed', () => {
+    const { container } = render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => show('Saved'));
+    act(() => vi.advanceTimersByTime(2600));
+    expect(container.querySelector('.animate-fade-out')).toBeNull();
+    act(() => vi.advanceTimersByTime(100));
+    expect(container.querySelector('.animate-fade-out')).toHaveTextContent('Saved');
+    act(() => vi.advanceTimersByTime(100));
+    expect(screen.getByRole('status')).toHaveTextContent('');
+
+    act(() => show('Update ready', { label: 'Refresh', onClick: () => {} }, { persistent: true, icon: 'update' }));
+    act(() => screen.getByRole('button', { name: 'Dismiss' }).click());
+    expect(container.querySelector('.animate-fade-out')).toHaveTextContent('Update ready');
+    act(() => vi.advanceTimersByTime(160));
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
+  it('acts once, however often a leaving message is pressed', () => {
+    render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    const undo = vi.fn();
+    act(() => show('Removed', { label: 'Undo', onClick: undo }));
+    const button = screen.getByRole('button', { name: 'Undo' });
+    act(() => button.click());
+    act(() => button.click());
+    expect(undo).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a new message in full when it arrives while the last one is leaving', () => {
+    const { container } = render(
+      <ToastProvider>
+        <Grab />
+      </ToastProvider>,
+    );
+    act(() => show('Update ready', undefined, { persistent: true }));
+    act(() => screen.getByRole('button', { name: 'Dismiss' }).click());
+    act(() => show('Saved'));
+    expect(container.querySelector('.animate-fade-out')).toBeNull();
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.getByRole('status')).toHaveTextContent('Saved');
+    act(() => vi.advanceTimersByTime(300));
+    // The dismissed notice does not come back.
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
 });

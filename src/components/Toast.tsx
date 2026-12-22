@@ -19,6 +19,9 @@ interface ToastState extends ToastOptions {
   action?: ToastAction;
 }
 
+/** How long a message takes to fade out: `--motion-quick` (index.css). It is part of the time a message is up, not added to it. */
+const EXIT_MS = 160;
+
 type ShowToast = (message: string, action?: ToastAction, options?: ToastOptions) => void;
 
 const ToastContext = createContext<ShowToast>(() => {});
@@ -27,12 +30,16 @@ const ToastContext = createContext<ShowToast>(() => {});
  * One calm notification at a time, announced politely to screen readers.
  * An optional action (e.g. Undo) keeps the toast up a little longer. A
  * persistent one (the update notice) has its own slot: it stays until acted
- * on or dismissed, and comes back after any brief toast shown over it.
+ * on or dismissed, and comes back after any brief toast shown over it. Each
+ * fades out before it goes; the announcement was made when it appeared.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [brief, setBrief] = useState<ToastState | null>(null);
   const [pinned, setPinned] = useState<ToastState | null>(null);
+  /** The message fading out now, by id. */
+  const [leaving, setLeaving] = useState(0);
   const timer = useRef<number | undefined>(undefined);
+  const pinnedTimer = useRef<number | undefined>(undefined);
   const nextId = useRef(0);
   const showing = useRef<ToastState | null>(null);
   const queued = useRef<ToastState[]>([]);
@@ -40,12 +47,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // What follows a brief toast: the next queued one, or nothing.
   const advance = useRef<() => void>(() => {});
 
+  // Fade it out, then move on.
+  const leave = useCallback((id: number) => {
+    window.clearTimeout(timer.current);
+    setLeaving(id);
+    timer.current = window.setTimeout(() => advance.current(), EXIT_MS);
+  }, []);
+
   const present = useCallback((next: ToastState) => {
     window.clearTimeout(timer.current);
     showing.current = next;
     setBrief(next);
-    timer.current = window.setTimeout(() => advance.current(), next.action ? 6000 : 2800);
-  }, []);
+    timer.current = window.setTimeout(() => leave(next.id), (next.action ? 6000 : 2800) - EXIT_MS);
+  }, [leave]);
 
   useEffect(() => {
     advance.current = () => {
@@ -74,13 +88,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     present(next);
   }, [present]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(pinnedTimer.current);
+    },
+    [],
+  );
 
   const toast = brief ?? pinned;
   const close = (shown: ToastState) => {
-    if (shown.persistent) return setPinned(null);
-    window.clearTimeout(timer.current);
-    advance.current();
+    if (!shown.persistent) return leave(shown.id);
+    setLeaving(shown.id);
+    // On its own timer: a brief message arriving meanwhile must not keep it.
+    pinnedTimer.current = window.setTimeout(() => setPinned((now) => (now?.id === shown.id ? null : now)), EXIT_MS);
   };
   const Icon = toast?.icon === 'update' ? RefreshCw : toast?.icon === 'award' ? Award : Check;
 
@@ -95,7 +116,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            className="animate-rise pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full bg-forest pl-4 pr-1 text-body-sm text-cream shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]"
+            className={`${toast.id === leaving ? 'animate-fade-out' : 'animate-rise pointer-events-auto'} flex min-h-11 max-w-full items-center gap-2 rounded-full bg-forest pl-4 pr-1 text-body-sm text-cream shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]`}
           >
             <Icon size={16} aria-hidden className="shrink-0 text-cream/70" />
             <span className={`py-2.5 ${toast.action || toast.persistent ? '' : 'pr-3'}`}>{toast.message}</span>
@@ -103,6 +124,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => {
+                  if (toast.id === leaving) return;
                   toast.action?.onClick();
                   close(toast);
                 }}
@@ -115,7 +137,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 aria-label="Dismiss"
-                onClick={() => close(toast)}
+                onClick={() => toast.id !== leaving && close(toast)}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-cream/80 hover:bg-cream/10 hover:text-cream"
               >
                 <X size={16} aria-hidden />

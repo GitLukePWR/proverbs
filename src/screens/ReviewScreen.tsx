@@ -9,6 +9,7 @@ import { getProverb } from '../content/library';
 import { topicLabel } from '../content/topics';
 import { isDue, MASTERY_LABELS, masteryLevel, type MasteryLevel, type MasteryState } from '../domain/learning';
 import { paywallPath } from '../domain/entitlement';
+import { GOING_BACK } from '../domain/navigation';
 import { DRILL_SIZE, drillTopics, masteryCounts, nextDueDate, nextDueLabel, reviewLimitMessage, type ReviewSession as Session } from '../domain/review';
 import { isKnownProverb, reviewTopicsOf, useReview } from '../hooks/useReview';
 import { useLearning, usePreferences } from '../hooks/useStores';
@@ -62,7 +63,7 @@ export function ReviewScreen() {
           next.delete('session');
           return next;
         },
-        { replace: true },
+        { replace: true, state: GOING_BACK },
       );
   };
 
@@ -77,7 +78,7 @@ export function ReviewScreen() {
   }
 
   return (
-    <div className="animate-rise mx-auto max-w-[44rem]">
+    <div className="mx-auto max-w-[44rem]">
       <header className="mb-6 md:mb-8">
         <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Review</h1>
         <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted">

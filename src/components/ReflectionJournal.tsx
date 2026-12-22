@@ -8,7 +8,7 @@ import { PROMPT_KEYS } from '../domain/types';
 import { useReflectionDraft } from '../hooks/useReflectionDraft';
 import { AutoTextarea } from './AutoTextarea';
 import { useFocusCelebrationHold } from '../hooks/useProgress';
-import { SaveIndicator } from './SaveIndicator';
+import { SaveIndicator, SaveProblem } from './SaveIndicator';
 import { StorageWarning } from './StorageWarning';
 import { useToast } from './Toast';
 
@@ -109,8 +109,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const [opened] = useState({ started: !!draft.createdAt, edited: draft.savedAt !== draft.createdAt });
 
   return (
-    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 p-card">
-      <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card @container scroll-mt-24 p-card">
+      <header className="flex flex-col gap-x-4 gap-y-2 @xl:flex-row @xl:items-start @xl:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <PenLine size={16} className="text-sage-deep" aria-hidden />
@@ -178,7 +178,9 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         </button>
       )}
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption text-faint">
+      <SaveProblem status={draft.status} />
+
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-caption text-faint">
         <span className="inline-flex items-center gap-1.5">
           <Lock size={16} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
         </span>

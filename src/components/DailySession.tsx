@@ -115,7 +115,9 @@ export function DailySession(props: Props) {
   // it comes from (forward from the right, back from the left). Nothing
   // slides on first show: the screen's own entrance covers that.
   const [motion, setMotion] = useState<{ step: SessionStep; direction: 'forward' | 'back' | null }>({ step, direction: null });
-  if (motion.step !== step) setMotion({ step, direction: STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(motion.step) ? 'forward' : 'back' });
+  // Closing the lesson brings this step back with the whole screen, so the step itself stays still.
+  if (lessonOpen && motion.direction) setMotion({ step, direction: null });
+  else if (motion.step !== step) setMotion({ step, direction: lessonOpen ? null : STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(motion.step) ? 'forward' : 'back' });
 
   // A resumed step is pinned straight away. Otherwise the first autosave on
   // Reflect would mark the day done and swap the journal out mid-sentence.
@@ -141,7 +143,7 @@ export function DailySession(props: Props) {
   // proverb is out of view until it ends. The page keeps one heading.
   if (step === 'practise' && lessonOpen) {
     return (
-      <div className="animate-rise mx-auto max-w-[44rem]">
+      <div className="mx-auto max-w-[44rem]">
         <h1 id="day-heading" tabIndex={-1} className="sr-only">
           {lessonHeading}, <time dateTime={date}>{formatLongDate(date)}</time>
         </h1>
@@ -248,7 +250,7 @@ export function DailySession(props: Props) {
 
   if (!sideBySide) {
     return (
-      <div className="animate-rise mx-auto max-w-[44rem]">
+      <div className="mx-auto max-w-[44rem]">
         {intro}
         {session}
       </div>
@@ -257,7 +259,7 @@ export function DailySession(props: Props) {
   return (
     // The aside comes after the session in reading order (the day's heading
     // stays first) but sits in the left column.
-    <div className="animate-rise mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14">
+    <div className="mx-auto grid max-w-[70rem] grid-cols-[minmax(0,24rem)_minmax(0,1fr)] items-start gap-10 xl:gap-14">
       <div className="col-start-2 row-start-1 min-w-0">
         {intro}
         {session}

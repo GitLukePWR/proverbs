@@ -16,6 +16,7 @@ import {
   yearlyPerMonth,
   yearlySaving,
 } from '../domain/entitlement';
+import { GOING_BACK } from '../domain/navigation';
 import { usePremium } from '../hooks/usePremium';
 import { PURCHASE_FAILED, RESTORE_FAILED } from '../platform/entitlement/provider';
 import { DemoOutcomePicker } from '../components/premium/DemoOutcomePicker';
@@ -54,7 +55,7 @@ export function PremiumScreen() {
   const headingId = useId();
   const planLegendId = useId();
 
-  const close = () => (location.key !== 'default' ? navigate(-1) : navigate('/'));
+  const close = () => (location.key !== 'default' ? navigate(-1) : navigate('/', { state: GOING_BACK }));
 
   const justUnlocked = purchase.state === 'done';
   useEffect(() => {
@@ -95,7 +96,7 @@ export function PremiumScreen() {
   const pendingLabel = demo ? 'Turning on Premium…' : 'Opening checkout…';
 
   return (
-    <div className="animate-rise mx-auto max-w-[40rem] lg:max-w-[62rem]">
+    <div className="mx-auto max-w-[40rem] lg:max-w-[62rem]">
       {/* Close stays in view however far the page scrolls. */}
       <div className="pointer-events-none sticky top-[calc(4.75rem+env(safe-area-inset-top))] z-20 flex h-0 justify-end">
         <button

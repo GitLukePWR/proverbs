@@ -34,7 +34,7 @@ export function WisdomScreen() {
   const next = ordered.find((s) => !progress[s.id]) ?? ordered[0];
 
   return (
-    <div className="mx-auto max-w-[44rem] animate-rise">
+    <div className="mx-auto max-w-[44rem]">
       <BackLink fallback="/explore?tab=wisdom" />
       <WisdomInAction
         key={scenario.id}
