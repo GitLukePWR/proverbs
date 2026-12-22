@@ -59,7 +59,7 @@ export function FullPage({
   return (
     <div className="animate-page-in">
       <div className="sticky top-0 z-30 border-b border-line/70 bg-cream pt-[env(safe-area-inset-top)]" data-full-page-bar>
-        <div className={`mx-auto flex min-h-16 items-center justify-between gap-3 px-3 md:px-6 ${column}`}>
+        <div className={`mx-auto flex min-h-16 flex-wrap items-center justify-between gap-x-3 px-3 md:px-6 ${column}`}>
           <button
             type="button"
             onClick={back}

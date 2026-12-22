@@ -21,7 +21,7 @@ export function EmptyState({
     <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-card py-8 text-center md:py-12">
       <EmptyArt art={art} />
       <Heading className="mt-4 font-serif text-title text-forest">{title}</Heading>
-      {children && <div className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">{children}</div>}
+      {children && <div className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted text-balance">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );

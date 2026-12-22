@@ -1,4 +1,4 @@
-import { Check, Lock, Sparkles } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Character } from '../components/character/Character';
 import { FullPage } from '../components/FullPage';
@@ -197,12 +197,12 @@ function OutfitTile({
       <span className="relative">
         <Character look={{ ...look, outfit: outfit.id }} size={56} className={unlocked ? '' : 'opacity-70 grayscale-[0.5]'} />
         {!unlocked && (
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border border-line bg-paper text-muted" aria-hidden>
+          <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-paper text-muted" aria-hidden>
             <Lock size={16} strokeWidth={2.2} />
           </span>
         )}
         {wearing && (
-          <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-forest text-cream" aria-hidden>
+          <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-forest text-cream" aria-hidden>
             <Check size={16} strokeWidth={2.6} />
           </span>
         )}
@@ -212,7 +212,6 @@ function OutfitTile({
         className={`inline-flex items-center gap-1 text-micro font-medium leading-none ${wearing || (isNew && unlocked) ? 'text-sage-deep' : 'text-muted'}`}
         aria-hidden
       >
-        {isNew && unlocked && !wearing && <Sparkles size={16} aria-hidden />}
         {status}
       </span>
     </button>

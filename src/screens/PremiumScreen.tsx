@@ -198,8 +198,8 @@ export function PremiumScreen() {
 
                 <p id="premium-terms" className="mt-4 text-caption leading-relaxed text-muted">
                   {demo
-                    ? 'Demo: no payment is taken. Premium turns on for this device only, and you can end it in Settings › Premium.'
-                    : `${planPrice(plan)}, including VAT. Renews automatically until you cancel. Cancel any time in Settings › Premium; Premium stays until the end of the period you’ve paid for. You’ll see the full terms, and your right to cancel, before you pay.`}
+                    ? 'Demo: no payment is taken. Premium turns on for this device only, and you can end it in Settings\u00a0› Premium.'
+                    : `${planPrice(plan)}, including VAT. Renews automatically until you cancel. Cancel any time in Settings\u00a0› Premium; Premium stays until the end of the period you’ve paid for. You’ll see the full terms, and your right to cancel, before you pay.`}
                 </p>
               </section>
             </div>

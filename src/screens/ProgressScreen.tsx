@@ -262,7 +262,7 @@ function AchievementsTeaser({ reached, total, latest, onOpen }: { reached: numbe
         <p className="text-body-sm text-muted">
           {reached === 0
             ? `${total} milestones of real practice to reach, at your own pace.`
-            : `${reached} of ${total} reached${latest ? `, most recently “${latest.title}”` : ''}.`}
+            : `${reached} of ${total} reached${latest ? `, most recently “${latest.title.replaceAll(' ', '\u00a0')}”` : ''}.`}
         </p>
       </div>
       <button type="button" className="btn-quiet shrink-0" onClick={onOpen}>

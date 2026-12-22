@@ -34,9 +34,11 @@ describe('ActionBar', () => {
     const { unmount } = render(scene);
     expect(bar()).toHaveAttribute('data-action-bar', 'pinned');
     expect(bar()?.parentElement).toBe(document.body);
-    expect(screen.getByRole('main').lastElementChild).toHaveStyle({ height: '81px' });
+    const root = document.documentElement.style;
+    expect(root.getPropertyValue('--action-bar-height')).toBe('81px');
     expect(document.documentElement.style.scrollPaddingBottom).toBe('89px');
     unmount();
+    expect(root.getPropertyValue('--action-bar-height')).toBe('');
     expect(document.documentElement.style.scrollPaddingBottom).toBe('');
     vi.restoreAllMocks();
   });

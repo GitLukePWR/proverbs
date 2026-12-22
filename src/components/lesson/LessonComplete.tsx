@@ -52,7 +52,7 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
         </span>
       </div>
 
-      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-5 font-serif text-display leading-tight text-forest outline-none md:text-display">
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-5 font-serif text-display leading-tight text-forest outline-none">
         {title}
       </h2>
       <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted text-pretty">{message(summary)}</p>

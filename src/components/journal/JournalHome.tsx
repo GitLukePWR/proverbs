@@ -56,10 +56,13 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
       }
     >
       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, {services.storageIsPersistent ? 'stored privately on this device' : 'kept only while this tab is open'}. To write about another proverb, open it in{' '}
-      <Link to="/explore" className="-mx-1 -my-3.5 inline-flex min-h-11 items-center px-1 font-medium text-forest underline underline-offset-2 hover:no-underline">
-        Explore
-      </Link>
-      .
+      {/* The full stop stays with the link: a 44px-tall inline box would otherwise let it wrap alone. */}
+      <span className="whitespace-nowrap">
+        <Link to="/explore" className="-mx-1 -my-3.5 inline-flex min-h-11 items-center px-1 font-medium text-forest underline underline-offset-2 hover:no-underline">
+          Explore
+        </Link>
+        .
+      </span>
     </PageHeader>
   );
   // Above the search and not hidden while searching, so typing never shifts the field.

@@ -33,7 +33,7 @@ export function RelatedProverbs({ proverbId, translationId }: { proverbId: strin
                       <Scale size={16} className="shrink-0 text-sage-deep" aria-hidden /> A similar thought, to compare
                     </>
                   ) : (
-                    <>Also on {sharedTopics.map(topicLabel).join(' · ')}</>
+                    <>Also on {sharedTopics.map(topicLabel).join('\u00a0· ')}</>
                   )}
                 </span>
               </span>

@@ -229,7 +229,7 @@ export function AppShell() {
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
-      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
+      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-[calc(3rem+var(--action-bar-height,0px))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
         {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
       </main>
 

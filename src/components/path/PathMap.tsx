@@ -1,4 +1,4 @@
-import { Check, ChevronRight, CircleCheck, Lock, Play, Route, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, CircleCheck, Lock, Play, Route } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { getProverb } from '../../content/library';
@@ -263,7 +263,7 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
             <span className="font-serif text-lead leading-snug text-forest">{reference}</span>
             {node.isToday && (
               <span className="inline-flex items-center gap-1 rounded-full bg-sage-wash px-2 py-0.5 text-micro font-semibold tracking-wide text-forest">
-                <Sparkles size={16} aria-hidden /> Today
+                Today
                 <span className="sr-only">’s proverb</span>
               </span>
             )}

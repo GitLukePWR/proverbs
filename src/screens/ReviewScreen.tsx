@@ -290,7 +290,7 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-lead text-forest">{proverb.reference}</span>
-                <span className="mt-0.5 block text-body-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
+                <span className="mt-0.5 block text-body-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join('\u00a0· ')}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <MasteryIndicator level={masteryLevel(state)} />

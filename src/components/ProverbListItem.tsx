@@ -16,7 +16,7 @@ export function ProverbListItem({ proverb, trailing, mastery }: { proverb: Prove
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <span className="font-serif text-title-sm text-forest">{proverb.reference}</span>
-            <span className="text-caption text-faint">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
+            <span className="text-caption text-faint">{proverb.topics.slice(0, 3).map(topicLabel).join('\u00a0· ')}</span>
           </div>
           <p className="mt-1.5 line-clamp-2 font-serif text-lead leading-relaxed text-ink/85">{proverb.text}</p>
           {mastery !== undefined && <MasteryIndicator level={mastery} className="mt-2.5" />}
