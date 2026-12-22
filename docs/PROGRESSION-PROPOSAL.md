@@ -1,6 +1,6 @@
 # Progression: audit and proposal
 
-**Status: awaiting Luke's approval. No code has been written.** 22 December 2026.
+**Status: approved by Luke and built on `ux/progression`, 22 December 2026.** The numbers now live in `src/domain/progression.ts`; where this document and that file differ, the file is right.
 
 Contents: [1. Audit](#1-audit) · [2. XP curve](#2-xp-curve) · [3. Achievements](#3-achievements) · [4. Rewards](#4-rewards) · [5. Existing users](#5-existing-users) · [6. Build plan](#6-build-plan) · [7. Decisions needed](#7-decisions-needed)
 

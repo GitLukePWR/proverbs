@@ -114,8 +114,22 @@ describe('CharacterScreen', () => {
     await user.click(screen.getByRole('tab', { name: 'Accessories' }));
     await user.click(tile(/^Round spectacles, wearing$/));
     await user.click(screen.getByRole('button', { name: 'Take it off' }));
+    expect(screen.getByRole('heading', { name: 'Round spectacles' })).toHaveFocus();
     expect(stored()).toMatchObject({ outfit: 'cloak', accessory: null });
     expect(screen.getByRole('button', { name: 'Wear this' })).toBeInTheDocument();
+  });
+
+  it('leaves out how far a run got once it is over', async () => {
+    const today = toDateKey(new Date());
+    const run = (from: number, n: number) => act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp: Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(today, -from - i), 5])) }));
+    run(0, 20);
+    const { user } = setup();
+    await user.click(screen.getByRole('tab', { name: /^Accessories/ }));
+    await user.click(tile(/^Ember pin/));
+    const status = () => document.querySelector('[data-character-status="locked"]');
+    expect(status()).toHaveTextContent('20 of 30 so far.');
+    run(10, 20);
+    expect(status()).not.toHaveTextContent('so far');
   });
 
   it('opens on the one new item, in its own list, and counts what is new on the others', () => {

@@ -34,10 +34,11 @@ export interface AchievementLog {
   /**
    * Which set of achievements was last looked at (`ACHIEVEMENT_CATALOGUE`).
    * When Wize has gained some since, those already reached are noted with
-   * one message instead of one each. Added without a version bump: older
-   * documents were written before the second set.
+   * one message instead of one each.
    */
   catalogue: number;
+  /** Those noted that way: reached some day before the one in `seen`, so no day is shown. */
+  undated: AchievementId[];
 }
 
 /** The days in a stored log or a backup, keeping only what can be read. */
@@ -49,12 +50,17 @@ export function sanitizeReached(raw: unknown): Partial<Record<AchievementId, Dat
 
 export const achievementSpec: DocumentSpec<AchievementLog> = {
   key: `${NAMESPACE}.achievements`,
-  version: 1,
-  defaultValue: () => ({ seen: {}, started: false, dayDoneOn: null, catalogue: ACHIEVEMENT_CATALOGUE }),
+  // Version 2 came with the second set. A tab still running version 1 drops ids it doesn't know
+  // when it writes; it leaves a newer version alone, so what was reached is never lost to one.
+  version: 2,
+  migrations: { 1: (data) => (isObject(data) ? { ...data, catalogue: 1 } : data) },
+  defaultValue: () => ({ seen: {}, started: false, dayDoneOn: null, catalogue: ACHIEVEMENT_CATALOGUE, undated: [] }),
   sanitize(data) {
     const d = isObject(data) ? data : {};
     const catalogue = Number.isInteger(d.catalogue) && (d.catalogue as number) >= 1 ? (d.catalogue as number) : 1;
-    return { seen: sanitizeReached(d.seen), started: d.started === true, dayDoneOn: isValidDateKey(d.dayDoneOn) ? d.dayDoneOn : null, catalogue };
+    const seen = sanitizeReached(d.seen);
+    const undated = Array.isArray(d.undated) ? [...new Set(d.undated.filter(isAchievementId))].filter((id) => seen[id]) : [];
+    return { seen, started: d.started === true, dayDoneOn: isValidDateKey(d.dayDoneOn) ? d.dayDoneOn : null, catalogue, undated };
   },
 };
 
@@ -81,14 +87,14 @@ export function createAchievementStore(kv: KeyValueStore): AchievementStore {
   // A log written by a newer version of Wize is left alone: read as empty here, never overwritten.
   const repository = createRepository(kv, achievementSpec, { protectNewer: true });
 
-  const note = (ids: readonly AchievementId[], today: DateKey, catalogue?: number): AchievementId[] => {
+  const note = (ids: readonly AchievementId[], today: DateKey, catalogue?: number, undated = false): AchievementId[] => {
     const current = repository.sync();
     const fresh = [...new Set(ids)].filter((id) => !current.seen[id]);
     if (fresh.length === 0 && current.started && (catalogue === undefined || current.catalogue >= catalogue)) return [];
     const seen = { ...current.seen };
     for (const id of fresh) seen[id] = today;
     try {
-      repository.commit({ ...current, seen, started: true, catalogue: Math.max(current.catalogue, catalogue ?? 0) });
+      repository.commit({ ...current, seen, started: true, catalogue: Math.max(current.catalogue, catalogue ?? 0), undated: undated ? [...current.undated, ...fresh] : current.undated });
     } catch {
       return [];
     }
@@ -102,7 +108,7 @@ export function createAchievementStore(kv: KeyValueStore): AchievementStore {
       if (repository.sync().started) return;
       note(ids, today, ACHIEVEMENT_CATALOGUE);
     },
-    catchUp: (ids, today) => note(ids, today, ACHIEVEMENT_CATALOGUE),
+    catchUp: (ids, today) => note(ids, today, ACHIEVEMENT_CATALOGUE, true),
     markDayDone(day) {
       if (repository.sync().dayDoneOn === day) return;
       try {
@@ -114,7 +120,7 @@ export function createAchievementStore(kv: KeyValueStore): AchievementStore {
     reset() {
       if (repository.readStatus === 'newer') return;
       try {
-        repository.commit({ seen: {}, started: false, dayDoneOn: repository.sync().dayDoneOn, catalogue: ACHIEVEMENT_CATALOGUE });
+        repository.commit({ seen: {}, started: false, dayDoneOn: repository.sync().dayDoneOn, catalogue: ACHIEVEMENT_CATALOGUE, undated: [] });
       } catch {
         // Nothing lost: at worst, a milestone stays marked as reached.
       }

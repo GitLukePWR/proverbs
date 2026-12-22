@@ -361,7 +361,7 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - Quality gates: ESLint, component tests, Playwright e2e with axe on every route and state in CI, a versioned service worker with an update notice.
 - Learning: a Leitner learning record; an exercise engine with 7 item types and 3 difficulty levels; a daily lesson with feedback, motion and optional sound; review sessions with mastery levels; adaptive difficulty.
 - Habit: XP and calm levels, a daily goal ring, earned streak freezes, welcome back, reminders (local notifications and a calendar file).
-- Structure: a Learn tab with every study on a path of units, 12 journeys, a Progress screen and 11 achievements, and a four-step onboarding with an optional placement.
+- Structure: a Learn tab with every study on a path of units, 12 journeys, a Progress screen and 43 achievements, and a four-step onboarding with an optional placement.
 - Premium: one entitlement interface with a labelled demo provider, a paywall and every gate wired. Journal, backup and export are never gated.
 - Polish: designed layouts from 1024px, a splash with a load-failure state, skeletons, a rem type scale that holds at 200% text, related proverbs.
 - Content: 108 studies (from 63), 50 scenarios (from 44), and a misreading for every study with a judgement note.
@@ -394,6 +394,14 @@ There is **no roadmap**. Each run decides what to build next using its own judge
 - The Done panel hands back your Act answer as "Your one thing to try", closing the loop that tomorrow's "Your plan from yesterday" picks up; with no plan written it offers to add one (not on Quick days).
 - Journal: previews lead with your own situation and plan; entries are grouped by month. A past entry shows your reflection before the explanation.
 - Explore: search and topics come first; Review and Journeys follow and step aside while searching.
+
+**Progression: slower levels, more achievements, more to unlock** (branch `ux/progression`, 2026-12-22; approved by the owner).
+- Levels 1–5 are as they were. After that each level takes longer than the last, up to 2,000 XP. In a simulation of someone who practises five days a week (not measured from users), level 10 takes 94 days instead of 76, and level 15 takes 262 instead of 221. Nobody's level moved: a stored head start keeps each person's level and place in it.
+- 43 achievements (was 11): bronze, silver and gold, in sets of three, plus five hidden ones. All count distinct days, proverbs, situations or plans, never taps. What people had already done was granted once, with one message.
+- 48 character items (was 8): 20 outfits, 14 accessories and 14 backgrounds. One at every level from 2 to 40, and eight from achievements. All free, all drawn for Wize as inline SVG.
+- Reflections earn XP for three full entries a day (45). Days before the change keep what they earned.
+- Everything is set in one file, `domain/progression.ts`. The audit and the reasoning are in `docs/PROGRESSION-PROPOSAL.md`.
+- Known limitations: nothing new unlocks after level 40; at the smallest size (28px) the finest details are hard to make out.
 
 **Your character: a customisable profile figure with outfits earned by level** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-08).
 - The profile icon is now a small illustrated character (one inline SVG in layers, `components/character/Character.tsx`): the same head and shoulders for every outfit, with skin tone, hair style and hair colour chosen in Profile › Your character (`/profile/character`).
@@ -464,6 +472,7 @@ Do not migrate the current app or add native-only abstractions to prepare for th
 - There is no roadmap and no queued "next task". Each run assesses the product afresh and chooses the highest-impact work itself (§13, §15).
 - 2026-12-07: the owner approved `docs/roadmap.md` (a Duolingo-class learning programme, slices S1–S14). **Completed and merged on 2026-12-08.** Runs are back to choosing their own highest-impact work (§13, §15); the roadmap's deferred list is a good source of candidates.
 - 2026-12-08: the web app is a build and test bed for a later iOS app and is not served to the public. Premium therefore uses a labelled demo provider that grants it free. Real payments will be Apple in-app purchase on iOS (`docs/payments-setup.md`).
+- 2026-12-22: progression choices. Reflection XP is limited to 45 a day. All achievements and character items are free, not Premium. New items end at level 40. Hidden achievements never unlock an item.
 
 **Open decisions for the owner** (runs must not decide these):
 - Audience and faith framing (§1, §7.4).

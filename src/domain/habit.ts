@@ -522,7 +522,8 @@ export function reconcileHabit(record: HabitRecord, sources: XpSources, today: D
   const next = withPractice(record, sources);
   const streak = computeStreak(practiceDaysOf(combinedDailyXp(next)), next, today, maxFreezes);
   const frozenDays = streak.newlyFrozen.length ? sortedUnion(next.frozenDays, streak.newlyFrozen) : next.frozenDays;
-  const headStart = headStartOf(next);
+  // Nothing practised yet: nothing to work out, so an untouched device stores nothing.
+  const headStart = next === record && practiceDaysOf(combinedDailyXp(next)).length === 0 ? record.headStart : headStartOf(next);
   if (next === record && frozenDays === record.frozenDays && streak.settledThrough === record.settledThrough && headStart === record.headStart) return record;
   return { ...next, frozenDays, settledThrough: streak.settledThrough, headStart };
 }

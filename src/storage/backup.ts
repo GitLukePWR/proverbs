@@ -1,5 +1,5 @@
 import { compareDateKeys } from '../domain/dates';
-import { emptyHabitRecord, type HabitRecord, mergeHabit } from '../domain/habit';
+import { emptyHabitRecord, type HabitRecord, headStartOf, mergeHabit, withPractice } from '../domain/habit';
 import { isEntryEmpty, sortEntries } from '../domain/journal';
 import { type LearningRecord, mergeLearning, seedMastery } from '../domain/learning';
 import type { AchievementId } from '../domain/progression';
@@ -351,7 +351,12 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
   // XP history: the higher value per day, and every covered streak day. A
   // file without it adds nothing here; what it brings in is counted again.
   const currentHabit = current.habit ?? emptyHabitRecord();
-  const habit = backup.habit ? mergeHabit(currentHabit, backup.habit) : { record: currentHabit, daysAdded: 0, headStartRaised: false };
+  // The exception is the head start: a file with no XP history is from before the levels changed.
+  const old: HabitRecord = { ...emptyHabitRecord(), headStart: null };
+  const oldHeadStart = backup.habit ? 0 : headStartOf(withPractice(old, { attempts: backup.learning?.attempts ?? [], journal: backup.journal, scenarioProgress: backup.scenarioProgress }));
+  const habit = backup.habit
+    ? mergeHabit(currentHabit, backup.habit)
+    : { record: oldHeadStart > headStartOf(currentHabit) ? { ...currentHabit, headStart: oldHeadStart } : currentHabit, daysAdded: 0, headStartRaised: oldHeadStart > headStartOf(currentHabit) };
 
   // Achievements: every one either side reached, on the earlier of the two days.
   const log = current.achievements;

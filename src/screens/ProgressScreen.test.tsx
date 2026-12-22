@@ -242,7 +242,7 @@ describe('celebrating an achievement once', () => {
   it('achievements Wize has gained since come with one message between them, once', () => {
     seedActive();
     // As the version before saved it: no mark of which achievements it knew.
-    act(() => services.achievements.repository.commit({ seen: { 'first-reflection': addDays(today(), -8), 'week-in-a-row': addDays(today(), -2) }, started: true, dayDoneOn: null, catalogue: 1 }));
+    act(() => services.achievements.repository.commit({ seen: { 'first-reflection': addDays(today(), -8), 'week-in-a-row': addDays(today(), -2) }, started: true, dayDoneOn: null, catalogue: 1, undated: [] }));
     const dailyXp = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [addDays(today(), -i), 20]));
     act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp }));
     delete document.body.dataset.lastToast;

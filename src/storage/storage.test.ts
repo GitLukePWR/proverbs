@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getProverb } from '../content/library';
 import { createEntry } from '../domain/journal';
 import { creditReflections } from '../domain/habit';
@@ -186,6 +186,37 @@ describe('preferences', () => {
     expect(read({ outfit: 'owl', accessory: 'vineyard', backdrop: 'linen' })).toMatchObject({ outfit: 'linen', accessory: null, backdrop: null });
     // Looked at before accessories existed: only the outfits of that time count as seen.
     expect(read({ outfitsSeenLevel: 12 }).itemsSeen).toEqual(['scarf', 'cloak', 'shawl', 'robe', 'hood', 'mantle', 'lamplight']);
+  });
+
+  it('keeps what is worn when a tab still on the version before rewrites the preferences', () => {
+    const kv = createMemoryStore();
+    const prefs = createPreferencesStore(kv);
+    const worn = { outfit: 'harvest-coat', accessory: 'owl', backdrop: 'vineyard', itemsSeen: ['owl', 'vineyard'] } as const;
+    prefs.update({ ...worn, itemsSeen: [...worn.itemsSeen], theme: 'light' });
+    // As that version writes it: outfits it doesn’t know become the tunic, and the rest is dropped.
+    const { accessory: _a, backdrop: _b, itemsSeen: _i, ...rest } = JSON.parse(kv.get('wize.preferences')!).data;
+    kv.set('wize.preferences', JSON.stringify({ version: 1, data: { ...rest, outfit: 'linen', outfitsSeenLevel: 1, theme: 'dark' } }));
+    prefs.repository.reload();
+    expect(prefs.repository.getSnapshot()).toMatchObject({ ...worn, theme: 'dark' });
+    expect(createPreferencesStore(kv).repository.getSnapshot()).toMatchObject({ ...worn, theme: 'dark' });
+    // Another tab of this version changes what is worn: heard, and the snapshot stays the same object between changes.
+    createPreferencesStore(kv).update({ accessory: 'sparrow' });
+    const heard = vi.fn();
+    prefs.repository.subscribe(heard);
+    prefs.worn.reload();
+    expect(heard).toHaveBeenCalled();
+    expect(prefs.repository.getSnapshot().accessory).toBe('sparrow');
+    expect(prefs.repository.getSnapshot()).toBe(prefs.repository.getSnapshot());
+  });
+
+  it('changes nothing if what is worn can’t be saved', () => {
+    const kv = createMemoryStore();
+    const full = { ...kv, set: (k: string, v: string) => { if (k === 'wize.character') throw new Error('quota'); kv.set(k, v); } };
+    const prefs = createPreferencesStore(full);
+    expect(() => prefs.update({ outfit: 'cloak' })).toThrow('quota');
+    expect(prefs.repository.getSnapshot().outfit).toBe('linen');
+    prefs.update({ theme: 'dark' });
+    expect(prefs.repository.getSnapshot().theme).toBe('dark');
   });
 
   it('defaults the theme to automatic for older saved preferences, and keeps explicit choices', () => {

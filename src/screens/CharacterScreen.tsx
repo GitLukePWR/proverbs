@@ -24,7 +24,9 @@ import {
   withItem,
   xpToUnlock,
 } from '../domain/character';
+import { progressNow } from '../domain/achievements';
 import { formatXp } from '../domain/habit';
+import { useHabit } from '../hooks/useHabit';
 import { LAST_REWARD_LEVEL, RARITY_LABELS } from '../domain/progression';
 import { useCharacter } from '../hooks/useCharacter';
 import { useAchievements } from '../hooks/useProgress';
@@ -59,6 +61,7 @@ export function CharacterScreen() {
   const [previewId, setPreviewId] = useState<ItemId>(() => (fresh.length === 1 ? fresh[0]!.id : look.outfit));
   const [announcement, setAnnouncement] = useState('');
   const previewRef = useRef<HTMLElement>(null);
+  const nameRef = useRef<HTMLHeadingElement>(null);
 
   // Each list is marked as looked at when it is shown.
   useEffect(() => markSeen(fresh.filter((i) => i.kind === kind)), [markSeen, fresh, kind]);
@@ -75,11 +78,16 @@ export function CharacterScreen() {
     previewRef.current?.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
   };
 
+  // The button just pressed is about to go: leave focus on the item, not the top of the page.
+  const keepFocus = () => nameRef.current?.focus({ preventScroll: true });
   const wearPreview = () => {
-    if (wear(previewId)) setAnnouncement(preview.kind === 'backdrop' ? `${preview.name} is now your background.` : `Now wearing the ${preview.name}.`);
+    if (!wear(previewId)) return;
+    keepFocus();
+    setAnnouncement(preview.kind === 'backdrop' ? `${preview.name} is now your background.` : `Now wearing the ${preview.name}.`);
   };
   const takeOffPreview = () => {
     takeOff(preview.kind);
+    keepFocus();
     setAnnouncement(`${preview.name} removed.`);
   };
 
@@ -105,7 +113,7 @@ export function CharacterScreen() {
           />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 id="character-preview-name" className="font-serif text-title leading-snug text-forest">
+          <h2 ref={nameRef} tabIndex={-1} id="character-preview-name" className="outline-none font-serif text-title leading-snug text-forest">
             {preview.name}
           </h2>
           <p className="mt-0.5 text-caption text-muted" data-character-rarity>
@@ -204,6 +212,7 @@ export function CharacterScreen() {
 /** What unlocks a locked item and how far away it is. */
 function HowToUnlock({ item, levelXp }: { item: Item; levelXp: number }) {
   const { statuses } = useAchievements();
+  const { streak } = useHabit();
   const achievement = achievementFor(item);
   if (!achievement) {
     return (
@@ -212,7 +221,8 @@ function HowToUnlock({ item, levelXp }: { item: Item; levelXp: number }) {
       </span>
     );
   }
-  const progress = statuses.find((a) => a.id === achievement.id)?.progress;
+  const status = statuses.find((a) => a.id === achievement.id);
+  const progress = status && progressNow(status, streak.streak);
   return (
     <span>
       Unlocks with {unlockLabel(item)}. {achievement.hint}

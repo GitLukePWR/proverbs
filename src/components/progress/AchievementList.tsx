@@ -102,7 +102,7 @@ function Cards({ statuses }: { statuses: readonly AchievementStatus[] }) {
             <p className="mt-0.5 text-body-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
             {a.earned ? (
               <p className="mt-1.5 text-caption font-medium text-sage-deep">
-                {TIER_LABELS[a.tier]} · {a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}
+                {TIER_LABELS[a.tier]} · {a.seenOn && !a.undated ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}
               </p>
             ) : (
               a.progress && (

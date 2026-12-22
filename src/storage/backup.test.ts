@@ -10,7 +10,7 @@ import { isObject } from './document';
 import { createJournalStore, journalSpec } from './journalStore';
 import { createLearningStore } from './learningStore';
 import { createHabitStore } from './habitStore';
-import { emptyHabitRecord, type HabitRecord } from '../domain/habit';
+import { emptyHabitRecord, type HabitRecord, headStartFor } from '../domain/habit';
 import { type Attempt, emptyLearningRecord, type LearningRecord, type MasteryState } from '../domain/learning';
 import { createMemoryStore, type KeyValueStore } from './kv';
 import { createPreferencesStore, DEFAULT_PREFERENCES, preferencesSpec } from './preferencesStore';
@@ -536,7 +536,7 @@ describe('backup: the habit record (XP and streak)', () => {
       set(k, v);
     };
     expect(() => applyRestore(failingStores, plan)).toThrow('quota');
-    expect(failingStores.habit.repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(failingStores.habit.repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
   });
 
   it('keeps this device’s daily goal when the file was made before the daily goal existed', () => {
@@ -635,6 +635,11 @@ describe('backup: the habit record (XP and streak)', () => {
     }
     // Someone who began on the new levels carries no head start.
     expect(planRestore(here, parsed(file({ ...old, headStart: 0 })), TODAY).habit.headStart).toBe(0);
+    // A file from before the habit system: worked out from the reflections in it.
+    const journal = Array.from({ length: 100 }, (_, i) => ({ ...entry({ understand: 'x', reflect: 'x', act: 'x' }), id: `je_old${i}`, proverbId: `prov-${i}`, writtenOn: '2026-11-01' }));
+    const before = JSON.parse(createBackup({ journal, bookmarks: [], preferences: null, scenarioProgress: [], learning: null }));
+    delete before.habit;
+    expect(planRestore(here, parsed(JSON.stringify(before)), TODAY).habit.headStart).toBe(headStartFor(1500));
     // The same XP on both sides, but only the file remembers the level: worth restoring, and said.
     const plan = planRestore(current({ ...old, headStart: 0 }), parsed(file({ ...old, headStart: 610 })), TODAY);
     expect(plan.summary).toMatchObject({ practiceDaysAdded: 0, levelRaised: true });

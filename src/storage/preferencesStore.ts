@@ -70,15 +70,82 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
   },
 };
 
+/**
+ * What the character wears, and which items have been looked at, are read
+ * from here once it exists (`wize.character`). A tab still running a version
+ * from before accessories rewrites the whole preferences document with only
+ * the outfits it knows; it never touches this one, so nothing worn is lost.
+ */
+export type Worn = Pick<Preferences, 'outfit' | 'accessory' | 'backdrop' | 'itemsSeen'>;
+
+export const wornSpec: DocumentSpec<Worn | null> = {
+  key: `${NAMESPACE}.character`,
+  version: 1,
+  defaultValue: () => null,
+  sanitize: (data) => wornOf(preferencesSpec.sanitize(data)),
+};
+const wornOf = ({ outfit, accessory, backdrop, itemsSeen }: Preferences): Worn => ({ outfit, accessory, backdrop, itemsSeen });
+const sameWorn = (a: Worn, b: Worn) =>
+  a.outfit === b.outfit && a.accessory === b.accessory && a.backdrop === b.backdrop && a.itemsSeen.length === b.itemsSeen.length && a.itemsSeen.every((id, i) => id === b.itemsSeen[i]);
+
+/** The preferences, with what is worn laid over them from its own document. One value to everything that reads or writes it. */
+function withWorn(base: Repository<Preferences>, worn: Repository<Worn | null>): Repository<Preferences> {
+  let from: [Preferences, Worn | null] | null = null;
+  let value = base.getSnapshot();
+  const getSnapshot = () => {
+    const [p, w] = [base.getSnapshot(), worn.getSnapshot()];
+    if (!from || from[0] !== p || from[1] !== w) {
+      from = [p, w];
+      value = w ? { ...p, ...w } : p;
+    }
+    return value;
+  };
+  return {
+    key: base.key,
+    get readStatus() {
+      return base.readStatus;
+    },
+    getSnapshot,
+    commit(next) {
+      const before = getSnapshot();
+      base.commit(next);
+      if (sameWorn(before, next)) return;
+      try {
+        worn.commit(wornOf(next));
+      } catch (error) {
+        base.commit(before);
+        throw error;
+      }
+    },
+    subscribe(listener) {
+      const stop = [base.subscribe(listener), worn.subscribe(listener)];
+      return () => stop.forEach((s) => s());
+    },
+    reload() {
+      worn.reload();
+      base.reload();
+    },
+    sync() {
+      worn.sync();
+      base.sync();
+      return getSnapshot();
+    },
+  };
+}
+
 export interface PreferencesStore {
   repository: Repository<Preferences>;
+  /** The document behind what is worn, so another tab's change to it can be read. Everything else uses `repository`. */
+  worn: Repository<Worn | null>;
   update(patch: Partial<Preferences>): void;
 }
 
 export function createPreferencesStore(kv: KeyValueStore): PreferencesStore {
-  const repository = createRepository(kv, preferencesSpec);
+  const worn = createRepository(kv, wornSpec);
+  const repository = withWorn(createRepository(kv, preferencesSpec), worn);
   return {
     repository,
+    worn,
     update: (patch) => repository.commit({ ...repository.getSnapshot(), ...patch }),
   };
 }

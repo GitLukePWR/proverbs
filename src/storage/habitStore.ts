@@ -61,7 +61,8 @@ export function sanitizeHabit(data: unknown): HabitRecord {
 export const habitSpec: DocumentSpec<HabitRecord> = {
   key: `${NAMESPACE}.habit`,
   version: 1,
-  defaultValue: emptyHabitRecord,
+  // No head start worked out yet: someone may have a journal from before the habit system. It comes to 0 for anyone new.
+  defaultValue: () => ({ ...emptyHabitRecord(), headStart: null }),
   sanitize: sanitizeHabit,
 };
 

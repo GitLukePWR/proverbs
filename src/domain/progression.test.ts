@@ -89,6 +89,21 @@ describe('carrying people over to it', () => {
     expect(reconcileHabit(old, nothing, TODAY, 1)).toEqual({ ...old, headStart: headStartFor(110) });
   });
 
+  it('reaches someone whose journal is older than the habit system', () => {
+    // 1,500 XP of reflections and nothing in the ledger: level 9 before, and still.
+    const journal = Array.from({ length: 100 }, (_, i) => ({ id: `j${i}`, proverbId: `p${i}`, writtenOn: '2026-11-01', updatedAt: '2026-11-01T09:00:00.000Z', createdAt: '2026-11-01T09:00:00.000Z', dailyDate: null, notes: '', answers: { understand: 'x', reflect: 'x', act: 'x' } })) as unknown as JournalEntry[];
+    const store = createHabitStore(createMemoryStore());
+    store.reconcile({ ...nothing, journal }, TODAY, 1);
+    expect(oldLevelFor(1500).level).toBe(9);
+    expect(levelOf(store.repository.getSnapshot()).level).toBe(9);
+    // Someone new, with nothing done, has nothing stored; their first practice settles it at none.
+    const kv = createMemoryStore();
+    const fresh = createHabitStore(kv);
+    expect(fresh.reconcile(nothing, TODAY, 1)).toBe(false);
+    fresh.reconcile({ ...nothing, attempts: [{ dateKey: TODAY, correct: true }] }, TODAY, 1);
+    expect(fresh.repository.getSnapshot().headStart).toBe(0);
+  });
+
   it('gives someone new none, and never lets a tab still on the old version lower a level', () => {
     expect(reconcileHabit(emptyHabitRecord(), nothing, TODAY, 1).headStart).toBe(0);
     // The old version drops the field when it writes. Worked out again from more XP, it can only be higher.

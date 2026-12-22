@@ -70,7 +70,7 @@ export function useAchievements(): { statuses: AchievementStatus[]; started: boo
       }),
     [learning, journal, habit.entryXp, scenarios, daily, covered, reflectionDays, exerciseDays, review.session, today],
   );
-  const statuses = useMemo(() => evaluateAchievements(facts, log.seen), [facts, log.seen]);
+  const statuses = useMemo(() => evaluateAchievements(facts, log.seen, log.undated), [facts, log.seen, log.undated]);
   return { statuses, started: log.started, behind: log.started && log.catalogue < ACHIEVEMENT_CATALOGUE, today };
 }
 

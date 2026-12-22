@@ -22,7 +22,7 @@ describe('habit document: sanitising', () => {
   it('is stored under wize.habit at version 1, empty by default', () => {
     expect(habitSpec.key).toBe('wize.habit');
     expect(habitSpec.version).toBe(1);
-    expect(createHabitStore(createMemoryStore()).repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(createHabitStore(createMemoryStore()).repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
   });
 
   it('keeps valid values', () => {
@@ -48,7 +48,7 @@ describe('habit document: sanitising', () => {
     const kv = createMemoryStore({ 'wize.habit': '{not json' });
     const store = createHabitStore(kv);
     expect(store.repository.readStatus).toBe('recovered');
-    expect(store.repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(store.repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
     expect(kv.keys().some((k) => k.startsWith('wize.habit.unreadable-'))).toBe(true);
   });
 });
@@ -115,7 +115,7 @@ describe('habit store', () => {
       throw new Error('quota');
     };
     expect(() => store.reconcile(xp({ [TODAY]: 5 }), TODAY, 1)).toThrow('quota');
-    expect(store.repository.getSnapshot()).toEqual(emptyHabitRecord());
+    expect(store.repository.getSnapshot()).toEqual({ ...emptyHabitRecord(), headStart: null });
   });
 });
 

@@ -168,6 +168,8 @@ export interface AchievementStatus extends AchievementDefinition {
   earned: boolean;
   /** The day it was first noticed on this device, if it has been. */
   seenOn: DateKey | null;
+  /** It was already reached when Wize gained it, so `seenOn` is not the day it was reached. */
+  undated: boolean;
   /** Shown as "4 of 10" while a counted milestone is ahead; null for one-off milestones. */
   progress: { current: number; target: number } | null;
 }
@@ -176,14 +178,14 @@ export interface AchievementStatus extends AchievementDefinition {
  * Every achievement with whether it is reached: derived from the facts, or
  * already noticed (`seen`), so a milestone is never taken back.
  */
-export function evaluateAchievements(facts: AchievementFacts, seen: Readonly<Partial<Record<AchievementId, DateKey>>> = {}): AchievementStatus[] {
+export function evaluateAchievements(facts: AchievementFacts, seen: Readonly<Partial<Record<AchievementId, DateKey>>> = {}, undated: readonly AchievementId[] = []): AchievementStatus[] {
   return ACHIEVEMENTS.map((def) => {
     const current = facts[def.counts];
     // A target that is another count (every theme, every topic) is never met by there being none.
     const target = typeof def.target === 'number' ? def.target : Math.max(1, facts[def.target]);
     const seenOn = seen[def.id] ?? null;
     const earned = current >= target || seenOn !== null;
-    return { ...def, earned, seenOn, progress: target > 1 && !def.hidden ? { current: Math.min(current, target), target } : null };
+    return { ...def, earned, seenOn, undated: undated.includes(def.id), progress: target > 1 && !def.hidden ? { current: Math.min(current, target), target } : null };
   });
 }
 
@@ -216,8 +218,12 @@ function ahead(statuses: readonly AchievementStatus[], run: number): Achievement
       sets.add(a.set);
       return true;
     })
-    .map((a) => (a.counts === 'longestRun' && a.progress && run < a.progress.current ? { ...a, progress: null } : a));
+    .map((a) => ({ ...a, progress: progressNow(a, run) }));
 }
+
+/** How far along it is, unless it counts days in a row and that run is over: the next one starts from one. */
+export const progressNow = (a: AchievementStatus, run: number): AchievementStatus['progress'] =>
+  a.counts === 'longestRun' && a.progress && run < a.progress.current ? null : a.progress;
 
 /** The one after this in its set, or null for the last (or one that stands alone). */
 export function followingInSet(a: AchievementDefinition): AchievementDefinition | null {
@@ -228,8 +234,8 @@ export function followingInSet(a: AchievementDefinition): AchievementDefinition 
 
 /** Every achievement in the order to show it: what you have, what is near, and the rest. */
 export function groupAchievements(statuses: readonly AchievementStatus[], run = Infinity): AchievementGroups {
-  // Later in the usual order wins a tie, and one only just reached (not noted yet) leads.
-  const when = (a: AchievementStatus) => a.seenOn ?? '9999';
+  // Later in the usual order wins a tie. One only just reached (not noted yet) leads, and those with no day of their own come last.
+  const when = (a: AchievementStatus) => (a.undated ? '' : (a.seenOn ?? '9999'));
   const reached = statuses
     .filter((a) => a.earned)
     .reverse()
