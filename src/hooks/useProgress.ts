@@ -103,15 +103,25 @@ export function useCelebrationHold(active = true) {
  * Hold celebrations while focus is inside an element (the reflection editor
  * while someone is writing, Wisdom in Action while they choose), so a toast
  * never lands mid-sentence. Spread the returned handlers on the element; the
- * toast comes once focus leaves it (Next, or a tap elsewhere).
+ * toast comes just after focus leaves it. The short wait is for a tap that
+ * leads to Done, which shows what was reached in its own card: the press
+ * takes focus away before the tap itself lands.
  */
+const RELEASE_MS = 400;
 export function useFocusCelebrationHold(): { onFocus: () => void; onBlur: (event: FocusEvent<HTMLElement>) => void } {
   const [focused, setFocused] = useState(false);
+  const release = useRef(0);
   useCelebrationHold(focused);
+  useEffect(() => () => window.clearTimeout(release.current), []);
   return {
-    onFocus: () => setFocused(true),
+    onFocus: () => {
+      window.clearTimeout(release.current);
+      setFocused(true);
+    },
     onBlur: (event) => {
-      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+      window.clearTimeout(release.current);
+      release.current = window.setTimeout(() => setFocused(false), RELEASE_MS);
     },
   };
 }
@@ -176,8 +186,8 @@ export function useAchievementCelebration(show: (message: string, onSee: () => v
 
 /**
  * Whether Done should play the day's one celebration: today, just completed.
- * `arrived` is true when the session moved on to Done, rather than opening
- * there on a later visit. Decided once, when the day is first complete on
+ * `arrived` is true when the session moved on to Done (or came to it from the
+ * one-page view), rather than opening there on a later visit. Decided once, when the day is first complete on
  * screen, and noted on the device, so no return to Done plays it again.
  */
 export function useDayCelebration(day: DateKey, isToday: boolean, complete: boolean, arrived: boolean): boolean {

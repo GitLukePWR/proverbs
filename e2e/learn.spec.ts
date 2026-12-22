@@ -205,7 +205,12 @@ test('a mastery step earned from Up next waits until its lesson is in view, and 
   await expect(step).toHaveAttribute('data-gained', 'waiting');
   await page.locator('[data-node="prov-15-1"]').scrollIntoViewIfNeeded();
   await expect(step).toHaveAttribute('data-gained', 'filled');
-  // Told once: another visit shows it as it is.
+  // Told once: Forward into the lesson and Back, or another visit, shows it as it is.
+  await page.goForward();
+  await expect(page).toHaveURL(/lesson=prov-18-21/);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/lesson=/);
+  await expect(page.locator('[data-gained]')).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Journal' }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/#\/journal/);
   await page.goBack();

@@ -259,7 +259,7 @@ function StudiesPanel() {
   );
 }
 
-/** Topics offered when nothing matches and no focus areas are chosen. */
+/** Topics offered when nothing matches and there are no focus areas to offer. */
 const TOPICS_TO_TRY: readonly TopicId[] = ['speech', 'emotions', 'work'];
 
 /** No studies for this search: say so, and lead somewhere that has some. */
@@ -284,7 +284,9 @@ function NoMatches({
   const { focusTopics } = usePreferences();
   // One chapter for each day of the month: Proverbs has 31.
   const chapter = Number(useToday().slice(-2));
-  const suggested = (focusTopics.length > 0 ? focusTopics : TOPICS_TO_TRY).filter((t) => t !== topic).slice(0, 3);
+  // The one topic chosen may be the one being searched, so the usual ones fill in behind.
+  const own = focusTopics.filter((t) => t !== topic);
+  const suggested = (own.length > 0 ? own : TOPICS_TO_TRY.filter((t) => t !== topic)).slice(0, 3);
   return (
     <div data-no-matches className="rounded-2xl border border-dashed border-line-strong px-card py-8 text-center">
       <p className="font-serif text-title-sm text-forest text-balance">

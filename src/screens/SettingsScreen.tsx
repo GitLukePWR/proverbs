@@ -149,6 +149,8 @@ export function SettingsPageScreen() {
   return (
     <FullPage key={page} fallback="/settings" returnFocus={rowId(page)}>
       <PageHeader eyebrow="Settings" title={title} />
+      {/* On every page that keeps something: a link can open one without passing the menu. */}
+      {page !== 'privacy' && page !== 'about' && <SettingsStorageWarning />}
       <div className="space-y-stack" data-settings-page={page}>
         <Content />
       </div>
@@ -369,7 +371,6 @@ function PremiumPage() {
 function DataPage() {
   return (
     <>
-      <SettingsStorageWarning />
       <Card>
         <DataSettings />
       </Card>

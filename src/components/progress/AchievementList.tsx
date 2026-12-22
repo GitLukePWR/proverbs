@@ -9,8 +9,8 @@ import { shortDay } from './ChartCard';
  * Every achievement: what you have reached first, then the next few, then
  * the rest behind "Show more". All free; nothing compares you with anyone.
  */
-export function AchievementList({ statuses }: { statuses: readonly AchievementStatus[] }) {
-  const { reached, next, later } = groupAchievements(statuses);
+export function AchievementList({ statuses, run }: { statuses: readonly AchievementStatus[]; /** Days in a row now. */ run: number }) {
+  const { reached, next, later } = groupAchievements(statuses, run);
   const [open, setOpen] = useState(false);
   const moreId = useId();
   return (

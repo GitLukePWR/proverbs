@@ -76,6 +76,8 @@ interface Props {
   /** Record a resumed step without moving focus, so later progress can't change it underfoot. */
   onPinStep: (step: SessionStep) => void;
   onShowFull: () => void;
+  /** This visit came from the one-page view, where the day may just have been completed. */
+  fromFullView?: boolean;
   /** A recent Act answer to check in on, shown above today's journal (today only). */
   intention?: { intention: Intention; dayName: string; followedUp: boolean } | null;
   /** Start today's notes with a follow-up line. */
@@ -103,7 +105,7 @@ const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if
  * One step at a time, with a clear finish. The full page stays one tap away.
  */
 export function DailySession(props: Props) {
-  const { proverb, entry, date, isToday, editorKey, label, cardMeta, intro, activity, practise, lessonOpen = false, lessonHeading = 'Lesson', prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp } = props;
+  const { proverb, entry, date, isToday, editorKey, label, cardMeta, intro, activity, practise, lessonOpen = false, lessonHeading = 'Lesson', prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp, fromFullView = false } = props;
   // Decided once per visit: a check-in already answered or followed up stays
   // away (its entry in the journal keeps the answer, and can change it), and
   // one answered now stays put (showing it's done) so the journal never jumps
@@ -223,7 +225,7 @@ export function DailySession(props: Props) {
           <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={date} prefill={prefill} anchorId="today-journal" compact={dailyTime === 'quick'} />
         )}
 
-        {step === 'done' && <DonePanel {...props} arrived={motion.direction !== null} />}
+        {step === 'done' && <DonePanel {...props} arrived={motion.direction !== null || fromFullView} />}
 
         {step !== 'done' && (
           <nav aria-label="Session" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">

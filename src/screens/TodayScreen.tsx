@@ -153,6 +153,7 @@ export function TodayScreen() {
   // the scroll position of the control that changed it (at the very bottom).
   const isFullView = searchParams.get('view') === 'full';
   const shownView = useRef(isFullView);
+  const [fromFullView, setFromFullView] = useState(false);
   useEffect(() => {
     if (shownView.current === isFullView) return;
     shownView.current = isFullView;
@@ -219,7 +220,10 @@ export function TodayScreen() {
   // Changing between the guided session and the one-page view is a new way of
   // reading the day, so it starts at the top with the day's heading, not at
   // the scroll position of the control (which sits at the very bottom).
-  const switchView = (full: boolean) => setView(full ? { full: true } : { full: false, resume: true });
+  const switchView = (full: boolean) => {
+    setFromFullView(!full);
+    setView(full ? { full: true } : { full: false, resume: true });
+  };
 
   const scenarioActivity = scenarioProverb && (
     <WisdomInAction
@@ -511,6 +515,7 @@ export function TodayScreen() {
         onPinStep={pinStep}
         onStepChange={changeStep}
         onShowFull={() => switchView(true)}
+        fromFullView={fromFullView}
         intention={checkIn}
         journey={step === 'done' && reflected ? journeyNudge(JOURNEYS, entries, proverb.id, prefs.focusTopics) : null}
         tomorrow={isToday && step === 'done' && reflected ? tomorrowPreviewFor(today, prefs.focusTopics, entries, prefs.translationId) : null}

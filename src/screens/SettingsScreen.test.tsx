@@ -1,8 +1,8 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { services } from '../app/services';
 import { ToastProvider } from '../components/Toast';
 import { listTranslations } from '../content/translations';
@@ -58,6 +58,23 @@ describe('Settings, the menu', () => {
     expect(screen.getByRole('link', { name: /^Reminders/ })).toHaveTextContent('Daily notification off');
     expect(screen.getByRole('link', { name: /^Your level/ })).toHaveTextContent('Gentle lessons');
     expect(screen.getByRole('link', { name: /^Premium/ })).toHaveTextContent('Free plan');
+  });
+});
+
+describe('when this browser keeps nothing', () => {
+  const real = services.storageIsPersistent;
+  beforeEach(() => void (services.storageIsPersistent = false));
+  afterEach(() => void (services.storageIsPersistent = real));
+
+  it('says so once on the menu and on every page with something to keep, however it was opened', async () => {
+    for (const page of SETTINGS_PAGES) {
+      renderAt(`/settings/${page}`);
+      await screen.findByRole('heading', { level: 1 });
+      expect(screen.queryAllByRole('alert'), page).toHaveLength(page === 'privacy' || page === 'about' ? 0 : 1);
+      cleanup();
+    }
+    renderAt('/settings');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
 });
 
