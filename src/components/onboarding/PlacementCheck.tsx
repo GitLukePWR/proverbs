@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { placementLesson } from '../../content/lessons';
 import { DIFFICULTY_LABELS, placementResult, type Familiarity } from '../../domain/difficulty';
 import { DIFFICULTIES, type Difficulty, type ExerciseItem, type GradeResult } from '../../domain/exercises';
@@ -8,6 +8,9 @@ import { usePreferences } from '../../hooks/useStores';
 import { LessonPlayer } from '../lesson/LessonPlayer';
 
 type Stage = 'offer' | 'check';
+
+/** The second tap of a double tap: it was meant for Next on the step before, which these buttons can take the place of. */
+const isRepeat = (event: MouseEvent) => event.detail > 1;
 
 interface Props {
   /** Above the offer's heading, e.g. "Step 4 of 4". */
@@ -134,18 +137,19 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
       </p>
       <div className={`mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center ${onBack ? 'sm:justify-between' : 'sm:justify-end'}`}>
         {onBack && (
-          <button type="button" className="btn-quiet hidden sm:inline-flex" onClick={onBack}>
+          <button type="button" className="btn-quiet hidden sm:inline-flex" onClick={(event) => !isRepeat(event) && onBack()}>
             <ArrowLeft size={16} aria-hidden /> Back
           </button>
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <button type="button" className="btn-quiet" onClick={onSkip}>
+          <button type="button" className="btn-quiet" onClick={(event) => !isRepeat(event) && onSkip()}>
             {skipLabel}
           </button>
           <button
             type="button"
             className="btn-primary"
-            onClick={() => {
+            onClick={(event) => {
+              if (isRepeat(event)) return;
               setOutcomes({});
               setRun((r) => r + 1);
               setStage('check');
@@ -155,7 +159,7 @@ export function PlacementCheck({ eyebrow, fallback, onSkip, skipLabel, onDone, f
           </button>
         </div>
         {onBack && (
-          <button type="button" className="btn-quiet sm:hidden" onClick={onBack}>
+          <button type="button" className="btn-quiet sm:hidden" onClick={(event) => !isRepeat(event) && onBack()}>
             <ArrowLeft size={16} aria-hidden /> Back
           </button>
         )}
