@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXERCISE_XP_PER_DAY, lessonXp, xpForLesson } from './habit';
+import { lessonXp, xpForLesson } from './habit';
+import { EXERCISE_XP_PER_DAY } from './progression';
 
 describe('lessonXp: what a lesson added within the daily cap', () => {
   const at = (minute: number) => new Date(Date.UTC(2026, 11, 8, 9, minute)).toISOString();

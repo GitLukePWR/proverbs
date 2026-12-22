@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router';
-import { DAILY_GOAL_LABELS, type GoalProgress, XP } from '../../domain/habit';
+import { DAILY_GOAL_LABELS, type GoalProgress } from '../../domain/habit';
+import { REFLECTION_XP_PER_DAY, XP } from '../../domain/progression';
 import type { DailyGoal } from '../../domain/types';
 import { GoalRing } from '../GoalRing';
 
@@ -44,7 +45,7 @@ export function GoalCard({ goal, dailyGoal }: { goal: GoalProgress; dailyGoal: D
         </summary>
         <p className="pb-3 pt-1 text-body-sm leading-relaxed text-muted">
           XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed)
-          and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
+          and {XP.scenario} for a Wisdom in Action scenario. Reflections earn up to {REFLECTION_XP_PER_DAY} a day. Never from speed.
         </p>
       </details>
     </section>

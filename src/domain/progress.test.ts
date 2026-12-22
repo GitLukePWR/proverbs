@@ -3,7 +3,7 @@ import type { MasteryState } from './learning';
 import type { JournalEntry, TopicId } from './types';
 import {
   accuracyByWeek,
-  hasFullWeek,
+  fullWeeks,
   historyCalendar,
   longestRun,
   masteryByTopic,
@@ -148,29 +148,29 @@ describe('longestRun', () => {
   });
 });
 
-describe('hasFullWeek', () => {
+describe('fullWeeks', () => {
   it('needs every day of one Monday-to-Sunday week', () => {
     const monToSun = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'];
-    expect(hasFullWeek(monToSun, TODAY)).toBe(true);
-    expect(hasFullWeek(monToSun.slice(0, 6), TODAY)).toBe(false);
+    expect(fullWeeks(monToSun, TODAY)).toBe(1);
+    expect(fullWeeks(monToSun.slice(0, 6), TODAY)).toBe(0);
     // Seven days in a row, but Wednesday to Tuesday: not one calendar week.
-    expect(hasFullWeek(['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'], TODAY)).toBe(false);
-    expect(hasFullWeek([], TODAY)).toBe(false);
+    expect(fullWeeks(['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'], TODAY)).toBe(0);
+    expect(fullWeeks([], TODAY)).toBe(0);
   });
 
   it('never counts a week that is still to come', () => {
     // Monday 14 to Sunday 20 December, after today.
     const future = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'];
-    expect(hasFullWeek(future, TODAY)).toBe(false);
-    expect(hasFullWeek(future, '2026-12-20')).toBe(true);
+    expect(fullWeeks(future, TODAY)).toBe(0);
+    expect(fullWeeks(future, '2026-12-20')).toBe(1);
   });
 });
 
 describe('proverbCounts', () => {
   it('counts practised and mastered proverbs still in the library', () => {
     const mastery = { a: state('a', 1), b: state('b', 6), c: state('c', 6), gone: state('gone', 6) };
-    expect(proverbCounts(mastery, (id) => id !== 'gone')).toEqual({ practised: 3, mastered: 2 });
-    expect(proverbCounts({})).toEqual({ practised: 0, mastered: 0 });
+    expect(proverbCounts(mastery, (id) => id !== 'gone')).toEqual({ practised: 3, strong: 2, mastered: 2 });
+    expect(proverbCounts({})).toEqual({ practised: 0, strong: 0, mastered: 0 });
   });
 });
 

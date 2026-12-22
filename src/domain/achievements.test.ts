@@ -8,10 +8,12 @@ import {
   achievementToast,
   completedLessons,
   evaluateAchievements,
+  followingInSet,
   groupAchievements,
   nextAchievement,
   unseenAchievements,
 } from './achievements';
+import { addDays } from './dates';
 import type { Journey } from './journeys';
 import type { Attempt, MasteryState } from './learning';
 import { createReviewSession, type ReviewSession } from './review';
@@ -89,10 +91,14 @@ function sources(over: Partial<AchievementSources> = {}): AchievementSources {
     scenarioProgress: [],
     practiceDays: [],
     coveredDays: [],
+    reflectionDays: [],
+    exerciseDays: [],
     reviewSession: null,
     journeys: [journey],
     scenarioTopics: (id) => SCENARIO_TOPICS[id],
     scenarioThemes: ['speech', 'work', 'money'],
+    proverbTopics: (id) => (id === 'p1' ? ['speech'] : id === 'p2' ? ['work', 'money'] : undefined),
+    topics: ['speech', 'work', 'money'],
     lessonSize: (id) => (id.startsWith('lesson:p1:') ? 3 : null),
     today: TODAY,
     ...over,
@@ -122,11 +128,24 @@ describe('the achievements', () => {
       scenariosCompleted: 0,
       reviewsCompleted: 0,
       longestRun: 0,
-      fullWeek: false,
+      fullWeeks: 0,
       journeysCompleted: 0,
       themesExplored: 0,
       themesAvailable: 3,
+      practised: 0,
+      strong: 0,
       mastered: 0,
+      topicsPractised: 0,
+      topicsAvailable: 3,
+      practiceDays: 0,
+      reflectionDays: 0,
+      wholeDays: 0,
+      planDays: 0,
+      longestAway: 0,
+      longestReturn: 0,
+      monthsPractised: 0,
+      scenariosAllOpened: 0,
+      masteredAfterMiss: 0,
     });
   });
 });
@@ -259,7 +278,7 @@ describe('mastered proverbs', () => {
     const at = evaluateAchievements(achievementFacts(sources({ mastery: many(1) })));
     expect(at.find((a) => a.id === 'mastered-83')!.progress).toEqual({ current: 1, target: 83 });
     // The name and the hint explain the number.
-    expect(at.at(-1)).toMatchObject({ id: 'mastered-83', title: 'A whole library’s worth', hint: 'Master 83 proverbs, as many as Wize held when this goal was set.' });
+    expect(at.find((a) => a.id === 'mastered-83')).toMatchObject({ title: 'A whole library’s worth', hint: 'Master 83 proverbs, as many as Wize held when this goal was set.' });
   });
 
   it('reach 10, 30 and 83 in turn, with progress toward each', () => {
@@ -309,8 +328,9 @@ describe('the order achievements are shown in', () => {
     );
     // Just reached and not noted yet, then by day, then the later of two on one day.
     expect(ids(reached)).toEqual(['first-scenario', 'first-review', 'first-reflection', 'first-lesson']);
-    expect(ids(next)).toEqual(['week-in-a-row', 'full-week', 'first-journey']);
-    expect(ids(later)).toEqual(['every-theme', 'mastered-10', 'mastered-30', 'mastered-83']);
+    expect(ids(next)).toEqual(['whole-5', 'plans-3', 'week-in-a-row']);
+    // Of each set only the next one: scenarios carry on at fifteen, and nothing hidden is named.
+    expect(ids(later)).toEqual(['full-week', 'days-10', 'words-10', 'root-10', 'met-25', 'first-journey', 'mastered-10', 'every-theme', 'every-topic', 'scenarios-15']);
   });
 
   it('brings one that is nearly there forward', () => {
@@ -324,26 +344,40 @@ describe('the order achievements are shown in', () => {
     expect(nextAchievement(statuses, { run: 0 })?.id).toBe('first-lesson');
   });
 
-  it('never folds just one, and loses none', () => {
-    const seen = Object.fromEntries(ACHIEVEMENT_IDS.slice(0, 7).map((id) => [id, TODAY]));
-    const { reached, next, later } = groupAchievements(evaluateAchievements(nothing, seen));
-    expect([reached.length, next.length, later.length]).toEqual([7, 4, 0]);
+  it('never folds just one, and accounts for every one', () => {
+    for (let n = 0; n <= ACHIEVEMENT_IDS.length; n++) {
+      const seen = Object.fromEntries(ACHIEVEMENT_IDS.slice(0, n).map((id) => [id, TODAY]));
+      const { reached, next, later, hidden } = groupAchievements(evaluateAchievements(nothing, seen));
+      expect(reached).toHaveLength(n);
+      expect(later).not.toHaveLength(1);
+      // Each set shows one card; what follows it is named on that card.
+      const shown = new Set([...next, ...later].map((a) => a.set ?? a.id));
+      const left = ACHIEVEMENTS.slice(n).filter((a) => !a.hidden);
+      expect(shown).toEqual(new Set(left.map((a) => a.set ?? a.id)));
+      expect(next.length + later.length).toBe(shown.size);
+      expect(hidden).toBe(ACHIEVEMENTS.slice(n).filter((a) => a.hidden).length);
+    }
+  });
+
+  it('never names a hidden one, or shows how far it is, before it is reached', () => {
+    const facts = { ...nothing, longestAway: 13, monthsPractised: 11 };
+    const statuses = evaluateAchievements(facts);
+    const { next, later } = groupAchievements(statuses);
+    expect([...next, ...later].filter((a) => a.hidden)).toEqual([]);
+    expect(statuses.filter((a) => a.hidden).every((a) => a.progress === null && a.hint === '')).toBe(true);
+    expect(nextAchievement(statuses, { run: 0 })?.hidden).toBeUndefined();
+  });
+
+  it('knows what follows in a set', () => {
+    const by = (id: string) => ACHIEVEMENTS.find((a) => a.id === id)!;
+    expect(followingInSet(by('days-10'))?.id).toBe('days-50');
+    expect(followingInSet(by('days-200'))).toBeNull();
+    expect(followingInSet(by('first-lesson'))).toBeNull();
   });
 });
 
 describe('nextAchievement', () => {
-  const none: AchievementFacts = {
-    lessonsCompleted: 0,
-    reflections: 0,
-    scenariosCompleted: 0,
-    reviewsCompleted: 0,
-    longestRun: 0,
-    fullWeek: false,
-    journeysCompleted: 0,
-    themesExplored: 0,
-    themesAvailable: 12,
-    mastered: 0,
-  };
+  const none: AchievementFacts = { ...achievementFacts(sources()), themesAvailable: 12, topicsAvailable: 12 };
   const next = (facts: Partial<AchievementFacts>, run = facts.longestRun ?? 0, journeyShown = false) =>
     nextAchievement(evaluateAchievements({ ...none, ...facts }), { run, journeyShown });
 
@@ -361,13 +395,79 @@ describe('nextAchievement', () => {
   it('does not call a run that has ended close, or count it', () => {
     expect(next({ longestRun: 6 }, 1)?.id).toBe('first-lesson');
     const firsts = { lessonsCompleted: 1, reflections: 1, scenariosCompleted: 1, reviewsCompleted: 1 };
-    expect(next({ ...firsts, longestRun: 6 }, 1)).toMatchObject({ id: 'week-in-a-row', progress: null });
+    expect(next({ ...firsts, wholeDays: 5, planDays: 3, longestRun: 6 }, 1)).toMatchObject({ id: 'week-in-a-row', progress: null });
+    const statuses = evaluateAchievements({ ...none, longestRun: 6 });
+    expect(groupAchievements(statuses, 1).later.find((a) => a.id === 'week-in-a-row')).toMatchObject({ progress: null });
   });
 
   it('leaves out finishing a journey while one is shown, and is null once all are reached', () => {
-    const facts = { lessonsCompleted: 1, reflections: 1, scenariosCompleted: 1, reviewsCompleted: 1, longestRun: 7, fullWeek: true };
-    expect(next(facts)?.id).toBe('first-journey');
-    expect(next(facts, 7, true)?.id).toBe('every-theme');
-    expect(next({ ...facts, journeysCompleted: 1, themesExplored: 12, mastered: 83 })).toBeNull();
+    const all = Object.fromEntries(ACHIEVEMENTS.filter((a) => !a.hidden && a.set !== 'journeys').map((a) => [a.id, TODAY]));
+    const statuses = evaluateAchievements(none, all);
+    expect(nextAchievement(statuses, { run: 0 })?.id).toBe('first-journey');
+    // Only hidden ones and the journey are left: there is nothing to point to.
+    expect(nextAchievement(statuses, { run: 0, journeyShown: true })).toBeNull();
+  });
+});
+
+describe('the second set', () => {
+  const days = (n: number, from = '2026-01-05', step = 1) => Array.from({ length: n }, (_, i) => addDays(from, i * step));
+  const fact = (over: Partial<AchievementSources>) => achievementFacts(sources(over));
+
+  it('counts days once each, and none still to come', () => {
+    const facts = fact({ practiceDays: [...days(9, TODAY, -1), addDays(TODAY, 1)], reflectionDays: [TODAY, addDays(TODAY, 1)], exerciseDays: [TODAY, addDays(TODAY, -1), addDays(TODAY, 1)] });
+    expect(facts).toMatchObject({ practiceDays: 9, reflectionDays: 1, wholeDays: 1 });
+  });
+
+  it('counts a day whose plan was tried or partly tried, however many plans it held', () => {
+    const tried = (id: string, writtenOn: string, outcome: 'tried' | 'partly' | 'not-yet') => ({ ...entry(id, 'p1'), writtenOn, followThrough: { outcome, on: TODAY } });
+    expect(fact({ journal: [tried('a', '2026-12-01', 'tried'), tried('b', '2026-12-01', 'partly'), tried('c', '2026-12-02', 'partly'), tried('d', '2026-12-03', 'not-yet'), entry('e', 'p2')] }).planDays).toBe(2);
+  });
+
+  it('counts full weeks, in a row or not', () => {
+    expect(fact({ practiceDays: [...days(7, '2026-03-02'), ...days(6, '2026-03-09'), ...days(7, '2026-04-06')] }).fullWeeks).toBe(2);
+  });
+
+  it('reaches every topic only with a proverb in each', () => {
+    const seen = (proverbId: string) => ({ ...mastered(proverbId), box: 1 as const });
+    expect(earned({ mastery: { p1: seen('p1') } })).not.toContain('every-topic');
+    expect(earned({ mastery: { p1: seen('p1'), p2: seen('p2') } })).toContain('every-topic');
+    expect(evaluateAchievements({ ...fact({}), topicsAvailable: 0, themesAvailable: 0 }).filter((a) => a.earned)).toEqual([]);
+  });
+
+  it('counts Strong and Mastered proverbs for the roots', () => {
+    const at = (box: number) => Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`m${i}`, { ...mastered(`m${i}`), box: box as 5 }]));
+    expect(earned({ mastery: at(5) })).toContain('root-10');
+    expect(earned({ mastery: at(5) })).not.toContain('mastered-10');
+    expect(earned({ mastery: at(3) })).not.toContain('root-10');
+  });
+
+  it('welcomes someone back after fourteen days away, not thirteen', () => {
+    expect(earned({ practiceDays: ['2026-11-01', '2026-11-15'] })).not.toContain('back-again');
+    expect(earned({ practiceDays: ['2026-11-01', '2026-11-16'] })).toContain('back-again');
+  });
+
+  it('finds new eyes 90 days after a first reflection on the same proverb', () => {
+    const on = (id: string, proverbId: string, writtenOn: string) => ({ ...entry(id, proverbId), writtenOn });
+    expect(earned({ journal: [on('a', 'p1', '2026-09-10'), on('b', 'p1', TODAY)] })).not.toContain('new-eyes'); // 89 days
+    expect(earned({ journal: [on('a', 'p1', '2026-09-09'), on('b', 'p1', TODAY)] })).toContain('new-eyes');
+    expect(earned({ journal: [on('a', 'p1', '2026-09-09'), on('b', 'p2', TODAY)] })).not.toContain('new-eyes');
+  });
+
+  it('needs all twelve months, in any year', () => {
+    const months = Array.from({ length: 12 }, (_, i) => `${i < 6 ? 2025 : 2024}-${String(i + 1).padStart(2, '0')}-10`);
+    expect(earned({ practiceDays: months.slice(1) })).not.toContain('every-month');
+    expect(earned({ practiceDays: months })).toContain('every-month');
+  });
+
+  it('needs every response opened, in five scenarios', () => {
+    const open = (id: string, n: number) => ({ ...scenario(id), viewedOptionIds: (['a', 'b', 'c'] as const).slice(0, n) });
+    expect(earned({ scenarioProgress: ['1', '2', '3', '4'].map((i) => open(i, 3)).concat(open('5', 2)) })).not.toContain('long-way-round');
+    expect(earned({ scenarioProgress: ['1', '2', '3', '4', '5'].map((i) => open(i, 3)) })).toContain('long-way-round');
+  });
+
+  it('is second time lucky for a mastered proverb once missed', () => {
+    expect(earned({ mastery: { m: mastered('m') } })).not.toContain('second-time');
+    expect(earned({ mastery: { m: { ...mastered('m'), missedCount: 1 } } })).toContain('second-time');
+    expect(earned({ mastery: { m: { ...mastered('m'), box: 3, missedCount: 4 } } })).not.toContain('second-time');
   });
 });

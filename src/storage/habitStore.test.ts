@@ -26,7 +26,7 @@ describe('habit document: sanitising', () => {
   });
 
   it('keeps valid values', () => {
-    const data = { dailyXp: { '2026-12-01': 15, '2026-12-02': 4 }, reflectionXp: { '2026-12-01': 5 }, entryXp: { je_1: 5 }, frozenDays: ['2026-11-30'], settledThrough: '2026-12-06', welcomeBackSeenOn: '2026-12-05' };
+    const data = { dailyXp: { '2026-12-01': 15, '2026-12-02': 4 }, reflectionXp: { '2026-12-01': 5 }, entryXp: { je_1: 5 }, frozenDays: ['2026-11-30'], settledThrough: '2026-12-06', welcomeBackSeenOn: '2026-12-05', headStart: 610 };
     expect(sanitizeHabit(data)).toEqual(data);
   });
 
@@ -37,7 +37,7 @@ describe('habit document: sanitising', () => {
       settledThrough: 'yesterday',
       welcomeBackSeenOn: 7,
     });
-    expect(record).toEqual({ dailyXp: { '2026-12-01': 15 }, reflectionXp: {}, entryXp: {}, frozenDays: ['2026-11-01', '2026-12-03'], settledThrough: null, welcomeBackSeenOn: null });
+    expect(record).toEqual({ dailyXp: { '2026-12-01': 15 }, reflectionXp: {}, entryXp: {}, frozenDays: ['2026-11-01', '2026-12-03'], settledThrough: null, welcomeBackSeenOn: null, headStart: null });
   });
 
   it.each([null, 'text', 42, []])('reads %j as an empty record', (data) => {

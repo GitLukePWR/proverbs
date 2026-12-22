@@ -90,7 +90,7 @@ describe('Progress screen', () => {
     expect(screen.getByRole('heading', { name: 'Your progress starts here' })).toBeInTheDocument();
     expect(screen.getByText(/^What your practice adds up to/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Go to today’s proverb/ })).toHaveAttribute('href', '/');
-    expect(screen.getByText(/11 milestones of real practice to reach/)).toBeInTheDocument();
+    expect(screen.getByText(/43 milestones of real practice to reach/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/lost|behind|failed|0%/i);
   });
 
@@ -148,16 +148,19 @@ describe('Progress screen', () => {
     const items = () => within(panel).getAllByRole('listitem');
     // What is reached, then the next three; the rest are folded.
     expect(items().map((i) => i.dataset.achievement)).toEqual(['first-reflection', 'first-lesson', 'first-scenario', 'first-review']);
-    const more = within(panel).getByRole('button', { name: 'Show 7 more' });
+    const more = within(panel).getByRole('button', { name: 'Show 12 more' });
     expect(more).toHaveAttribute('aria-expanded', 'false');
     await user.click(more);
-    expect(items()).toHaveLength(11);
+    // One card for each set, with what follows it, and the hidden ones only counted.
+    expect(items()).toHaveLength(16);
+    expect(within(panel).getByText(/^5 still to find/)).toBeInTheDocument();
     expect(within(panel).getByRole('button', { name: 'Show fewer' })).toHaveFocus();
     const reflection = items().find((i) => i.dataset.achievement === 'first-reflection')!;
     expect(reflection).toHaveAttribute('data-earned', 'true');
-    expect(within(reflection).getByText('Reached')).toBeInTheDocument();
+    expect(within(reflection).getByText('Bronze · Reached')).toBeInTheDocument();
     const mastered = items().find((i) => i.dataset.achievement === 'mastered-10')!;
     expect(within(mastered).getByText('0 of 10')).toBeInTheDocument();
+    expect(within(mastered).getByText('Bronze · Then 30 proverbs mastered')).toBeInTheDocument();
   });
 
   it('opens straight on achievements from a link', () => {
@@ -235,6 +238,24 @@ describe('celebrating an achievement once', () => {
     );
     return <p>Opened {seen}</p>;
   }
+
+  it('achievements Wize has gained since come with one message between them, once', () => {
+    seedActive();
+    // As the version before saved it: no mark of which achievements it knew.
+    act(() => services.achievements.repository.commit({ seen: { 'first-reflection': addDays(today(), -8), 'week-in-a-row': addDays(today(), -2) }, started: true, dayDoneOn: null, catalogue: 1 }));
+    const dailyXp = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [addDays(today(), -i), 20]));
+    act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp }));
+    delete document.body.dataset.lastToast;
+    const { unmount } = render(<Shell hold={false} />);
+    // Ten and fifty days, thirty in a row, one and four full weeks.
+    expect(document.body.dataset.lastToast).toBe('5 new achievements you’d already reached');
+    const { seen } = services.achievements.repository.getSnapshot();
+    expect(seen).toMatchObject({ 'first-reflection': addDays(today(), -8), 'week-in-a-row': addDays(today(), -2), 'days-50': today(), 'run-30': today() });
+    delete document.body.dataset.lastToast;
+    unmount();
+    render(<Shell hold={false} />);
+    expect(document.body.dataset.lastToast).toBeUndefined();
+  });
 
   it('the first look is quiet, then a newly reached achievement is celebrated once', () => {
     reflect();

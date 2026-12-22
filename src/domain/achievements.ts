@@ -1,13 +1,16 @@
+import { compareDateKeys, dayNumber } from './dates';
 import { isEntryEmpty } from './journal';
 import { journeyProgress, reflectedProverbIds, type Journey } from './journeys';
-import type { Attempt, MasteryState } from './learning';
-import { hasFullWeek, longestRun, proverbCounts } from './progress';
+import { type Attempt, masteryLevel, type MasteryState } from './learning';
+import { fullWeeks, longestAway, longestRun, proverbCounts } from './progress';
+import { ACHIEVEMENTS, type AchievementDefinition, type AchievementFacts, type AchievementId } from './progression';
 import { isReviewId, reviewSessionId, sessionAnswered, type ReviewSession } from './review';
 import type { DateKey, JournalEntry, ScenarioProgress, TopicId } from './types';
 
 /**
  * Achievements: real milestones of practice, all free, never compared with
- * anyone else. Whether one is reached is DERIVED from what is stored (the
+ * anyone else. What they are and how far each asks is in `progression.ts`.
+ * Whether one is reached is DERIVED from what is stored (the
  * learning record, the habit ledger, the journal, Wisdom in Action). Only
  * the day each was first noticed is stored, on this device, so it is
  * celebrated once (`storage/achievementStore.ts`). Once noticed, an
@@ -15,64 +18,11 @@ import type { DateKey, JournalEntry, ScenarioProgress, TopicId } from './types';
  * answers never takes a milestone away.
  */
 
-export const ACHIEVEMENT_IDS = [
-  'first-lesson',
-  'first-reflection',
-  'first-scenario',
-  'first-review',
-  'week-in-a-row',
-  'full-week',
-  'first-journey',
-  'every-theme',
-  'mastered-10',
-  'mastered-30',
-  'mastered-83',
-] as const;
-export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+export { ACHIEVEMENTS, type AchievementDefinition, type AchievementFacts, type AchievementId } from './progression';
+
+export const ACHIEVEMENT_IDS: readonly AchievementId[] = ACHIEVEMENTS.map((a) => a.id);
 
 export const isAchievementId = (value: unknown): value is AchievementId => ACHIEVEMENT_IDS.includes(value as AchievementId);
-
-export interface AchievementDefinition {
-  id: AchievementId;
-  title: string;
-  /** What it marks, in the past tense once reached. */
-  description: string;
-  /** How to reach it, while it is still ahead. */
-  hint: string;
-}
-
-/** Calm names in UK English. Order is the order shown. Never rename an id. */
-export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
-  { id: 'first-lesson', title: 'First lesson', description: 'You finished your first lesson.', hint: 'Finish a daily lesson.' },
-  { id: 'first-reflection', title: 'First reflection', description: 'You wrote your first reflection.', hint: 'Answer a reflection question in your journal.' },
-  { id: 'first-scenario', title: 'Wisdom in action', description: 'You worked through your first Wisdom in Action scenario.', hint: 'Work through a Wisdom in Action scenario.' },
-  { id: 'first-review', title: 'Coming back round', description: 'You finished your first review.', hint: 'Finish a review when proverbs come round again.' },
-  { id: 'week-in-a-row', title: 'Seven days running', description: 'You practised seven days in a row.', hint: 'Practise on seven days in a row. A streak freeze keeps a run going.' },
-  { id: 'full-week', title: 'A full week', description: 'You practised every day from Monday to Sunday.', hint: 'Practise on every day of one week, Monday to Sunday.' },
-  { id: 'first-journey', title: 'Journey’s end', description: 'You completed your first journey.', hint: 'Reflect on every step of a journey.' },
-  { id: 'every-theme', title: 'Every theme explored', description: 'You explored a Wisdom in Action scenario in every theme they cover.', hint: 'Explore a Wisdom in Action scenario in each theme.' },
-  { id: 'mastered-10', title: '10 proverbs mastered', description: 'Ten proverbs have settled in for the long term.', hint: 'Keep reviewing until ten proverbs reach Mastered.' },
-  { id: 'mastered-30', title: '30 proverbs mastered', description: 'Thirty proverbs have settled in for the long term.', hint: 'Keep reviewing until thirty proverbs reach Mastered.' },
-  // 83 is fixed on purpose: the library held 83 studies when this milestone
-  // was set. It stays 83 as the library grows, so a milestone once reached
-  // is never moved; the id must never change either. The name says where the number comes from.
-  { id: 'mastered-83', title: 'A whole library’s worth', description: 'Eighty-three proverbs have settled in: as many as Wize held when this goal was set.', hint: 'Master 83 proverbs, as many as Wize held when this goal was set.' },
-];
-
-/** What the achievements are decided from: plain counts, worked out once. */
-export interface AchievementFacts {
-  lessonsCompleted: number;
-  reflections: number;
-  scenariosCompleted: number;
-  reviewsCompleted: number;
-  longestRun: number;
-  fullWeek: boolean;
-  journeysCompleted: number;
-  /** Themes with a completed scenario, and how many themes the scenario library covers. */
-  themesExplored: number;
-  themesAvailable: number;
-  mastered: number;
-}
 
 export interface AchievementSources {
   attempts: readonly Attempt[];
@@ -84,12 +34,18 @@ export interface AchievementSources {
   /** Days with any practice (from the habit ledger) and days a streak freeze covered. */
   practiceDays: readonly DateKey[];
   coveredDays: readonly DateKey[];
+  /** Days with a reflection, and with an exercise or scenario (from the habit ledger, kept after an entry is deleted). */
+  reflectionDays: readonly DateKey[];
+  exerciseDays: readonly DateKey[];
   /** The current review session, if any. */
   reviewSession: ReviewSession | null;
   journeys: readonly Journey[];
   /** Topics of a Wisdom in Action scenario, and every topic the scenario library covers. */
   scenarioTopics: (scenarioId: string) => readonly TopicId[] | undefined;
   scenarioThemes: readonly TopicId[];
+  /** Topics of a proverb, and every topic in the library. */
+  proverbTopics: (proverbId: string) => readonly TopicId[] | undefined;
+  topics: readonly TopicId[];
   /** How many items a lesson holds, from its id, or null if it can't be known. */
   lessonSize: (lessonId: string) => number | null;
   /** Whether a proverb is still in the library. */
@@ -145,6 +101,22 @@ export function completedReviews(attempts: readonly Attempt[], current: ReviewSe
   return done;
 }
 
+/** Every Wisdom in Action scenario offers this many responses. */
+const RESPONSES = 3;
+
+/** The most days between the first and last reflection still kept on any one proverb. */
+function longestReturn(journal: readonly JournalEntry[], today: DateKey): number {
+  const span = new Map<string, { first: DateKey; last: DateKey }>();
+  for (const e of journal) {
+    if (isEntryEmpty(e) || compareDateKeys(e.writtenOn, today) > 0) continue;
+    const s = span.get(e.proverbId);
+    if (!s) span.set(e.proverbId, { first: e.writtenOn, last: e.writtenOn });
+    else if (compareDateKeys(e.writtenOn, s.first) < 0) s.first = e.writtenOn;
+    else if (compareDateKeys(e.writtenOn, s.last) > 0) s.last = e.writtenOn;
+  }
+  return Math.max(0, ...[...span.values()].map((s) => dayNumber(s.last) - dayNumber(s.first)));
+}
+
 export function achievementFacts(s: AchievementSources): AchievementFacts {
   const reflected = new Set<string>();
   for (const e of s.journal) if (!isEntryEmpty(e)) reflected.add(e.id);
@@ -155,6 +127,17 @@ export function achievementFacts(s: AchievementSources): AchievementFacts {
   const explored = new Set<TopicId>();
   for (const p of completed) for (const t of s.scenarioTopics(p.scenarioId) ?? []) if (available.has(t)) explored.add(t);
 
+  const known = Object.values(s.mastery).filter((m) => s.isKnown?.(m.proverbId) ?? true);
+  const topics = new Set(s.topics);
+  const topicsPractised = new Set(known.flatMap((m) => s.proverbTopics(m.proverbId) ?? []).filter((t) => topics.has(t)));
+
+  // Days after today (a clock that was wrong) never count.
+  const upToToday = (days: readonly DateKey[]) => new Set(days.filter((d) => compareDateKeys(d, s.today) <= 0));
+  const practised = upToToday(s.practiceDays);
+  const wrote = upToToday(s.reflectionDays);
+  const exercised = upToToday(s.exerciseDays);
+  const plans = s.journal.filter((e) => e.followThrough && e.followThrough.outcome !== 'not-yet').map((e) => e.writtenOn);
+
   const reflectedProverbs = reflectedProverbIds(s.journal);
   return {
     lessonsCompleted: completedLessons(s.attempts, s.lessonSize),
@@ -162,41 +145,23 @@ export function achievementFacts(s: AchievementSources): AchievementFacts {
     scenariosCompleted: completed.length,
     reviewsCompleted: completedReviews(s.attempts, s.reviewSession),
     longestRun: longestRun(s.practiceDays, s.coveredDays, s.today),
-    fullWeek: hasFullWeek(s.practiceDays, s.today),
+    fullWeeks: fullWeeks(s.practiceDays, s.today),
     journeysCompleted: s.journeys.filter((j) => journeyProgress(j, reflectedProverbs).complete).length,
     themesExplored: explored.size,
     themesAvailable: available.size,
-    mastered: proverbCounts(s.mastery, s.isKnown).mastered,
+    ...proverbCounts(s.mastery, s.isKnown),
+    topicsPractised: topicsPractised.size,
+    topicsAvailable: topics.size,
+    practiceDays: practised.size,
+    reflectionDays: wrote.size,
+    wholeDays: [...wrote].filter((d) => exercised.has(d)).length,
+    planDays: upToToday(plans).size,
+    longestAway: longestAway(s.practiceDays, s.today),
+    longestReturn: longestReturn(s.journal, s.today),
+    monthsPractised: new Set([...practised].map((d) => d.slice(5, 7))).size,
+    scenariosAllOpened: completed.filter((p) => new Set(p.viewedOptionIds).size >= RESPONSES).length,
+    masteredAfterMiss: known.filter((m) => masteryLevel(m) === 5 && m.missedCount > 0).length,
   };
-}
-
-/** Progress toward one achievement: how far, out of how much. */
-function measure(id: AchievementId, f: AchievementFacts): { current: number; target: number } {
-  switch (id) {
-    case 'first-lesson':
-      return { current: f.lessonsCompleted, target: 1 };
-    case 'first-reflection':
-      return { current: f.reflections, target: 1 };
-    case 'first-scenario':
-      return { current: f.scenariosCompleted, target: 1 };
-    case 'first-review':
-      return { current: f.reviewsCompleted, target: 1 };
-    case 'week-in-a-row':
-      return { current: f.longestRun, target: 7 };
-    case 'full-week':
-      return { current: f.fullWeek ? 1 : 0, target: 1 };
-    case 'first-journey':
-      return { current: f.journeysCompleted, target: 1 };
-    case 'every-theme':
-      return { current: f.themesExplored, target: Math.max(1, f.themesAvailable) };
-    case 'mastered-10':
-      return { current: f.mastered, target: 10 };
-    case 'mastered-30':
-      return { current: f.mastered, target: 30 };
-    case 'mastered-83':
-      // Fixed on purpose, not the library's size (see ACHIEVEMENTS).
-      return { current: f.mastered, target: 83 };
-  }
 }
 
 export interface AchievementStatus extends AchievementDefinition {
@@ -213,10 +178,12 @@ export interface AchievementStatus extends AchievementDefinition {
  */
 export function evaluateAchievements(facts: AchievementFacts, seen: Readonly<Partial<Record<AchievementId, DateKey>>> = {}): AchievementStatus[] {
   return ACHIEVEMENTS.map((def) => {
-    const { current, target } = measure(def.id, facts);
+    const current = facts[def.counts];
+    // A target that is another count (every theme, every topic) is never met by there being none.
+    const target = typeof def.target === 'number' ? def.target : Math.max(1, facts[def.target]);
     const seenOn = seen[def.id] ?? null;
     const earned = current >= target || seenOn !== null;
-    return { ...def, earned, seenOn, progress: target > 1 ? { current: Math.min(current, target), target } : null };
+    return { ...def, earned, seenOn, progress: target > 1 && !def.hidden ? { current: Math.min(current, target), target } : null };
   });
 }
 
@@ -230,13 +197,36 @@ export interface AchievementGroups {
   next: AchievementStatus[];
   /** Everything else, folded. Never just one: it is shown with the next few instead. */
   later: AchievementStatus[];
+  /** Hidden ones still to find. Only how many there are is ever shown. */
+  hidden: number;
 }
 
 /**
- * Every achievement in the order to show it: what you have, what is near, and
- * the rest. `run` is the streak now: as in `nextAchievement`, seven days
- * running is not near once the run it counts is over.
+ * What to show ahead: of each set, only the next one, and never a hidden
+ * one. `run` is the streak now. "Days running" counts the best run ever, so
+ * once that run is over it is not close, and its count is left out.
  */
+function ahead(statuses: readonly AchievementStatus[], run: number): AchievementStatus[] {
+  const sets = new Set<string>();
+  return statuses
+    .filter((a) => {
+      if (a.earned || a.hidden) return false;
+      if (a.set === undefined) return true;
+      if (sets.has(a.set)) return false;
+      sets.add(a.set);
+      return true;
+    })
+    .map((a) => (a.counts === 'longestRun' && a.progress && run < a.progress.current ? { ...a, progress: null } : a));
+}
+
+/** The one after this in its set, or null for the last (or one that stands alone). */
+export function followingInSet(a: AchievementDefinition): AchievementDefinition | null {
+  if (a.set === undefined) return null;
+  const set = ACHIEVEMENTS.filter((b) => b.set === a.set);
+  return set[set.findIndex((b) => b.id === a.id) + 1] ?? null;
+}
+
+/** Every achievement in the order to show it: what you have, what is near, and the rest. */
 export function groupAchievements(statuses: readonly AchievementStatus[], run = Infinity): AchievementGroups {
   // Later in the usual order wins a tie, and one only just reached (not noted yet) leads.
   const when = (a: AchievementStatus) => a.seenOn ?? '9999';
@@ -244,31 +234,27 @@ export function groupAchievements(statuses: readonly AchievementStatus[], run = 
     .filter((a) => a.earned)
     .reverse()
     .sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
-  const near = (a: AchievementStatus) => a.progress !== null && a.progress.current * 2 >= a.progress.target && !(a.id === 'week-in-a-row' && run < a.progress.current);
-  const ahead = statuses.filter((a) => !a.earned);
-  const ordered = [...ahead.filter(near), ...ahead.filter((a) => !near(a))];
+  const near = (a: AchievementStatus) => a.progress !== null && a.progress.current * 2 >= a.progress.target;
+  const toCome = ahead(statuses, run);
+  const ordered = [...toCome.filter(near), ...toCome.filter((a) => !near(a))];
   const shown = ordered.length - NEXT_SHOWN <= 1 ? ordered.length : NEXT_SHOWN;
-  return { reached, next: ordered.slice(0, shown), later: ordered.slice(shown) };
+  return { reached, next: ordered.slice(0, shown), later: ordered.slice(shown), hidden: statuses.filter((a) => a.hidden && !a.earned).length };
 }
 
 /**
- * The achievement to point to next, or null when every one is reached. The
- * counted one nearest its end once it is at least half way; otherwise the
- * first still ahead, in the order they are listed.
+ * The achievement to point to next, or null when there is none to point to.
+ * The counted one nearest its end once it is at least half way; otherwise
+ * the first still ahead, in the order they are listed.
  *
- * `run` is the streak now. Seven days running counts the best run ever, so
- * once that run is over it is not close, and its count is left out.
  * `journeyShown`: a journey in progress is already on screen, so the
  * achievement for finishing one would say the same thing twice.
  */
 export function nextAchievement(statuses: readonly AchievementStatus[], { run, journeyShown = false }: { run: number; journeyShown?: boolean }): AchievementStatus | null {
-  const ahead = statuses
-    .filter((a) => !a.earned && !(journeyShown && a.id === 'first-journey'))
-    .map((a) => (a.id === 'week-in-a-row' && a.progress && run < a.progress.current ? { ...a, progress: null } : a));
+  const toCome = ahead(statuses, run).filter((a) => !(journeyShown && a.set === 'journeys'));
   const share = (a: AchievementStatus) => (a.progress ? a.progress.current / a.progress.target : 0);
   let close: AchievementStatus | null = null;
-  for (const a of ahead) if (share(a) >= 0.5 && (!close || share(a) > share(close))) close = a;
-  return close ?? ahead[0] ?? null;
+  for (const a of toCome) if (share(a) >= 0.5 && (!close || share(a) > share(close))) close = a;
+  return close ?? toCome[0] ?? null;
 }
 
 /** Reached but not yet celebrated. */
@@ -280,4 +266,9 @@ export function unseenAchievements(statuses: readonly AchievementStatus[]): Achi
 export function achievementToast(reached: readonly Pick<AchievementDefinition, 'title'>[]): string {
   if (reached.length === 1) return `Achievement reached: ${reached[0]!.title}`;
   return `${reached.length} achievements reached`;
+}
+
+/** The one message when Wize gains achievements someone has already reached. */
+export function alreadyReachedToast(count: number): string {
+  return count === 1 ? 'A new achievement, and you’d already reached it' : `${count} new achievements you’d already reached`;
 }

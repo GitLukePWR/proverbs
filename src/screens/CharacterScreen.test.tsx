@@ -6,7 +6,8 @@ import { services } from '../app/services';
 import { addDays, toDateKey } from '../domain/dates';
 import { emptyHabitRecord } from '../domain/habit';
 import { emptyLearningRecord } from '../domain/learning';
-import { useOutfitUnlocks } from '../hooks/useCharacter';
+import { useItemUnlocks } from '../hooks/useCharacter';
+import { noteAchievementsQuietly } from '../hooks/useProgress';
 import { DEFAULT_PREFERENCES } from '../storage/preferencesStore';
 import { CharacterScreen } from './CharacterScreen';
 
@@ -23,6 +24,7 @@ function reset() {
     services.journal.clear();
     services.scenarioProgress.clear();
     services.learning.repository.commit(emptyLearningRecord());
+    services.achievements.reset();
     services.habit.repository.commit(emptyHabitRecord());
     services.preferences.repository.commit({ ...DEFAULT_PREFERENCES, focusTopics: [] });
   });
@@ -50,7 +52,7 @@ describe('CharacterScreen', () => {
     setup();
     expect(tile(/^Linen tunic, wearing$/)).toHaveAttribute('aria-pressed', 'true');
     expect(tile(/^Morning scarf, locked, unlocks at Level 2 · Listener$/)).toBeInTheDocument();
-    expect(screen.getByText('1 of 8 unlocked')).toBeInTheDocument();
+    expect(screen.getByText('1 of 20 unlocked')).toBeInTheDocument();
     expect(screen.getByText('Wearing now')).toBeInTheDocument();
   });
 
@@ -79,7 +81,51 @@ describe('CharacterScreen', () => {
     withXp(100);
     setup();
     expect(tile(/^Morning scarf, unlocked, new$/)).toBeInTheDocument();
-    expect(services.preferences.repository.getSnapshot().outfitsSeenLevel).toBe(3);
+    expect(services.preferences.repository.getSnapshot().itemsSeen).toEqual(['scarf', 'cloak']);
+  });
+
+  it('says how each kind of locked item unlocks, by level or by achievement', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('tab', { name: 'Accessories' }));
+    expect(screen.getByText('0 of 14 unlocked')).toBeInTheDocument();
+    await user.click(tile(/^Round spectacles, locked, unlocks at Level 6 · Wayfarer$/));
+    expect(screen.getByText('Everyday accessory')).toBeInTheDocument();
+    expect(screen.getByText(/Unlocks at Level 6 · Wayfarer\. 500 XP to go/)).toBeInTheDocument();
+    await user.click(tile(/^Ember pin, locked, unlocks with the achievement “Thirty days running”$/));
+    expect(document.querySelector('[data-character-status="locked"]')).toHaveTextContent('Unlocks with the achievement “Thirty days running”. Practise on thirty days in a row. A streak freeze keeps a run going.');
+    expect(screen.queryByRole('button', { name: 'Wear this' })).toBeNull();
+  });
+
+  it('puts on an accessory and a background with the outfit, and takes each off again', async () => {
+    withXp(1300);
+    act(() => services.preferences.update({ outfit: 'cloak' }));
+    const { user } = setup();
+    await user.click(screen.getByRole('tab', { name: /^Accessories/ }));
+    await user.click(tile(/^Round spectacles, unlocked, new$/));
+    await user.click(screen.getByRole('button', { name: 'Wear this' }));
+    await user.click(screen.getByRole('tab', { name: /^Backgrounds/ }));
+    await user.click(tile(/^Olive grove/));
+    await user.click(screen.getByRole('button', { name: 'Use this' }));
+    const stored = () => services.preferences.repository.getSnapshot();
+    expect(stored()).toMatchObject({ outfit: 'cloak', accessory: 'spectacles', backdrop: 'olive-grove' });
+    expect(document.querySelector('[data-character-preview] svg')).toHaveAttribute('data-accessory', 'spectacles');
+    await user.click(screen.getByRole('button', { name: 'Use a plain background' }));
+    expect(stored()).toMatchObject({ outfit: 'cloak', accessory: 'spectacles', backdrop: null });
+    await user.click(screen.getByRole('tab', { name: 'Accessories' }));
+    await user.click(tile(/^Round spectacles, wearing$/));
+    await user.click(screen.getByRole('button', { name: 'Take it off' }));
+    expect(stored()).toMatchObject({ outfit: 'cloak', accessory: null });
+    expect(screen.getByRole('button', { name: 'Wear this' })).toBeInTheDocument();
+  });
+
+  it('opens on the one new item, in its own list, and counts what is new on the others', () => {
+    withXp(200);
+    act(() => services.preferences.update({ itemsSeen: ['scarf', 'cloak'] }));
+    setup();
+    expect(screen.getByRole('tab', { name: 'Backgrounds', selected: true })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dawn hills' })).toBeInTheDocument();
+    expect(tile(/^Dawn hills, unlocked, new$/)).toHaveAttribute('aria-pressed', 'true');
+    expect(services.preferences.repository.getSnapshot().itemsSeen).toEqual(['scarf', 'cloak', 'dawn-hills']);
   });
 
   it('draws the default if a locked outfit was stored by hand', () => {
@@ -99,31 +145,56 @@ describe('CharacterScreen', () => {
   });
 });
 
-describe('useOutfitUnlocks', () => {
+describe('useItemUnlocks', () => {
   beforeEach(reset);
-
-  it('says nothing about outfits already unlocked when the app opens', () => {
+  const watch = (quiet = false) => {
     const show = vi.fn();
-    renderHook(() => useOutfitUnlocks(6, false, show));
-    expect(show).not.toHaveBeenCalled();
+    return { show, ...renderHook(({ quiet }) => useItemUnlocks(quiet, show), { initialProps: { quiet } }) };
+  };
+
+  it('says nothing about items already unlocked when the app opens', () => {
+    withXp(1300);
+    expect(watch().show).not.toHaveBeenCalled();
   });
 
-  it('announces an outfit a level-up unlocks, once, and holds it while quiet', () => {
-    const show = vi.fn();
-    const { rerender } = renderHook(({ level, quiet }) => useOutfitUnlocks(level, quiet, show), { initialProps: { level: 2, quiet: true } });
-    rerender({ level: 3, quiet: true });
+  it('announces what a level-up unlocks, once, and holds it while quiet', () => {
+    withXp(40);
+    const { show, rerender } = watch(true);
+    withXp(100);
     expect(show).not.toHaveBeenCalled();
-    rerender({ level: 3, quiet: false });
+    rerender({ quiet: false });
     expect(show).toHaveBeenCalledExactlyOnceWith('New outfit unlocked: Traveller’s cloak');
-    rerender({ level: 4, quiet: false });
+    withXp(120);
+    expect(show).toHaveBeenCalledTimes(1);
+    withXp(170);
+    expect(show).toHaveBeenLastCalledWith('New background unlocked: Dawn hills');
+  });
+
+  it('announces what an achievement unlocks, once, though it is noted afterwards', () => {
+    const { show } = watch();
+    const today = toDateKey(new Date());
+    act(() => services.achievements.claim(['run-30'], today));
+    expect(show).toHaveBeenCalledExactlyOnceWith('New accessory unlocked: Ember pin');
+    act(() => services.achievements.claim(['run-30', 'days-10'], today));
     expect(show).toHaveBeenCalledTimes(1);
   });
 
   it('does not announce what was already looked at', () => {
-    const show = vi.fn();
-    const { rerender } = renderHook(({ level }) => useOutfitUnlocks(level, false, show), { initialProps: { level: 2 } });
-    act(() => services.preferences.update({ outfitsSeenLevel: 3 }));
-    rerender({ level: 3 });
+    withXp(40);
+    const { show } = watch();
+    act(() => services.preferences.update({ itemsSeen: ['scarf', 'cloak'] }));
+    withXp(100);
     expect(show).not.toHaveBeenCalled();
+  });
+
+  it('leaves what a restored backup brings to the restore’s own message', () => {
+    const { show } = watch();
+    act(() => {
+      noteAchievementsQuietly();
+      withXp(1300);
+    });
+    expect(show).not.toHaveBeenCalled();
+    withXp(1900);
+    expect(show).toHaveBeenCalledExactlyOnceWith('New outfit unlocked: Evergreen hood');
   });
 });

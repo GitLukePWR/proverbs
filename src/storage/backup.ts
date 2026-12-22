@@ -1,9 +1,12 @@
+import { compareDateKeys } from '../domain/dates';
 import { emptyHabitRecord, type HabitRecord, mergeHabit } from '../domain/habit';
 import { isEntryEmpty, sortEntries } from '../domain/journal';
 import { type LearningRecord, mergeLearning, seedMastery } from '../domain/learning';
+import type { AchievementId } from '../domain/progression';
 import { sameFocusTopics } from '../domain/personalise';
 import { sameReminders, sanitizeReminders } from '../domain/reminders';
 import type { Bookmark, DateKey, JournalEntry, Preferences, ScenarioProgress, TopicId } from '../domain/types';
+import { type AchievementLog, type AchievementStore, sanitizeReached } from './achievementStore';
 import type { BookmarkStore } from './bookmarkStore';
 import { sanitizeHabit, type HabitStore } from './habitStore';
 import { isObject } from './document';
@@ -17,12 +20,12 @@ import { scenarioProgressSpec, type ScenarioProgressStore } from './scenarioProg
  * Backup and restore.
  *
  * A backup is one JSON file holding everything Wize stores: journal entries,
- * bookmarks, preferences, Wisdom in Action progress and the learning
- * record. Restoring merges a backup into what is already on the device. It
+ * bookmarks, preferences, Wisdom in Action progress, the learning record,
+ * XP and the days achievements were reached. Restoring merges a backup into what is already on the device. It
  * never deletes anything.
  *
  * Compatibility: the format stays at version 1 and grows only by optional
- * fields, which older versions of Wize ignore. `learning` and `habit` are two: a backup
+ * fields, which older versions of Wize ignore (`learning`, `habit`, `achievements`): a backup
  * made now still restores (journal, bookmarks, settings, scenarios) in an
  * older install, and a file without it (made before the learning record
  * existed, or an older journal-only export) restores here. Bump the version
@@ -53,6 +56,8 @@ export interface BackupContents {
    * the journal and progress it brings in are counted again on this device.
    */
   habit?: HabitRecord | null;
+  /** The day each achievement was reached. Absent when the file has none (made before December 2026). */
+  achievements?: AchievementLog['seen'];
 }
 
 export interface ParsedBackup extends BackupContents {
@@ -70,6 +75,8 @@ export interface ParsedBackup extends BackupContents {
   noLevel?: boolean;
   /** The file's settings were saved before the character existed, so this device's look is kept. */
   noCharacter?: boolean;
+  /** Likewise before accessories and backgrounds. */
+  noAccessories?: boolean;
 }
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
@@ -95,8 +102,11 @@ export function createBackup(contents: BackupContents, now = new Date()): string
             entryXp: contents.habit.entryXp,
             frozenDays: contents.habit.frozenDays,
             settledThrough: contents.habit.settledThrough,
+            // Null (not worked out yet) is left out, and worked out from the XP on restore.
+            headStart: contents.habit.headStart ?? undefined,
           }
         : undefined,
+      achievements: contents.achievements,
     },
     null,
     2,
@@ -145,12 +155,14 @@ export function parseBackup(text: string): ParseResult {
         scenarioProgress: Object.values(scenarioProgressSpec.sanitize(raw.scenarioProgress)),
         learning: isObject(raw.learning) ? sanitizeLearning(raw.learning) : null,
         habit: isObject(raw.habit) ? { ...sanitizeHabit(raw.habit), welcomeBackSeenOn: null } : null,
+        achievements: sanitizeReached(raw.achievements),
         skippedEntries: entries.length - journal.length,
         ...(isObject(raw.preferences) && !('sounds' in raw.preferences) ? { noSounds: true } : {}),
         ...(isObject(raw.preferences) && !('dailyGoal' in raw.preferences) ? { noDailyGoal: true } : {}),
         ...(isObject(raw.preferences) && !('reminders' in raw.preferences) ? { noReminders: true } : {}),
         ...(isObject(raw.preferences) && !('familiarity' in raw.preferences) ? { noLevel: true } : {}),
         ...(isObject(raw.preferences) && !('outfit' in raw.preferences) ? { noCharacter: true } : {}),
+        ...(isObject(raw.preferences) && !('accessory' in raw.preferences) ? { noAccessories: true } : {}),
       },
     };
   }
@@ -170,6 +182,7 @@ export interface CurrentData {
   learning: LearningRecord;
   /** Optional so callers without the habit system still work; treated as empty. */
   habit?: HabitRecord;
+  achievements?: AchievementLog;
 }
 
 export interface RestorePlan {
@@ -178,6 +191,8 @@ export interface RestorePlan {
   scenarioProgress: Record<string, ScenarioProgress>;
   learning: LearningRecord;
   habit: HabitRecord;
+  /** Null when the backup reached nothing this device hadn't, or no log was given. */
+  achievements: AchievementLog | null;
   /** Null when the backup has no preferences, or they match this device's. */
   preferences: Preferences | null;
   summary: {
@@ -196,6 +211,10 @@ export interface RestorePlan {
     attemptsAdded: number;
     /** Days of practice history (XP) the backup adds or raises. */
     practiceDaysAdded: number;
+    /** The backup's level is carried over from before levels took more XP, and stands higher than this device's. */
+    levelRaised: boolean;
+    /** Achievements reached on the other device and not noted here. */
+    achievementsAdded: number;
     /** The backup's settings differ from this device's and will replace them. */
     preferencesChanged: boolean;
     skippedEntries: number;
@@ -319,10 +338,11 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
           hairColour: current.preferences.hairColour,
         }
       : {}),
+    ...(backup.noAccessories ? { accessory: current.preferences.accessory, backdrop: current.preferences.backdrop } : {}),
     // A file with no name in it never takes this device's away.
     name: backup.preferences.name ?? current.preferences.name,
-    // Like the welcome: outfits looked at on either side stay looked at.
-    outfitsSeenLevel: Math.max(backup.preferences.outfitsSeenLevel, current.preferences.outfitsSeenLevel),
+    // Like the welcome: items looked at on either side stay looked at.
+    itemsSeen: [...new Set([...current.preferences.itemsSeen, ...backup.preferences.itemsSeen])],
   };
   const preferencesChanged =
     incoming !== null &&
@@ -331,7 +351,20 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
   // XP history: the higher value per day, and every covered streak day. A
   // file without it adds nothing here; what it brings in is counted again.
   const currentHabit = current.habit ?? emptyHabitRecord();
-  const habit = backup.habit ? mergeHabit(currentHabit, backup.habit) : { record: currentHabit, daysAdded: 0 };
+  const habit = backup.habit ? mergeHabit(currentHabit, backup.habit) : { record: currentHabit, daysAdded: 0, headStartRaised: false };
+
+  // Achievements: every one either side reached, on the earlier of the two days.
+  const log = current.achievements;
+  const reached = { ...log?.seen };
+  let achievementsAdded = 0;
+  let achievementsChanged = false;
+  for (const [id, day] of Object.entries(backup.achievements ?? {}) as [AchievementId, DateKey][]) {
+    const here = reached[id];
+    if (here && compareDateKeys(here, day) <= 0) continue;
+    if (!here) achievementsAdded++;
+    reached[id] = day;
+    achievementsChanged = true;
+  }
 
   return {
     journal,
@@ -339,6 +372,7 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
     scenarioProgress,
     learning,
     habit: habit.record,
+    achievements: log && achievementsChanged ? { ...log, seen: reached } : null,
     preferences: preferencesChanged ? incoming : null,
     summary: {
       entriesAdded,
@@ -351,6 +385,8 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
       learningUpdated: merged.masteryUpdated,
       attemptsAdded: merged.attemptsAdded,
       practiceDaysAdded: habit.daysAdded,
+      levelRaised: habit.headStartRaised,
+      achievementsAdded: log ? achievementsAdded : 0,
       preferencesChanged,
       skippedEntries: backup.skippedEntries,
     },
@@ -358,12 +394,13 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
 }
 
 /** Device UI state carried with preferences that the user wouldn't recognise as a setting. */
-const DEVICE_FLAGS = new Set<keyof Preferences>(['welcomeDismissed', 'reminderOfferClosed', 'outfitsSeenLevel']);
+const DEVICE_FLAGS = new Set<keyof Preferences>(['welcomeDismissed', 'reminderOfferClosed', 'itemsSeen']);
 
 /** True when restoring would change nothing on this device. */
 export function isEmptyPlan({ summary: s }: RestorePlan): boolean {
   return (
-    s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated + s.learningAdded + s.learningUpdated + s.attemptsAdded + s.practiceDaysAdded === 0 &&
+    s.entriesAdded + s.entriesUpdated + s.bookmarksAdded + s.scenariosAdded + s.scenariosUpdated + s.learningAdded + s.learningUpdated + s.attemptsAdded + s.practiceDaysAdded + s.achievementsAdded === 0 &&
+    !s.levelRaised &&
     !s.preferencesChanged
   );
 }
@@ -376,6 +413,7 @@ export interface RestoreStores {
   learning: LearningStore;
   /** Optional so callers without the habit system still work. */
   habit?: HabitStore;
+  achievements?: AchievementStore;
 }
 
 /**
@@ -391,6 +429,7 @@ export function applyRestore(stores: RestoreStores, plan: RestorePlan): void {
     { repo: stores.learning.repository, next: plan.learning },
   ];
   if (stores.habit && plan.habit !== stores.habit.repository.getSnapshot()) steps.push({ repo: stores.habit.repository, next: plan.habit });
+  if (stores.achievements && plan.achievements) steps.push({ repo: stores.achievements.repository, next: plan.achievements });
   if (plan.preferences) steps.push({ repo: stores.preferences.repository, next: plan.preferences });
 
   const done: { repo: (typeof steps)[number]['repo']; previous: unknown }[] = [];

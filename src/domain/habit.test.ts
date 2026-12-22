@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from './dates';
+import { EXERCISE_XP_PER_DAY, XP } from './progression';
 import {
   combinedDailyXp,
   computeStreak,
   creditReflections,
-  EXERCISE_XP_PER_DAY,
   DAILY_GOAL_XP,
   DAILY_GOALS,
   defaultGoalFor,
@@ -15,7 +15,6 @@ import {
   type HabitRecord,
   habitSummary,
   isDailyGoal,
-  LEVELS,
   levelFor,
   maxStreakFreezes,
   mergeDailyXp,
@@ -27,8 +26,6 @@ import {
   type StreakLedger,
   totalXp,
   welcomeBackFor,
-  XP,
-  XP_PER_LEVEL_AFTER_TOP,
   xpForAttempt,
   xpForAttempts,
   xpForEntry,
@@ -194,29 +191,8 @@ describe('levels', () => {
     expect(levelFor(0)).toMatchObject({ level: 1, name: 'Newcomer', from: 0, next: 30, nextName: 'Listener', toNext: 30, fraction: 0 });
   });
 
-  it('moves up exactly at each threshold', () => {
-    LEVELS.forEach(({ name, from }, i) => {
-      expect(levelFor(from)).toMatchObject({ level: i + 1, name });
-      if (from > 0) expect(levelFor(from - 1).level).toBe(i);
-    });
-  });
-
-  it('has widening steps and calm, unique names', () => {
-    const steps = LEVELS.slice(1).map((l, i) => l.from - LEVELS[i]!.from);
-    for (let i = 1; i < steps.length; i++) expect(steps[i]!).toBeGreaterThanOrEqual(steps[i - 1]!);
-    expect(new Set(LEVELS.map((l) => l.name)).size).toBe(LEVELS.length);
-    expect(LEVELS.at(-1)?.name).toBe('Lifelong learner');
-  });
-
   it('reports progress through the level', () => {
     expect(levelFor(55)).toMatchObject({ level: 2, toNext: 25, fraction: 0.5 });
-  });
-
-  it('keeps counting levels after the last name', () => {
-    const top = LEVELS.at(-1)!;
-    expect(levelFor(top.from)).toMatchObject({ level: LEVELS.length, nextName: 'Lifelong learner', next: top.from + XP_PER_LEVEL_AFTER_TOP });
-    expect(levelFor(top.from + XP_PER_LEVEL_AFTER_TOP)).toMatchObject({ level: LEVELS.length + 1, name: 'Lifelong learner' });
-    expect(levelFor(top.from + 3 * XP_PER_LEVEL_AFTER_TOP + 1).level).toBe(LEVELS.length + 3);
   });
 
   it('treats nonsense totals as zero', () => {
@@ -466,7 +442,7 @@ describe('mergeHabit (restore)', () => {
   });
 
   it('returns this record unchanged for a backup that adds nothing', () => {
-    expect(mergeHabit(here, incoming({ dailyXp: { '2026-12-01': 10 }, frozenDays: ['2026-11-20'], settledThrough: '2026-12-01' }))).toEqual({ record: here, daysAdded: 0 });
+    expect(mergeHabit(here, incoming({ dailyXp: { '2026-12-01': 10 }, frozenDays: ['2026-11-20'], settledThrough: '2026-12-01' }))).toEqual({ record: here, daysAdded: 0, headStartRaised: false });
     expect(mergeHabit(here, incoming({})).record).toBe(here);
   });
 

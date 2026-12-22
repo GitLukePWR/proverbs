@@ -1,6 +1,7 @@
 import { addDays, compareDateKeys, dayNumber, isValidDateKey, toDateKey } from './dates';
 import { isEntryEmpty } from './journal';
 import type { Attempt } from './learning';
+import { EXERCISE_XP_PER_DAY, LEVEL_CURVE, LEVEL_NAMES, OLD_CURVE, REFLECTION_LIMIT_FROM, REFLECTION_XP_PER_DAY, XP } from './progression';
 import { type DailyGoal, type DailyTime, type DateKey, type JournalEntry, PROMPT_KEYS, type ScenarioProgress } from './types';
 
 /**
@@ -22,37 +23,14 @@ import { type DailyGoal, type DailyTime, type DateKey, type JournalEntry, PROMPT
  * XP (kept as the highest value seen, so trimming old attempts never takes
  * XP or a streak day away), the reflection XP credited to each entry and
  * each day (so XP is earned once per entry, on the day it was written), the
- * days a streak freeze covered, the last day whose streak outcome is final,
- * and the day "welcome back" was last shown.
+ * head start on the level curve, the days a streak freeze covered, the last
+ * day whose streak outcome is final, and the day "welcome back" was last
+ * shown. The amounts and the curve are in `progression.ts`.
  */
 
 /* ------------------------------------------------------------------ */
 /* XP                                                                  */
 /* ------------------------------------------------------------------ */
-
-/**
- * XP is earned only for real practice. Nothing is ever earned for speed.
- *
- * - An exercise answered: 2 (1 if it was missed: trying still counts, but a
- *   guess is worth less than an answer you knew). Judgement items, which are
- *   never right or wrong, earn 2.
- * - A reflection: 5 for each question answered (up to 15 for one proverb).
- *   An entry with only notes earns 5.
- * - A Wisdom in Action scenario completed: 5.
- *
- * Exercise XP is capped at EXERCISE_XP_PER_DAY a day, so answering the same
- * items over and over can't pile up XP. A whole lesson (5–8 items, at most
- * 16 XP) plus a full review always fits under the cap.
- */
-export const XP = {
-  exercise: 2,
-  exerciseMissed: 1,
-  reflectionAnswer: 5,
-  scenario: 5,
-} as const;
-
-/** The most XP exercises can earn in one day. */
-export const EXERCISE_XP_PER_DAY = 40;
 
 /** XP for one answered exercise. */
 export function xpForAttempt(attempt: Pick<Attempt, 'correct'>): number {
@@ -170,6 +148,10 @@ export interface ReflectionCredit {
  *   only the increase is credited, on the day of that edit (`updatedAt`), so
  *   an old missed day can't be filled in afterwards.
  *
+ * A day's reflections earn at most REFLECTION_XP_PER_DAY; an entry past it
+ * still counts as credited, so it earns nothing later either. Days before
+ * REFLECTION_LIMIT_FROM had no limit and keep it all.
+ *
  * Deleted entries keep what they earned. Returns `credit` itself when
  * nothing changes.
  */
@@ -188,7 +170,10 @@ export function creditReflections(credit: ReflectionCredit, journal: readonly Jo
     if (!isValidDateKey(day)) continue;
     reflectionXp ??= { ...credit.reflectionXp };
     entryXp ??= { ...credit.entryXp };
-    reflectionXp[day] = (reflectionXp[day] ?? 0) + xp - (credited ?? 0);
+    const already = reflectionXp[day] ?? 0;
+    const room = compareDateKeys(day, REFLECTION_LIMIT_FROM) < 0 ? Infinity : Math.max(0, REFLECTION_XP_PER_DAY - already);
+    const earned = Math.min(xp - (credited ?? 0), room);
+    if (earned > 0) reflectionXp[day] = already + earned;
     entryXp[entry.id] = xp;
   }
   return reflectionXp && entryXp ? { reflectionXp, entryXp } : credit;
@@ -235,28 +220,28 @@ export function practiceDaysOf(daily: DailyXp): DateKey[] {
 /* Levels                                                              */
 /* ------------------------------------------------------------------ */
 
-/**
- * Calm names for growing practice: someone finding their way, not a rank
- * over others. Thresholds widen as you go (about 20 XP is a full day). The
- * top name is deliberately humble.
- */
-export const LEVELS: readonly { name: string; from: number }[] = [
-  { name: 'Newcomer', from: 0 },
-  { name: 'Listener', from: 30 },
-  { name: 'Seeker', from: 80 },
-  { name: 'Apprentice', from: 160 },
-  { name: 'Gleaner', from: 280 },
-  { name: 'Wayfarer', from: 450 },
-  { name: 'Student', from: 680 },
-  { name: 'Practitioner', from: 980 },
-  { name: 'Steady hand', from: 1360 },
-  { name: 'Counsellor', from: 1830 },
-  { name: 'Steward', from: 2400 },
-  { name: 'Lifelong learner', from: 3100 },
-];
+/** XP from `level` to the next one. */
+export function levelStep(level: number): number {
+  const { first, base, rise, most } = LEVEL_CURVE;
+  return first[level - 1] ?? Math.min(most, base + rise * (level - 1 - first.length));
+}
 
-/** After the last named level, a new level every this many XP (keeping the last name). */
-export const XP_PER_LEVEL_AFTER_TOP = 800;
+/** The levels up to where every step is the same size, by the XP each starts at. */
+const STARTS: number[] = [0];
+while (levelStep(STARTS.length) < LEVEL_CURVE.most) STARTS.push(STARTS[STARTS.length - 1]! + levelStep(STARTS.length));
+
+/** The XP a level starts at (level 1 is 0). */
+export function levelStart(level: number): number {
+  const known = STARTS[level - 1];
+  return known ?? STARTS[STARTS.length - 1]! + (level - STARTS.length) * LEVEL_CURVE.most;
+}
+
+/** The name a level goes by: its own, or the last one before it. */
+export function levelName(level: number): string {
+  let name = LEVEL_NAMES[0]!.name;
+  for (const l of LEVEL_NAMES) if (l.level <= level) name = l.name;
+  return name;
+}
 
 export interface LevelInfo {
   /** 1-based. */
@@ -274,22 +259,44 @@ export interface LevelInfo {
   fraction: number;
 }
 
-const TOP = LEVELS[LEVELS.length - 1]!;
+/** An amount of XP as it is written, e.g. "3,100". */
+export const formatXp = (xp: number): string => xp.toLocaleString('en-GB');
 
-function levelStart(level: number): { name: string; from: number } {
-  const named = LEVELS[level - 1];
-  if (named) return named;
-  return { name: TOP.name, from: TOP.from + (level - LEVELS.length) * XP_PER_LEVEL_AFTER_TOP };
+const whole = (xp: number) => (Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0);
+
+/** The level at a point on the curve: total XP plus any head start (`HabitSummary.levelXp`). */
+export function levelFor(levelXp: number): LevelInfo {
+  const xp = whole(levelXp);
+  let level = 1;
+  while (level < STARTS.length && xp >= STARTS[level]!) level++;
+  if (level === STARTS.length) level += Math.floor((xp - levelStart(level)) / LEVEL_CURVE.most);
+  const from = levelStart(level);
+  const next = levelStart(level + 1);
+  return { level, name: levelName(level), from, next, nextName: levelName(level + 1), toNext: next - xp, fraction: (xp - from) / (next - from) };
 }
 
-export function levelFor(total: number): LevelInfo {
-  const xp = Number.isFinite(total) && total > 0 ? Math.floor(total) : 0;
+/** Where a total stood on the curve before December 2026: the level, and how far through it. */
+export function oldLevelFor(total: number): { level: number; fraction: number } {
+  const xp = whole(total);
+  const { starts, after } = OLD_CURVE;
+  const top = starts[starts.length - 1]!;
+  if (xp >= top) return { level: starts.length + Math.floor((xp - top) / after), fraction: ((xp - top) % after) / after };
   let level = 1;
-  for (let i = 1; i < LEVELS.length; i++) if (xp >= LEVELS[i]!.from) level = i + 1;
-  if (level === LEVELS.length) level += Math.floor((xp - TOP.from) / XP_PER_LEVEL_AFTER_TOP);
-  const { name, from } = levelStart(level);
-  const { name: nextName, from: next } = levelStart(level + 1);
-  return { level, name, from, next, nextName, toNext: next - xp, fraction: (xp - from) / (next - from) };
+  while (xp >= starts[level]!) level++;
+  const from = starts[level - 1]!;
+  return { level, fraction: (xp - from) / (starts[level]! - from) };
+}
+
+/**
+ * The head start that keeps someone where they were when levels began to
+ * take more XP: the same level, and as far through it. It is kept beside
+ * their XP (`HabitRecord.headStart`), never added to it, so the total shown
+ * stays what they earned. From there the next level takes the new amount.
+ */
+export function headStartFor(total: number): number {
+  const { level, fraction } = oldLevelFor(total);
+  const from = levelStart(level);
+  return Math.max(0, Math.ceil(from + fraction * (levelStart(level + 1) - from)) - whole(total));
 }
 
 /* ------------------------------------------------------------------ */
@@ -471,6 +478,12 @@ export interface HabitRecord extends StreakLedger, ReflectionCredit {
   frozenDays: DateKey[];
   /** The last day "welcome back" was shown, so it appears once. */
   welcomeBackSeenOn: DateKey | null;
+  /**
+   * The head start on the level curve (see `headStartFor`): 0 for anyone who
+   * began on it. Null in a record saved before it existed, until the next
+   * reconcile works it out.
+   */
+  headStart: number | null;
 }
 
 export const emptyHabitRecord = (): HabitRecord => ({
@@ -480,7 +493,11 @@ export const emptyHabitRecord = (): HabitRecord => ({
   frozenDays: [],
   settledThrough: null,
   welcomeBackSeenOn: null,
+  headStart: 0,
 });
+
+/** The record's head start, worked out from its own XP if it was saved before there was one. */
+export const headStartOf = (record: Pick<HabitRecord, 'dailyXp' | 'reflectionXp' | 'headStart'>): number => record.headStart ?? headStartFor(totalXp(combinedDailyXp(record)));
 
 const sortedUnion = (a: readonly DateKey[], b: readonly DateKey[]) => [...new Set([...a, ...b])].sort(compareDateKeys);
 
@@ -505,14 +522,17 @@ export function reconcileHabit(record: HabitRecord, sources: XpSources, today: D
   const next = withPractice(record, sources);
   const streak = computeStreak(practiceDaysOf(combinedDailyXp(next)), next, today, maxFreezes);
   const frozenDays = streak.newlyFrozen.length ? sortedUnion(next.frozenDays, streak.newlyFrozen) : next.frozenDays;
-  if (next === record && frozenDays === record.frozenDays && streak.settledThrough === record.settledThrough) return record;
-  return { ...next, frozenDays, settledThrough: streak.settledThrough };
+  const headStart = headStartOf(next);
+  if (next === record && frozenDays === record.frozenDays && streak.settledThrough === record.settledThrough && headStart === record.headStart) return record;
+  return { ...next, frozenDays, settledThrough: streak.settledThrough, headStart };
 }
 
 export interface HabitMerge {
   record: HabitRecord;
   /** Days whose XP the incoming copy raises or adds. */
   daysAdded: number;
+  /** The incoming copy stands higher on the level curve for the same XP. */
+  headStartRaised: boolean;
 }
 
 const maxMerge = <K extends string>(a: Record<K, number>, b: Record<K, number>): Record<K, number> => mergeDailyXp(a, b) as Record<K, number>;
@@ -521,7 +541,9 @@ const maxMerge = <K extends string>(a: Record<K, number>, b: Record<K, number>):
  * Merge a backup's habit record into this one, losing nothing: the higher
  * XP per day and per entry, every covered day from either copy, and the
  * LATER `settledThrough`, so restoring an older backup never reopens days
- * already decided. This device's welcome-back day is kept.
+ * already decided. The larger head start wins (a copy from before there was
+ * one has it worked out from its own XP), so neither side's level drops.
+ * This device's welcome-back day is kept.
  */
 export function mergeHabit(current: HabitRecord, incoming: Omit<HabitRecord, 'welcomeBackSeenOn'>): HabitMerge {
   const dailyXp = maxMerge(current.dailyXp, incoming.dailyXp);
@@ -531,6 +553,7 @@ export function mergeHabit(current: HabitRecord, incoming: Omit<HabitRecord, 'we
   const after = combinedDailyXp({ dailyXp, reflectionXp });
   const daysAdded = Object.keys(after).filter((d) => (after[d] ?? 0) > (before[d] ?? 0)).length;
   const frozenDays = incoming.frozenDays.every((d) => current.frozenDays.includes(d)) ? current.frozenDays : sortedUnion(current.frozenDays, incoming.frozenDays);
+  const headStart = Math.max(headStartOf(current), headStartOf(incoming));
   const a = current.settledThrough;
   const b = incoming.settledThrough;
   const settledThrough = a === null ? b : b === null ? a : compareDateKeys(a, b) >= 0 ? a : b;
@@ -539,11 +562,12 @@ export function mergeHabit(current: HabitRecord, incoming: Omit<HabitRecord, 'we
     reflectionXp === current.reflectionXp &&
     entryXp === current.entryXp &&
     frozenDays === current.frozenDays &&
-    settledThrough === current.settledThrough
+    settledThrough === current.settledThrough &&
+    headStart === current.headStart
   ) {
-    return { record: current, daysAdded };
+    return { record: current, daysAdded, headStartRaised: false };
   }
-  return { record: { ...current, dailyXp, reflectionXp, entryXp, frozenDays, settledThrough }, daysAdded };
+  return { record: { ...current, dailyXp, reflectionXp, entryXp, frozenDays, settledThrough, headStart }, daysAdded, headStartRaised: headStart > headStartOf(current) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -553,6 +577,8 @@ export function mergeHabit(current: HabitRecord, incoming: Omit<HabitRecord, 'we
 export interface HabitSummary {
   totalXp: number;
   todayXp: number;
+  /** The point on the level curve: total XP and any head start. */
+  levelXp: number;
   level: LevelInfo;
   goal: GoalProgress;
   streak: StreakResult;
@@ -577,10 +603,12 @@ export function habitSummary({ record, sources, today, maxFreezes, goal }: Habit
   const streak = computeStreak(practiceDaysOf(dailyXp), current, today, maxFreezes);
   const todayXp = dailyXp[today] ?? 0;
   const total = totalXp(dailyXp);
+  const levelXp = total + headStartOf(current);
   return {
     totalXp: total,
     todayXp,
-    level: levelFor(total),
+    levelXp,
+    level: levelFor(levelXp),
     goal: goalProgress(todayXp, goal),
     streak,
     maxFreezes,

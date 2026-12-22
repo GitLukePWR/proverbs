@@ -6,6 +6,8 @@ export interface TabItem<T extends string> {
   icon?: ReactNode;
   /** Optional small count shown after the label. */
   badge?: number;
+  /** What the count is of, for screen readers ("new"). */
+  badgeLabel?: string;
 }
 
 interface Props<T extends string> {
@@ -66,7 +68,7 @@ export function SegmentedTabs<T extends string>({ label, items, value, onChange,
             {item.icon && <span className="hidden sm:inline-flex">{item.icon}</span>}
             <span>{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
-              <span className={`text-micro tabular-nums ${selected ? 'text-cream/75' : 'text-faint'}`}>{item.badge}</span>
+              <span className={`text-micro tabular-nums ${selected ? 'text-cream/75' : 'text-faint'}`}>{item.badge}{item.badgeLabel && <span className="sr-only"> {item.badgeLabel}</span>}</span>
             )}
           </button>
         );

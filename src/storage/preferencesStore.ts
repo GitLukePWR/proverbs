@@ -1,4 +1,4 @@
-import { DEFAULT_LOOK, isHairColour, isHairStyle, isOutfitId, isSkinTone } from '../domain/character';
+import { DEFAULT_LOOK, isAccessoryId, isBackdropId, isHairColour, isHairStyle, isItemId, isOutfitId, isSkinTone, type ItemId } from '../domain/character';
 import { DEFAULT_TRANSLATION_ID, isTranslationId } from '../content/translations';
 import { TOPICS } from '../content/topics';
 import { isDifficulty, isFamiliarity, isLearningGoal, sanitizeLevelCheckpoint } from '../domain/difficulty';
@@ -11,14 +11,21 @@ import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, name: null, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null, outfit: DEFAULT_LOOK.outfit, skinTone: DEFAULT_LOOK.skinTone, hairStyle: DEFAULT_LOOK.hairStyle, hairColour: DEFAULT_LOOK.hairColour, outfitsSeenLevel: 1 };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, name: null, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null, outfit: DEFAULT_LOOK.outfit, accessory: null, backdrop: null, skinTone: DEFAULT_LOOK.skinTone, hairStyle: DEFAULT_LOOK.hairStyle, hairColour: DEFAULT_LOOK.hairColour, itemsSeen: [] };
+
+/**
+ * Before accessories and backgrounds, the outfits looked at were stored as
+ * the highest level among them. These were all there was.
+ */
+const FIRST_OUTFITS: readonly [ItemId, number][] = [['scarf', 2], ['cloak', 3], ['shawl', 5], ['robe', 7], ['hood', 9], ['mantle', 10], ['lamplight', 12]];
+const seenByLevel = (level: unknown): ItemId[] => (typeof level === 'number' ? FIRST_OUTFITS.filter(([, from]) => from <= level).map(([id]) => id) : []);
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
 export const preferencesSpec: DocumentSpec<Preferences> = {
   key: `${NAMESPACE}.preferences`,
   version: 1,
-  defaultValue: () => ({ ...DEFAULT_PREFERENCES, focusTopics: [], reminders: { ...DEFAULT_REMINDERS } }),
+  defaultValue: () => ({ ...DEFAULT_PREFERENCES, focusTopics: [], itemsSeen: [], reminders: { ...DEFAULT_REMINDERS } }),
   sanitize(data) {
     const d = isObject(data) ? data : {};
     const dailyTime = isDailyTime(d.dailyTime) ? d.dailyTime : DEFAULT_DAILY_TIME;
@@ -51,12 +58,14 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       startingDifficultySetAt: typeof d.startingDifficultySetAt === 'string' && !Number.isNaN(Date.parse(d.startingDifficultySetAt)) ? d.startingDifficultySetAt : null,
       levelCheckpoint: sanitizeLevelCheckpoint(d.levelCheckpoint),
       // The character, also without a version bump: older documents get the
-      // default look. Only the choice is stored; the level decides what can be worn.
+      // default look. Only the choice is stored; the level and achievements decide what can be worn.
       outfit: isOutfitId(d.outfit) ? d.outfit : DEFAULT_LOOK.outfit,
+      accessory: isAccessoryId(d.accessory) ? d.accessory : null,
+      backdrop: isBackdropId(d.backdrop) ? d.backdrop : null,
       skinTone: isSkinTone(d.skinTone) ? d.skinTone : DEFAULT_LOOK.skinTone,
       hairStyle: isHairStyle(d.hairStyle) ? d.hairStyle : DEFAULT_LOOK.hairStyle,
       hairColour: isHairColour(d.hairColour) ? d.hairColour : DEFAULT_LOOK.hairColour,
-      outfitsSeenLevel: typeof d.outfitsSeenLevel === 'number' && Number.isInteger(d.outfitsSeenLevel) && d.outfitsSeenLevel >= 1 ? d.outfitsSeenLevel : 1,
+      itemsSeen: Array.isArray(d.itemsSeen) ? [...new Set(d.itemsSeen.filter(isItemId))] : seenByLevel(d.outfitsSeenLevel),
     };
   },
 };

@@ -145,16 +145,17 @@ export function longestRun(practiceDays: Iterable<DateKey>, coveredDays: Iterabl
   return best;
 }
 
-/** Whether some whole week, Monday to Sunday, had practice every day (freezes don't count here, nor days after `today`). */
-export function hasFullWeek(practiceDays: Iterable<DateKey>, today: DateKey): boolean {
+/** How many whole weeks, Monday to Sunday, were practised on every day (a freeze-covered day is not practice). */
+export function fullWeeks(practiceDays: Iterable<DateKey>, today: DateKey): number {
   const practised = upTo(practiceDays, today);
   const mondays = new Set([...practised].map(weekStart));
-  for (const monday of mondays) {
-    let all = true;
-    for (let i = 0; i < 7 && all; i++) all = practised.has(addDays(monday, i));
-    if (all) return true;
-  }
-  return false;
+  return [...mondays].filter((monday) => Array.from({ length: 7 }, (_, i) => addDays(monday, i)).every((d) => practised.has(d))).length;
+}
+
+/** The most whole days missed between one day of practice and the next. */
+export function longestAway(practiceDays: Iterable<DateKey>, today: DateKey): number {
+  const days = [...upTo(practiceDays, today)].sort(compareDateKeys);
+  return Math.max(0, ...days.slice(1).map((d, i) => dayNumber(d) - dayNumber(days[i]!) - 1));
 }
 
 /* ------------------------------------------------------------------ */
@@ -164,20 +165,24 @@ export function hasFullWeek(practiceDays: Iterable<DateKey>, today: DateKey): bo
 export interface ProverbCounts {
   /** Proverbs with any learning progress (practised in a lesson, review, reflection or scenario). */
   practised: number;
+  /** Strong or Mastered. */
+  strong: number;
   /** At the top level, Mastered. */
   mastered: number;
 }
 
-/** Practised and mastered proverbs, counting only those still in the library. */
+/** Practised, strong and mastered proverbs, counting only those still in the library. */
 export function proverbCounts(mastery: Readonly<Record<string, MasteryState>>, isKnown: (id: string) => boolean = () => true): ProverbCounts {
   let practised = 0;
+  let strong = 0;
   let mastered = 0;
   for (const s of Object.values(mastery)) {
     if (!isKnown(s.proverbId)) continue;
     practised++;
+    if (masteryLevel(s) >= 4) strong++;
     if (masteryLevel(s) === 5) mastered++;
   }
-  return { practised, mastered };
+  return { practised, strong, mastered };
 }
 
 export interface TopicMastery {

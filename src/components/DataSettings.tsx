@@ -40,7 +40,7 @@ export function DataSettings() {
   const nothingToBackUp = written.length === 0 && bookmarks.length === 0 && Object.keys(progress).length === 0 && !hasLearning && !hasXp;
 
   const downloadBackup = () => {
-    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning, habit });
+    const json = createBackup({ journal: written, bookmarks, preferences, scenarioProgress: Object.values(progress), learning, habit, achievements: services.achievements.repository.getSnapshot().seen });
     downloadFile(`wize-backup-${toDateKey(new Date())}.json`, json, 'application/json');
     toast(`Backup downloaded: ${plural(written.length, 'entry', 'entries')}`);
   };
@@ -252,6 +252,7 @@ function planAgainstStored(backup: ParsedBackup): RestorePlan {
       scenarioProgress: services.scenarioProgress.repository.sync(),
       learning: services.learning.repository.sync(),
       habit: services.habit.repository.sync(),
+      achievements: services.achievements.repository.sync(),
     },
     backup,
     toDateKey(new Date()),
@@ -361,6 +362,8 @@ function RestorePreview({
     s.learningUpdated > 0 && `More recent learning progress for ${plural(s.learningUpdated, 'proverb', 'proverbs')}`,
     s.attemptsAdded > 0 && `${plural(s.attemptsAdded, 'answer', 'answers')} from past practice`,
     s.practiceDaysAdded > 0 && `XP from ${plural(s.practiceDaysAdded, 'day', 'days')} of practice`,
+    s.levelRaised && 'The level you had reached',
+    s.achievementsAdded > 0 && plural(s.achievementsAdded, 'achievement', 'achievements'),
     plan.preferences && plan.preferences.name !== name && `The name “${plan.preferences.name}”${name ? ` in place of “${name}”` : ''}`,
     s.preferencesChanged && 'Your appearance, text size and translation settings from the backup',
   ].filter((line): line is string => !!line);

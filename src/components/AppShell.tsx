@@ -2,8 +2,8 @@ import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, type Location } from 'react-router';
 import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
-import { useHabit, useHabitSync } from '../hooks/useHabit';
-import { useOutfitUnlocks } from '../hooks/useCharacter';
+import { useHabitSync } from '../hooks/useHabit';
+import { useItemUnlocks } from '../hooks/useCharacter';
 import { useLevelCheckpointSync } from '../hooks/useDifficulty';
 import { useReminderScheduler } from '../hooks/useReminders';
 import { useAchievementCelebration } from '../hooks/useProgress';
@@ -58,18 +58,17 @@ function useCelebrateAchievements() {
 }
 
 /**
- * A calm toast when practice unlocks an outfit, with a way to see it. Held
+ * A calm toast when practice unlocks something to wear, with a way to see it. Held
  * while a lesson or writing has the screen, and shown when it ends.
  */
-function useCelebrateOutfits(quiet: boolean) {
+function useCelebrateItems(quiet: boolean) {
   const toast = useToast();
   const navigate = useNavigate();
-  const { level } = useHabit();
   const show = useCallback(
     (message: string) => toast(message, { label: 'See it', onClick: () => navigate('/profile/character') }, { icon: 'award' }),
     [toast, navigate],
   );
-  useOutfitUnlocks(level.level, quiet, show);
+  useItemUnlocks(quiet, show);
 }
 
 /** Say once that the free trial is over, with nothing lost. */
@@ -151,7 +150,7 @@ export function AppShell() {
   useLevelCheckpointSync();
   useReminderScheduler();
   useCelebrateAchievements();
-  useCelebrateOutfits(focused || typing);
+  useCelebrateItems(focused || typing);
   useSayTrialEnded();
 
   // Back from a full page lands on the control that opened it (the profile button).

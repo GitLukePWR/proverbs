@@ -1,6 +1,7 @@
 import type { Familiarity, LearningGoal, LevelCheckpoint } from './difficulty';
 import type { Difficulty } from './exercises';
-import type { HairColour, HairStyle, OutfitId, SkinTone } from './character';
+import type { HairColour, HairStyle, SkinTone } from './character';
+import type { AccessoryId, BackdropId, ItemId, OutfitId } from './progression';
 import type { ReminderPreferences } from './reminders';
 /**
  * Core content and user-data models for Wize.
@@ -208,13 +209,15 @@ export interface Preferences {
   startingDifficultySetAt: string | null;
   /** Where the adaptive level last moved (see `LevelCheckpoint`); null until it first moves. */
   levelCheckpoint: LevelCheckpoint | null;
-  /** The character's chosen outfit. Drawn only if the level unlocks it (see `domain/character.ts`). */
+  /** What the character wears. Each is drawn only if it is unlocked (see `domain/character.ts`). */
   outfit: OutfitId;
+  accessory: AccessoryId | null;
+  backdrop: BackdropId | null;
   skinTone: SkinTone;
   hairStyle: HairStyle;
   hairColour: HairColour;
-  /** The highest outfit unlock level already looked at in the outfit screen, for "new" markers. Device UI state, like welcomeDismissed. */
-  outfitsSeenLevel: number;
+  /** Items already looked at in Your character, for "new" markers. Device UI state, like welcomeDismissed. */
+  itemsSeen: ItemId[];
 }
 
 export type DailyTime = 'quick' | 'standard' | 'deep';

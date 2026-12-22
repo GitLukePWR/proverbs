@@ -29,10 +29,10 @@ test('choose an outfit in Profile: it shows everywhere, and is still on after a 
   await settle(page);
   await expect(headerCharacter(page)).toHaveAttribute('data-character', 'linen');
   // Level 3 unlocked two outfits: the profile button says so, quietly.
-  await expect(page.locator('#profile-button')).toHaveAccessibleName(/new outfits to try$/);
+  await expect(page.locator('#profile-button')).toHaveAccessibleName(/2 new items to try$/);
 
   await page.locator('#profile-button').click();
-  await expect(page.locator('[data-profile-badge]')).toHaveText('2 new outfits');
+  await expect(page.locator('[data-profile-badge]')).toHaveText('2 new items');
   await page.getByRole('link', { name: /Your character/ }).click();
   await expect(page).toHaveURL(/#\/profile\/character$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Your character' })).toBeFocused();
@@ -55,7 +55,7 @@ test('choose an outfit in Profile: it shows everywhere, and is still on after a 
 
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(headerCharacter(page)).toHaveAttribute('data-character', 'cloak');
-  await expect(page.locator('[data-profile-new-outfit]')).toHaveCount(0);
+  await expect(page.locator('[data-profile-new-item]')).toHaveCount(0);
 
   await page.reload();
   await settle(page);
