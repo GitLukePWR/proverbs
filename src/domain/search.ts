@@ -7,7 +7,8 @@ export interface ProverbQuery {
   chapter?: number | null;
 }
 
-const normalise = (s: string) =>
+/** Text as search compares it: case, accents and the style of quotes make no difference. */
+export const normalise = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFKD')

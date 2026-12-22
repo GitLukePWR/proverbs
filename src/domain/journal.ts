@@ -1,3 +1,4 @@
+import { normalise } from './search';
 import { formatLongDate, formatDateTime } from './dates';
 import { getTranslationName } from './translationNames';
 import type { DateKey, FollowThroughOutcome, JournalEntry, PromptKey, Proverb, ReflectionAnswers } from './types';
@@ -154,14 +155,12 @@ export interface EntryFilter {
 }
 
 export function filterEntries(entries: readonly JournalEntry[], filter: EntryFilter): JournalEntry[] {
-  const terms = (filter.text ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalise(filter.text ?? '').split(/\s+/).filter(Boolean);
   return entries.filter((e) => {
     if (filter.proverbId && e.proverbId !== filter.proverbId) return false;
     if (filter.month && !entryDay(e).startsWith(filter.month)) return false;
     if (terms.length === 0) return true;
-    const hay = [e.proverbReference, e.snapshot.text, ...PROMPT_KEYS.map((k) => e.answers[k]), e.notes]
-      .join(' ')
-      .toLowerCase();
+    const hay = normalise([e.proverbReference, e.snapshot.text, ...PROMPT_KEYS.map((k) => e.answers[k]), e.notes].join(' '));
     return terms.every((t) => hay.includes(t));
   });
 }

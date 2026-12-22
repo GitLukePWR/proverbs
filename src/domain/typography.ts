@@ -2,7 +2,8 @@
  * Typographic quotes. Content is written with straight quotes and
  * apostrophes (easy to type, and what the content tests compare); it is
  * turned into curly ones here, once, as it leaves the content library
- * (`content/library.ts`, `scenarioLibrary.ts`, `origins.ts`), so every
+ * (`content/library.ts`, `scenarioLibrary.ts`, `origins.ts`,
+ * `journeys.ts`), so every
  * screen, exercise and share text shows the same finished text.
  *
  * Never apply this to what a user wrote: their words stay as they typed them.

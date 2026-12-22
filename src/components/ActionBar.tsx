@@ -60,9 +60,9 @@ export function ActionBar({ children, inlineClassName }: Props) {
     <div
       ref={barRef}
       data-action-bar="pinned"
-      className="fixed inset-x-0 bottom-0 z-20 select-none border-t border-line bg-cream px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4"
+      className="fixed inset-x-0 bottom-0 z-20 select-none border-t border-line bg-cream px-card pb-[max(1rem,env(safe-area-inset-bottom))] pt-4"
     >
-      <div className="mx-auto flex max-w-[44rem] items-center gap-3">{children}</div>
+      <div className="mx-auto flex max-w-[44rem] flex-wrap items-center gap-3">{children}</div>
     </div>,
     document.body,
   );
