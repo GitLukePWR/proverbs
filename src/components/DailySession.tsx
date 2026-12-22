@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, CircleCheck, Footprints, History, NotebookPen, PenLine, Play, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, ChevronRight, Footprints, History, NotebookPen, PenLine, Play, ScrollText } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { formatLongDate } from '../domain/dates';
@@ -17,12 +17,13 @@ import type { JourneyNudge } from '../domain/journeys';
 import type { TomorrowPreview } from '../domain/tomorrow';
 import { topicLabel } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
-import { useCelebrationHold } from '../hooks/useProgress';
+import { useCelebrationHold, useDayCelebration } from '../hooks/useProgress';
 import { useWideLayout } from '../hooks/useWideLayout';
 import { IntentionCheckIn, useAnswerFollowThrough } from './IntentionCheckIn';
 import { AchievementMoment } from './progress/AchievementList';
 import { WeekStrip } from './progress/PracticeCalendar';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
+import { DoneMark } from './DoneMark';
 import { ProverbCard } from './ProverbCard';
 import { ReminderOffer } from './ReminderOffer';
 import { ReflectionJournal, type JournalPrefill } from './ReflectionJournal';
@@ -131,7 +132,8 @@ export function DailySession(props: Props) {
     if (shownStep.current === step) return;
     shownStep.current = step;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    // Done opens at its top at once, so its celebration is never played out of view while the page glides up.
+    window.scrollTo({ top: 0, behavior: reduce || step === 'done' ? 'auto' : 'smooth' });
     stepRef.current?.focus({ preventScroll: true });
   }, [step]);
 
@@ -219,7 +221,7 @@ export function DailySession(props: Props) {
           <ReflectionJournal key={editorKey} proverb={proverb} entry={entry} dailyDate={date} prefill={prefill} anchorId="today-journal" compact={dailyTime === 'quick'} />
         )}
 
-        {step === 'done' && <DonePanel {...props} />}
+        {step === 'done' && <DonePanel {...props} arrived={motion.direction !== null} />}
 
         {step !== 'done' && (
           <nav aria-label="Session" className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
@@ -345,24 +347,33 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
  * what you did). Anything to do next (the lesson if it was skipped, a review,
  * a journey, a reminder) sits below it, on the page.
  */
-function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, review, translationId, practise, lessonStarted = false, onStartLesson }: Props) {
+function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, onStepChange, journey, tomorrow, review, translationId, practise, lessonStarted = false, onStartLesson, arrived }: Props & { arrived: boolean }) {
   const complete = isSessionComplete(progress);
+  const celebrate = useDayCelebration(date, isToday, complete, arrived);
   const plan = entry?.answers.act.trim() ?? '';
   const practisedThisWeek = week.filter((d) => d.state === 'practised').length;
 
   return (
     <>
       <section aria-labelledby="session-done" className="card p-card text-center">
-        <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${complete ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-muted'}`}>
-          {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={24} aria-hidden />}
-        </span>
+        {complete ? (
+          <DoneMark celebrate={celebrate} />
+        ) : (
+          <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-cream text-muted">
+            <PenLine size={24} aria-hidden />
+          </span>
+        )}
         <h2 id="session-done" className="mt-4 font-serif text-display-sm leading-tight text-forest md:text-display">
           {complete ? (isToday ? 'Done for today' : 'Done for this day') : 'One step to go'}
         </h2>
         <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted text-balance">
-          {complete
-            ? `You spent time with ${proverb.reference} and put it into your own words.`
-            : 'A line or two of reflection completes the day. It doesn’t need to be polished.'}
+          {complete ? (
+            <>
+              You spent time with <span className="whitespace-nowrap">{proverb.reference}</span> and put it into your own words.
+            </>
+          ) : (
+            'A line or two of reflection completes the day. It doesn’t need to be polished.'
+          )}
         </p>
         {!complete && (
           <button type="button" className="btn-primary mt-5" onClick={() => onStepChange('reflect')}>
@@ -370,7 +381,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
           </button>
         )}
 
-        <AchievementMoment className="mt-6" />
+        <AchievementMoment className="mt-6 max-w-sm" />
 
         {complete && plan && <PlanNote plan={plan} />}
         {complete && !plan && dailyTime !== 'quick' && (

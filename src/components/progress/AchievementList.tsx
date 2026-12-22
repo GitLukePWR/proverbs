@@ -58,11 +58,11 @@ export function AchievementList({ statuses }: { statuses: readonly AchievementSt
  * just reached, celebrated here instead of with a toast (and noted, so the toast doesn't
  * repeat it). Nothing at all when none was reached.
  */
-export function AchievementMoment({ className = 'mt-3' }: { className?: string }) {
+export function AchievementMoment({ className = 'mt-3 max-w-md' }: { className?: string }) {
   const reached = useClaimAchievements();
   if (reached.length === 0) return null;
   return (
-    <section aria-label="Achievement reached" className={`animate-rise mx-auto max-w-md rounded-2xl border border-line px-4 py-3.5 text-left ${className}`}>
+    <section aria-label="Achievement reached" className={`animate-rise mx-auto rounded-2xl border border-line px-4 pb-1.5 pt-3.5 text-left ${className}`}>
       <ul className="space-y-3">
         {reached.map((a) => (
           <li key={a.id} className="flex items-center gap-3.5">
@@ -74,13 +74,13 @@ export function AchievementMoment({ className = 'mt-3' }: { className?: string }
               <Award size={20} />
             </span>
             <p className="min-w-0 text-body-sm leading-relaxed">
-              <span className="block font-semibold text-ink">Achievement reached: {a.title}</span>
+              <span className="block font-semibold text-ink text-balance">Achievement reached: {a.title}</span>
               <span className="block text-muted">{a.description}</span>
             </p>
           </li>
         ))}
       </ul>
-      <Link to="/progress?tab=achievements" className="mt-2 inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline decoration-1 underline-offset-4">
+      <Link to="/progress?tab=achievements" className="mt-1 inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline decoration-1 underline-offset-4">
         See your achievements
       </Link>
     </section>

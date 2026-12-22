@@ -2,13 +2,14 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getProverb } from '../content/library';
 import { STUDIES } from '../content/studies';
 import type { SessionProgress, SessionStep } from '../domain/session';
 import { createEntry } from '../domain/journal';
 import type { DailyTime, JournalEntry } from '../domain/types';
 import { thisWeek } from '../domain/progress';
+import { services } from '../app/services';
 import { DailySession } from './DailySession';
 
 const proverb = getProverb(STUDIES[0]!.id)!;
@@ -63,12 +64,13 @@ function Harness({ entry, practise, lessonOpen, onStartLesson, review, initialSt
 
 function setup(props: HarnessProps = {}) {
   const user = userEvent.setup();
-  render(
+  const ui = (p: HarnessProps) => (
     <MemoryRouter>
-      <Harness {...props} />
-    </MemoryRouter>,
+      <Harness {...p} />
+    </MemoryRouter>
   );
-  return { user };
+  const { rerender } = render(ui(props));
+  return { user, rerender: (p: HarnessProps) => rerender(ui(p)) };
 }
 
 const stepRegion = () => screen.getByRole('region', { name: /^(Step \d of 3|Finished)/ });
@@ -204,6 +206,48 @@ describe('DailySession', () => {
     ]) {
       expect(card).not.toContainElement(below);
     }
+  });
+
+  describe('the day’s celebration', () => {
+    const ring = () => document.querySelector('.animate-glow-out');
+    const written: SessionProgress = { reflected: true, practised: false };
+    beforeEach(() => services.achievements.repository.reload());
+
+    it('plays as the day is finished, and never on a return to Done', async () => {
+      const { user } = setup({ initialStep: 'reflect', progress: written });
+      await user.click(within(sessionNav()).getByRole('button', { name: /Finish/ }));
+      expect(ring()).not.toBeNull();
+      await user.click(screen.getByRole('button', { name: /Review your reflection/ }));
+      await user.click(within(sessionNav()).getByRole('button', { name: /Finish/ }));
+      expect(screen.getByRole('heading', { name: 'Done for today' })).toBeInTheDocument();
+      expect(ring()).toBeNull();
+    });
+
+    it('stays still when the day opens already done, and after going back from there', async () => {
+      const { user } = setup({ initialStep: 'done', progress: written });
+      expect(ring()).toBeNull();
+      await user.click(screen.getByRole('button', { name: /Review your reflection/ }));
+      await user.click(within(sessionNav()).getByRole('button', { name: /Finish/ }));
+      expect(ring()).toBeNull();
+    });
+
+    it('waits for the reflection: Done without one plays nothing and uses nothing up', async () => {
+      const props: HarnessProps = { initialStep: 'practise' };
+      const { user, rerender } = setup(props);
+      await user.click(screen.getByRole('button', { name: 'Reflect' }));
+      await user.click(within(sessionNav()).getByRole('button', { name: /Next: Done/ }));
+      expect(ring()).toBeNull();
+      // The last words saved a moment after Done appears: the day is complete now.
+      rerender({ ...props, progress: written });
+      expect(ring()).not.toBeNull();
+    });
+
+    it('is for today: catching up on a past day is quiet', async () => {
+      const { user } = setup({ initialStep: 'reflect', isToday: false, progress: written });
+      await user.click(within(sessionNav()).getByRole('button', { name: /Finish/ }));
+      expect(screen.getByRole('heading', { name: 'Done for this day' })).toBeInTheDocument();
+      expect(ring()).toBeNull();
+    });
   });
 
   it('offers the lesson from Done only when it was skipped', async () => {

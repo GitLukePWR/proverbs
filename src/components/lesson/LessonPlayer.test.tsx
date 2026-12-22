@@ -171,7 +171,7 @@ describe('LessonPlayer', () => {
     expect(screen.getByText(`${graded} of ${graded}`)).toBeInTheDocument();
     expect(screen.queryByText('Accuracy')).toBeNull();
     expect(screen.queryByText(/%/)).toBeNull();
-    expect(document.querySelector('.animate-glow-out')).toBeNull();
+    expect(document.querySelector('.animate-tick')).toBeNull();
   });
 
   it('keeps a way out on the finish screen, and the next step in the page flow', async () => {

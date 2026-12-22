@@ -175,6 +175,25 @@ export function useAchievementCelebration(show: (message: string, onSee: () => v
 }
 
 /**
+ * Whether Done should play the day's one celebration: today, just completed.
+ * `arrived` is true when the session moved on to Done, rather than opening
+ * there on a later visit. Decided once, when the day is first complete on
+ * screen, and noted on the device, so no return to Done plays it again.
+ */
+export function useDayCelebration(day: DateKey, isToday: boolean, complete: boolean, arrived: boolean): boolean {
+  // Opened unfinished, a day completed while Done is on screen (its last words just saved) counts too.
+  const [openedComplete] = useState(complete);
+  const [celebrate, setCelebrate] = useState<boolean | null>(null);
+  if (complete && celebrate === null) {
+    setCelebrate(isToday && (arrived || !openedComplete) && services.achievements.repository.getSnapshot().dayDoneOn !== day);
+  }
+  useEffect(() => {
+    if (complete && isToday) services.achievements.markDayDone(day);
+  }, [complete, isToday, day]);
+  return celebrate === true;
+}
+
+/**
  * For a finish screen: the achievements reached and not yet celebrated when
  * it first appears, noted as seen so the toast doesn't repeat them. Holds
  * other celebrations while it is on screen.

@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { forwardRef, useId, type CSSProperties, type ReactNode } from 'react';
+import { forwardRef, useId, type ReactNode } from 'react';
 import { completeMessage, type LessonSummary } from '../../domain/lessonRun';
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
   title?: string;
   /** The line under the heading, chosen from how it went (default `completeMessage`). */
   message?: (summary: LessonSummary) => string;
-  /** Play the celebration (when the lesson has just been finished, not on a later look). */
+  /** Settle the tick in (when the lesson has just been finished, not on a later look). */
   celebrate: boolean;
   /**
    * Rewards earned by the lesson (S7: XP and today’s goal). Rendered
@@ -23,12 +23,9 @@ interface Props {
   stats?: boolean;
 }
 
-const SPARKS = 10;
-
 /**
- * The finish: a calm celebration (a badge that settles in while a ring of
- * light spreads once and fades), how it went in plain words, and what's
- * next. With reduced motion everything is simply there.
+ * The finish: a small tick, how it went in plain words, and what's next.
+ * Quiet on purpose: the day's one celebration is at Done (DoneMark).
  */
 export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function LessonComplete(
   { summary, title = 'Lesson complete', message = completeMessage, celebrate, reward, children, finishLabel, onFinish, stats = true },
@@ -37,22 +34,11 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className="animate-rise card px-6 py-8 text-center md:px-10 md:py-10">
-      <div className="relative mx-auto flex h-20 w-20 items-center justify-center">
-        {celebrate &&
-          Array.from({ length: SPARKS }, (_, i) => (
-            <span
-              key={i}
-              aria-hidden
-              className={`animate-glow-out absolute left-1/2 top-1/2 -ml-1 -mt-1 h-2 w-2 rounded-full ${i % 2 ? 'bg-sage' : 'bg-sage-deep'}`}
-              style={{ '--angle': `${(360 / SPARKS) * i}deg`, '--reach': i % 2 ? '46px' : '58px' } as CSSProperties}
-            />
-          ))}
-        <span className={`flex h-16 w-16 items-center justify-center rounded-full bg-sage-deep text-cream ${celebrate ? 'animate-badge-in' : ''}`}>
-          <Check size={32} strokeWidth={2.5} aria-hidden />
-        </span>
-      </div>
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
+        <Check size={24} strokeWidth={2.5} className={celebrate ? 'animate-tick' : ''} aria-hidden />
+      </span>
 
-      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-5 font-serif text-display leading-tight text-forest outline-none">
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-4 font-serif text-display leading-tight text-forest outline-none">
         {title}
       </h2>
       <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted text-pretty">{message(summary)}</p>
