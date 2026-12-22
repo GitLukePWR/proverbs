@@ -1,6 +1,6 @@
-import { NotebookPen, PenLine } from 'lucide-react';
+import { PenLine } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { services } from '../../app/services';
 import { isEntryEmpty } from '../../domain/journal';
 import { pickLookBack } from '../../domain/lookBack';
@@ -11,6 +11,7 @@ import { LookingBack } from '../LookingBack';
 import { PageHeader } from '../PageHeader';
 import { JournalBrowser, useJournalFilters } from './JournalBrowser';
 import { JournalEntryDetail } from './JournalEntryDetail';
+import { carryEditing } from './journalVisit';
 
 /** The day "Looking back" was put away with "Not now"; it returns the next day. Session only. */
 let lookBackDismissedOn = '';
@@ -19,20 +20,25 @@ let lookBackDismissedOn = '';
  * The journal with at least one entry. On a phone: the list. On a wide
  * screen: the list and an entry side by side, like a mail app. The entry is
  * the one in the address (`selectedId`) or, on /journal, the newest match.
+ * `onEditing` hears which entry is being edited here, and null once done.
  */
-export function JournalHome({ selectedId }: { selectedId?: string }) {
+export function JournalHome({ selectedId, onEditing }: { selectedId?: string; onEditing?: (entryId: string | null) => void }) {
   const all = useJournalEntries();
   const today = useToday();
   const wide = useWideLayout();
-  const entries = useMemo(() => all.filter((e) => !isEntryEmpty(e)), [all]);
+  // The entry last edited here, `now` while its editor is open.
+  const [edited, setEdited] = useState<{ id: string; now: boolean; filterKey: string } | null>(null);
+  const editingId = edited?.now ? edited.id : undefined;
+  // Clearing an answer to rewrite it keeps the entry in the list meanwhile.
+  const entries = useMemo(() => all.filter((e) => !isEntryEmpty(e) || e.id === editingId), [all, editingId]);
   const filters = useJournalFilters(entries);
-  const [edited, setEdited] = useState<{ id: string; filterKey: string } | null>(null);
 
-  // After a delete the focused button is gone: put focus on the list, not the page top.
+  // After a delete the focused button is gone: put focus on the list, not the
+  // page top (unless it is on Undo, after a delete by keyboard).
   const location = useLocation();
   const focusList = (location.state as { focusList?: boolean } | null)?.focusList === true;
   useEffect(() => {
-    if (focusList) document.getElementById('journal-entries-heading')?.focus();
+    if (focusList && (!document.activeElement || document.activeElement === document.body)) document.getElementById('journal-entries-heading')?.focus();
   }, [focusList, location.key]);
 
   const lookBack = useMemo(() => pickLookBack(entries, today), [entries, today]);
@@ -66,6 +72,9 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
   const looking = lookBack && lookBackHiddenOn !== today ? <LookingBack lookBack={lookBack} onDismiss={dismissLookBack} /> : null;
 
   if (!wide) {
+    // A tablet turned upright mid-sentence: the entry gets the whole screen,
+    // still in its editor (at its own address, JournalEntryScreen is about to do that).
+    if (editingId && all.some((e) => e.id === editingId)) return selectedId ? null : <CarryOnEditing entryId={editingId} />;
     return (
       <div className="mx-auto max-w-3xl">
         {header}
@@ -75,10 +84,11 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
     );
   }
 
-  // An entry being edited stays open even when its new words no longer match
-  // the search, or another entry becomes the newest, until the filters change.
+  // An entry being edited stays open, even when its new words no longer match
+  // the search or another entry becomes the newest. Once done it stays until
+  // the filters change.
   const filterKey = [filters.text, filters.month, filters.proverbId].join('\n');
-  const openId = selectedId ?? (edited?.filterKey === filterKey ? edited.id : undefined);
+  const openId = selectedId ?? (edited && (edited.now || edited.filterKey === filterKey) ? edited.id : undefined);
   const open = (openId ? all.find((e) => e.id === openId) : undefined) ?? filters.results[0];
   return (
     <div className="mx-auto max-w-6xl">
@@ -91,19 +101,32 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
         <section aria-label="Open reflection" className="min-w-0">
           {open ? (
             <div key={open.id} className="animate-rise">
-              <JournalEntryDetail entry={open} titleLevel={2} onEditStart={() => setEdited({ id: open.id, filterKey })} />
+              <JournalEntryDetail
+                entry={open}
+                titleLevel={2}
+                onEditing={(now) => {
+                  setEdited({ id: open.id, now, filterKey });
+                  onEditing?.(now ? open.id : null);
+                }}
+              />
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong px-6 py-14 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">
-                <NotebookPen size={24} aria-hidden />
-              </div>
-              <p className="mt-4 font-serif text-title text-forest">Nothing to show here</p>
-              <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-muted">{filters.month || filters.proverbId ? 'No reflection matches those filters. Clear them to see every entry.' : 'No reflection matches that search. Clear it to see every entry.'}</p>
-            </div>
+            // The list says why, and offers the way out: nothing is repeated here.
+            <p className="py-10 text-center text-body-sm text-muted">Nothing to show here</p>
           )}
         </section>
       </div>
     </div>
   );
+}
+
+/** Goes to the entry's own screen, where its editor opens again with the caret where it was. */
+function CarryOnEditing({ entryId }: { entryId: string }) {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  useEffect(() => {
+    carryEditing(entryId);
+    navigate({ pathname: `/journal/${encodeURIComponent(entryId)}`, search }, { replace: true, preventScrollReset: true });
+  }, [entryId, search, navigate]);
+  return null;
 }

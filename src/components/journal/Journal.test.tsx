@@ -8,7 +8,9 @@ import { JournalEntryScreen } from '../../screens/JournalEntryScreen';
 import { JournalScreen } from '../../screens/JournalScreen';
 import { ReflectionJournal } from '../ReflectionJournal';
 import { getProverb } from '../../content/library';
+import { useJournalEntries } from '../../hooks/useStores';
 import { ToastProvider } from '../Toast';
+import { resetJournalVisit } from './journalVisit';
 
 function entry(id: string, patch: Partial<JournalEntry> = {}): JournalEntry {
   const day = patch.dailyDate ?? '2026-12-01';
@@ -44,9 +46,34 @@ function open(path: string) {
   return { router, user: userEvent.setup() };
 }
 
+/** Set the layout to wide or narrow, and turn it later with the returned function. */
+function layout(wide: boolean) {
+  const listeners = new Set<() => void>();
+  let now = wide;
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        get matches() {
+          return query.includes('min-width') && now;
+        },
+        media: query,
+        addEventListener: (_: string, l: () => void) => listeners.add(l),
+        removeEventListener: (_: string, l: () => void) => listeners.delete(l),
+      }) as unknown as MediaQueryList,
+  );
+  return (next: boolean) =>
+    act(() => {
+      now = next;
+      listeners.forEach((l) => l());
+    });
+}
+
 const editButton = () => screen.getByRole('button', { name: 'Edit this reflection' });
 
-beforeEach(() => services.journal.clear());
+beforeEach(() => {
+  services.journal.clear();
+  resetJournalVisit();
+});
 afterEach(() => vi.restoreAllMocks());
 
 describe('a past entry', () => {
@@ -110,6 +137,111 @@ describe('a past entry', () => {
   });
 });
 
+describe('an open editor', () => {
+  const reflect = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: /^Reflect/ });
+  const pause = () => act(() => new Promise((r) => setTimeout(r, 20)));
+
+  it.each([
+    ['/journal/je_t', true],
+    ['/journal/je_t', false],
+    ['/journal', true],
+  ])('stays open at the same caret when the tablet is turned (%s, wide %s)', async (path, wide) => {
+    services.journal.save(entry('je_t'));
+    const turn = layout(wide);
+    const { user } = open(path);
+    await user.click(editButton());
+    await user.type(screen.getByRole('textbox', { name: /^Act/ }), ' And breathe.');
+    screen.getByRole<HTMLTextAreaElement>('textbox', { name: /^Act/ }).setSelectionRange(3, 3);
+    turn(!wide);
+    const moved = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: /^Act/ });
+    await waitFor(() => expect(moved).toHaveFocus());
+    expect(moved).toHaveValue('Pause first. And breathe.');
+    await waitFor(() => expect(moved.selectionStart).toBe(3));
+  });
+
+  it('stays open when its own card is tapped, and closes for another', async () => {
+    services.journal.save(entry('je_t', { dailyDate: '2026-12-05' }));
+    services.journal.save(entry('je_t2', { proverbReference: 'Proverbs 18:21' }));
+    layout(true);
+    const { user, router } = open('/journal');
+    await user.click(editButton());
+    await user.click(screen.getByRole('link', { name: /Proverbs 15:1/ }));
+    expect(router.state.location.pathname).toBe('/journal/je_t');
+    await waitFor(() => expect(reflect()).toHaveValue('I answered too fast.'));
+    await pause();
+    await user.click(screen.getByRole('link', { name: /Proverbs 18:21/ }));
+    expect(screen.queryByRole('textbox', { name: /^Reflect/ })).toBeNull();
+  });
+
+  it('is over once the journal is left: the entry opens for reading again', async () => {
+    services.journal.save(entry('je_t'));
+    const { user, router } = open('/journal/je_t');
+    await user.click(editButton());
+    await act(() => router.navigate('/other'));
+    await pause();
+    await act(() => router.navigate('/journal/je_t'));
+    expect(editButton()).toBeInTheDocument();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('stays open while the only entry is cleared to be rewritten', async () => {
+    services.journal.save(entry('je_t', { answers: { understand: '', reflect: 'Old.', act: '' } }));
+    layout(true);
+    const { user } = open('/journal');
+    await user.click(editButton());
+    const field = reflect();
+    await user.clear(field);
+    await waitFor(() => expect(services.journal.get('je_t')?.answers.reflect).toBe(''), { timeout: 2000 });
+    expect(reflect()).toBe(field);
+    await user.type(field, 'New.');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getAllByText('New.').length).toBeGreaterThan(0);
+  });
+});
+
+describe('one entry open in two tabs', () => {
+  const proverb = getProverb('prov-15-1')!;
+  /** An editor that follows the store, as the screens do. */
+  function Editor() {
+    return <ReflectionJournal proverb={proverb} entry={useJournalEntries()[0]} dailyDate="2026-12-01" />;
+  }
+  const show = () => {
+    render(
+      <ToastProvider>
+        <Editor />
+      </ToastProvider>,
+    );
+    return userEvent.setup();
+  };
+  const reflect = () => screen.getByRole('textbox', { name: /^Reflect/ });
+  const otherTab = (words: string) => entry('je_tab', { answers: { understand: '', reflect: words, act: '' }, updatedAt: new Date().toISOString() });
+  /** Written straight to storage: this tab has not heard of it yet. */
+  const writeUnheard = (e: JournalEntry) => localStorage.setItem('wize.journal', JSON.stringify({ version: 1, data: { [e.id]: e } }));
+
+  it('an untouched editor keeps following the other tab, so later typing loses nothing', async () => {
+    const user = show();
+    act(() => services.journal.save(otherTab('First words.')));
+    expect(reflect()).toHaveValue('First words.');
+    act(() => services.journal.save(otherTab('First words. Second paragraph.')));
+    expect(reflect()).toHaveValue('First words. Second paragraph.');
+    await user.type(reflect(), ' More from A.');
+    await user.tab();
+    act(() => services.journal.save(otherTab('First words. Second paragraph. More from A. And B.')));
+    expect(reflect()).toHaveValue('First words. Second paragraph. More from A. And B.');
+    expect(services.journal.list()).toHaveLength(1);
+  });
+
+  it('words typed in both are both kept, even before this tab hears of the other’s', async () => {
+    services.journal.save(otherTab('First words.'));
+    const user = show();
+    await user.type(reflect(), ' From A.');
+    writeUnheard({ ...otherTab('First words. From B.'), notes: 'B’s note' });
+    await user.tab();
+    expect(reflect()).toHaveValue('First words. From B.\n\nFrom A.');
+    expect(services.journal.get('je_tab')).toMatchObject({ answers: { reflect: 'First words. From B.\n\nFrom A.' }, notes: 'B’s note' });
+  });
+});
+
 describe('deleting an entry', () => {
   async function deleteOpen(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole('button', { name: 'Delete this entry' }));
@@ -130,6 +262,29 @@ describe('deleting an entry', () => {
     expect(services.journal.get('je_keep')).toBeDefined();
     expect(screen.getByRole('status')).toHaveTextContent('Entry restored');
     await waitFor(() => expect(document.activeElement).toHaveAttribute('href', '/journal/je_u'));
+  });
+
+  it('by keyboard, focus goes to Undo', async () => {
+    services.journal.save(entry('je_k'));
+    services.journal.save(entry('je_k2', { dailyDate: '2026-12-03' }));
+    const { user, router } = open('/journal/je_k');
+    screen.getByRole('button', { name: 'Delete this entry' }).focus();
+    await user.keyboard('{Enter}');
+    act(() => within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }).focus());
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/journal'));
+    expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(services.journal.get('je_k')).toBeDefined();
+  });
+
+  it.each(['/journal', '/journal/je_only'])('of the only entry puts focus on the page heading (%s)', async (path) => {
+    services.journal.save(entry('je_only'));
+    layout(true);
+    const { user } = open(path);
+    await deleteOpen(user);
+    await screen.findByText('Nothing written yet');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Your reflections' })).toHaveFocus());
   });
 
   it('Undo still works after leaving the journal', async () => {
@@ -237,6 +392,16 @@ describe('finding an entry', () => {
     await user.selectOptions(month()!, '');
     expect(month()).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Your plan:\s*Pause first/ })).toHaveLength(2);
+  });
+
+  it('keeps a filter that was shown when an entry is opened', async () => {
+    fill(3);
+    layout(true);
+    const { user, router } = open('/journal?month=2026-12');
+    await user.selectOptions(month()!, '');
+    await user.click(document.querySelector<HTMLElement>('a[href="/journal/je_f1"]')!);
+    expect(router.state.location.pathname).toBe('/journal/je_f1');
+    expect(month()).toBeInTheDocument();
   });
 
   it('shows the month in use even when it has no entries left', () => {

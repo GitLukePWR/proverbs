@@ -1,5 +1,5 @@
 import { ArrowUpRight, Footprints, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { services } from '../../app/services';
 import { getProverb } from '../../content/library';
@@ -9,6 +9,7 @@ import { entryDay } from '../../domain/journal';
 import type { JournalEntry, Proverb } from '../../domain/types';
 import { ReflectionJournal } from '../ReflectionJournal';
 import { EntryReading } from './EntryReading';
+import { holdEditing, journalVisit } from './journalVisit';
 import { MeaningSection } from '../StudySections';
 import { useToday } from '../../hooks/useToday';
 import { FollowThroughChoice, useAnswerFollowThrough } from '../IntentionCheckIn';
@@ -20,14 +21,21 @@ import { focusMainHeading } from '../../platform/scroll';
  * One journal entry: the proverb as it was, its meaning, the reflection
  * (open for reading, with Edit) and delete. The whole screen on a phone; the right-hand pane
  * beside the list on a wide screen, where its title is a level-2 heading.
+ * `onEditing` hears when the editor opens and closes.
  */
-export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { entry: JournalEntry; titleLevel?: 1 | 2; onEditStart?: () => void }) {
+export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry: JournalEntry; titleLevel?: 1 | 2; onEditing?: (now: boolean) => void }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   // Null until Edit is first used, so opening an entry never moves focus.
-  const [editing, setEditing] = useState<boolean | null>(null);
+  // An editor already open for this entry carries on (the tablet was turned, or its own card tapped).
+  const [editing, setEditing] = useState<boolean | null>(() => (journalVisit.editing?.entryId === entry.id ? true : null));
+  useLayoutEffect(() => (editing ? holdEditing(entry.id) : undefined), [editing, entry.id]);
+  const tellEditing = useEffectEvent((now: boolean) => onEditing?.(now));
+  useEffect(() => {
+    if (editing !== null) tellEditing(editing);
+  }, [editing]);
 
   // Prefer the live study (for the explanation); fall back to the snapshot saved with the entry.
   const live = getProverb(entry.proverbId, entry.snapshot.translationId);
@@ -54,11 +62,14 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { ent
   const today = useToday();
   const Title = titleLevel === 1 ? 'h1' : 'h2';
 
-  const remove = () => {
+  const remove = (event: MouseEvent) => {
     try {
       const removed = services.journal.remove(entry.id);
-      if (removed) offerUndo(removed, toast);
-      // Back to the list with its filters kept; the list then takes focus (see JournalHome).
+      onEditing?.(false);
+      // By keyboard (a click with no pointer behind it), Undo takes focus: it
+      // could be dozens of Tabs away otherwise, and focus holds it there.
+      if (removed) offerUndo(removed, toast, event.detail === 0);
+      // Back to the list with its filters kept; focus not on Undo goes there (see JournalHome, JournalScreen).
       navigate({ pathname: '/journal', search }, { replace: true, state: { focusList: true } });
     } catch {
       toast('Could not delete — browser storage is unavailable');
@@ -107,17 +118,14 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { ent
               entry={entry}
               dailyDate={entry.dailyDate}
               prompts={entry.snapshot.prompts}
-              focusOnOpen
+              openAt={() => journalVisit.editing?.place ?? null}
               onDone={() => setEditing(false)}
             />
           ) : (
             <EntryReading
               entry={entry}
               focusEdit={editing === false}
-              onEdit={() => {
-                onEditStart?.();
-                setEditing(true);
-              }}
+              onEdit={() => setEditing(true)}
             />
           )}
         </div>
@@ -157,16 +165,16 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditStart }: { ent
  * "Entry deleted", with Undo. Nothing here belongs to the entry's screen, so
  * it works wherever the user has gone since.
  */
-function offerUndo(removed: JournalEntry, toast: ReturnType<typeof useToast>, message = 'Entry deleted') {
+function offerUndo(removed: JournalEntry, toast: ReturnType<typeof useToast>, focusAction: boolean, message = 'Entry deleted') {
   const undo = () => {
     try {
       toast(services.journal.restore(removed) ? 'Entry restored' : 'That entry is already in your journal');
       requestAnimationFrame(() => focusRestored(removed.id));
     } catch {
-      offerUndo(removed, toast, 'Couldn’t restore it: browser storage is unavailable');
+      offerUndo(removed, toast, focusAction, 'Couldn’t restore it: browser storage is unavailable');
     }
   };
-  toast(message, { label: 'Undo', onClick: undo }, { duration: 10_000 });
+  toast(message, { label: 'Undo', onClick: undo }, { duration: 10_000, focusAction });
 }
 
 /** The Undo button held focus and is gone: go to the entry in the list, or to the screen's heading elsewhere. */

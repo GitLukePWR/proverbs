@@ -78,3 +78,58 @@ test('Undo on Today fills the blank editor with the restored entry, and no secon
   await expect.poll(async () => (await journal(page))['je_e2e-0'].answers.reflect).toBe('More to say.');
   expect(Object.keys(await journal(page))).toEqual(['je_e2e-0']);
 });
+
+test('the same day written in two tabs: neither loses the other’s words', async ({ page, context }) => {
+  await seedStorage(page, storedJournal([2]));
+  await page.goto('#/?step=reflect');
+  const other = await context.newPage();
+  await other.goto('#/?step=reflect');
+  const here = page.getByRole('textbox', { name: /^Reflect/ });
+  const there = other.getByRole('textbox', { name: /^Reflect/ });
+  await there.fill('First words.');
+  await there.blur();
+  await expect(here).toHaveValue('First words.');
+  await there.fill('First words. A second paragraph.');
+  await there.blur();
+  await expect(here).toHaveValue('First words. A second paragraph.');
+  await here.press('Control+End');
+  await here.pressSequentially(' More from here.');
+  await here.blur();
+  await expect(there).toHaveValue('First words. A second paragraph. More from here.');
+  expect(Object.keys(await journal(page))).toHaveLength(2);
+});
+
+for (const path of ['#/journal/je_e2e-1', '#/journal']) {
+  test(`turning a tablet keeps the editor open at the caret (${path})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await seedStorage(page, storedJournal([1, 3]));
+    await page.goto(path);
+    await settle(page);
+    await page.getByRole('button', { name: 'Edit this reflection' }).click();
+    const act = page.getByRole('textbox', { name: /^Act/ });
+    await act.press('Control+End');
+    await act.pressSequentially(' More');
+    await act.press('ArrowLeft');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await expect(page.getByRole('button', { name: 'Journal', exact: true })).toBeVisible();
+    await expect(act).toBeFocused();
+    await expect(act).toBeInViewport({ ratio: 1 });
+    await page.keyboard.type('X');
+    await expect(act).toHaveValue('Pause before answering. MorXe');
+  });
+}
+
+test('Edit brings the answer into view, and a keyboard delete goes straight to Undo', async ({ page }) => {
+  await seedStorage(page, storedJournal([1, 3]));
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/journal/je_e2e-1');
+  await settle(page);
+  await page.getByRole('button', { name: 'Edit this reflection' }).click();
+  await expect(page.getByRole('textbox', { name: /^Understand/ })).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Delete this entry' }).press('Enter');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).press('Enter');
+  await expect(page).toHaveURL(/#\/journal$/);
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('a[href*="/journal/je_e2e-1"]')).toBeFocused();
+});

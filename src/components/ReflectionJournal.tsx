@@ -2,6 +2,7 @@ import { PenLine, Plus } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { services } from '../app/services';
 import { isEntryEmpty, PROMPT_LABELS } from '../domain/journal';
+import { prefersReducedMotion } from '../platform/scroll';
 import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionPrompts } from '../domain/types';
 import { PROMPT_KEYS } from '../domain/types';
 import { useReflectionDraft } from '../hooks/useReflectionDraft';
@@ -10,6 +11,7 @@ import { EntryFooter } from './EntryFooter';
 import { useFocusCelebrationHold } from '../hooks/useProgress';
 import { SaveIndicator } from './SaveIndicator';
 import { StorageWarning } from './StorageWarning';
+import type { CaretPlace } from './journal/journalVisit';
 import { useToast } from './Toast';
 
 /**
@@ -38,17 +40,23 @@ interface Props {
    * written), with the rest a tap away. Nothing is ever hidden once answered.
    */
   compact?: boolean;
-  /** Opened by tapping Edit: start in the first answer already written. */
-  focusOnOpen?: boolean;
+  /**
+   * Opened by tapping Edit: start in the first answer already written, or at
+   * the place returned (read once the editor has opened) to carry on there.
+   */
+  openAt?: () => CaretPlace | null;
   /** Shows a Done button, which leaves the editor once the writing is kept. */
   onDone?: () => void;
 }
+
+/** `scroll-mt-24`, the room kept above for the sticky header. */
+const SCROLL_MARGIN = 96;
 
 /**
  * Guided reflection: the three prompts, each with its own answer field, plus
  * free notes. Autosaves to the device. Remount (via `key`) to switch entries.
  */
-export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false, focusOnOpen = false, onDone }: Props) {
+export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false, openAt, onDone }: Props) {
   const draft = useReflectionDraft({ proverb, entry, dailyDate });
   const baseId = useId();
   const warningId = services.storageIsPersistent ? undefined : `${baseId}-warning`;
@@ -112,11 +120,36 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   }, [prefillNonce]);
 
   const focusFirstAnswer = useEffectEvent(() => {
-    if (!focusOnOpen) return;
+    if (!openAt) return;
+    const fieldFor = (part: string) => document.getElementById(`${baseId}-${part}`) as HTMLTextAreaElement | null;
+    const place = openAt();
+    const left = place && fieldFor(place.part);
+    if (place && left) {
+      left.setSelectionRange(place.start, place.end);
+      left.focus({ preventScroll: true });
+      // Words the last editor saved only as it closed arrive just after this,
+      // and move the caret to their end. The new layout has its height by then too.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== left) return;
+        if (left.selectionStart === left.value.length) left.setSelectionRange(place.start, place.end);
+        const { top, bottom } = left.getBoundingClientRect();
+        if (top < SCROLL_MARGIN || bottom > window.innerHeight) left.closest('li')?.scrollIntoView({ block: 'start' });
+      });
+      return;
+    }
     const first = [...PROMPT_KEYS, 'notes' as const].find((k) => (k === 'notes' ? draft.notes : draft.answers[k]).trim()) ?? visibleKeys[0];
-    const field = document.getElementById(`${baseId}-${first}`) as HTMLTextAreaElement | null;
-    field?.focus();
-    field?.setSelectionRange(field.value.length, field.value.length);
+    const field = fieldFor(first ?? 'notes');
+    const section = sectionRef.current;
+    if (!field || !section) return;
+    // The heading at the top if the answer fits under it, or else its question.
+    const fitsUnder = (el: Element) => field.getBoundingClientRect().bottom - el.getBoundingClientRect().top + SCROLL_MARGIN <= window.innerHeight;
+    const question = field.closest('li') ?? section;
+    const top = fitsUnder(section) ? section : question;
+    // At the end of the words, ready to add to them, unless that would be off the screen.
+    const caret = fitsUnder(top) ? field.value.length : 0;
+    field.setSelectionRange(caret, caret);
+    field.focus({ preventScroll: true });
+    top.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
   useEffect(() => focusFirstAnswer(), []);
 
@@ -147,7 +180,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         {visibleKeys.map((key, index) => {
           const fieldId = `${baseId}-${key}`;
           return (
-            <li key={key}>
+            <li key={key} className="scroll-mt-24">
               <label htmlFor={fieldId} className="block">
                 <span className="flex items-baseline gap-2">
                   <span className="font-serif text-body-sm italic text-sage-deep" aria-hidden>
@@ -159,6 +192,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               </label>
               <AutoTextarea
                 id={fieldId}
+                data-answer={key}
                 rows={3}
                 aria-describedby={warningId}
                 value={draft.answers[key]}
@@ -171,13 +205,14 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
           );
         })}
         {showNotes && (
-          <li>
+          <li className="scroll-mt-24">
             <label htmlFor={`${baseId}-notes`} className="block">
               <span className="text-micro font-semibold uppercase tracking-[0.14em] text-muted">Anything else</span>
               <span className="mt-1.5 block text-body-sm text-muted">A prayer, a reminder, or whatever is on your mind. Optional.</span>
             </label>
             <AutoTextarea
               id={`${baseId}-notes`}
+              data-answer="notes"
               rows={2}
               aria-describedby={warningId}
               value={draft.notes}

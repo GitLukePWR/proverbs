@@ -1,19 +1,17 @@
 import { X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { entryDay, filterEntries, filterIsUseful, groupByMonth } from '../../domain/journal';
 import { getProverb } from '../../content/library';
 import type { JournalEntry } from '../../domain/types';
 import { EntryCard } from '../EntryCard';
 import { SearchField } from '../SearchField';
+import { journalVisit } from './journalVisit';
 
 function monthLabel(month: string) {
   const [y, m] = month.split('-').map(Number) as [number, number];
   return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 }
-
-/** Session-only memory of the journal search (not persisted, not in the URL). */
-let rememberedQuery = '';
 
 /**
  * The journal's search and filters. Month and proverb live in the URL so they
@@ -23,9 +21,9 @@ let rememberedQuery = '';
  */
 export function useJournalFilters(entries: readonly JournalEntry[]) {
   const [params, setParams] = useSearchParams();
-  const [text, setTextState] = useState(rememberedQuery);
+  const [text, setTextState] = useState(journalVisit.query);
   const setText = (v: string) => {
-    rememberedQuery = v;
+    journalVisit.query = v;
     setTextState(v);
   };
   const month = params.get('month') ?? '';
@@ -54,16 +52,19 @@ export function useJournalFilters(entries: readonly JournalEntry[]) {
     return [...map].sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true }));
   }, [entries, proverbId]);
   // Filters appear once there is enough to filter. One in use is never hidden,
-  // and one that has been shown stays for this visit, so choosing "All dates"
-  // or deleting an entry never takes a control from under the user.
+  // and one that has been shown stays for this visit, so choosing "All dates",
+  // opening an entry or deleting one never takes a control from under the user.
   const wanted = {
     month: !!month || filterIsUseful(entries.length, months.length),
     proverb: !!proverbId || filterIsUseful(entries.length, references.length),
   };
-  const [shown, setShown] = useState(wanted);
+  const [shown, setShown] = useState(journalVisit.filters);
   if ((wanted.month && !shown.month) || (wanted.proverb && !shown.proverb)) {
     setShown({ month: shown.month || wanted.month, proverb: shown.proverb || wanted.proverb });
   }
+  useEffect(() => {
+    journalVisit.filters = shown;
+  }, [shown]);
   const results = filterEntries(entries, { text, month: month || null, proverbId: proverbId || null });
   // Keeps the filters when an entry opens beside the list.
   const search = params.toString();
@@ -141,7 +142,9 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
         )}
       </div>
 
-      {results.length === 0 ? (
+      {results.length === 0 && !filtering ? (
+        <p className="px-1 text-body-sm text-muted">Nothing written yet.</p>
+      ) : results.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-muted">
           <p>{!month && !proverbId ? 'No reflections match that search.' : text ? 'No reflections match that search and those filters.' : 'No reflections match those filters.'}</p>
           <button type="button" className="btn-quiet mt-4" onClick={clearAll}>
