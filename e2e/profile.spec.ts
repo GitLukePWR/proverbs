@@ -169,6 +169,8 @@ test('Change daily goal on Profile lands on the goal, and Back goes to the menu,
   await expect(page.getByRole('group', { name: 'Daily goal' })).toBeFocused();
   await expect(page.getByRole('group', { name: 'Daily goal' })).toBeInViewport({ ratio: 1 });
   await expect(page).toHaveURL(/#\/settings\/practice#daily-goal$/);
+  // One menu and one page were added to history, however fast the machine.
+  expect(await page.evaluate(() => (history.state as { idx: number }).idx)).toBe(2);
   await back(page);
   await expect(menu(page)).toBeVisible();
   await expect(page.getByRole('link', { name: /^Your daily practice/ })).toBeFocused();

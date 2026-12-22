@@ -69,6 +69,8 @@ export function SettingsScreen() {
   const [target, setTarget] = useState<string | null>(null);
   if (linked !== null && linked !== target) setTarget(linked);
 
+  // Once only: the old address can still be on screen for a render after it has been left,
+  // and opening the page again would put a second menu in history. Leaving unmounts this.
   const opening = useRef(false);
   useEffect(() => {
     if (target === null || opening.current) return;
@@ -78,9 +80,6 @@ export function SettingsScreen() {
       // This entry becomes the plain menu first, so Back shows it rather than opening the page again.
       await navigate('/settings', { replace: true, state: openedDirectly(location) ? VIA_FALLBACK : null });
       await navigate(target, { state: goingBack ? GOING_BACK : null });
-      // Gone by now, unless something else was opened meanwhile: then the menu, never an empty page.
-      opening.current = false;
-      setTarget(null);
     })();
   }, [target, location, navigate]);
 
