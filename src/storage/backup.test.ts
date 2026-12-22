@@ -608,6 +608,16 @@ describe('backup: the habit record (XP and streak)', () => {
     expect(planRestore(current(), onlySeen, TODAY).summary.preferencesChanged).toBe(false);
   });
 
+  it('carries the name, and keeps this device’s when the file was made before Wize asked for one', () => {
+    const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, name: 'Ruth' } };
+    const raw = JSON.parse(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, theme: 'dark' }, scenarioProgress: [], learning: null }));
+    delete raw.preferences.name;
+    expect(planRestore(here, parsed(JSON.stringify(raw)), TODAY).preferences).toMatchObject({ theme: 'dark', name: 'Ruth' });
+
+    const named = parsed(createBackup({ journal: [], bookmarks: [], preferences: { ...DEFAULT_PREFERENCES, name: 'Naomi' }, scenarioProgress: [], learning: null }));
+    expect(planRestore(here, named, TODAY)).toMatchObject({ preferences: { name: 'Naomi' }, summary: { preferencesChanged: true } });
+  });
+
   it('compares reminders by value, and never counts or reopens the reminder offer flag', () => {
     const here = { ...current(), preferences: { ...DEFAULT_PREFERENCES, reminders: { enabled: true, time: '08:00' }, reminderOfferClosed: true } };
     const same = parsed(

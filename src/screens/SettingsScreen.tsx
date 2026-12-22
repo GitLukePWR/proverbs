@@ -1,4 +1,4 @@
-import { ArrowRight, Bell, BookOpen, Compass, Gauge, Gem, HardDrive, Info, Monitor, Moon, ShieldCheck, Sun, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Bell, BookOpen, Compass, Gauge, Gem, HardDrive, Info, Monitor, Moon, ShieldCheck, Sun, Trash2, UserRound, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { services, storageRecoveredFromError } from '../app/services';
@@ -6,6 +6,7 @@ import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
 import { FullPage } from '../components/FullPage';
 import { MenuRow } from '../components/MenuRow';
+import { NameField } from '../components/NameField';
 import { PageHeader } from '../components/PageHeader';
 import { Select } from '../components/Select';
 import { NOT_STORED_MESSAGE, StorageWarning } from '../components/StorageWarning';
@@ -32,6 +33,7 @@ import { PROFILE_SETTINGS_ID } from '../components/ProfileButton';
 import { playSound, soundSupported } from '../platform/sound';
 
 const PAGES: Record<SettingsPage, { title: string; icon: typeof Sun; content: ComponentType }> = {
+  name: { title: 'Your name', icon: UserRound, content: NamePage },
   appearance: { title: 'Appearance & reading', icon: BookOpen, content: AppearancePage },
   practice: { title: 'Your daily practice', icon: Compass, content: PracticePage },
   reminders: { title: 'Reminders', icon: Bell, content: RemindersPage },
@@ -42,9 +44,9 @@ const PAGES: Record<SettingsPage, { title: string; icon: typeof Sun; content: Co
   about: { title: 'About Wize', icon: Info, content: AboutPage },
 };
 
-/** The menu's cards: how Wize looks and practises, then what you have here, then what to read. */
+/** The menu's cards: your name, how Wize looks and practises, then what you have here, then what to read. */
 const GROUPS: readonly (readonly SettingsPage[])[] = [
-  ['appearance', 'practice', 'reminders', 'level'],
+  ['name', 'appearance', 'practice', 'reminders', 'level'],
   ['premium', 'data'],
   ['privacy', 'about'],
 ];
@@ -115,6 +117,7 @@ function useSettingsNow(): Record<SettingsPage, string> {
   const { premium, demo, entitlement } = usePremium();
   const plan = entitlement.plan ? `${PLAN_LABELS[entitlement.plan]} plan` : 'Premium is on';
   return {
+    name: prefs.name ?? 'Not set',
     appearance: `${THEME_LABELS[prefs.theme]}, ${SIZE_LABELS[prefs.readingSize].toLowerCase()} text`,
     practice: `${DAILY_GOAL_LABELS[prefs.dailyGoal].label} goal, ${DAILY_GOAL_XP[prefs.dailyGoal]} XP a day`,
     reminders: reminder.active
@@ -270,6 +273,17 @@ export function TranslationSetting({ translations, value, onChange }: { translat
         ))}
       </Select>
     </label>
+  );
+}
+
+function NamePage() {
+  const { name } = usePreferences();
+  const updatePrefs = useUpdatePreferences();
+  return (
+    <Card>
+      <NameField value={name} onChange={(next) => updatePrefs({ name: next })} />
+      <p className="text-caption">Wize uses it to greet you on Today and as the title of your profile. A backup you download includes it.</p>
+    </Card>
   );
 }
 

@@ -34,7 +34,7 @@ export function ProfileScreen() {
   const { goal, streak } = habit;
   const entries = useJournalEntries();
   const saved = useBookmarks().list.filter((b) => isKnownProverb(b.proverbId)).length;
-  const { dailyGoal, focusTopics } = usePreferences();
+  const { dailyGoal, focusTopics, name } = usePreferences();
   const { premium, demo, entitlement } = usePremium();
   const isNew = habit.totalXp === 0 && streak.streak === 0;
   const character = useCharacter();
@@ -58,7 +58,7 @@ export function ProfileScreen() {
     >
       <ProfileHeader
         look={character.look}
-        title="Your profile"
+        title={name ?? 'Your profile'}
         since={reflectingSince(entries, habit.today)}
         today={habit.today}
         focusTopics={focusTopics}

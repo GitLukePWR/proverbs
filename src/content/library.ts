@@ -1,5 +1,5 @@
 import type { LibraryEdition } from '../domain/daily';
-import { focusPool, selectPersonalDailyId } from '../domain/personalise';
+import { focusPool, selectPersonalDaily, selectPersonalDailyId } from '../domain/personalise';
 import { relatedProverbs, type RelatedProverb } from '../domain/related';
 import { formatReference, versesOf } from '../domain/reference';
 import { curlyContent } from '../domain/typography';
@@ -85,6 +85,18 @@ function focusPoolFor(focus: readonly TopicId[]): string[] {
  */
 export function getDailyProverbId(date: DateKey, focusTopics: readonly TopicId[] = []): string {
   return selectPersonalDailyId(STUDY_IDS, focusPoolFor(focusTopics), date, LIBRARY_EDITIONS);
+}
+
+/**
+ * The focus area to give as the reason for a day's proverb, or null when
+ * there is none to give: no focus areas, a day that draws from the whole
+ * library, or a proverb kept from before the areas changed.
+ */
+export function chosenForTopic(date: DateKey, proverbId: string, focusTopics: readonly TopicId[]): TopicId | null {
+  const pick = selectPersonalDaily(STUDY_IDS, focusPoolFor(focusTopics), date, LIBRARY_EDITIONS);
+  if (!pick.fromFocus || pick.id !== proverbId) return null;
+  const study = STUDIES.find((s) => s.id === proverbId);
+  return focusTopics.find((t) => study?.topics.includes(t)) ?? null;
 }
 
 /** Studies that include the given chapter (for highlighting in the chapter reader). */

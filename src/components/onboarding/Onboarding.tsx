@@ -14,10 +14,12 @@ import type { Difficulty } from '../../domain/exercises';
 import { defaultGoalFor } from '../../domain/habit';
 import type { DailyGoal, DailyTime, TopicId } from '../../domain/types';
 import { ActionBar } from '../ActionBar';
+import { NameField } from '../NameField';
 import { ChoiceCards, DailyGoalPicker, DailyTimePicker, FocusTopicPicker } from '../PracticeChoices';
 import { PlacementCheck } from './PlacementCheck';
 
 export interface OnboardingChoices {
+  name: string | null;
   goal: LearningGoal | null;
   familiarity: Familiarity | null;
   focusTopics: TopicId[];
@@ -41,7 +43,7 @@ interface Props {
 /**
  * Onboarding, after the welcome on Today: four short steps, all optional.
  *
- * 1. **About you**: what brings you here, and how well you know Proverbs.
+ * 1. **About you**: what to call you, what brings you here, and how well you know Proverbs.
  * 2. **Focus**: up to three focus areas, suggested from the first answer.
  * 3. **Your day**: daily time and daily goal (the goal follows the time until chosen).
  * 4. **Your level**: an optional three-question placement, or skip.
@@ -51,6 +53,7 @@ interface Props {
  */
 export function Onboarding({ initial, onFinish }: Props) {
   const [stage, setStage] = useState<Stage>('about');
+  const [name, setName] = useState<string | null>(initial.name);
   const [goal, setGoal] = useState<LearningGoal | null>(initial.goal);
   const [familiarity, setFamiliarity] = useState<Familiarity | null>(initial.familiarity);
   const [focusTopics, setFocusTopics] = useState<TopicId[]>(initial.focusTopics);
@@ -76,7 +79,7 @@ export function Onboarding({ initial, onFinish }: Props) {
     window.scrollTo({ top: 0 });
   }, [stage]);
 
-  const choices = (startingDifficulty: Difficulty | null = null): OnboardingChoices => ({ goal, familiarity, focusTopics, dailyTime, dailyGoal, startingDifficulty });
+  const choices = (startingDifficulty: Difficulty | null = null): OnboardingChoices => ({ name, goal, familiarity, focusTopics, dailyTime, dailyGoal, startingDifficulty });
   const index = STAGES.indexOf(stage);
   const go = (next: Stage) => {
     if (next === 'focus' && !focusTouched && goal) setFocusTopics([...GOAL_TOPICS[goal]]);
@@ -114,8 +117,9 @@ export function Onboarding({ initial, onFinish }: Props) {
 
       <div key={stage} className="animate-step-in">
         {stage === 'about' && (
-          <Step headingRef={headingRef} titleId={titleId} title="A little about you" intro="Two quick questions, both optional. They shape your focus and where lessons start; you can change either later.">
+          <Step headingRef={headingRef} titleId={titleId} title="A little about you" intro="Three quick questions, all optional. They shape your focus and where lessons start; you can change any of them later.">
             <div className="space-y-6">
+              <NameField value={name} onChange={setName} />
               <ChoiceCards
                 legend="What brings you here?"
                 value={goal}

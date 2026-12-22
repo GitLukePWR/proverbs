@@ -266,3 +266,38 @@ describe('Today: the greeting', () => {
     expect(screen.getByRole('region', { name: 'Welcome back' })).toHaveTextContent('Start small: one proverb, two minutes.');
   });
 });
+
+describe('coming from onboarding', () => {
+  const arriveOn = (day: string) => {
+    services.preferences.update({ name: 'Ruth', focusTopics: ['decisions'] });
+    const router = renderAt('/journal');
+    return act(() => router.navigate('/', { state: { fromWelcome: day } }));
+  };
+
+  it('says you are set, by name, with focus on the day', async () => {
+    vi.setSystemTime(new Date(2026, 11, 22, 9));
+    await arriveOn('2026-12-22');
+    const day = screen.getByRole('heading', { level: 1 });
+    expect(day).toHaveFocus();
+    expect(day).toHaveAccessibleDescription('You’re all set, Ruth. Here’s today’s proverb.');
+  });
+
+  it('is an ordinary morning when the same tab is opened again the next day', async () => {
+    vi.setSystemTime(new Date(2026, 11, 23, 9));
+    await arriveOn('2026-12-22');
+    expect(document.querySelector('[data-greeting]')).toHaveTextContent('Good morning, Ruth.');
+  });
+
+  it('gives a focus area as the reason only on a day it is the reason', () => {
+    services.preferences.update({ focusTopics: ['decisions'] });
+    const reason = (d: number) => {
+      vi.setSystemTime(new Date(2026, 11, d, 9));
+      forgetSessionSteps();
+      renderAt('/');
+      const text = document.querySelector('[data-chosen-for]')?.textContent ?? null;
+      cleanup();
+      return text;
+    };
+    expect([22, 23, 24].map(reason).sort()).toEqual(['Chosen for Decision-making', 'Chosen for Decision-making', null]);
+  });
+});

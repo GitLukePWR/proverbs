@@ -85,6 +85,12 @@ function focusSegments(library: readonly RotationSegment[], focusIds: readonly s
   return focus;
 }
 
+export interface DailyPick {
+  id: string;
+  /** The focus areas chose it: a focus day, from the focus pool. A library day that happens to match does not count. */
+  fromFocus: boolean;
+}
+
 /**
  * The daily proverb, leaning toward the user's focus areas.
  *
@@ -103,22 +109,22 @@ function focusSegments(library: readonly RotationSegment[], focusIds: readonly s
  * journal entry made under a different focus (or before focus was chosen)
  * isn't seen, so in that rare case a repeat within three days is possible.
  */
-export function selectPersonalDailyId(
+export function selectPersonalDaily(
   ids: readonly string[],
   focusIds: readonly string[],
   date: DateKey,
   editions: readonly LibraryEdition[] = [{ size: ids.length, from: FIRST_EDITION_FROM }],
-): string {
+): DailyPick {
   const library = librarySegments(ids, editions);
   const focus = focusSegments(library, focusIds);
   // A pool too small to stay fresh, or as big as the library, falls back to the whole library.
   const usable = focus.map((f, i) => f.items.length >= MIN_FOCUS_POOL && f.items.length < (library[i]?.items.length ?? 0));
   const usableOn = (day: DateKey) => usable[segmentIndex(library, dayNumber(day))] === true;
 
-  if (!usableOn(date)) return selectFromRotation(library, date);
+  if (!usableOn(date)) return { id: selectFromRotation(library, date), fromFocus: false };
 
   const recent: string[] = [];
-  let chosen = '';
+  let chosen: DailyPick = { id: '', fromFocus: false };
   for (let back = WARM_UP_DAYS; back >= 0; back--) {
     const day = addDays(date, -back);
     const focusDay = isFocusDay(day) && usableOn(day);
@@ -129,7 +135,10 @@ export function selectPersonalDailyId(
     }
     recent.push(pick);
     if (recent.length > RECENT_DAYS) recent.shift();
-    chosen = pick;
+    chosen = { id: pick, fromFocus: focusDay && focusIds.includes(pick) };
   }
   return chosen;
 }
+
+/** The daily proverb's ID alone (see selectPersonalDaily). */
+export const selectPersonalDailyId = (...args: Parameters<typeof selectPersonalDaily>): string => selectPersonalDaily(...args).id;

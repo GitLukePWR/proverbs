@@ -6,14 +6,16 @@ import type { Greeting } from '../domain/greeting';
  * day's arrows and the rest has the next row to itself, so neither has to
  * squeeze or push the arrows down; from md both run on as one line.
  */
+/** Coming from onboarding, the line rises in: a small arrival that holds nothing up. */
 export function GreetingLine({ greeting }: { greeting: Greeting }) {
+  const arrive = greeting.kind === 'arrived' ? ' animate-rise' : '';
   return (
-    <p className="contents text-body-sm leading-6 text-muted md:col-start-1 md:row-start-1 md:block" data-greeting={greeting.kind}>
-      <span className="col-start-1 row-start-1 font-medium text-forest text-balance">{greeting.opening}.</span>
+    <p id="day-greeting" className="contents text-body-sm leading-6 text-muted md:col-start-1 md:row-start-1 md:block" data-greeting={greeting.kind}>
+      <span className={`col-start-1 row-start-1 min-w-0 font-medium text-forest text-balance wrap-anywhere${arrive}`}>{greeting.opening}.</span>
       {greeting.detail && (
         <>
           {' '}
-          <span className="col-span-2 row-start-2">{greeting.detail}</span>
+          <span className={`col-span-2 row-start-2${arrive}`}>{greeting.detail}</span>
         </>
       )}
     </p>

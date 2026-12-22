@@ -53,6 +53,7 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await welcome.getByRole('link', { name: 'Make it yours' }).click();
     await expect(page.getByRole('heading', { name: 'A little about you' })).toBeVisible();
     await expect(page.getByRole('progressbar', { name: 'Setting up Wize' })).toHaveAttribute('aria-valuetext', 'Step 1 of 4: About you');
+    await page.getByRole('textbox', { name: 'What should we call you?' }).fill('Ruth');
     await page.getByText('Better words and relationships').click();
     await page.getByText('New to it', { exact: true }).click();
     await checkScreen(page);
@@ -91,10 +92,12 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
 
     // Back on Today: the welcome is gone for good, and nothing was recorded as practice.
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(page.locator('[data-greeting="arrived"]')).toHaveText('You’re all set, Ruth. Here’s today’s proverb.');
     await expect(welcome).toHaveCount(0);
+    await checkScreen(page);
     const saved = await prefs(page);
     const level = { Gentle: 1, Standard: 2, Stretching: 3 }[label];
-    expect(saved).toMatchObject({ goal: 'relationships', familiarity: 'new', dailyTime: 'quick', dailyGoal: 'gentle', startingDifficulty: level, welcomeDismissed: true });
+    expect(saved).toMatchObject({ name: 'Ruth', goal: 'relationships', familiarity: 'new', dailyTime: 'quick', dailyGoal: 'gentle', startingDifficulty: level, welcomeDismissed: true });
     expect(saved.focusTopics).toEqual(['speech', 'relationships', 'emotions']);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wize.learning') ?? '{"data":{"attempts":[]}}').data.attempts.length)).toBe(0);
 
@@ -206,3 +209,15 @@ for (const viewport of [{ width: 360, height: 640 }, { width: 375, height: 667 }
     await expect(page.getByRole('heading', { name: 'Find your level' })).toBeHidden();
   });
 }
+
+test('the longest name fits everywhere it shows, on the narrowest phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const name = 'Wilhelminaalexandrinabernadett';
+  await page.addInitScript((n) => localStorage.setItem('wize.preferences', JSON.stringify({ version: 1, data: { welcomeDismissed: true, name: n } })), name);
+  for (const path of ['./', './#/profile', './#/settings', './#/settings/name']) {
+    await page.goto(path);
+    if (path.endsWith('name')) await expect(page.getByRole('textbox', { name: 'What should we call you?' })).toHaveValue(name);
+    else await expect(page.locator('main').getByText(name).first()).toBeVisible();
+    await checkScreen(page);
+  }
+});

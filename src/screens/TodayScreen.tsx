@@ -1,7 +1,7 @@
 import { ArrowDown, ChevronLeft, ChevronRight, CircleCheck, ListChecks, PenLine, Signpost } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
-import { getDailyProverbId, getProverb } from '../content/library';
+import { chosenForTopic, getDailyProverbId, getProverb } from '../content/library';
 import { DailySession } from '../components/DailySession';
 import { DailyLesson } from '../components/lesson/DailyLesson';
 import { PracticeSection } from '../components/StudySections';
@@ -18,7 +18,7 @@ import { WelcomeBackPanel } from '../components/WelcomeBackPanel';
 import { WelcomeInvite } from '../components/onboarding/WelcomeInvite';
 import { WisdomInAction } from '../components/WisdomInAction';
 import { JOURNEYS } from '../content/journeys';
-import { topicInSentence } from '../content/topics';
+import { topicInSentence, topicLabel } from '../content/topics';
 import { getDailyScenario } from '../content/scenarioLibrary';
 import { journalStarter } from '../domain/scenarios';
 import { scrollToElement } from '../platform/scroll';
@@ -137,7 +137,8 @@ export function TodayScreen() {
   const closeWelcomeBack = () => setArrival((prev) => prev && { ...prev, welcomeBack: null });
   // Shown once a day: remember it as soon as it appears, so a reload doesn't bring it back.
   // Back from onboarding: start at the day's heading, so the proverb is next.
-  const fromWelcome = (location.state as { fromWelcome?: boolean } | null)?.fromWelcome === true;
+  // The state outlives a reload, so it carries its day: a tab restored tomorrow is not an arrival.
+  const fromWelcome = params.date === undefined && (location.state as { fromWelcome?: string } | null)?.fromWelcome === today;
   useEffect(() => {
     if (fromWelcome) document.getElementById('day-heading')?.focus();
   }, [fromWelcome]);
@@ -318,6 +319,8 @@ export function TodayScreen() {
       away: welcomeBack,
       topic: theme && topicInSentence(theme.topic),
       reflections: entries.filter((e) => !isEntryEmpty(e)).length,
+      arrived: fromWelcome,
+      name: prefs.name,
       plannedYesterday: recentIntention?.day === addDays(today, -1) && !recentIntention.followThrough,
     };
   };
@@ -383,6 +386,8 @@ export function TodayScreen() {
         )}
         <h1
           id="day-heading"
+          // Focus lands here from onboarding, so the arrival is heard as well as seen.
+          aria-describedby={greeting?.kind === 'arrived' ? 'day-greeting' : undefined}
           tabIndex={-1}
           className="col-span-2 row-start-3 mt-1 font-serif text-display-sm leading-tight tracking-[-0.015em] text-forest outline-none text-balance md:col-span-1 md:row-start-2 md:text-display-lg"
         >
@@ -435,6 +440,13 @@ export function TodayScreen() {
   );
 
   const label = isToday ? 'Proverb of the day' : 'Proverb for this day';
+  // Why this proverb, when the user's own focus areas are the reason.
+  const chosenFor = isToday ? chosenForTopic(date, proverb.id, prefs.focusTopics) : null;
+  const cardMeta = chosenFor && (
+    <p className="text-body-sm text-muted" data-chosen-for={chosenFor}>
+      Chosen for {topicLabel(chosenFor)}
+    </p>
+  );
   const week = thisWeek(dailyXp.daily, dailyXp.covered, today, date);
 
   const changeStep = (s: SessionStep) => {
@@ -466,6 +478,7 @@ export function TodayScreen() {
         isToday={isToday}
         editorKey={editorKey}
         label={label}
+        cardMeta={cardMeta}
         intro={intro}
         activity={activity}
         practise={
@@ -520,6 +533,7 @@ export function TodayScreen() {
       activity={activity}
       prefill={prefill?.editorKey === editorKey ? prefill : null}
       label={label}
+      cardMeta={cardMeta}
       intro={intro}
     />
   );

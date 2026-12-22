@@ -70,6 +70,8 @@ export interface ParsedBackup extends BackupContents {
   noLevel?: boolean;
   /** The file's settings were saved before the character existed, so this device's look is kept. */
   noCharacter?: boolean;
+  /** The file's settings were saved before Wize asked for a name, so this device's name is kept. */
+  noName?: boolean;
 }
 
 export type ParseResult = { ok: true; backup: ParsedBackup } | { ok: false; error: string };
@@ -151,6 +153,7 @@ export function parseBackup(text: string): ParseResult {
         ...(isObject(raw.preferences) && !('reminders' in raw.preferences) ? { noReminders: true } : {}),
         ...(isObject(raw.preferences) && !('familiarity' in raw.preferences) ? { noLevel: true } : {}),
         ...(isObject(raw.preferences) && !('outfit' in raw.preferences) ? { noCharacter: true } : {}),
+        ...(isObject(raw.preferences) && !('name' in raw.preferences) ? { noName: true } : {}),
       },
     };
   }
@@ -319,6 +322,8 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
           hairColour: current.preferences.hairColour,
         }
       : {}),
+    // A file from before the name says nothing about it: keep this device's.
+    name: backup.noName ? current.preferences.name : backup.preferences.name,
     // Like the welcome: outfits looked at on either side stay looked at.
     outfitsSeenLevel: Math.max(backup.preferences.outfitsSeenLevel, current.preferences.outfitsSeenLevel),
   };

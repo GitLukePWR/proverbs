@@ -92,6 +92,14 @@ describe('Profile', () => {
     expect(screen.getByRole('link', { name: 'Change focus areas' })).toHaveAttribute('href', '/settings#focus-areas');
   });
 
+  it('takes the name as its title, or says whose page it is without one', () => {
+    act(() => services.preferences.update({ name: 'Ruth' }));
+    setup();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Ruth$/);
+    act(() => services.preferences.update({ name: null }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Your profile$/);
+  });
+
   it('claims no start date before anything is written, and offers focus areas', () => {
     setup();
     expect(document.body).not.toHaveTextContent(/since|joined/i);
