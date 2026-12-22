@@ -81,6 +81,7 @@ describe('Learn path', () => {
       'false',
     );
     expect(screen.getByText(/of 108 proverbs practised/)).toHaveTextContent('0 of 108 proverbs practised');
+    expect(screen.getByText(/Every proverb in Wize, theme by theme/)).toBeInTheDocument();
 
     const upNext = screen.getByRole('region', { name: FIRST.nodes[0]!.title! });
     expect(upNext).toHaveTextContent('Up next');
@@ -150,6 +151,9 @@ describe('Learn path', () => {
     // The next lesson moves on.
     expect(document.querySelector('[data-next]')).toHaveAttribute('data-node', FIRST.nodes[1]!.proverbId);
     expect(screen.getByText('1 of 5 practised')).toBeInTheDocument();
+    // The introduction has done its job: Up next follows one line of progress.
+    expect(screen.queryByText(/Every proverb in Wize, theme by theme/)).not.toBeInTheDocument();
+    expect(screen.getByText(/of 108 proverbs practised/)).toHaveTextContent('1 of 108 proverbs practised');
 
     // Practising again is a fresh round, so nothing collides with the first.
     await user.click(node);

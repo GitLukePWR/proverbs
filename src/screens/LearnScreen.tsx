@@ -271,18 +271,22 @@ function PathOverview({ state, premium, allowance, onStart, practised, returnTo,
   }, [returnTo, onReturned]);
 
   const locked = state.units.filter((u) => !u.open).length;
+  const started = state.practised > 0;
 
   return (
     <div className="mx-auto max-w-[44rem] lg:grid lg:max-w-none lg:grid-cols-[16rem_minmax(0,44rem)] lg:justify-center lg:gap-12">
       <UnitIndex state={state} onGo={(unitId) => ask({ unitId, smooth: true, focus: true })} />
 
       <div>
-        <header className="mb-6 md:mb-8">
+        {/* Before the first lesson, what Learn is. After it, one line of where you are, so Up next leads. */}
+        <header className={started ? 'mb-5 md:mb-6' : 'mb-6 md:mb-8'}>
           <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Learn</h1>
-          <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted text-pretty">
-            Every proverb in Wize, theme by theme. Each lesson takes about three minutes, and what you practise comes back in Review.
-          </p>
-          <OverallProgress practised={state.practised} total={state.total} />
+          {!started && (
+            <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted text-pretty">
+              Every proverb in Wize, theme by theme. Each lesson takes about three minutes, and what you practise comes back in Review.
+            </p>
+          )}
+          <OverallProgress practised={state.practised} total={state.total} oneLine={started} />
         </header>
 
         <UpNext state={state} premium={premium} locked={locked} allowance={allowance} onStart={onStart} />
@@ -295,13 +299,13 @@ function PathOverview({ state, premium, allowance, onStart, practised, returnTo,
   );
 }
 
-function OverallProgress({ practised, total }: { practised: number; total: number }) {
+function OverallProgress({ practised, total, oneLine }: { practised: number; total: number; oneLine: boolean }) {
   return (
-    <div className="mt-4 max-w-sm">
+    <div className={oneLine ? 'mt-1.5 flex max-w-md flex-wrap items-center gap-x-4 gap-y-1.5' : 'mt-4 max-w-sm'}>
       <p className="text-body-sm text-muted tabular-nums">
         <span className="font-medium text-forest">{practised}</span> of {total} proverbs practised
       </p>
-      <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sage-wash">
+      <div aria-hidden className={`h-1.5 overflow-hidden rounded-full bg-sage-wash ${oneLine ? 'min-w-16 flex-1' : 'mt-1.5'}`}>
         <div
           className="h-full origin-left rounded-full bg-sage-deep transition-transform duration-[var(--motion-slow)] ease-settle"
           style={{ transform: `scaleX(${total ? practised / total : 0})` }}
