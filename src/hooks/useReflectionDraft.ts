@@ -76,6 +76,8 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   }, [adopted]);
   const timerRef = useRef<number | undefined>(undefined);
   const failedRef = useRef(false);
+  /** Whether anything was typed after the entry had gone: those words are new, and never part of what was deleted. */
+  const typedSinceGoneRef = useRef(false);
   // Latest context in a ref, so `persist` stays stable across parent re-renders
   // (otherwise the flush-on-leave listeners would be torn down and re-added).
   const contextRef = useRef({ proverb, dailyDate });
@@ -97,7 +99,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     const existing = entryIdRef.current ? services.journal.get(entryIdRef.current) : undefined;
     if (entryIdRef.current && !existing) {
       // Deleted from the screen this editor is on: never resurrect it.
-      if (leaving) return true;
+      if (leaving && !typedSinceGoneRef.current) return true;
       // Deleted in another tab, and written in since: these words start an
       // entry of their own, so Undo there can still put the old one back.
       entryIdRef.current = undefined;
@@ -140,7 +142,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       dirtyRef.current = true;
       failedRef.current = true;
       setStatus('error');
-      timerRef.current = window.setTimeout(() => persistRef.current(), RETRY_DELAY_MS);
+      timerRef.current = window.setTimeout(() => persistRef.current({ leaving }), RETRY_DELAY_MS);
       return false;
     }
   }, []);
@@ -148,6 +150,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
 
   const schedule = useCallback(() => {
     dirtyRef.current = true;
+    typedSinceGoneRef.current = !!entryIdRef.current && !services.journal.get(entryIdRef.current);
     // In memory only, "Saving…" would be a false promise. Once a save has failed, it stays failed
     // until one succeeds, so the warning is said once and never comes and goes while you write.
     setStatus(!services.storageIsPersistent ? 'unsaved' : failedRef.current ? 'error' : 'pending');
