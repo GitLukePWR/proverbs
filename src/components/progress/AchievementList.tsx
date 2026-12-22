@@ -54,15 +54,15 @@ export function AchievementList({ statuses }: { statuses: readonly AchievementSt
 }
 
 /**
- * On a lesson's or review's finish screen: any achievement just reached,
- * celebrated here instead of with a toast (and noted, so the toast doesn't
+ * On a finish (a lesson, a review, the day's Done card): any achievement
+ * just reached, celebrated here instead of with a toast (and noted, so the toast doesn't
  * repeat it). Nothing at all when none was reached.
  */
-export function AchievementMoment() {
+export function AchievementMoment({ className = 'mt-3' }: { className?: string }) {
   const reached = useClaimAchievements();
   if (reached.length === 0) return null;
   return (
-    <section aria-label="Achievement reached" className="animate-rise mx-auto mt-3 max-w-md rounded-2xl border border-line px-4 py-3.5 text-left">
+    <section aria-label="Achievement reached" className={`animate-rise mx-auto max-w-md rounded-2xl border border-line px-4 py-3.5 text-left ${className}`}>
       <ul className="space-y-3">
         {reached.map((a) => (
           <li key={a.id} className="flex items-center gap-3.5">

@@ -72,7 +72,9 @@ export function useAchievements(): { statuses: AchievementStatus[]; started: boo
  * While a lesson or review is being answered, celebrations wait, so a toast
  * never covers an exercise or its feedback. The finish screen then shows
  * what was reached itself (AchievementMoment), and anything else waits
- * until the player is closed.
+ * until the player is closed. The day's session does the same: Reflect
+ * holds, Done shows them in its card, and leaving either for anywhere else
+ * lets the toast through.
  */
 let holds = 0;
 const holdListeners = new Set<() => void>();

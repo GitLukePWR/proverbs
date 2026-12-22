@@ -17,8 +17,10 @@ import type { JourneyNudge } from '../domain/journeys';
 import type { TomorrowPreview } from '../domain/tomorrow';
 import { topicLabel } from '../content/topics';
 import type { DailyTime, DateKey, JournalEntry, Proverb, TranslationId } from '../domain/types';
+import { useCelebrationHold } from '../hooks/useProgress';
 import { useWideLayout } from '../hooks/useWideLayout';
 import { IntentionCheckIn, useAnswerFollowThrough } from './IntentionCheckIn';
+import { AchievementMoment } from './progress/AchievementList';
 import { WeekStrip } from './progress/PracticeCalendar';
 import { JourneyNudgeCard } from './JourneyNudgeCard';
 import { ProverbCard } from './ProverbCard';
@@ -134,6 +136,12 @@ export function DailySession(props: Props) {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     stepRef.current?.focus({ preventScroll: true });
   }, [step]);
+
+  // An achievement reached by writing waits for Done, which shows it in its
+  // card. Tapping Finish takes focus from the editor first, so without this
+  // the toast would slip out just before Done and land on it. Leaving Reflect
+  // for anywhere else still brings the toast.
+  useCelebrationHold(step === 'reflect');
 
   const index = SESSION_PROGRESS_STEPS.indexOf(step as (typeof SESSION_PROGRESS_STEPS)[number]);
   const stepName = step === 'done' ? 'Finished' : `Step ${index + 1} of ${SESSION_PROGRESS_STEPS.length}: ${SESSION_STEP_LABELS[step]}`;
@@ -377,6 +385,8 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
         </DoneItem>
         <DoneItem done={progress.reflected}>Wrote a reflection</DoneItem>
       </ul>
+
+      <AchievementMoment className="mt-6" />
 
       {complete && plan && <PlanNote plan={plan} />}
       {complete && !plan && dailyTime !== 'quick' && (
