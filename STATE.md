@@ -1,11 +1,11 @@
 # UX run state
 
-- **Run:** finishing (waiting for CI on the last six PRs)
-- **Heartbeat (UTC):** 2026-12-22T09:51Z
+- **Run:** inactive
+- **Heartbeat (UTC):** 2026-12-22T10:03Z
 - **Feature:** all ten groups built, reviewed and open as PRs
 - **Branch:** one stack, each based on the one before: #47 > #48 > #49 > #50 > #51 > #52 > #53 > #54 > #55 > #56
 - **Done:** every item in BACKLOG.md (UX-001 to UX-049)
-- **Next step:** confirm CI on #51 to #56, then the owner reviews and merges in order
+- **Next step:** the owner reviews and merges in the order below. CI is green on all ten PRs
 
 ## For review
 
