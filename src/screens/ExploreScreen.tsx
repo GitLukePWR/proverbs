@@ -22,7 +22,10 @@ import type { TopicId } from '../domain/types';
 import { practisedLevel, reviewLinkLabel } from '../domain/review';
 import { isKnownProverb, useReview } from '../hooks/useReview';
 import { useChanged } from '../hooks/useChanged';
+import { useToday } from '../hooks/useToday';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
+
+const topicChipId = (topic: TopicId | null) => `explore-topic-${topic ?? 'all'}`;
 
 const isTopic = (v: string | null): v is TopicId => !!v && TOPICS.some((t) => t.id === v);
 
@@ -123,6 +126,11 @@ function StudiesPanel() {
     setParams(p, { replace: true, preventScrollReset: true });
   };
   const filtering = !!(q || topic);
+  // From a control that goes away with the change, so focus moves to the topic it leaves you on.
+  const goToTopic = (next: TopicId | null, text = '') => {
+    update({ q: text, topic: next });
+    document.getElementById(topicChipId(next))?.focus();
+  };
 
   const shown = shownCount(results.length, parseShown(params.get('show')));
   const listRef = useRef<HTMLUListElement>(null);
@@ -149,11 +157,11 @@ function StudiesPanel() {
       <SearchField value={q} onChange={(v) => update({ q: v })} label="Search studies by reference or keyword" placeholder="Try “3:5”, “anger” or “friend”" />
 
       <div role="group" aria-label="Filter by topic" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-        <button type="button" className="chip shrink-0" aria-pressed={!topic} onClick={() => update({ topic: null })}>
+        <button type="button" id={topicChipId(null)} className="chip shrink-0" aria-pressed={!topic} onClick={() => update({ topic: null })}>
           All topics
         </button>
         {TOPICS.map((t) => (
-          <button key={t.id} type="button" className="chip shrink-0" aria-pressed={topic === t.id} onClick={() => update({ topic: topic === t.id ? null : t.id })}>
+          <button key={t.id} id={topicChipId(t.id)} type="button" className="chip shrink-0" aria-pressed={topic === t.id} onClick={() => update({ topic: topic === t.id ? null : t.id })}>
             {t.label}
           </button>
         ))}
@@ -178,7 +186,7 @@ function StudiesPanel() {
           )}
         </p>
         {filtering && (
-          <button type="button" onClick={() => update({ q: '', topic: null })} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline">
+          <button type="button" onClick={() => goToTopic(null)} className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline">
             <X size={16} aria-hidden /> Clear
           </button>
         )}
@@ -198,10 +206,14 @@ function StudiesPanel() {
       )}
 
       {results.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-line-strong px-card py-10 text-center text-muted">
-          <p>No guided studies match{q ? ` “${q}”` : ''}{topic ? ` in ${topicLabel(topic)}` : ''}.</p>
-          {verseHits.length > 0 && <p className="mt-1 text-body-sm">There are matches in the full text below.</p>}
-        </div>
+        <NoMatches
+          query={q}
+          topic={topic}
+          elsewhere={topic ? searchProverbs(proverbs, { text: q, topic: null }).length : 0}
+          inFullText={verseHits.length > 0}
+          chapterOffered={ref !== null}
+          onTopic={goToTopic}
+        />
       ) : (
         <>
           <ul ref={listRef} data-studies className="grid grid-cols-1 gap-stack md:grid-cols-2">
@@ -217,7 +229,7 @@ function StudiesPanel() {
                 {shown} of {results.length} shown
               </p>
               <button type="button" onClick={showMore} className="btn-quiet min-w-44">
-                Show more<span className="sr-only"> studies</span>
+                Show more <span className="sr-only">studies</span>
               </button>
             </div>
           )}
@@ -244,6 +256,69 @@ function StudiesPanel() {
         </section>
       )}
     </>
+  );
+}
+
+/** Topics offered when nothing matches and no focus areas are chosen. */
+const TOPICS_TO_TRY: readonly TopicId[] = ['speech', 'emotions', 'work'];
+
+/** No studies for this search: say so, and lead somewhere that has some. */
+function NoMatches({
+  query,
+  topic,
+  elsewhere,
+  inFullText,
+  chapterOffered,
+  onTopic,
+}: {
+  query: string;
+  topic: TopicId | null;
+  /** Matches there would be without the topic. */
+  elsewhere: number;
+  /** Matching verses are listed below. */
+  inFullText: boolean;
+  /** The search was a reference, so its chapter is already offered above. */
+  chapterOffered: boolean;
+  onTopic: (topic: TopicId | null, text?: string) => void;
+}) {
+  const { focusTopics } = usePreferences();
+  // One chapter for each day of the month: Proverbs has 31.
+  const chapter = Number(useToday().slice(-2));
+  const suggested = (focusTopics.length > 0 ? focusTopics : TOPICS_TO_TRY).filter((t) => t !== topic).slice(0, 3);
+  return (
+    <div data-no-matches className="rounded-2xl border border-dashed border-line-strong px-card py-8 text-center">
+      <p className="font-serif text-title-sm text-forest text-balance">
+        No guided studies match{query ? ` “${query}”` : ''}
+        {topic ? ` in ${topicLabel(topic)}` : ''}.
+      </p>
+      {elsewhere > 0 ? (
+        <button type="button" className="btn-primary mt-5" onClick={() => onTopic(null, query)}>
+          See {elsewhere} in other topics
+        </button>
+      ) : inFullText ? (
+        <p className="mt-1 text-body-sm text-muted">There are matches in the full text below.</p>
+      ) : (
+        <>
+          <p className="mt-1 text-body-sm text-muted">{chapterOffered ? 'Try a topic instead.' : 'Try a topic, or read a chapter.'}</p>
+          <div role="group" aria-label="Topics to try" className="mt-5 flex flex-wrap justify-center gap-2">
+            {suggested.map((t) => (
+              <button key={t} type="button" className="chip bg-paper" onClick={() => onTopic(t)}>
+                {topicLabel(t)}
+              </button>
+            ))}
+          </div>
+          {!chapterOffered && (
+            <Link
+              to={`/explore/chapter/${chapter}`}
+              className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-body-sm font-medium text-forest hover:underline"
+            >
+              <BookOpen size={16} aria-hidden /> Read Proverbs {chapter}
+              <ChevronRight size={16} aria-hidden />
+            </Link>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 

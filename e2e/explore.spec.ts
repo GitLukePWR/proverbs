@@ -83,3 +83,25 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     expect(errors).toEqual([]);
   });
 }
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`a search with no matches leads on, ${scheme}`, async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.phone);
+    await page.emulateMedia({ colorScheme: scheme });
+    const errors = watchForErrors(page);
+    await page.goto('#/explore?q=zebra');
+    await settle(page);
+    const empty = page.locator('[data-no-matches]');
+    await expect(empty).toContainText('No guided studies match “zebra”.');
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    expect(await seriousViolations(page)).toEqual([]);
+    await expect(empty.getByRole('link', { name: /^Read Proverbs \d+$/ })).toBeVisible();
+    await empty.getByRole('button', { name: 'Work', exact: true }).click();
+    // The topic chosen is in view in the row of topics, with focus, and has studies.
+    const chip = page.getByRole('group', { name: 'Filter by topic' }).getByRole('button', { name: 'Work' });
+    await expect(chip).toBeFocused();
+    await expect(chip).toBeInViewport({ ratio: 1 });
+    expect(await studies(page).count()).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+}
