@@ -21,7 +21,7 @@ export function WhatsNext({ achievement, journey }: { achievement: AchievementSt
             detail={`Next step: ${step.title}`}
             testId="journey"
           >
-            <Progress done={journey.progress.doneCount} total={journey.journey.steps.length} label="reflected" />
+            <Progress done={journey.progress.doneCount} total={journey.journey.steps.length} label="steps" />
           </ProfileRow>
         )}
         {achievement && (
@@ -37,7 +37,7 @@ export function WhatsNext({ achievement, journey }: { achievement: AchievementSt
 /** "4 of 7" beside a thin bar. The words carry the meaning; the bar is decoration. */
 function Progress({ done, total, label }: { done: number; total: number; label?: string }) {
   return (
-    <span className="mt-2 flex items-center gap-3">
+    <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span aria-hidden className="block h-1.5 min-w-8 max-w-48 flex-1 overflow-hidden rounded-full bg-sage-wash">
         <span className="block h-full rounded-full bg-sage-deep" style={{ width: `${(done / total) * 100}%` }} />
       </span>

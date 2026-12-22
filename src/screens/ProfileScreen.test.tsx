@@ -164,7 +164,7 @@ describe('Profile', () => {
     expect(row).toHaveAttribute('href', '/journey/jr-words');
     expect(row).toHaveTextContent('Words that build');
     expect(row).toHaveTextContent('Next step: Words carry weight');
-    expect(row).toHaveTextContent('1 of 5 reflected');
+    expect(row).toHaveTextContent('1 of 5 steps');
   });
 
   it('shows no “What’s next” when there is nothing left ahead', () => {
