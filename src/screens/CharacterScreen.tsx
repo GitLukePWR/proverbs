@@ -19,6 +19,7 @@ import {
   xpToUnlock,
 } from '../domain/character';
 import { useCharacter } from '../hooks/useCharacter';
+import { services } from '../app/services';
 
 /* Swatch colours for the appearance choices: the same as the drawing's. */
 const TONE_SWATCH = { 'tone-1': '#f4d8c2', 'tone-2': '#e2b38e', 'tone-3': '#c58a60', 'tone-4': '#8f5d3e', 'tone-5': '#5d3a27' } as const;
@@ -156,7 +157,7 @@ export function CharacterScreen() {
             onChange={(hairColour) => setAppearance({ hairColour })}
           />
         </div>
-        <p className="mt-3 px-1 text-sm leading-relaxed text-muted">Saved on this device, and in your backups.</p>
+        <p className="mt-3 px-1 text-sm leading-relaxed text-muted">{services.storageIsPersistent ? 'Saved on this device, and in your backups.' : 'Kept only while this tab is open.'}</p>
       </section>
     </FullPage>
   );

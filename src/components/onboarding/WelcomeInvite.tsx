@@ -1,6 +1,7 @@
-import { ArrowRight, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, Info, ShieldCheck, X } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
+import { services } from '../../app/services';
 
 /**
  * The first-run welcome on Today: what Wize is in one line, that
@@ -21,8 +22,17 @@ export function WelcomeInvite({ onDismiss }: { onDismiss: () => void }) {
         One proverb a day, put into practice
       </h2>
       <p className="mt-1.5 flex gap-2 text-sm leading-relaxed text-muted">
-        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
-        <span>Read it, practise it, reflect. Your reflections stay on this device, with no account.</span>
+        {services.storageIsPersistent ? (
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+        ) : (
+          <Info size={16} className="mt-0.5 shrink-0" aria-hidden />
+        )}
+        <span>
+          Read it, practise it, reflect.{' '}
+          {services.storageIsPersistent
+            ? 'Your reflections stay on this device, with no account.'
+            : 'This browser is blocking storage, so reflections last only while this tab is open.'}
+        </span>
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link to="/welcome" className="btn-primary">

@@ -1,5 +1,6 @@
 import { CloudOff, TriangleAlert } from 'lucide-react';
 import { Link, useRouteError } from 'react-router';
+import { services } from '../app/services';
 import { EmptyState } from '../components/EmptyState';
 import { isChunkLoadError, reloadPage } from '../platform/chunkLoad';
 
@@ -33,9 +34,10 @@ export function RouteErrorScreen({ standalone = false }: { standalone?: boolean 
           </div>
         }
       >
-        {loadFailed
-          ? 'Check your connection, then reload. Wize may also have just been updated. Saved reflections aren’t affected.'
-          : 'Reload to try again. Saved reflections aren’t affected.'}
+        {loadFailed ? 'Check your connection, then reload. Wize may also have just been updated.' : 'Reload to try again.'}{' '}
+        {services.storageIsPersistent
+          ? 'Saved reflections aren’t affected.'
+          : 'This browser is blocking storage, so reloading loses anything you’ve written in this tab.'}
       </EmptyState>
     </div>
   );

@@ -85,3 +85,16 @@ test('a day finished without its lesson can start it from Done, and closing it r
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the first tap on Next counts, whatever the time of day', async ({ page }) => {
+  // At 12:48 the “Started” line is long enough to wrap on a phone. It used to
+  // appear as the tap left the field, and moved the button from under it.
+  await page.clock.install({ time: new Date('2026-12-22T00:48:00') });
+  await seedStorage(page, storedJournal([]));
+  await page.setViewportSize(PHONE_SAFARI);
+  await page.goto('#/?step=reflect');
+  await settle(page);
+  await page.locator('textarea').first().fill('Fair beats big.');
+  await page.getByRole('button', { name: /Next: Done|Finish/ }).click();
+  await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
+});

@@ -1,5 +1,6 @@
 import { Lock, PenLine, Plus } from 'lucide-react';
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
+import { services } from '../app/services';
 import { formatDateTime } from '../domain/dates';
 import { PROMPT_LABELS } from '../domain/journal';
 import type { DateKey, JournalEntry, PromptKey, Proverb, ReflectionPrompts } from '../domain/types';
@@ -8,6 +9,7 @@ import { useReflectionDraft } from '../hooks/useReflectionDraft';
 import { AutoTextarea } from './AutoTextarea';
 import { useFocusCelebrationHold } from '../hooks/useProgress';
 import { SaveIndicator } from './SaveIndicator';
+import { StorageWarning } from './StorageWarning';
 import { useToast } from './Toast';
 
 /**
@@ -45,6 +47,7 @@ interface Props {
 export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb.prompts, title = 'Your Reflection', prefill, anchorId, compact = false }: Props) {
   const draft = useReflectionDraft({ proverb, entry, dailyDate });
   const baseId = useId();
+  const warningId = services.storageIsPersistent ? undefined : `${baseId}-warning`;
   const toast = useToast();
   const sectionRef = useRef<HTMLElement>(null);
   // An achievement reached by writing waits until the writer leaves the editor.
@@ -101,6 +104,10 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
     if (prefillNonce !== undefined) applyPrefill();
   }, [prefillNonce]);
 
+  // Decided when it opens. A first save would otherwise add a line here just as you leave the
+  // field for the button below, and move that button from under your finger.
+  const [opened] = useState({ started: !!draft.createdAt, edited: draft.savedAt !== draft.createdAt });
+
   return (
     <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
@@ -115,6 +122,8 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
+
+      {!services.storageIsPersistent && <StorageWarning id={warningId} className="mt-5" />}
 
       <ol className="mt-7 space-y-7">
         {visibleKeys.map((key, index) => {
@@ -133,6 +142,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               <AutoTextarea
                 id={fieldId}
                 rows={3}
+                aria-describedby={warningId}
                 value={draft.answers[key]}
                 onChange={(e) => draft.setAnswer(key, e.target.value)}
                 onBlur={draft.flush}
@@ -151,6 +161,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
             <AutoTextarea
               id={`${baseId}-notes`}
               rows={2}
+              aria-describedby={warningId}
               value={draft.notes}
               onChange={(e) => draft.setNotes(e.target.value)}
               onBlur={draft.flush}
@@ -169,12 +180,12 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
 
       <footer className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-faint">
         <span className="inline-flex items-center gap-1.5">
-          <Lock size={12} aria-hidden /> Private to this device
+          <Lock size={12} aria-hidden /> {services.storageIsPersistent ? 'Private to this device' : 'Private to this tab'}
         </span>
-        {draft.createdAt && (
+        {opened.started && draft.createdAt && (
           <span>
             Started {formatDateTime(draft.createdAt)}
-            {draft.savedAt && draft.savedAt !== draft.createdAt && <> · edited {formatDateTime(draft.savedAt)}</>}
+            {opened.edited && draft.savedAt && <> · edited {formatDateTime(draft.savedAt)}</>}
           </span>
         )}
       </footer>

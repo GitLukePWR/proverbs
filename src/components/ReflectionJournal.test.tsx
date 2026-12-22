@@ -1,6 +1,7 @@
 import { act as actOn, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { services } from '../app/services';
 import { getProverb } from '../content/library';
 import { STUDIES } from '../content/studies';
 import type { JournalEntry } from '../domain/types';
@@ -24,6 +25,44 @@ const notes = () => field(/Anything else/i);
 const moreButton = () => screen.queryByRole('button', { name: 'More questions and notes' });
 
 describe('ReflectionJournal', () => {
+  describe('when the browser blocks storage', () => {
+    const real = services.storageIsPersistent;
+    beforeEach(() => void (services.storageIsPersistent = false));
+    afterEach(() => void (services.storageIsPersistent = real));
+
+    it('warns before anything is written, and never promises to save', () => {
+      setup(<ReflectionJournal proverb={proverbAt(20)} entry={undefined} dailyDate="2026-11-20" />);
+      expect(screen.getByText(/will be lost when you close or reload this tab/)).toBeInTheDocument();
+      expect(screen.queryByText(/Autosaves/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Private to this device/)).not.toBeInTheDocument();
+    });
+
+    it('says writing is not saved, then and on coming back to it', async () => {
+      const { user, unmount } = setup(<ReflectionJournal proverb={proverbAt(21)} entry={undefined} dailyDate="2026-11-21" />);
+      await user.type(reflect()!, 'Listen first');
+      expect(screen.queryByText(/Saving/)).not.toBeInTheDocument();
+      expect(reflect()).toHaveAccessibleDescription(/will be lost/);
+      await user.tab();
+      expect(screen.getByText(/Not saved\. Kept only while this tab is open\./)).toBeInTheDocument();
+      expect(screen.queryByText(/Saved on this device/)).not.toBeInTheDocument();
+      unmount();
+
+      const entry = services.journal.list().find((e) => e.dailyDate === '2026-11-21');
+      expect(entry?.answers.reflect).toBe('Listen first');
+      setup(<ReflectionJournal proverb={proverbAt(21)} entry={entry} dailyDate="2026-11-21" />);
+      expect(screen.getByText(/Not saved\. Kept only/)).toBeInTheDocument();
+      expect(screen.queryByText(/Saved on this device/)).not.toBeInTheDocument();
+    });
+  });
+
+  it('says so when writing is saved, with no storage warning', async () => {
+    const { user } = setup(<ReflectionJournal proverb={proverbAt(22)} entry={undefined} dailyDate="2026-11-22" />);
+    await user.type(reflect()!, 'Listen first');
+    await user.tab();
+    expect(screen.getByText(/Saved on this device/)).toBeInTheDocument();
+    expect(screen.queryByText(/will be lost/)).not.toBeInTheDocument();
+  });
+
   it('shows all three questions and notes on a standard day', () => {
     setup(<ReflectionJournal proverb={proverbAt(1)} entry={undefined} dailyDate="2026-11-01" />);
     expect(understand()).toBeInTheDocument();

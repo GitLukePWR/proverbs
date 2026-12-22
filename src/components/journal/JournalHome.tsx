@@ -1,6 +1,7 @@
 import { NotebookPen, PenLine } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { services } from '../../app/services';
 import { isEntryEmpty } from '../../domain/journal';
 import { pickLookBack } from '../../domain/lookBack';
 import { useJournalEntries } from '../../hooks/useStores';
@@ -53,7 +54,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
         </Link>
       }
     >
-      {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, stored privately on this device. To write about another proverb, open it in{' '}
+      {entries.length} {entries.length === 1 ? 'entry' : 'entries'}, {services.storageIsPersistent ? 'stored privately on this device' : 'kept only while this tab is open'}. To write about another proverb, open it in{' '}
       <Link to="/explore" className="font-medium text-forest underline underline-offset-2 hover:no-underline">
         Explore
       </Link>
