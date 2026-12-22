@@ -1,11 +1,11 @@
 # UX run state
 
 - **Run:** active
-- **Heartbeat (UTC):** 2026-12-22T00:40Z
-- **Feature:** PR 1 Shared styles in review fixes; PR 2 Shared motion and PR 6 Journal built and reviewed
-- **Branch:** ux/shared-styles, ux/shared-motion, ux/journal
-- **Done:** PR 0 done (#47); motion and journal built, reviewed, fixed
-- **Next step:** finish shared-styles, merge it into shared-motion, merge that into journal, full checks, open PRs in that order
+- **Heartbeat (UTC):** 2026-12-22T00:41Z
+- **Feature:** PR 1 in review fixes; PR 6 being merged onto PR 2; PR 3, 5 and 7 building
+- **Branch:** ux/shared-styles, ux/journal, ux/greeting, ux/profile, ux/explore-learn-progress
+- **Done:** PR 0 done (#47); PR 2 and PR 6 built, reviewed, fixed
+- **Next step:** stack order: honest-saving, shared-styles, shared-motion, greeting, lesson-finish, profile, journal, explore-learn-progress, settings, onboarding. Merge each into the next, full checks, open PRs
 
 ## For review
 
