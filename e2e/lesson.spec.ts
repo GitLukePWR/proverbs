@@ -57,7 +57,8 @@ for (const scheme of ['light', 'dark'] as const) {
 
       await settle(page);
       await expect(page.getByRole('heading', { name: 'Lesson complete' })).toBeFocused();
-      await expect(page.getByText('Accuracy')).toBeVisible();
+      await expect(page.getByText('Answered well')).toBeVisible();
+      await expect(page.getByText('Accuracy')).toHaveCount(0);
       expect(await seriousViolations(page)).toEqual([]);
 
       // Every answer is in the learning record, once.

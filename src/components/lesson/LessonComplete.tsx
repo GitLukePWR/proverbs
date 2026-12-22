@@ -19,7 +19,7 @@ interface Props {
   children?: ReactNode;
   finishLabel: string;
   onFinish: () => void;
-  /** Show the practised, answered-well and accuracy figures (default). The placement check hides them. */
+  /** Show the practised and answered-well counts (default). The placement check hides them. */
   stats?: boolean;
 }
 
@@ -58,10 +58,9 @@ export const LessonComplete = forwardRef<HTMLHeadingElement, Props>(function Les
       <p className="mx-auto mt-2 max-w-sm text-ui leading-relaxed text-muted text-pretty">{message(summary)}</p>
 
       {stats && (
-        <dl className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2.5">
+        <dl className={`mx-auto mt-6 grid gap-2.5 ${summary.graded > 0 ? 'max-w-xs grid-cols-2' : 'max-w-40'}`}>
           <Stat label="Practised" value={String(summary.practised)} />
-          <Stat label="Answered well" value={`${summary.correct} of ${summary.graded}`} />
-          <Stat label="Accuracy" value={summary.accuracy === null ? '—' : `${summary.accuracy}%`} />
+          {summary.graded > 0 && <Stat label="Answered well" value={`${summary.correct} of ${summary.graded}`} />}
         </dl>
       )}
       {stats && summary.reflections > 0 && (
