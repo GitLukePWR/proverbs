@@ -268,8 +268,8 @@ describe('Today: the greeting', () => {
 });
 
 describe('coming from onboarding', () => {
-  const arriveOn = (day: string) => {
-    services.preferences.update({ name: 'Ruth', focusTopics: ['decisions'] });
+  const arriveOn = (day: string, name = 'Ruth') => {
+    services.preferences.update({ name, focusTopics: ['decisions'] });
     const router = renderAt('/journal');
     return act(() => router.navigate('/', { state: { fromWelcome: day } }));
   };
@@ -290,8 +290,7 @@ describe('coming from onboarding', () => {
 
   it('adds no second full stop to a name that ends in one', async () => {
     vi.setSystemTime(new Date(2026, 11, 23, 9));
-    await arriveOn('2026-12-22');
-    act(() => services.preferences.update({ name: 'Ruth J.' }));
+    await arriveOn('2026-12-22', 'Ruth J.');
     expect(document.querySelector('[data-greeting]')?.textContent).toMatch(/^Good morning, Ruth J\.(?!\.)/);
   });
 
