@@ -25,6 +25,15 @@ export interface EntitlementProvider {
   subscribe(listener: () => void): () => void;
   /** Buy a plan. Resolves with the outcome; never throws for an ordinary cancel or decline. */
   purchase(plan: Plan): Promise<PurchaseOutcome>;
+  /**
+   * Whether a free trial can be offered now: this provider has trials, and
+   * this buyer hasn't had one. False hides the offer in onboarding. A real
+   * provider may say yes only once every item under "Free trial" in
+   * docs/payments-setup.md is done.
+   */
+  canStartTrial(): boolean;
+  /** Start the free trial. `plan` is what a paid trial becomes; the demo's trial becomes nothing. */
+  startTrial(plan: Plan): Promise<PurchaseOutcome>;
   /** Restore a purchase made before (on this device or another). */
   restore(): Promise<RestoreOutcome>;
   /** Manage the subscription (change plan, cancel, update card): the provider's own page. */
@@ -60,3 +69,5 @@ export class PaymentsNotConfiguredError extends Error {
 /** A short, calm line for a failure, whatever was thrown. */
 export const PURCHASE_FAILED = 'Something went wrong and nothing was charged. Please try again in a moment.';
 export const RESTORE_FAILED = 'Couldn’t check for a purchase just now. Please try again in a moment.';
+export const TRIAL_FAILED = 'Couldn’t start the trial just now, and nothing was charged. You can try again, or continue with Free.';
+export const TRIAL_USED = 'This device has already had its Premium trial. You can continue with Free.';

@@ -2,9 +2,8 @@ import { expect, test } from '@playwright/test';
 import { VIEWPORTS, finishLesson, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
- * A new visitor's first day, end to end: the welcome, onboarding (skipping
- * the level check), then Read → Practise (today's lesson, by keyboard) →
- * Reflect (autosaved) → Done. Reloading keeps the day done and the welcome
+ * A new visitor's first day, end to end: setup (ending with Free), then Read → Practise (today's lesson, by keyboard) →
+ * Reflect (autosaved) → Done. Reloading keeps the day done and setup
  * closed.
  */
 for (const [size, viewport] of Object.entries(VIEWPORTS)) {
@@ -14,19 +13,22 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await page.goto('./');
     await settle(page);
 
-    // Welcome, then onboarding: every choice optional.
-    const welcome = page.getByRole('region', { name: 'One proverb a day, put into practice' });
-    await expect(welcome).toBeVisible();
-    await welcome.getByRole('link', { name: 'Make it yours' }).click();
-    await page.getByText('I know some', { exact: true }).click();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    // Setup: every choice optional.
+    await page.getByRole('button', { name: 'Get started' }).click();
+    const next = page.getByRole('button', { name: 'Next', exact: true });
+    await next.click();
     await page.getByRole('button', { name: 'Speech' }).click();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByText('Standard', { exact: true }).click();
-    await page.getByText('Steady', { exact: true }).click();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('button', { name: 'Skip and begin' }).click();
-    await expect(page.getByRole('heading', { name: 'Find your level' })).toHaveCount(0);
+    await next.click();
+    await next.click();
+    await page.getByText('I know some', { exact: true }).click();
+    await next.click();
+    await page.getByText('About 5 minutes').click();
+    await next.click();
+    await next.click();
+    await next.click();
+    await page.getByRole('button', { name: /Looks good/ }).click();
+    await page.getByRole('button', { name: 'Continue with Free' }).click();
+    await expect(page.locator('#day-heading')).toBeFocused();
     await settle(page);
 
     // Read.
@@ -66,11 +68,14 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     expect(xp).toBeGreaterThanOrEqual(answered + 5 * scenarios + 5);
     expect(xp).toBeLessThanOrEqual(2 * answered + 5 * scenarios + 5);
 
-    // A reload keeps the day done, and the welcome stays closed.
+    // A reload keeps the day done, and setup stays closed.
     await page.reload();
     await settle(page);
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'One proverb a day, put into practice' })).toHaveCount(0);
+    await expect(page.locator('[data-onboarding-step]')).toHaveCount(0);
+    // The finished day is noted once, on this device.
+    const log = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.setupLog')!).data.events as { name: string; daysSinceStart?: number }[]);
+    expect(log.filter((e) => e.name === 'session_completed')).toEqual([expect.objectContaining({ daysSinceStart: 0 })]);
 
     // The reflection is in the journal's list (and, on a wide screen, open beside it).
     await page.goto('./#/journal');

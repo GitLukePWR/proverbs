@@ -13,10 +13,11 @@ import {
   PLAN_LABELS,
   PLANS,
   PREMIUM_BENEFITS,
-  PRICES,
+  planPrice,
   yearlyPerMonth,
   yearlySaving,
 } from '../domain/entitlement';
+import { formatFullDate } from '../domain/dates';
 import { useGoBack } from '../hooks/useGoBack';
 import { usePremium } from '../hooks/usePremium';
 import { PURCHASE_FAILED, RESTORE_FAILED } from '../platform/entitlement/provider';
@@ -31,9 +32,6 @@ type Restore = { state: 'idle' } | { state: 'pending' } | { state: 'nothing' } |
 export function paywallReason(from: string | null): string | null {
   return from && isFeature(from) ? (PAYWALL_REASONS[from as Feature] ?? null) : null;
 }
-
-/** The price line for a plan, e.g. "£4.99 a month". */
-export const planPrice = (plan: Plan) => `${formatPounds(PRICES[plan])} a ${plan === 'monthly' ? 'month' : 'year'}`;
 
 /**
  * The paywall: what Premium adds, the price, what stays free, and restore.
@@ -99,7 +97,7 @@ export function PremiumScreen() {
     <FullPage fallback="/" wide>
       {justUnlocked || premium ? (
         <div className="lg:max-w-[40rem]">
-          <PremiumOn justUnlocked={justUnlocked} plan={entitlement.plan} demo={demo} headingRef={doneRef} onContinue={close} />
+          <PremiumOn justUnlocked={justUnlocked} plan={entitlement.plan} trialEnds={entitlement.trial ? entitlement.expiresAt : undefined} demo={demo} headingRef={doneRef} onContinue={close} />
         </div>
       ) : (
         <>
@@ -310,12 +308,15 @@ function PlanOption({ plan, selected, onSelect, note }: { plan: Plan; selected: 
 function PremiumOn({
   justUnlocked,
   plan,
+  trialEnds,
   demo,
   headingRef,
   onContinue,
 }: {
   justUnlocked: boolean;
   plan: Plan | undefined;
+  /** ISO time a free trial ends, if this is one. */
+  trialEnds: string | undefined;
   demo: boolean;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onContinue: () => void;
@@ -329,8 +330,10 @@ function PremiumOn({
         {justUnlocked ? 'Premium is on' : 'You have Premium'}
       </h1>
       <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">
-        {plan ? `${PLAN_LABELS[plan]} plan` : 'Premium'}
-        {demo ? ', as a demo on this device. Nothing was charged.' : '.'} Everything below is open now.
+        {trialEnds
+          ? `Your free trial, until ${formatFullDate(new Date(trialEnds))}.`
+          : `${plan ? `${PLAN_LABELS[plan]} plan` : 'Premium'}${demo ? ', as a demo on this device. Nothing was charged.' : '.'}`}{' '}
+        {trialEnds && demo ? 'It then turns itself off, and nothing is charged. ' : ''}Everything below is open now.
       </p>
       <ul className="mt-6 space-y-2.5">
         {PREMIUM_BENEFITS.map((b) => (

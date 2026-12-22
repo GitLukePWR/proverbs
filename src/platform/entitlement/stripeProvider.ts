@@ -53,6 +53,9 @@ export function createStripeEntitlementProvider(config: Partial<StripeConfig> | 
       return () => void listeners.delete(listener);
     },
     purchase: async () => notBuilt('Checkout'),
+    // No trial until the server can send its reminder (docs/payments-setup.md, Free trial).
+    canStartTrial: () => false,
+    startTrial: async () => notBuilt('The free trial'),
     restore: async () => notBuilt('Restore'),
     manage: async () => notBuilt('The customer portal'),
   };

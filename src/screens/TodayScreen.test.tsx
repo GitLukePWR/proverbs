@@ -74,37 +74,6 @@ describe('Today: coming back mid-session', () => {
   });
 });
 
-describe('Today: the first-run welcome', () => {
-  beforeEach(() => {
-    vi.setSystemTime(new Date(2026, 11, 8, 9, 0, 0));
-    services.preferences.repository.commit({ ...services.preferences.repository.getSnapshot(), welcomeDismissed: false });
-  });
-
-  it('shows a compact welcome that invites onboarding, above the proverb', () => {
-    renderAt('/');
-    const welcome = screen.getByRole('region', { name: 'One proverb a day, put into practice' });
-    expect(within(welcome).getByRole('link', { name: /Make it yours/ })).toHaveAttribute('href', '/welcome');
-    expect(within(welcome).getByText(/Your reflections stay on this device/)).toBeInTheDocument();
-    // The proverb is still on the page with it.
-    expect(screen.getByText('Proverb of the day')).toBeInTheDocument();
-  });
-
-  it('closes for good with ×, handing focus to the day’s heading', async () => {
-    renderAt('/');
-    fireEvent.click(screen.getByRole('button', { name: 'Close welcome' }));
-    await vi.waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
-    expect(screen.queryByRole('region', { name: 'One proverb a day, put into practice' })).toBeNull();
-    expect(services.preferences.repository.getSnapshot().welcomeDismissed).toBe(true);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
-  });
-
-  it('is not shown to someone who has already onboarded', () => {
-    services.preferences.update({ welcomeDismissed: true });
-    renderAt('/');
-    expect(screen.queryByRole('region', { name: 'One proverb a day, put into practice' })).toBeNull();
-  });
-});
-
 describe('Today: the lesson’s difficulty', () => {
   const optionCount = () => document.querySelectorAll('[data-lesson-option]').length;
   const today = '2026-12-08';

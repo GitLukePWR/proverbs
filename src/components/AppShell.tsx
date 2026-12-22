@@ -18,6 +18,8 @@ import { getPersistenceState, requestPersistence } from '../platform/persistence
 import { isActiveTabTap, isFocusedPractice, isFullPage, litTab, tabCurrent } from '../domain/navigation';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { useScreenMotion } from '../hooks/useScreenMotion';
+import { useTrialEnd } from '../hooks/useTrialEnd';
+import { TRIAL_ENDED_MESSAGE } from '../domain/entitlement';
 import { useTypingFocus } from '../hooks/useTypingFocus';
 import { historyIndex } from '../platform/history';
 import { restoreReturnFocus } from '../platform/returnFocus';
@@ -68,6 +70,12 @@ function useCelebrateOutfits(quiet: boolean) {
     [toast, navigate],
   );
   useOutfitUnlocks(level.level, quiet, show);
+}
+
+/** Say once that the free trial is over, with nothing lost. */
+function useSayTrialEnded() {
+  const toast = useToast();
+  useTrialEnd(useCallback(() => toast(TRIAL_ENDED_MESSAGE), [toast]));
 }
 
 function useHasWritten() {
@@ -144,6 +152,7 @@ export function AppShell() {
   useReminderScheduler();
   useCelebrateAchievements();
   useCelebrateOutfits(focused || typing);
+  useSayTrialEnded();
 
   // Back from a full page lands on the control that opened it (the profile button).
   useEffect(() => {

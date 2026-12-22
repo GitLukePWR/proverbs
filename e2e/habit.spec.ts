@@ -51,26 +51,19 @@ async function seed(page: Page, data: Record<string, string>) {
 
 const habitDoc = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('wize.habit') ?? 'null'));
 
-test('the daily goal chosen in onboarding drives the header ring', async ({ page }) => {
+test('the daily time chosen in onboarding drives the header ring', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.phone);
   const errors = watchForErrors(page);
   await page.goto('./');
   await settle(page);
 
-  await expect(page.getByRole('link', { name: 'Profile: 0 of 20 XP today' })).toBeVisible();
-
-  await page.getByRole('link', { name: 'Make it yours' }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your daily rhythm' })).toBeFocused();
-  await page.getByText('Quick', { exact: true }).click();
-  // Quick suggests the Gentle goal.
-  await expect(page.getByRole('radio', { name: /Gentle/ })).toBeChecked();
-  await settle(page);
-  expect(await seriousViolations(page)).toEqual([]);
-  await page.getByText('Full', { exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip and begin' }).click();
+  await page.getByRole('button', { name: 'Get started' }).click();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  for (let i = 0; i < 4; i++) await next.click();
+  await expect(page.getByRole('heading', { name: 'How long feels right for most days?' })).toBeFocused();
+  // The daily goal follows the time: 10 minutes or more is a Full goal.
+  await page.getByText('10 minutes or more').click();
+  await page.getByRole('button', { name: 'Skip setup' }).click();
   // Finishing saves at once but returns to Today through the router, which loads
   // the lazy route first. The header ring is on /welcome too, so wait for Today
   // itself: a goto started while that navigation is still pending can be undone
@@ -79,7 +72,7 @@ test('the daily goal chosen in onboarding drives the header ring', async ({ page
   await expect(page.locator('#day-heading')).toBeFocused();
 
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.preferences') ?? 'null'));
-  expect(prefs.data).toMatchObject({ dailyTime: 'quick', dailyGoal: 'full', welcomeDismissed: true });
+  expect(prefs.data).toMatchObject({ dailyTime: 'deep', dailyGoal: 'full', welcomeDismissed: true });
   await expect(page.getByRole('link', { name: 'Profile: 0 of 30 XP today' })).toBeVisible();
 
   // Settings shows and changes the same goal. A hash-only goto resolves before the

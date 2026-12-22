@@ -70,6 +70,11 @@ export function formatLongDate(key: DateKey, locale?: string): string {
   });
 }
 
+/** "5 January 2027": a date that matters, such as the day a trial ends. */
+export function formatFullDate(date: Date, locale?: string): string {
+  return date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 export function formatShortDate(key: DateKey, locale?: string): string {
   return fromDateKey(key).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }

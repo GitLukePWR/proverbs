@@ -1,6 +1,6 @@
-import { type Entitlement, FREE_ENTITLEMENT, isPlan, type Plan } from '../../domain/entitlement';
+import { type Entitlement, FREE_ENTITLEMENT, isPlan, type Plan, trialEnd, trialExpired } from '../../domain/entitlement';
 import type { EntitlementStore } from '../../storage/entitlementStore';
-import { type EntitlementProvider, PURCHASE_FAILED, RESTORE_FAILED } from './provider';
+import { type EntitlementProvider, PURCHASE_FAILED, RESTORE_FAILED, TRIAL_FAILED, TRIAL_USED } from './provider';
 
 /** What the next demo purchase does. Changing it is a development-only control. */
 export type DemoOutcome = 'success' | 'cancel' | 'fail';
@@ -12,6 +12,8 @@ export interface DemoControls {
   readonly nextOutcome: DemoOutcome;
   /** End the demo subscription: Premium stops on this device and Restore finds nothing. Nothing else changes. */
   end(): void;
+  /** Turn Premium off if the free trial's time is up. True for the one call (in one tab) that did it. */
+  endTrialIfOver(): boolean;
 }
 
 export interface MockProviderOptions {
@@ -37,6 +39,8 @@ export function createMockEntitlementProvider(store: EntitlementStore, options: 
 
   const grant = (plan: Plan): Entitlement => ({ premium: true, plan, source: 'mock', verifiedAt: now().toISOString() });
 
+  const grantTrial = (expiresAt: string): Entitlement => ({ premium: true, source: 'mock', expiresAt, trial: true, verifiedAt: now().toISOString() });
+
   return {
     kind: 'mock',
     demo: true,
@@ -60,12 +64,35 @@ export function createMockEntitlementProvider(store: EntitlementStore, options: 
       }
     },
 
+    // One trial per device, and none for someone who has already had demo Premium.
+    canStartTrial: () => store.repository.getSnapshot().account === null,
+
+    async startTrial() {
+      await wait(delayMs);
+      const outcome = nextOutcome;
+      nextOutcome = 'success';
+      if (outcome === 'cancel') return { status: 'cancelled' };
+      if (outcome === 'fail') return { status: 'failed', message: TRIAL_FAILED };
+      try {
+        // Another tab may have started one: this never gives a second.
+        if (store.repository.sync().account !== null) return { status: 'failed', message: TRIAL_USED };
+        const start = now();
+        const trialEndsAt = trialEnd(start).toISOString();
+        const entitlement = grantTrial(trialEndsAt);
+        store.write({ entitlement, account: { purchasedAt: start.toISOString(), trialEndsAt } });
+        return { status: 'purchased', entitlement };
+      } catch {
+        return { status: 'failed', message: TRIAL_FAILED };
+      }
+    },
+
     async restore() {
       await wait(Math.round(delayMs / 2));
       try {
         const { account } = store.repository.sync();
         if (!account || account.endedAt) return { status: 'nothing' };
-        const entitlement = grant(account.plan);
+        if (account.trialEndsAt && Date.parse(account.trialEndsAt) <= now().getTime()) return { status: 'nothing' };
+        const entitlement = account.trialEndsAt ? grantTrial(account.trialEndsAt) : grant(account.plan ?? 'monthly');
         store.write({ entitlement, account });
         return { status: 'restored', entitlement };
       } catch {
@@ -82,6 +109,12 @@ export function createMockEntitlementProvider(store: EntitlementStore, options: 
     },
     get nextOutcome() {
       return nextOutcome;
+    },
+    endTrialIfOver() {
+      const { entitlement, account } = store.repository.sync();
+      if (!trialExpired(entitlement, now())) return false;
+      store.write({ entitlement: FREE_ENTITLEMENT, account: account && { ...account, endedAt: entitlement.expiresAt } });
+      return true;
     },
     end() {
       const { account } = store.repository.sync();

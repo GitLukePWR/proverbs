@@ -12,6 +12,7 @@ import { Select } from '../components/Select';
 import { NOT_STORED_MESSAGE, StorageWarning } from '../components/StorageWarning';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, Translation, TranslationId } from '../domain/types';
+import { SetupLogCard } from '../components/SetupLogCard';
 import { DataSettings } from '../components/DataSettings';
 import { ReminderSettings } from '../components/ReminderSettings';
 import { PremiumSettings } from '../components/premium/PremiumSettings';
@@ -20,6 +21,7 @@ import { DIFFICULTY_LABELS, FAMILIARITY_LABELS } from '../domain/difficulty';
 import { PLAN_LABELS } from '../domain/entitlement';
 import { DIFFICULTIES } from '../domain/exercises';
 import { DAILY_GOAL_LABELS, DAILY_GOAL_XP, PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
+import { formatFullDate } from '../domain/dates';
 import { GOING_BACK } from '../domain/navigation';
 import { formatReminderTime } from '../domain/reminders';
 import { DAILY_GOAL_ID, FOCUS_AREAS_ID, isSettingsPage, settingsPathFor, type SettingsPage } from '../domain/settings';
@@ -115,7 +117,7 @@ function useSettingsNow(): Record<SettingsPage, string> {
   const level = useAdaptiveLevel();
   const reminder = useReminderControls();
   const { premium, demo, entitlement } = usePremium();
-  const plan = entitlement.plan ? `${PLAN_LABELS[entitlement.plan]} plan` : 'Premium is on';
+  const plan = entitlement.trial && entitlement.expiresAt ? `Free trial until ${formatFullDate(new Date(entitlement.expiresAt))}` : entitlement.plan ? `${PLAN_LABELS[entitlement.plan]} plan` : 'Premium is on';
   return {
     name: prefs.name ?? 'Not set',
     appearance: `${THEME_LABELS[prefs.theme]}, ${SIZE_LABELS[prefs.readingSize].toLowerCase()} text`,
@@ -126,7 +128,7 @@ function useSettingsNow(): Record<SettingsPage, string> {
         ? 'On, but not allowed by this browser yet'
         : 'Daily notification off',
     level: `${DIFFICULTY_LABELS[level].label} lessons`,
-    premium: premium ? `${plan}${demo ? ', a demo on this device' : ''}` : 'Free plan',
+    premium: premium ? `${plan}${demo && !entitlement.trial ? ', a demo on this device' : ''}` : 'Free plan',
     data: 'Backup, restore and delete',
     privacy: 'What stays on this device',
     about: 'The studies and the Bible text',
@@ -316,6 +318,12 @@ function PracticePage() {
           </Link>
         </p>
       </Card>
+      <Card>
+        <p>Rather be asked? Go through the setup questions again, with what you have now already filled in. Nothing you’ve written or practised changes.</p>
+        <Link to="/welcome" className="btn-quiet">
+          Run setup again <ArrowRight size={16} aria-hidden />
+        </Link>
+      </Card>
     </>
   );
 }
@@ -432,13 +440,16 @@ function WisdomProgress() {
 
 function PrivacyPage() {
   return (
-    <Card>
-      <ul className="list-disc space-y-1.5 pl-5">
-        <li>Your reflections never leave this device. Wize has no server, no account and no analytics.</li>
-        <li>Sharing a proverb only ever shares the Scripture (and, if you choose, the explanation) — never your journal.</li>
-        <li>Anyone with access to this browser profile could open Wize and read your journal.</li>
-      </ul>
-    </Card>
+    <>
+      <Card>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>Your reflections never leave this device. Wize has no server, no account and no analytics.</li>
+          <li>Sharing a proverb only ever shares the Scripture (and, if you choose, the explanation) — never your journal.</li>
+          <li>Anyone with access to this browser profile could open Wize and read your journal.</li>
+        </ul>
+      </Card>
+      <SetupLogCard />
+    </>
   );
 }
 

@@ -4,6 +4,11 @@ export function historyIndex(): number | null {
   return typeof idx === 'number' ? idx : null;
 }
 
+/** Open the app at `path` instead of Today, when it was opened at no particular address. Call it before the router is created. */
+export function startAt(path: string): void {
+  if (/^#?\/?$/.test(window.location.hash)) window.history.replaceState(null, '', `#${path}`);
+}
+
 let alreadyAnimated = false;
 
 /**

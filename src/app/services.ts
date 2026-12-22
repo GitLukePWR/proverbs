@@ -5,10 +5,12 @@ import { createHabitStore } from '../storage/habitStore';
 import { createJournalStore } from '../storage/journalStore';
 import { createWebStorageStore } from '../storage/kv';
 import { createLearningStore } from '../storage/learningStore';
+import { createOnboardingStore } from '../storage/onboardingStore';
 import { createPreferencesStore } from '../storage/preferencesStore';
 import { createReminderLogStore } from '../storage/reminderLogStore';
 import { createReviewStore } from '../storage/reviewStore';
 import { createScenarioProgressStore } from '../storage/scenarioProgressStore';
+import { createSetupLogStore } from '../storage/setupLogStore';
 import { choosePaymentsProvider } from '../platform/entitlement/choose';
 import { createMockEntitlementProvider, type DemoControls } from '../platform/entitlement/mockProvider';
 import { type EntitlementProvider, PaymentsNotConfiguredError } from '../platform/entitlement/provider';
@@ -54,6 +56,10 @@ export const services = {
   habit: createHabitStore(kv),
   reminderLog: createReminderLogStore(kv),
   achievements: createAchievementStore(kv),
+  /** Setup part-way through. */
+  onboarding: createOnboardingStore(kv),
+  /** How setup went: on this device only, never sent, never what was answered. */
+  setupLog: createSetupLogStore(kv),
   entitlement,
   /** Demo-only controls (end the demo subscription, simulate a failed purchase). Null with a real provider. */
   demoPayments: mockEntitlement as DemoControls | null,
@@ -62,7 +68,7 @@ export const services = {
 const userStores = [services.journal, services.bookmarks, services.preferences, services.scenarioProgress, services.learning, services.habit];
 // Device bookkeeping, the demo entitlement and the short-lived review session: kept in step across
 // tabs, but never worth a warning if they had to be reset.
-const stores = [...userStores, services.review, services.reminderLog, services.achievements, entitlementStore];
+const stores = [...userStores, services.review, services.reminderLog, services.achievements, services.onboarding, services.setupLog, entitlementStore];
 
 export const storageRecoveredFromError = userStores.some((s) => s.repository.readStatus === 'recovered' || s.repository.readStatus === 'newer');
 

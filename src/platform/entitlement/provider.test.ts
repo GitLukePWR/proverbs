@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { FREE_ENTITLEMENT, isPremium } from '../../domain/entitlement';
+import { FREE_ENTITLEMENT, isPremium, trialEnd } from '../../domain/entitlement';
 import { createEntitlementStore, entitlementSpec } from '../../storage/entitlementStore';
 import { createMemoryStore, type KeyValueStore } from '../../storage/kv';
 import { choosePaymentsProvider } from './choose';
@@ -57,6 +57,32 @@ function providerContract(name: string, make: () => EntitlementProvider) {
 providerContract('mock', () => mock().provider);
 
 describe('mock provider', () => {
+  it('gives one 14-day trial with no plan, and Restore keeps its end date', async () => {
+    const { provider, store } = mock();
+    expect(provider.canStartTrial()).toBe(true);
+    const outcome = await provider.startTrial('yearly');
+    const ends = trialEnd(NOW).toISOString();
+    expect(outcome).toMatchObject({ status: 'purchased', entitlement: { premium: true, trial: true, expiresAt: ends } });
+    expect(provider.getEntitlement().plan).toBeUndefined();
+    expect(provider.canStartTrial()).toBe(false);
+    expect(await provider.startTrial('yearly')).toMatchObject({ status: 'failed' });
+    expect((await provider.restore()).status).toBe('restored');
+    expect(provider.getEntitlement().expiresAt).toBe(ends);
+    // Read back from storage, it is the same trial.
+    expect(entitlementSpec.sanitize(JSON.parse(JSON.stringify(store.repository.getSnapshot())))).toEqual(store.repository.getSnapshot());
+    provider.end();
+    expect((await provider.restore()).status).toBe('nothing');
+    expect(provider.canStartTrial()).toBe(false);
+  });
+
+  it('offers no trial to someone with demo Premium, and leaves theirs without an end', async () => {
+    const { provider } = mock();
+    await provider.purchase('monthly');
+    expect(provider.canStartTrial()).toBe(false);
+    expect(provider.endTrialIfOver()).toBe(false);
+    expect(provider.getEntitlement().expiresAt).toBeUndefined();
+  });
+
   it('says it is a demo', () => {
     const { provider } = mock();
     expect(provider.kind).toBe('mock');
