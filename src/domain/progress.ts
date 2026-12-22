@@ -277,3 +277,18 @@ export function reflectionThemes(
   }
   return order.filter((t) => (counts.get(t) ?? 0) > 0).map((topic) => ({ topic, entries: counts.get(topic)! })).sort((a, b) => b.entries - a.entries);
 }
+
+/**
+ * Progress in one plain sentence: "4 days in a row, 14 reflections written."
+ * The first two that have something to say, so it stays short, or null when
+ * none has. One day is not yet a run, so it is left to its tile.
+ */
+export function progressSentence({ streak, reflections, practised }: { streak: number; reflections: number; practised: number }): string | null {
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const parts = [
+    streak > 1 && `${streak} days in a row`,
+    reflections > 0 && `${count(reflections, 'reflection', 'reflections')} written`,
+    practised > 0 && `${count(practised, 'proverb', 'proverbs')} practised`,
+  ].filter((part) => part !== false);
+  return parts.length > 0 ? `${parts.slice(0, 2).join(', ')}.` : null;
+}

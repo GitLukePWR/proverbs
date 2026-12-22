@@ -22,6 +22,7 @@ import {
   historyCalendar,
   masteryByTopic,
   progressAccess,
+  progressSentence,
   proverbCounts,
   reflectionThemes,
   thisWeek,
@@ -71,9 +72,7 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
       <header className="mb-6 md:mb-8">
         <p className="eyebrow mb-2">Progress</p>
         <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Your progress</h1>
-        <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">
-          What your practice adds up to. It’s yours alone: worked out on this device, and never compared with anyone.
-        </p>
+        <Lead />
       </header>
 
       <div className="mb-6 max-w-sm">
@@ -93,6 +92,31 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
         {tab === 'overview' ? <Overview statuses={statuses} premium={premium} onAchievements={() => choose('achievements')} /> : <Achievements statuses={statuses} />}
       </div>
     </FullPage>
+  );
+}
+
+/** What it all adds up to in one sentence, or what the page is for before there is anything to add up. */
+function Lead() {
+  const { streak } = useHabit();
+  const { mastery } = useLearning();
+  const journal = useJournalEntries();
+  const sentence = useMemo(
+    () => progressSentence({ streak: streak.streak, reflections: followThroughSummary(journal).reflections, practised: proverbCounts(mastery, isKnownProverb).practised }),
+    [streak.streak, journal, mastery],
+  );
+  if (!sentence)
+    return (
+      <p className="mt-2 max-w-prose text-ui leading-relaxed text-muted">
+        What your practice adds up to. It’s yours alone: worked out on this device, and never compared with anyone.
+      </p>
+    );
+  return (
+    <>
+      <p data-progress-lead className="mt-2 max-w-prose font-serif text-title leading-snug text-ink text-balance">
+        {sentence}
+      </p>
+      <p className="mt-1.5 max-w-prose text-body-sm leading-relaxed text-muted">Yours alone, worked out on this device.</p>
+    </>
   );
 }
 

@@ -9,6 +9,7 @@ import {
   masteryByTopic,
   niceMax,
   progressAccess,
+  progressSentence,
   proverbCounts,
   reflectionThemes,
   thisWeek,
@@ -255,5 +256,18 @@ describe('reflectionThemes', () => {
 
   it('counts a proverb listing a topic twice once', () => {
     expect(reflectionThemes([entry('1', 'x')], () => ['speech', 'speech'], order)).toEqual([{ topic: 'speech', entries: 1 }]);
+  });
+});
+
+describe('progressSentence', () => {
+  it('leads with the run and the reflections, then what else there is', () => {
+    expect(progressSentence({ streak: 4, reflections: 14, practised: 30 })).toBe('4 days in a row, 14 reflections written.');
+    expect(progressSentence({ streak: 0, reflections: 1, practised: 30 })).toBe('1 reflection written, 30 proverbs practised.');
+    expect(progressSentence({ streak: 2, reflections: 0, practised: 1 })).toBe('2 days in a row, 1 proverb practised.');
+  });
+
+  it('never calls one day a run, and says nothing when there is nothing', () => {
+    expect(progressSentence({ streak: 1, reflections: 1, practised: 0 })).toBe('1 reflection written.');
+    expect(progressSentence({ streak: 1, reflections: 0, practised: 0 })).toBeNull();
   });
 });

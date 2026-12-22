@@ -75,6 +75,7 @@ describe('Progress screen', () => {
     renderAt();
     expect(screen.getByRole('heading', { level: 1, name: 'Your progress' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Your progress starts here' })).toBeInTheDocument();
+    expect(screen.getByText(/^What your practice adds up to/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Go to today’s proverb/ })).toHaveAttribute('href', '/');
     expect(screen.getByText(/11 milestones of real practice to reach/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/lost|behind|failed|0%/i);
@@ -84,6 +85,9 @@ describe('Progress screen', () => {
     seedActive();
     renderAt();
     expect(screen.queryByText('Your progress starts here')).not.toBeInTheDocument();
+    // One plain sentence leads, in place of the explanation.
+    expect(screen.getByText('9 days in a row, 1 reflection written.')).toBeInTheDocument();
+    expect(screen.queryByText(/What your practice adds up to/)).not.toBeInTheDocument();
     // 12 + 13 + … + 20 from practice, and 5 for today's reflection.
     expect(screen.getByText('XP in all').parentElement).toHaveTextContent('149XP in all');
     expect(screen.getByRole('progressbar', { name: /Progress to/ })).toHaveAttribute('aria-valuetext', expect.stringMatching(/XP to go/));
