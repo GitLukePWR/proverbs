@@ -299,6 +299,9 @@ test('Change focus areas on Profile lands on them in Settings', async ({ page })
   await page.getByRole('link', { name: 'Choose focus areas' }).click();
   await expect(page.getByRole('group', { name: 'Focus areas' })).toBeFocused();
   await page.getByRole('button', { name: /^Speech/ }).click();
+  // The Settings menu is behind the page, and Profile behind that.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings & privacy' })).toBeVisible();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.locator('[data-profile-focus] li')).toHaveText(['Speech']);
   await expect(page.getByRole('link', { name: 'Change focus areas' })).toBeVisible();
