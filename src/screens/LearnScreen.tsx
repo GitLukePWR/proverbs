@@ -85,11 +85,13 @@ export function LearnScreen({ premium: override }: Props) {
   // The level before the lesson travels with its history entry, so a reload part-way keeps it.
   const openedAt = location.state as OpenedLesson | null;
   if (lessonOpen && !isHeld) setHeld({ proverbId: lessonParam, round, from: (leftKeys.includes(location.key) ? undefined : openedAt?.levelBefore) ?? masteryOf(record.mastery, lessonParam), key: location.key });
+  // Opened from the path, its entry's key is known only once it is on screen.
+  else if (lessonOpen && held && held.key !== location.key) setHeld({ ...held, key: location.key });
   if (lessonOpen !== wasOpen) {
     setWasOpen(lessonOpen);
     if (!lessonOpen && held) {
       setPractised({ proverbId: held.proverbId, from: held.from });
-      setLeftKeys([...leftKeys, held.key]);
+      if (held.key) setLeftKeys([...leftKeys, held.key]);
       setHeld(null);
     }
   }
@@ -196,7 +198,7 @@ interface HeldLesson {
   round: number;
   from: MasteryLevel;
   /** Its history entry. */
-  key: string;
+  key?: string;
 }
 
 /** Location state of a lesson opened from the path. */
