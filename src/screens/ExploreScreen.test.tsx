@@ -58,6 +58,12 @@ describe('a search with no matches', () => {
     expect(within(within(empty()).getByRole('group')).getAllByRole('button').map((b) => b.textContent)).toEqual(['Money', 'Justice']);
   });
 
+  it('still has topics to offer when the only focus area is the topic searched', () => {
+    act(() => services.preferences.update({ focusTopics: ['money'] }));
+    renderAt('/explore?q=zebra&topic=money');
+    expect(within(within(empty()).getByRole('group')).getAllByRole('button').map((b) => b.textContent)).toEqual(['Speech', 'Emotions', 'Work']);
+  });
+
   it('offers the matches in other topics when only the topic is in the way', async () => {
     const { user, router } = renderAt('/explore?q=sluggard&topic=justice');
     const button = within(empty()).getByRole('button', { name: /^See \d+ (study|studies) in other topics$/ });

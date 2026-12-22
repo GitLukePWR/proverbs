@@ -63,6 +63,8 @@ export function LearnScreen({ premium: override }: Props) {
   // The lesson last left, by its own close or the browser's Back: what it earned fills in on the path.
   const [practised, setPractised] = useState<JustPractised | null>(null);
   const [wasOpen, setWasOpen] = useState(false);
+  // Lessons' history entries already left: opened again with Forward, their level before has had its moment.
+  const [leftKeys, setLeftKeys] = useState<readonly string[]>([]);
   // A unit to bring into view because a locked lesson's address led here.
   const [lockedUnit, setLockedUnit] = useState<string | null>(null);
 
@@ -82,11 +84,12 @@ export function LearnScreen({ premium: override }: Props) {
   const lessonOpen = lessonParam !== null && round !== null && addressVerdict === 'ok';
   // The level before the lesson travels with its history entry, so a reload part-way keeps it.
   const openedAt = location.state as OpenedLesson | null;
-  if (lessonOpen && !isHeld) setHeld({ proverbId: lessonParam, round, from: openedAt?.levelBefore ?? masteryOf(record.mastery, lessonParam) });
+  if (lessonOpen && !isHeld) setHeld({ proverbId: lessonParam, round, from: (leftKeys.includes(location.key) ? undefined : openedAt?.levelBefore) ?? masteryOf(record.mastery, lessonParam), key: location.key });
   if (lessonOpen !== wasOpen) {
     setWasOpen(lessonOpen);
     if (!lessonOpen && held) {
       setPractised({ proverbId: held.proverbId, from: held.from });
+      setLeftKeys([...leftKeys, held.key]);
       setHeld(null);
     }
   }
@@ -192,6 +195,8 @@ interface HeldLesson {
   proverbId: string;
   round: number;
   from: MasteryLevel;
+  /** Its history entry. */
+  key: string;
 }
 
 /** Location state of a lesson opened from the path. */

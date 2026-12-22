@@ -232,15 +232,19 @@ export interface AchievementGroups {
   later: AchievementStatus[];
 }
 
-/** Every achievement in the order to show it: what you have, what is near, and the rest. */
-export function groupAchievements(statuses: readonly AchievementStatus[]): AchievementGroups {
+/**
+ * Every achievement in the order to show it: what you have, what is near, and
+ * the rest. `run` is the streak now: as in `nextAchievement`, seven days
+ * running is not near once the run it counts is over.
+ */
+export function groupAchievements(statuses: readonly AchievementStatus[], run = Infinity): AchievementGroups {
   // Later in the usual order wins a tie, and one only just reached (not noted yet) leads.
   const when = (a: AchievementStatus) => a.seenOn ?? '9999';
   const reached = statuses
     .filter((a) => a.earned)
     .reverse()
     .sort((a, b) => (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
-  const near = (a: AchievementStatus) => a.progress !== null && a.progress.current * 2 >= a.progress.target;
+  const near = (a: AchievementStatus) => a.progress !== null && a.progress.current * 2 >= a.progress.target && !(a.id === 'week-in-a-row' && run < a.progress.current);
   const ahead = statuses.filter((a) => !a.earned);
   const ordered = [...ahead.filter(near), ...ahead.filter((a) => !near(a))];
   const shown = ordered.length - NEXT_SHOWN <= 1 ? ordered.length : NEXT_SHOWN;

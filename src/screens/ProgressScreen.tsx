@@ -352,6 +352,7 @@ function DetailedStats({
 }
 
 function Achievements({ statuses }: { statuses: readonly AchievementStatus[] }) {
+  const { streak } = useHabit();
   const reached = statuses.filter((a) => a.earned).length;
   return (
     <section aria-labelledby="achievements-heading">
@@ -364,7 +365,7 @@ function Achievements({ statuses }: { statuses: readonly AchievementStatus[] }) 
           : `${reached} of ${statuses.length} reached. Each marks real practice, and once reached it stays.`}
       </p>
       <div className="mt-5">
-        <AchievementList statuses={statuses} />
+        <AchievementList statuses={statuses} run={streak.streak} />
       </div>
     </section>
   );
