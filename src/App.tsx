@@ -4,6 +4,7 @@ import { Splash } from './components/Skeleton';
 import { ToastProvider } from './components/Toast';
 import { UpdateNotice } from './components/UpdateNotice';
 import { warmUp, withRetry } from './platform/chunkLoad';
+import { trackBrowserTransitions } from './platform/history';
 import { NotFoundScreen } from './screens/NotFoundScreen';
 import { RouteErrorScreen } from './screens/RouteErrorScreen';
 import { TodayScreen } from './screens/TodayScreen';
@@ -43,6 +44,9 @@ const screens = Object.fromEntries(
 export function warmUpScreens(): void {
   warmUp(Object.values(loaders));
 }
+
+// Before the router, which starts listening for Back and Forward as it is created.
+trackBrowserTransitions();
 
 /**
  * Hash-based routing (`/#/journal`) works on GitHub Pages without server

@@ -80,8 +80,12 @@ export function litTab(pathname: string, pending: string | null = null): TabPath
   return (pending === null ? null : tabOf(pending)) ?? tabOf(pathname);
 }
 
-/** How a screen arrives: tabs fade, deeper screens slide in from the right, back from the left. */
-export type ScreenMotion = 'fade' | 'forward' | 'back';
+/**
+ * How a screen arrives: tabs fade, deeper screens slide in from the right,
+ * back from the left. `beside`: the screen stays, and only the reflection
+ * open beside the journal's list fades.
+ */
+export type ScreenMotion = 'fade' | 'forward' | 'back' | 'beside';
 
 /**
  * Location state for a Back control that has no history to go back to (its
@@ -89,17 +93,23 @@ export type ScreenMotion = 'fade' | 'forward' | 'back';
  */
 export const GOING_BACK = { goingBack: true } as const;
 
+/** Location state for a control that moves on to the next in a row at a tab's address: Next day, arriving at today. */
+export const GOING_FORWARD = { goingForward: true } as const;
+
 export interface ScreenChange {
   /** The pathname left behind, or null for the first screen of the visit. */
   from: string | null;
   to: string;
+  /** The queries of both, for the changes of screen that keep the pathname: an open lesson or review, and Today's one-page view. */
+  fromSearch?: string;
+  toSearch?: string;
   /** `POP` is the browser's Back or Forward (and `navigate(-1)`); the first screen is one too. */
   action: 'PUSH' | 'REPLACE' | 'POP';
   /** How far a `POP` moved through history (negative is back), or null where unknown. */
   steps?: number | null;
   /** A wide screen: the journal's list and an entry are one screen, side by side. */
   wide?: boolean;
-  /** The new location's state, which may be `GOING_BACK`. */
+  /** The new location's state, which may be `GOING_BACK` or `GOING_FORWARD`. */
   state?: unknown;
 }
 
@@ -117,24 +127,52 @@ function siblings(from: string, to: string): number | null {
   return c && d ? (d < c ? -1 : 1) : null;
 }
 
+const flagged = (state: unknown, flag: 'goingBack' | 'goingForward') => (state as Record<string, unknown> | null | undefined)?.[flag] === true;
+
+/**
+ * The same pathname with another query. Closing a lesson or a review goes
+ * back; opening one is left to its first exercise, which slides in itself.
+ * Today fades between the guided session and one page. Session steps bring
+ * their own motion, and nothing else is a change of screen: a stale lesson
+ * dropped from the address, an Explore section, a search.
+ */
+function withinPath(path: string, { fromSearch = '', toSearch = '', action, steps = null, state }: ScreenChange): ScreenMotion | null {
+  const wasFocused = isFocusedPractice(path, fromSearch);
+  const focused = isFocusedPractice(path, toSearch);
+  const before = new URLSearchParams(fromSearch);
+  const after = new URLSearchParams(toSearch);
+  if (wasFocused && !focused) {
+    // On to another step (Reflect, or Done), which slides in itself.
+    if ((after.get('step') ?? 'practise') !== 'practise') return null;
+    if (action === 'POP') return steps !== null && steps > 0 ? 'forward' : 'back';
+    return flagged(state, 'goingBack') ? 'back' : null;
+  }
+  if (focused || tabOf(path) !== '/') return null;
+  return before.get('view') === after.get('view') ? null : 'fade';
+}
+
 /**
  * How the new screen arrives, from the navigation alone, or null when the
- * screen has not changed (a new query or hash on the same screen, or
- * another entry beside the journal's list), so nothing on the page moves.
+ * screen has not changed, so nothing on the page moves.
  *
+ * - The same address with a new query: see `withinPath`.
+ * - Another entry beside the journal's list: `beside`.
  * - Back, by any control or the browser's own button: `back`. The browser's
  *   Forward: `forward`.
  * - A tab, from anywhere, and the first screen of a visit: `fade`.
- * - From one past day or chapter to another: the way the days or chapters run.
+ * - From one day or chapter to the next or the one before: the way they run.
  * - Anything else is a step deeper: `forward`.
  */
-export function screenMotion({ from, to, action, steps = null, wide = false, state }: ScreenChange): ScreenMotion | null {
+export function screenMotion(change: ScreenChange): ScreenMotion | null {
+  const { from, to, action, steps = null, wide = false, state } = change;
   if (from === null) return 'fade';
   const a = trimPath(from);
   const b = trimPath(to);
-  if (a === b || (wide && tabOf(a) === '/journal' && tabOf(b) === '/journal')) return null;
+  if (a === b) return withinPath(b, change);
+  if (wide && tabOf(a) === '/journal' && tabOf(b) === '/journal') return 'beside';
   if (action === 'POP') return steps !== null && steps > 0 ? 'forward' : 'back';
-  if ((state as { goingBack?: unknown } | null | undefined)?.goingBack === true) return 'back';
+  if (flagged(state, 'goingBack')) return 'back';
+  if (flagged(state, 'goingForward')) return 'forward';
   if ((TAB_PATHS as readonly string[]).includes(b)) return 'fade';
   const order = siblings(a, b);
   return order !== null && order < 0 ? 'back' : 'forward';

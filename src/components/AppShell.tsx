@@ -1,6 +1,6 @@
 import { BookOpen, Compass, NotebookPen, Route } from 'lucide-react';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, type Location } from 'react-router';
-import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { useJournalEntries, usePreferences } from '../hooks/useStores';
 import { useHabit, useHabitSync } from '../hooks/useHabit';
 import { useOutfitUnlocks } from '../hooks/useCharacter';
@@ -19,6 +19,7 @@ import { isActiveTabTap, isFocusedPractice, isFullPage, litTab } from '../domain
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 import { useScreenMotion } from '../hooks/useScreenMotion';
 import { useTypingFocus } from '../hooks/useTypingFocus';
+import { historyIndex } from '../platform/history';
 import { restoreReturnFocus } from '../platform/returnFocus';
 import { scrollToTop } from '../platform/scroll';
 
@@ -79,16 +80,26 @@ function useHasWritten() {
  * you are (a Today step, an Explore section). While another screen is still
  * loading, the same tap stays here instead: that screen is let go. Other
  * taps navigate as usual.
+ *
+ * With Back or Forward the browser has already moved to the entry that is
+ * loading, so staying means returning to the one on screen. Replacing would
+ * write this screen over that entry.
  */
 function useTabTap(location: Location, loading: boolean) {
   const navigate = useNavigate();
+  const shownIndex = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    shownIndex.current = historyIndex();
+  }, [location]);
   return useCallback(
     (to: string) => (event: MouseEvent<HTMLAnchorElement>) => {
       if (event.button !== 0 || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
       if (!isActiveTabTap(location.pathname, to)) return;
       event.preventDefault();
-      if (loading) void navigate(location, { replace: true, state: location.state, preventScrollReset: true });
-      else scrollToTop();
+      if (!loading) return scrollToTop();
+      const at = historyIndex();
+      if (at === shownIndex.current) void navigate(location, { replace: true, state: location.state, preventScrollReset: true });
+      else if (at !== null && shownIndex.current !== null) void navigate(shownIndex.current - at);
     },
     [location, loading, navigate],
   );

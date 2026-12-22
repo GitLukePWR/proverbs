@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { services } from '../../app/services';
 import { isEntryEmpty } from '../../domain/journal';
 import { pickLookBack } from '../../domain/lookBack';
+import { useChanged } from '../../hooks/useChanged';
 import { useJournalEntries } from '../../hooks/useStores';
 import { useToday } from '../../hooks/useToday';
 import { useWideLayout } from '../../hooks/useWideLayout';
@@ -64,6 +65,10 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
   // Above the search and not hidden while searching, so typing never shifts the field.
   const looking = lookBack && lookBackHiddenOn !== today ? <LookingBack lookBack={lookBack} onDismiss={dismissLookBack} /> : null;
 
+  const open = (selectedId ? all.find((e) => e.id === selectedId) : undefined) ?? filters.results[0];
+  // A filter can change which one is open; opening one from the list is a navigation (useScreenMotion).
+  const openChanged = useChanged(open?.id);
+
   if (!wide) {
     return (
       <div className="mx-auto max-w-3xl">
@@ -74,7 +79,6 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
     );
   }
 
-  const open = (selectedId ? all.find((e) => e.id === selectedId) : undefined) ?? filters.results[0];
   return (
     <div className="mx-auto max-w-6xl">
       {header}
@@ -85,7 +89,7 @@ export function JournalHome({ selectedId }: { selectedId?: string }) {
         </div>
         <section aria-label="Open reflection" className="min-w-0">
           {open ? (
-            <div key={open.id} className="animate-fade">
+            <div key={open.id} data-screen-part className={openChanged ? 'animate-fade' : ''}>
               <JournalEntryDetail entry={open} titleLevel={2} />
             </div>
           ) : (

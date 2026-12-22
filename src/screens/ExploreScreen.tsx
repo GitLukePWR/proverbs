@@ -20,6 +20,7 @@ import { searchProverbs, searchVerses } from '../domain/search';
 import type { TopicId } from '../domain/types';
 import { practisedLevel, reviewLinkLabel } from '../domain/review';
 import { isKnownProverb, useReview } from '../hooks/useReview';
+import { useChanged } from '../hooks/useChanged';
 import { useBookmarks, useJournalEntries, useLearning, usePreferences, useScenarioProgress } from '../hooks/useStores';
 
 const isTopic = (v: string | null): v is TopicId => !!v && TOPICS.some((t) => t.id === v);
@@ -34,6 +35,7 @@ export function ExploreScreen() {
   const { list: bookmarks } = useBookmarks();
   const progress = useScenarioProgress();
   const tab = parseExploreTab(params.get('tab'));
+  const tabChanged = useChanged(tab);
   const explored = listScenarios().filter((s) => progress[s.id]).length;
 
   const setTab = (next: ExploreTab) => {
@@ -45,7 +47,7 @@ export function ExploreScreen() {
 
   const panel = (id: ExploreTab, children: ReactNode) =>
     tab === id && (
-      <div id={`explore-panel-${id}`} role="tabpanel" aria-labelledby={`explore-tab-${id}`} tabIndex={-1} className="animate-fade pt-6 focus:outline-none">
+      <div id={`explore-panel-${id}`} role="tabpanel" aria-labelledby={`explore-tab-${id}`} tabIndex={-1} className={`pt-6 focus:outline-none ${tabChanged ? 'animate-fade' : ''}`}>
         {children}
       </div>
     );

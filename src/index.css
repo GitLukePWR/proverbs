@@ -316,7 +316,8 @@
 .app-frame:has([data-screen-motion]) {
   overflow-x: clip;
 }
-/* One part of a screen changing in place: an Explore section, the reflection open beside the list. */
+/* One part of a screen changing in place, on its own (an Explore section) or by a navigation that leaves the rest still (the journal's list). */
+[data-screen-motion='beside'] [data-screen-part],
 .animate-fade {
   animation: fade-in var(--motion-quick) var(--ease-calm) backwards;
 }

@@ -1,13 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, type AnimationEvent, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type AnimationEvent, type RefObject } from 'react';
 import { useNavigationType, type Location } from 'react-router';
 import { screenMotion } from '../domain/navigation';
-import { browserAnimatedLastPop, historyIndex, trackBrowserTransitions } from '../platform/history';
+import { browserAnimatedLastPop, historyIndex } from '../platform/history';
 import { isWide } from '../platform/layout';
 import { prefersReducedMotion } from '../platform/scroll';
 
+/** The part of a screen that changes when the rest stays (`beside`): the reflection open beside the journal's list. */
+const MOVING_PART = '[data-screen-part]';
+
 /** Still again. Animations inside the screen bubble up here too, and are not ours. */
 function onAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
-  if (event.target === event.currentTarget) delete event.currentTarget.dataset.screenMotion;
+  const target = event.target as HTMLElement;
+  if (target === event.currentTarget || target.matches(MOVING_PART)) delete event.currentTarget.dataset.screenMotion;
 }
 
 /**
@@ -27,19 +31,19 @@ function onAnimationEnd(event: AnimationEvent<HTMLDivElement>) {
 export function useScreenMotion(location: Location, waiting: boolean): { ref: RefObject<HTMLDivElement | null>; onAnimationEnd: (event: AnimationEvent<HTMLDivElement>) => void } {
   const ref = useRef<HTMLDivElement>(null);
   const action = useNavigationType();
-  const last = useRef<{ pathname: string | null; key: string | null; index: number | null; waiting: boolean }>({ pathname: null, key: null, index: null, waiting: false });
-
-  useEffect(() => trackBrowserTransitions(), []);
+  const last = useRef<{ pathname: string | null; search: string; key: string | null; index: number | null; waiting: boolean }>({ pathname: null, search: '', key: null, index: null, waiting: false });
 
   useLayoutEffect(() => {
     const before = last.current;
     const index = historyIndex();
-    last.current = { pathname: location.pathname, key: location.key, index, waiting };
+    last.current = { pathname: location.pathname, search: location.search, key: location.key, index, waiting };
     if (waiting) return;
 
     const moved = location.key === before.key ? null : screenMotion({
       from: before.pathname,
       to: location.pathname,
+      fromSearch: before.search,
+      toSearch: location.search,
       action,
       steps: index === null || before.index === null ? null : index - before.index,
       wide: isWide(),
@@ -51,6 +55,7 @@ export function useScreenMotion(location: Location, waiting: boolean): { ref: Re
     if (before.pathname !== null && action === 'POP' && browserAnimatedLastPop()) return;
 
     delete el.dataset.screenMotion;
+    if (motion === 'beside' && !el.querySelector(MOVING_PART)) return;
     void el.offsetWidth; // Restarts the animation when one is still running.
     el.dataset.screenMotion = motion;
   }, [location, action, waiting]);

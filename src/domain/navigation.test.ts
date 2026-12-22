@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GOING_BACK, SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, litTab, nextHeaderScroll, profileLabel, screenMotion, type HeaderScroll } from './navigation';
+import { GOING_BACK, GOING_FORWARD, SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, litTab, nextHeaderScroll, profileLabel, screenMotion, type HeaderScroll } from './navigation';
 
 const MAX = 5000;
 /** Run a series of scroll positions through the decision, from the top. */
@@ -115,10 +115,34 @@ describe('screenMotion', () => {
     expect(screenMotion({ from: '/', to: '/', action: 'POP', steps: -1 })).toBeNull();
   });
 
+  it('goes back when a lesson or a review closes, and leaves its opening to the first exercise', () => {
+    const lesson = '?lesson=prov-15-1&round=1';
+    const at = (path: string, fromSearch: string, toSearch: string) => ({ from: path, to: path, fromSearch, toSearch });
+    expect(screenMotion({ ...at('/learn', lesson, ''), action: 'POP', steps: -1 })).toBe('back');
+    expect(screenMotion({ ...at('/review', '?session=r1', ''), action: 'POP', steps: -1 })).toBe('back');
+    expect(screenMotion({ ...at('/learn', lesson, ''), action: 'REPLACE', state: GOING_BACK })).toBe('back');
+    expect(screenMotion({ ...at('/learn', '', lesson), action: 'PUSH' })).toBeNull();
+    // An address that opened nothing is dropped without a sound.
+    expect(screenMotion({ ...at('/learn', lesson, ''), action: 'REPLACE' })).toBeNull();
+    // Today: closed goes back to Practise; finished goes on to a step that slides in itself.
+    const daily = '?step=practise&lesson=2026-12-22';
+    expect(screenMotion({ ...at('/', daily, '?step=practise'), action: 'POP', steps: -1 })).toBe('back');
+    expect(screenMotion({ ...at('/', daily, '?step=reflect'), action: 'REPLACE' })).toBeNull();
+  });
+
+  it('fades between Today’s guided session and one page, and nowhere else for a query', () => {
+    const at = (from: string, to: string, path = '/') => screenMotion({ from: path, to: path, fromSearch: from, toSearch: to, action: 'REPLACE' });
+    expect(at('?step=read', '?step=read&view=full')).toBe('fade');
+    expect(at('?view=full', '', '/day/2026-12-20')).toBe('fade');
+    expect(at('?step=read', '?step=practise')).toBeNull();
+    expect(at('', '?tab=chapters', '/explore')).toBeNull();
+    expect(at('', '?q=anger', '/journal')).toBeNull();
+  });
+
   it('keeps the journal still where the list and the entry are side by side', () => {
     const open = { from: '/journal', to: '/journal/je_1', action: 'PUSH' } as const;
-    expect(screenMotion({ ...open, wide: true })).toBeNull();
-    expect(screenMotion({ from: '/journal/je_1', to: '/journal/je_2', action: 'POP', steps: -1, wide: true })).toBeNull();
+    expect(screenMotion({ ...open, wide: true })).toBe('beside');
+    expect(screenMotion({ from: '/journal/je_1', to: '/journal/je_2', action: 'POP', steps: -1, wide: true })).toBe('beside');
     expect(screenMotion({ from: '/', to: '/journal', action: 'PUSH', wide: true })).toBe('fade');
     expect(screenMotion({ from: '/explore', to: '/explore/chapter/3', action: 'PUSH', wide: true })).toBe('forward');
   });
@@ -127,6 +151,9 @@ describe('screenMotion', () => {
     expect(push('/', '/day/2026-12-20')).toBe('back');
     expect(push('/day/2026-12-20', '/day/2026-12-19')).toBe('back');
     expect(push('/day/2026-12-19', '/day/2026-12-20')).toBe('forward');
+    // Next day arriving at today, unlike the Today tab.
+    expect(push('/day/2026-12-21', '/', GOING_FORWARD)).toBe('forward');
+    expect(push('/day/2026-12-21', '/')).toBe('fade');
     expect(screenMotion({ from: '/explore/chapter/9', to: '/explore/chapter/10', action: 'REPLACE' })).toBe('forward');
     expect(screenMotion({ from: '/explore/chapter/10', to: '/explore/chapter/9', action: 'REPLACE' })).toBe('back');
   });

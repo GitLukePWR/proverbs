@@ -115,7 +115,9 @@ export function DailySession(props: Props) {
   // it comes from (forward from the right, back from the left). Nothing
   // slides on first show: the screen's own entrance covers that.
   const [motion, setMotion] = useState<{ step: SessionStep; direction: 'forward' | 'back' | null }>({ step, direction: null });
-  if (motion.step !== step) setMotion({ step, direction: STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(motion.step) ? 'forward' : 'back' });
+  // Closing the lesson brings this step back with the whole screen, so the step itself stays still.
+  if (lessonOpen && motion.direction) setMotion({ step, direction: null });
+  else if (motion.step !== step) setMotion({ step, direction: lessonOpen ? null : STEP_ORDER.indexOf(step) > STEP_ORDER.indexOf(motion.step) ? 'forward' : 'back' });
 
   // A resumed step is pinned straight away. Otherwise the first autosave on
   // Reflect would mark the day done and swap the journal out mid-sentence.

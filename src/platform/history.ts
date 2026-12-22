@@ -6,13 +6,16 @@ export function historyIndex(): number | null {
 
 let alreadyAnimated = false;
 
-/** Note each Back or Forward the browser animates itself (an edge swipe). Returns an unsubscribe. */
-export function trackBrowserTransitions(): () => void {
+/**
+ * Note each Back or Forward the browser animates itself (an edge swipe).
+ * Call it before the router is created, so the note is made before the
+ * router shows the new screen. It listens for the life of the page.
+ */
+export function trackBrowserTransitions(): void {
   const onPop = (event: PopStateEvent) => {
     alreadyAnimated = (event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
   };
-  window.addEventListener('popstate', onPop);
-  return () => window.removeEventListener('popstate', onPop);
+  window.addEventListener('popstate', onPop, { capture: true });
 }
 
 /** Whether the browser animated the last Back or Forward, so the app should not do it twice. */
