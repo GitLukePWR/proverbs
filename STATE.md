@@ -1,7 +1,7 @@
 # UX run state
 
 - **Run:** active
-- **Heartbeat (UTC):** 2026-12-22T05:28Z
+- **Heartbeat (UTC):** 2026-12-22T05:37Z
 - **Feature:** PR 3, 4, 5, 7 and 8 building and in review, in parallel
 - **Branch:** ux/greeting, ux/lesson-finish, ux/profile, ux/explore-learn-progress, ux/settings (all branched from ux/journal at 070f39c)
 - **Done:** PR 0 (#47), PR 1 (#48), PR 2 (#49), PR 6 (#50) open. The handed-over findings on shared styles are all fixed
