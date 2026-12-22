@@ -38,7 +38,10 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     // Practise: today's lesson, answered by keyboard to the finish.
     await expect(step).toHaveAccessibleName('Step 2 of 3: Practise');
     await page.getByRole('button', { name: 'Start the lesson' }).click();
-    const answered = await finishLesson(page);
+    let scenarios = 0;
+    const answered = await finishLesson(page, async (stage, type) => {
+      if (stage === 'item' && type === 'apply') scenarios++;
+    });
     expect(answered).toBeGreaterThanOrEqual(5);
     await settle(page);
     expect(await seriousViolations(page)).toEqual([]);
@@ -54,11 +57,14 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
     await expect(step).toHaveAccessibleName('Finished');
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'What you did' })).toContainText('Finished today’s lesson, done');
-    // The header ring: the lesson's exercises (2 XP each, 1 if missed), 5 for its
-    // Wisdom in Action scenario and 5 for one reflection answer, toward the Steady goal.
-    await expect(
-      page.getByRole('link', { name: /^Profile: ((1[5-9]) of 20 XP today|daily goal reached, (2\d) XP today), 1-day streak$/ }),
-    ).toBeVisible();
+    // The header ring, toward the Steady goal of 20: 1 or 2 XP for each exercise
+    // (missed or not), 5 more for a Wisdom in Action scenario if the day's
+    // proverb has one, and 5 for one reflection answer.
+    const profile = page.getByRole('link', { name: /^Profile: (\d+ of 20 XP today|daily goal reached, \d+ XP today), 1-day streak$/ });
+    await expect(profile).toBeVisible();
+    const xp = Number(/(\d+)(?: of 20)? XP today/.exec((await profile.getAttribute('aria-label'))!)![1]);
+    expect(xp).toBeGreaterThanOrEqual(answered + 5 * scenarios + 5);
+    expect(xp).toBeLessThanOrEqual(2 * answered + 5 * scenarios + 5);
 
     // A reload keeps the day done, and the welcome stays closed.
     await page.reload();
