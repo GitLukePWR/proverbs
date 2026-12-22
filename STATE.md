@@ -1,7 +1,7 @@
 # UX run state
 
 - **Run:** active (taken over by an interactive session; the 04:01 run hit the usage limit)
-- **Heartbeat (UTC):** 2026-12-22T09:31Z
+- **Heartbeat (UTC):** 2026-12-22T09:33Z
 - **Feature:** all ten groups built and joined into one stack; PR 3, 4, 5, 7, 8 and 9 in independent review
 - **Branch:** ux/greeting > ux/lesson-finish > ux/profile > ux/explore-learn-progress > ux/settings > ux/onboarding (each contains the one before)
 - **Done:** PR 0 (#47), PR 1 (#48), PR 2 (#49), PR 6 (#50) open. The handed-over findings on shared styles are all fixed
