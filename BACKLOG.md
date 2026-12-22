@@ -13,7 +13,7 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 
 | PR | Work | Size | Items | Status |
 | --- | --- | --- | --- | --- |
-| 0 | Honest saving | S | UX-001 | in review (#47) |
+| 0 | Honest saving | S | UX-001 | done (#47) |
 | 1 | Shared styles | M | UX-002 to UX-010 | in progress |
 | 2 | Shared motion | M | UX-011 to UX-015 | in progress |
 | 3 | Greeting and welcome-back | M | UX-016 to UX-018 | in progress |
