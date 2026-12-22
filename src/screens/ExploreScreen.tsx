@@ -1,5 +1,5 @@
 import { Bookmark, BookOpen, ChevronRight, CircleCheck, Grid3x3, RotateCcw, Route, Search, Signpost, X } from 'lucide-react';
-import { useMemo, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { services } from '../app/services';
 import { EmptyState } from '../components/EmptyState';
@@ -17,6 +17,7 @@ import { type ExploreTab, parseExploreTab } from '../domain/exploreTabs';
 import { journeyProgress, reflectedProverbIds } from '../domain/journeys';
 import { parseReference } from '../domain/reference';
 import { searchProverbs, searchVerses } from '../domain/search';
+import { LIST_PAGE, parseShown, shownCount } from '../domain/showMore';
 import type { TopicId } from '../domain/types';
 import { practisedLevel, reviewLinkLabel } from '../domain/review';
 import { isKnownProverb, useReview } from '../hooks/useReview';
@@ -27,8 +28,9 @@ const isTopic = (v: string | null): v is TopicId => !!v && TOPICS.some((t) => t.
 
 /**
  * Explore is organised as four directly reachable sections. The active
- * section, search text and topic live in the URL, so returning from a
- * proverb (Back) restores exactly what the user was looking at.
+ * section, search text, topic and how far the list is opened live in the
+ * URL, so returning from a proverb (Back) restores exactly what the user
+ * was looking at, and the same place in it.
  */
 export function ExploreScreen() {
   const [params, setParams] = useSearchParams();
@@ -106,6 +108,9 @@ function StudiesPanel() {
   );
   const verseHits = useMemo(() => (q.trim().length > 2 && !ref ? searchVerses(allChapters, q, 30) : []), [allChapters, q, ref]);
 
+  // The first study "Show more" just added. Only those fade in; a list restored by Back is simply there.
+  const [grownFrom, setGrownFrom] = useState<number | null>(null);
+
   // Search and filters update the URL in place: no history spam, no scroll jump.
   const update = (next: { q?: string; topic?: TopicId | null }) => {
     const p = new URLSearchParams(params);
@@ -113,9 +118,25 @@ function StudiesPanel() {
     else if (next.q !== undefined) p.delete('q');
     if (next.topic) p.set('topic', next.topic);
     else if (next.topic !== undefined) p.delete('topic');
+    p.delete('show'); // A new list starts at its first page.
+    setGrownFrom(null);
     setParams(p, { replace: true, preventScrollReset: true });
   };
   const filtering = !!(q || topic);
+
+  const shown = shownCount(results.length, parseShown(params.get('show')));
+  const listRef = useRef<HTMLUListElement>(null);
+  const showMore = () => {
+    const p = new URLSearchParams(params);
+    p.set('show', String(shown + LIST_PAGE));
+    setGrownFrom(shown);
+    setParams(p, { replace: true, preventScrollReset: true });
+  };
+  // The new studies take the button's place, so focus goes to the first of them and the page stays still.
+  useLayoutEffect(() => {
+    if (grownFrom === null || shown <= grownFrom) return;
+    listRef.current?.children[grownFrom]?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+  }, [grownFrom, shown]);
 
   return (
     <>
@@ -182,13 +203,25 @@ function StudiesPanel() {
           {verseHits.length > 0 && <p className="mt-1 text-body-sm">There are matches in the full text below.</p>}
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-stack md:grid-cols-2">
-          {results.map((p) => (
-            <li key={p.id}>
-              <ProverbListItem proverb={p} mastery={practisedLevel(learning.mastery, p.id)} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul ref={listRef} data-studies className="grid grid-cols-1 gap-stack md:grid-cols-2">
+            {results.slice(0, shown).map((p, i) => (
+              <li key={p.id} className={grownFrom !== null && i >= grownFrom ? 'animate-fade' : undefined}>
+                <ProverbListItem proverb={p} mastery={practisedLevel(learning.mastery, p.id)} />
+              </li>
+            ))}
+          </ul>
+          {shown < results.length && (
+            <div className="mt-section flex flex-col items-center gap-3">
+              <p className="text-body-sm text-muted tabular-nums">
+                {shown} of {results.length} shown
+              </p>
+              <button type="button" onClick={showMore} className="btn-quiet min-w-44">
+                Show more<span className="sr-only"> studies</span>
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {verseHits.length > 0 && (
