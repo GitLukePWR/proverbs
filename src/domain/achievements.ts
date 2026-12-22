@@ -55,8 +55,8 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   { id: 'mastered-30', title: '30 proverbs mastered', description: 'Thirty proverbs have settled in for the long term.', hint: 'Keep reviewing until thirty proverbs reach Mastered.' },
   // 83 is fixed on purpose: the library held 83 studies when this milestone
   // was set. It stays 83 as the library grows, so a milestone once reached
-  // is never moved; the id must never change either.
-  { id: 'mastered-83', title: '83 proverbs mastered', description: 'Eighty-three proverbs have settled in for the long term.', hint: 'Keep reviewing until eighty-three proverbs reach Mastered.' },
+  // is never moved; the id must never change either. The name says where the number comes from.
+  { id: 'mastered-83', title: 'A whole library’s worth', description: 'Eighty-three proverbs have settled in: as many as Wize held when this goal was set.', hint: 'Master 83 proverbs, as many as Wize held when this goal was set.' },
 ];
 
 /** What the achievements are decided from: plain counts, worked out once. */

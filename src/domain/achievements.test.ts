@@ -257,6 +257,8 @@ describe('mastered proverbs', () => {
   it('keeps 83 as a fixed target, whatever the library holds', () => {
     const at = evaluateAchievements(achievementFacts(sources({ mastery: many(1) })));
     expect(at.find((a) => a.id === 'mastered-83')!.progress).toEqual({ current: 1, target: 83 });
+    // The name and the hint explain the number.
+    expect(at.at(-1)).toMatchObject({ id: 'mastered-83', title: 'A whole library’s worth', hint: 'Master 83 proverbs, as many as Wize held when this goal was set.' });
   });
 
   it('reach 10, 30 and 83 in turn, with progress toward each', () => {
