@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -41,7 +41,8 @@ function setup(initialEntries: string[] = ['/profile']) {
   return { user, router };
 }
 
-const tile = (name: string) => document.querySelector(`[data-profile-tile="${name}"]`) as HTMLElement;
+const progressRow = () => document.querySelector('[data-profile-row="progress"]') as HTMLElement;
+const figure = (name: string) => document.querySelector(`[data-profile-figure="${name}"]`);
 
 describe('Profile', () => {
   beforeEach(reset);
@@ -61,15 +62,15 @@ describe('Profile', () => {
     expect(bar).toHaveAttribute('aria-valuetext', '0 of 20 XP');
     expect(screen.getByText('20 XP to your daily goal.')).toBeInTheDocument();
     expect(screen.getByText(/Your goal: Steady, 20 XP a day/)).toBeInTheDocument();
-    expect(tile('streak')).toHaveTextContent('Your streak starts with any practice');
-    expect(tile('freezes')).toHaveTextContent('No streak freeze yet');
-    expect(tile('freezes')).toHaveTextContent('7 days to go');
-    expect(screen.getByRole('heading', { name: 'Level 1 · Newcomer' })).toBeInTheDocument();
-    expect(screen.getByText(/0 XP in all · 30 XP to Listener/)).toBeInTheDocument();
+    // Nothing counted as zero: a level, and how a streak starts.
+    expect(figure('streak')).toBeNull();
+    expect(figure('freezes')).toBeNull();
+    expect(figure('level')).toHaveTextContent('Level 1 Newcomer');
+    expect(progressRow()).toHaveTextContent('Any practice starts a streak.');
     expect(document.body).not.toHaveTextContent(/lost|lose/i);
   });
 
-  it('shows today’s progress, the streak, freezes, level and how XP is earned', () => {
+  it('shows today’s goal, with the streak and level in one row that opens Progress', () => {
     const day = today();
     act(() => services.journal.save(createEntry({ proverb, dailyDate: day, writtenOn: day, now: new Date(), answers: { understand: 'a', reflect: 'b', act: 'c' } })));
     setup();
@@ -77,22 +78,30 @@ describe('Profile', () => {
     expect(screen.getByRole('progressbar', { name: 'Today’s goal' })).toHaveAttribute('aria-valuenow', '15');
     expect(screen.getByText('15 of 20 XP today')).toBeInTheDocument();
     expect(screen.getByText('5 XP to your daily goal.')).toBeInTheDocument();
-    expect(tile('streak')).toHaveTextContent('1 day in a row');
-    expect(tile('streak')).toHaveTextContent('Today counts already.');
-    expect(screen.getByText(/15 XP in all · 15 XP to Listener/)).toBeInTheDocument();
-    expect(screen.getByText(/2 for each exercise \(1 if missed\)/)).toBeInTheDocument();
+    expect(progressRow()).toHaveAttribute('href', '/progress');
+    expect(figure('streak')).toHaveTextContent('1 day in a row');
+    expect(progressRow()).toHaveTextContent('Today counts already.');
+    // XP in all and what the next level needs are on Progress only.
+    expect(document.body).not.toHaveTextContent(/XP in all|to Listener/);
+    expect(document.body.textContent!.match(/Level 1/g)).toHaveLength(1);
   });
 
-  it('shows a held freeze, with one quiet way to hold more', () => {
+  it('shows a streak freeze only when one is held', () => {
     const day = today();
     const dailyXp = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [addDays(day, -1 - i), 5]));
     act(() => services.habit.repository.commit({ ...emptyHabitRecord(), dailyXp }));
     setup();
-    expect(tile('streak')).toHaveTextContent('7 days in a row');
-    expect(tile('streak')).toHaveTextContent('Any practice today adds a day.');
-    expect(tile('freezes')).toHaveTextContent('1 streak freeze ready');
-    expect(tile('freezes')).toHaveTextContent('You can hold 1 at a time.');
-    expect(within(tile('freezes')).getByRole('link', { name: 'Hold up to 3 with Premium' })).toHaveAttribute('href', '/premium?from=extraFreezes');
+    expect(figure('streak')).toHaveTextContent('7 days in a row');
+    expect(figure('freezes')).toHaveTextContent('1 streak freeze');
+    expect(progressRow()).toHaveTextContent('Any practice today adds a day.');
+  });
+
+  it('folds how XP is earned behind “How XP works”', async () => {
+    const { user } = setup();
+    const rules = screen.getByText(/2 for each exercise \(1 if missed\)/);
+    expect(rules).not.toBeVisible();
+    await user.click(screen.getByText('How XP works'));
+    expect(rules).toBeVisible();
   });
 
   it('links to progress, the daily goal and Premium, with the privacy note', () => {
