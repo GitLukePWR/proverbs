@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GOING_BACK, GOING_FORWARD, SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, litTab, nextHeaderScroll, profileLabel, screenMotion, type HeaderScroll } from './navigation';
+import { GOING_BACK, GOING_FORWARD, SHOWN_AT_TOP, isActiveTabTap, isFocusedPractice, isFullPage, litTab, nextHeaderScroll, profileLabel, screenMotion, tabCurrent, type HeaderScroll } from './navigation';
 
 const MAX = 5000;
 /** Run a series of scroll positions through the decision, from the top. */
@@ -165,15 +165,28 @@ describe('litTab', () => {
     expect(litTab('/day/2026-12-20')).toBe('/');
     expect(litTab('/journal/je_1')).toBe('/journal');
     expect(litTab('/explore/chapter/3')).toBe('/explore');
-    expect(litTab('/proverb/prov-15-1')).toBeNull();
+    expect(litTab('/review')).toBe('/learn');
+    expect(litTab('/proverb/prov-15-1')).toBe('/explore');
+    expect(litTab('/wisdom/sc-1')).toBe('/explore');
+    expect(litTab('/journey/jr-words')).toBe('/explore');
     expect(litTab('/learning')).toBeNull();
+    expect(litTab('/premium')).toBeNull();
   });
 
   it('lights the tab on its way at once', () => {
     expect(litTab('/', '/learn')).toBe('/learn');
     expect(litTab('/review', '/')).toBe('/');
-    // A deeper screen on its way leaves the current tab lit.
-    expect(litTab('/explore', '/proverb/prov-15-1')).toBe('/explore');
+    expect(litTab('/', '/proverb/prov-15-1')).toBe('/explore');
+    // A screen outside the tabs leaves the current one lit.
+    expect(litTab('/explore', '/profile')).toBe('/explore');
+  });
+
+  it('says which tab is the page and which only holds it', () => {
+    expect(tabCurrent('/learn', '/learn')).toBe('page');
+    expect(tabCurrent('/review', '/learn')).toBe('true');
+    expect(tabCurrent('/journal/je_1', '/journal')).toBe('true');
+    expect(tabCurrent('/review', '/explore')).toBeUndefined();
+    expect(tabCurrent('/profile', '/')).toBeUndefined();
   });
 });
 

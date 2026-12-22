@@ -76,11 +76,12 @@ describe('Learn path', () => {
     // Free: two open units and two locked ones in full; the rest are folded away.
     const openUnits = new Set([FIRST.id, TODAY_UNIT.id]).size;
     expect(within(path).getAllByRole('region')).toHaveLength(openUnits + 2);
-    expect(within(path).getByRole('button', { name: `${LEARNING_PATH.length - openUnits - 2} more units with Wize Premium` })).toHaveAttribute(
+    expect(within(path).getByRole('button', { name: new RegExp(`^${LEARNING_PATH.length - openUnits - 2} more units with Wize Premium\\s*See all$`) })).toHaveAttribute(
       'aria-expanded',
       'false',
     );
     expect(screen.getByText(/of 108 proverbs practised/)).toHaveTextContent('0 of 108 proverbs practised');
+    expect(screen.getByText(/Every proverb in Wize, theme by theme/)).toBeInTheDocument();
 
     const upNext = screen.getByRole('region', { name: FIRST.nodes[0]!.title! });
     expect(upNext).toHaveTextContent('Up next');
@@ -144,9 +145,15 @@ describe('Learn path', () => {
     const node = document.querySelector<HTMLElement>(`[data-node="${proverbId}"]`)!;
     expect(node).toHaveAccessibleName(/Mastery: Learning.*Practise again/);
     expect(node).toHaveFocus();
+    // The step just earned fills in, and only that one.
+    expect(document.querySelectorAll('[data-gained]')).toHaveLength(1);
+    expect(node.querySelectorAll('[data-gained="filled"]')).toHaveLength(1);
     // The next lesson moves on.
     expect(document.querySelector('[data-next]')).toHaveAttribute('data-node', FIRST.nodes[1]!.proverbId);
     expect(screen.getByText('1 of 5 practised')).toBeInTheDocument();
+    // The introduction has done its job: Up next follows one line of progress.
+    expect(screen.queryByText(/Every proverb in Wize, theme by theme/)).not.toBeInTheDocument();
+    expect(screen.getByText(/of 108 proverbs practised/)).toHaveTextContent('1 of 108 proverbs practised');
 
     // Practising again is a fresh round, so nothing collides with the first.
     await user.click(node);
@@ -277,8 +284,12 @@ describe('Learn path: free allowance, locked links and folding', () => {
     const folded = LEARNING_PATH.filter((u) => u.id !== FIRST.id && u.id !== TODAY_UNIT.id).slice(2);
     expect(screen.queryByRole('region', { name: folded[0]!.title })).not.toBeInTheDocument();
     const more = screen.getByRole('button', { name: /more units with Wize Premium/ });
+    // The count and three names, not every name.
+    expect(more).toHaveTextContent(`${folded[0]!.title}, ${folded[1]!.title}, ${folded[2]!.title} and more`);
+    expect(more).not.toHaveTextContent(folded[3]!.title);
     await user.click(more);
     expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(more).toHaveTextContent('Show fewer');
     for (const u of folded) expect(unitSection(u.title)).toHaveAttribute('data-locked', 'true');
     await user.click(more);
     expect(screen.queryByRole('region', { name: folded[0]!.title })).not.toBeInTheDocument();

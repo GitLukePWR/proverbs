@@ -446,6 +446,31 @@
   animation: pop var(--motion-base) var(--ease-settle) both;
 }
 
+/*
+ * A mastery step just earned, filling on the path as you come back from the
+ * lesson (MasteryIndicator). It waits for the screen to finish arriving.
+ */
+@keyframes step-fill {
+  0% {
+    transform: scaleY(0);
+  }
+  60% {
+    transform: scale(1.5, 1.3);
+  }
+  100% {
+    transform: none;
+  }
+}
+.animate-step-fill {
+  animation: step-fill var(--motion-gentle) var(--ease-calm) var(--motion-slow) backwards;
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-step-fill {
+    animation: none;
+  }
+}
+
 /* The day done (DoneMark): the badge settles in while a ring of light spreads and fades, once. */
 @keyframes badge-in {
   from {

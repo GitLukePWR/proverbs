@@ -68,6 +68,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page).toHaveURL(/#\/learn$/);
       await expect(node).toBeFocused();
       await expect(node).toHaveAccessibleName(/Mastery: Learning\. Practise again/);
+      // The step just earned fills in once, though the lesson was reloaded part-way.
+      await expect(node.locator('[data-gained="filled"]')).toHaveCount(1);
+      await expect(page.locator('[data-gained]')).toHaveCount(1);
       await expect(page.locator('[data-node="prov-18-13"]')).toHaveAttribute('data-next', 'true');
       await expect(page.getByRole('region', { name: 'Words that build' })).toContainText('1 of 5 practised');
       expect(errors).toEqual([]);
@@ -188,4 +191,38 @@ test('Learn opens at the top from the tab, and a lesson closed comes back to whe
   await page.getByRole('button', { name: 'Leave the lesson for now' }).click();
   await expect(node).toBeFocused();
   expect(await scrollY()).toBe(before);
+});
+
+test('a mastery step earned from Up next waits until its lesson is in view, and never moves with reduced motion', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/learn');
+  await settle(page);
+  await page.locator('[data-up-next-start]').click();
+  await finishLesson(page);
+  await page.getByRole('button', { name: /Back to the path/ }).click();
+  await settle(page);
+  const step = page.locator('[data-node="prov-18-21"] [data-gained]');
+  await expect(step).toHaveAttribute('data-gained', 'waiting');
+  await page.locator('[data-node="prov-15-1"]').scrollIntoViewIfNeeded();
+  await expect(step).toHaveAttribute('data-gained', 'filled');
+  // Told once: Forward into the lesson and Back, or another visit, shows it as it is.
+  await page.goForward();
+  await expect(page).toHaveURL(/lesson=prov-18-21/);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/lesson=/);
+  await expect(page.locator('[data-gained]')).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Journal' }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/#\/journal/);
+  await page.goBack();
+  await expect(page.locator('[data-node="prov-18-21"]')).toHaveAccessibleName(/Mastery: Learning/);
+  await expect(page.locator('[data-gained]')).toHaveCount(0);
+
+  // Reduced motion, left by the browser's own Back: filled at once, with no animation.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('[data-node="prov-18-13"]').click();
+  await finishLesson(page);
+  await page.goBack();
+  const still = page.locator('[data-node="prov-18-13"] [data-gained] > span');
+  await expect(still).toHaveCount(1);
+  expect(await still.evaluate((el) => [getComputedStyle(el).animationName, el.getBoundingClientRect().height > 9])).toEqual(['none', true]);
 });

@@ -1,23 +1,70 @@
-import { Award, Circle } from 'lucide-react';
+import { Award, ChevronDown, Circle } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { AchievementStatus } from '../../domain/achievements';
+import { groupAchievements, type AchievementStatus } from '../../domain/achievements';
 import { useClaimAchievements } from '../../hooks/useProgress';
 import { shortDay } from './ChartCard';
 
 /**
- * Every achievement: reached ones with a filled badge and the word
- * "Reached", the rest with an outline badge, how to reach them and, for
- * counted ones, how far along. All free; nothing compares you with anyone.
+ * Every achievement: what you have reached first, then the next few, then
+ * the rest behind "Show more". All free; nothing compares you with anyone.
  */
-export function AchievementList({ statuses }: { statuses: readonly AchievementStatus[] }) {
+export function AchievementList({ statuses, run }: { statuses: readonly AchievementStatus[]; /** Days in a row now. */ run: number }) {
+  const { reached, next, later } = groupAchievements(statuses, run);
+  const [open, setOpen] = useState(false);
+  const moreId = useId();
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-section">
+      {reached.length > 0 && (
+        <Group title="Reached">
+          <Cards statuses={reached} />
+        </Group>
+      )}
+      {next.length > 0 && (
+        <Group title="Next">
+          <Cards statuses={next} />
+          {later.length > 0 && (
+            <>
+              <button type="button" className="btn-quiet mt-stack w-full sm:w-auto" aria-expanded={open} aria-controls={moreId} onClick={() => setOpen((o) => !o)}>
+                {open ? 'Show fewer' : `Show ${later.length} more`}
+                <ChevronDown size={16} aria-hidden className={`transition-transform duration-[var(--motion-base)] ease-calm ${open ? 'rotate-180' : ''}`} />
+              </button>
+              <div id={moreId} hidden={!open} className="animate-fade mt-stack">
+                {open && <Cards statuses={later} />}
+              </div>
+            </>
+          )}
+        </Group>
+      )}
+    </div>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  const headingId = useId();
+  return (
+    <section aria-labelledby={headingId}>
+      <h3 id={headingId} className="eyebrow mb-3">
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Reached ones have a filled badge and the word "Reached"; the rest an
+ * outline badge, how to reach them and, for counted ones, how far along.
+ */
+function Cards({ statuses }: { statuses: readonly AchievementStatus[] }) {
+  return (
+    <ul className="grid grid-cols-1 gap-stack sm:grid-cols-2 lg:grid-cols-3">
       {statuses.map((a) => (
         <li
           key={a.id}
           data-achievement={a.id}
           data-earned={a.earned}
-          className={`flex gap-3.5 rounded-2xl border px-4 py-4 ${a.earned ? 'border-line bg-paper' : 'border-dashed border-line-strong'}`}
+          className={`flex gap-3.5 rounded-2xl border p-card ${a.earned ? 'border-line bg-paper' : 'border-dashed border-line-strong'}`}
         >
           <span
             aria-hidden
@@ -27,7 +74,7 @@ export function AchievementList({ statuses }: { statuses: readonly AchievementSt
             {a.earned ? <Award size={20} strokeWidth={2} /> : <Circle size={20} strokeWidth={1.5} />}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className={`text-ui font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h3>
+            <h4 className={`text-ui font-semibold leading-snug ${a.earned ? 'text-ink' : 'text-forest'}`}>{a.title}</h4>
             <p className="mt-0.5 text-body-sm leading-relaxed text-muted">{a.earned ? a.description : a.hint}</p>
             {a.earned ? (
               <p className="mt-1.5 text-caption font-medium text-sage-deep">{a.seenOn ? `Reached ${shortDay(a.seenOn)}` : 'Reached'}</p>
