@@ -29,6 +29,7 @@ interface Options {
  * - Nothing is stored until the user writes something.
  * - Edits are debounced, then flushed immediately on unmount, tab hide or page unload.
  * - Another tab's edits to the same entry are followed, or merged with unsaved ones; never overwritten.
+ * - If the entry is deleted while its editor stays open (in another tab), words typed since are kept as an entry of their own.
  * - Clearing every field keeps the (now empty) entry; deletion is always explicit.
  */
 export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
@@ -75,6 +76,8 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
   }, [adopted]);
   const timerRef = useRef<number | undefined>(undefined);
   const failedRef = useRef(false);
+  /** Whether anything was typed after the entry had gone: those words are new, and never part of what was deleted. */
+  const typedSinceGoneRef = useRef(false);
   // Latest context in a ref, so `persist` stays stable across parent re-renders
   // (otherwise the flush-on-leave listeners would be torn down and re-added).
   const contextRef = useRef({ proverb, dailyDate });
@@ -82,16 +85,28 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
     contextRef.current = { proverb, dailyDate };
   }, [proverb, dailyDate]);
 
-  /** Save now. False only when the writing could not be kept (it stays on screen, and saving is retried). */
-  const persist = useCallback((): boolean => {
+  /**
+   * Save now. False only when the writing could not be kept (it stays on
+   * screen, and saving is retried). `leaving`: the editor is closing, which
+   * is also how it ends when its own entry is deleted on this screen.
+   */
+  const persist = useCallback(({ leaving = false }: { leaving?: boolean } = {}): boolean => {
     window.clearTimeout(timerRef.current);
     if (!dirtyRef.current) return true;
     dirtyRef.current = false;
     // Read what is really stored: another tab may have written since.
     services.journal.repository.sync();
     const existing = entryIdRef.current ? services.journal.get(entryIdRef.current) : undefined;
-    // The entry was deleted elsewhere (e.g. the delete button): never resurrect it.
-    if (entryIdRef.current && !existing) return true;
+    if (entryIdRef.current && !existing) {
+      // Deleted from the screen this editor is on: never resurrect it.
+      if (leaving && !typedSinceGoneRef.current) return true;
+      // Deleted in another tab, and written in since: these words start an
+      // entry of their own, so Undo there can still put the old one back.
+      entryIdRef.current = undefined;
+      baseRef.current = wordsOf(undefined);
+      setEntryId(undefined);
+      setBase(wordsOf(undefined));
+    }
 
     const typed = draftRef.current;
     const draft = existing ? mergeWords(baseRef.current, typed, existing) : typed;
@@ -127,7 +142,7 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       dirtyRef.current = true;
       failedRef.current = true;
       setStatus('error');
-      timerRef.current = window.setTimeout(() => persistRef.current(), RETRY_DELAY_MS);
+      timerRef.current = window.setTimeout(() => persistRef.current({ leaving }), RETRY_DELAY_MS);
       return false;
     }
   }, []);
@@ -135,11 +150,12 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
 
   const schedule = useCallback(() => {
     dirtyRef.current = true;
+    typedSinceGoneRef.current = !!entryIdRef.current && !services.journal.get(entryIdRef.current);
     // In memory only, "Saving…" would be a false promise. Once a save has failed, it stays failed
     // until one succeeds, so the warning is said once and never comes and goes while you write.
     setStatus(!services.storageIsPersistent ? 'unsaved' : failedRef.current ? 'error' : 'pending');
     window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(persist, AUTOSAVE_DELAY_MS);
+    timerRef.current = window.setTimeout(() => persist(), AUTOSAVE_DELAY_MS);
   }, [persist]);
 
   // `save: false` puts suggested text (a prefill) on screen without saving it.
@@ -180,9 +196,12 @@ export function useReflectionDraft({ proverb, entry, dailyDate }: Options) {
       window.removeEventListener('pagehide', flush);
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('visibilitychange', onVisibility);
-      flush();
+      persist({ leaving: true });
     };
   }, [persist]);
 
-  return { adopted: adopted !== null, answers, notes, status, savedAt, createdAt, setAnswer, setNotes: updateNotes, flush: persist };
+  // Takes no arguments, so it can be handed straight to an event.
+  const flush = useCallback(() => persist(), [persist]);
+
+  return { adopted: adopted !== null, answers, notes, status, savedAt, createdAt, setAnswer, setNotes: updateNotes, flush };
 }
