@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { services } from '../app/services';
 import { BackLink } from '../components/BackLink';
 import { Onboarding, type OnboardingChoices } from '../components/onboarding/Onboarding';
@@ -6,9 +6,9 @@ import { PlacementCheck } from '../components/onboarding/PlacementCheck';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import { DIFFICULTY_LABELS } from '../domain/difficulty';
-import { GOING_BACK } from '../domain/navigation';
 import type { Difficulty } from '../domain/exercises';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
+import { useGoBack } from '../hooks/useGoBack';
 import { usePreferences } from '../hooks/useStores';
 
 /**
@@ -56,13 +56,11 @@ export function WelcomeScreen() {
  */
 export function LevelCheckScreen() {
   const prefs = usePreferences();
-  const navigate = useNavigate();
   const toast = useToast();
   const current = useAdaptiveLevel();
-  const location = useLocation();
-  // Back to Settings › Your level: the Settings already in history (so its own Back
-  // still leads where it did), or, opened directly, Settings in this one's place.
-  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/settings#level', { replace: true, state: GOING_BACK }));
+  // Back to Settings › Your level: the page already in history (so its own Back
+  // still leads where it did), or, opened directly, that page in this one's place.
+  const back = useGoBack('/settings#level');
 
   const done = (level: Difficulty) => {
     try {
@@ -76,7 +74,7 @@ export function LevelCheckScreen() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <BackLink fallback="/settings#level" label="Settings" />
+      <BackLink fallback="/settings#level" label="Settings" onBack={back} />
       <PageHeader eyebrow="Your level" title="Level check" />
       <PlacementCheck
         eyebrow="About a minute"

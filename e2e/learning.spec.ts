@@ -79,7 +79,7 @@ test('an existing journal seeds the learning record, which goes into the backup'
   const again = await page.evaluate(() => JSON.parse(localStorage.getItem('wize.learning') ?? 'null'));
   expect(again.data.seed).toEqual(learning.data.seed);
 
-  await page.goto('#/settings');
+  await page.goto('#/settings/data');
   await settle(page);
   await expect(page.getByText('2 proverbs in your learning record.')).toBeVisible();
   expect(await seriousViolations(page)).toEqual([]);

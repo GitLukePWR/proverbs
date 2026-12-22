@@ -157,18 +157,75 @@ test('a deep link to Settings works, and Back goes to Profile', async ({ page })
   await expect(page.locator('#profile-button')).toBeFocused();
 });
 
-test('Change daily goal on Profile lands on the goal in Settings, and Back returns to Profile', async ({ page }) => {
+const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true }).click();
+const menu = (page: Page) => page.getByRole('heading', { level: 1, name: 'Settings & privacy' });
+
+test('Change daily goal on Profile lands on the goal, and Back goes to the menu, then Profile', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS.phone);
+  const errors = watchForErrors(page);
   await page.goto('#/profile');
   await settle(page);
   await page.getByRole('link', { name: 'Change daily goal' }).click();
   await expect(page.getByRole('group', { name: 'Daily goal' })).toBeFocused();
-  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Daily goal' })).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/#\/settings\/practice#daily-goal$/);
+  await back(page);
+  await expect(menu(page)).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Your daily practice/ })).toBeFocused();
+  await back(page);
   await expect(page).toHaveURL(/#\/profile$/);
+  // The browser's own Forward and Back pass through the same screens.
+  await page.goForward();
+  await expect(menu(page)).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { level: 1, name: 'Your daily practice' })).toBeVisible();
+  await page.goBack();
+  await expect(menu(page)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/profile$/);
+  expect(errors).toEqual([]);
+});
+
+for (const [hash, title] of [
+  ['reminders', 'Reminders'],
+  ['premium', 'Premium'],
+  ['level', 'Your level'],
+  ['appearance', 'Appearance & reading'],
+] as const) {
+  test(`the old link #/settings#${hash} opens its page, with the menu then Profile behind it`, async ({ page }) => {
+    await page.setViewportSize(VIEWPORTS.phone);
+    await page.goto(`#/settings#${hash}`);
+    await expect(page).toHaveURL(new RegExp(`#/settings/${hash}$`));
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
+    // A reload keeps both the page and the way back.
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await back(page);
+    await expect(menu(page)).toBeVisible();
+    await back(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeVisible();
+    await back(page);
+    await expect(page.locator('#profile-button')).toBeFocused();
+  });
+}
+
+test('Settings opens and leaves a page by keyboard, landing back on its row, and an unknown page shows the menu', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.desktop);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('#/settings/no-such-page');
+  await expect(page).toHaveURL(/#\/settings$/);
+  await expect(menu(page)).toBeFocused();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: /^Reminders/ })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Reminders' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('link', { name: /^Reminders/ })).toBeFocused();
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const path of ['#/profile', '#/settings']) {
+  for (const path of ['#/profile', '#/settings', '#/settings/practice']) {
     test(`${path} passes axe in ${scheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize(VIEWPORTS.phone);

@@ -3,6 +3,7 @@ import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { FullPage } from '../components/FullPage';
 import { GoalRing } from '../components/GoalRing';
+import { IconBadge, MenuRow } from '../components/MenuRow';
 import { Character } from '../components/character/Character';
 import { PROFILE_BUTTON_ID, PROFILE_CHARACTER_ID, PROFILE_SETTINGS_ID } from '../components/ProfileButton';
 import { nextOutfit, outfitById, xpToUnlock } from '../domain/character';
@@ -169,8 +170,8 @@ export function ProfileScreen() {
         </Link>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
-          <Row to="/progress" icon={<BarChart3 size={20} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
-          <Row
+          <MenuRow to="/progress" icon={<BarChart3 size={20} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
+          <MenuRow
             to={premium ? '/settings#premium' : '/premium'}
             icon={<Gem size={20} aria-hidden />}
             title={premium ? 'Wize Premium' : 'Free plan'}
@@ -179,7 +180,7 @@ export function ProfileScreen() {
                 ? `${entitlement.plan ? `${PLAN_LABELS[entitlement.plan]} plan` : 'Premium'}${demo ? ', a demo on this device' : ''}. Manage in Settings`
                 : 'See what Premium adds'
             }
-            testId="premium"
+            data-profile-row="premium"
           />
         </nav>
 
@@ -192,10 +193,6 @@ export function ProfileScreen() {
   );
 }
 
-function IconBadge({ children }: { children: ReactNode }) {
-  return <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">{children}</span>;
-}
-
 function Tile({ icon, title, children, testId }: { icon: ReactNode; title: string; children: ReactNode; testId: string }) {
   const headingId = useId();
   return (
@@ -206,18 +203,5 @@ function Tile({ icon, title, children, testId }: { icon: ReactNode; title: strin
         <div className="mt-1 text-body-sm leading-snug text-muted">{children}</div>
       </div>
     </section>
-  );
-}
-
-function Row({ to, icon, title, detail, testId }: { to: string; icon: ReactNode; title: string; detail: string; testId?: string }) {
-  return (
-    <Link to={to} className="group flex min-h-16 items-center gap-3 px-card py-3.5 transition-colors duration-200 ease-calm hover:bg-sage-wash/60" data-profile-row={testId}>
-      <IconBadge>{icon}</IconBadge>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-ink">{title}</span>
-        <span className="block text-body-sm text-muted">{detail}</span>
-      </span>
-      <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
-    </Link>
   );
 }
