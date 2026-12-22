@@ -235,6 +235,9 @@ test('writing never moves as it is saved', async ({ page }) => {
 test('writing never moves in an open journal entry, at the width where the message only just fits', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await start(page, '/journal/je_e2e-1');
+  // An entry opens for reading; Edit opens the editor.
+  await page.getByRole('button', { name: 'Edit this reflection' }).click();
+  await settle(page);
   const field = page.locator('main textarea').first();
   const top = () => field.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   const before = await top();
