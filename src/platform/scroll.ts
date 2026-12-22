@@ -1,8 +1,12 @@
-/** Scroll an element into view (respecting reduced motion) and optionally focus it. */
-export function scrollToElement(id: string, { focus = false }: { focus?: boolean } = {}): void {
+/**
+ * Scroll an element into view (respecting reduced motion) and optionally focus
+ * it. `block: 'nearest'` moves only as far as it must, so what comes just
+ * before the element stays in view and one already on screen does not move.
+ */
+export function scrollToElement(id: string, { focus = false, block = 'start' }: { focus?: boolean; block?: 'start' | 'nearest' } = {}): void {
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block });
   if (focus) {
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });

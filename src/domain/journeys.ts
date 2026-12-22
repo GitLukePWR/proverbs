@@ -63,6 +63,36 @@ export const journeyStepPath = (journeyId: string, proverbId: string): string =>
   `/proverb/${proverbId}?journey=${journeyId}`;
 
 /**
+ * The journey the user is part-way through, or null: some steps reflected
+ * on, some still open. With several, the one reflected in most recently.
+ */
+export function journeyInProgress(journeys: readonly Journey[], entries: readonly JournalEntry[]): { journey: Journey; progress: JourneyProgress } | null {
+  const reflected = reflectedProverbIds(entries);
+  const open = journeys.map((journey) => ({ journey, progress: journeyProgress(journey, reflected) })).filter((j) => !j.progress.complete);
+  // Most recent reflection on any of its steps; ties keep list order.
+  const lastActivity = new Map<string, string>();
+  for (const e of entries) {
+    if (isEntryEmpty(e)) continue;
+    const prev = lastActivity.get(e.proverbId);
+    if (!prev || e.updatedAt > prev) lastActivity.set(e.proverbId, e.updatedAt);
+  }
+  let best: { journey: Journey; progress: JourneyProgress } | null = null;
+  let bestAt = '';
+  for (const j of open) {
+    if (j.progress.doneCount === 0) continue;
+    const at = j.journey.steps.reduce((max, s) => {
+      const t = lastActivity.get(s.proverbId) ?? '';
+      return t > max ? t : max;
+    }, '');
+    if (!best || at > bestAt) {
+      best = j;
+      bestAt = at;
+    }
+  }
+  return best;
+}
+
+/**
  * Which journey to offer at the end of a daily session, so finishing the day
  * points somewhere meaningful rather than just "come back tomorrow".
  *
@@ -97,26 +127,7 @@ export function journeyNudge(
   const open = all.filter((j) => !j.progress.complete);
   if (open.length === 0) return null;
 
-  // Most recent reflection on any of its steps; ties keep list order.
-  const lastActivity = new Map<string, string>();
-  for (const e of entries) {
-    if (isEntryEmpty(e)) continue;
-    const prev = lastActivity.get(e.proverbId);
-    if (!prev || e.updatedAt > prev) lastActivity.set(e.proverbId, e.updatedAt);
-  }
-  let best: (typeof open)[number] | null = null;
-  let bestAt = '';
-  for (const j of open) {
-    if (j.progress.doneCount === 0) continue;
-    const at = j.journey.steps.reduce((max, s) => {
-      const t = lastActivity.get(s.proverbId) ?? '';
-      return t > max ? t : max;
-    }, '');
-    if (!best || at > bestAt) {
-      best = j;
-      bestAt = at;
-    }
-  }
+  const best = journeyInProgress(journeys, entries);
   if (best) return { kind: 'continue', ...best };
 
   const daysReflected = new Set(entries.filter((e) => !isEntryEmpty(e)).map((e) => e.writtenOn));

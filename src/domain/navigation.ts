@@ -210,8 +210,6 @@ export function isFocusedPractice(pathname: string, search: string): boolean {
   return path === '/welcome' || path === '/level';
 }
 
-const plural =(n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 /**
  * The profile button's accessible name: one sentence with today's goal and
  * the streak. "Profile: 16 of 20 XP today, 2-day streak".
@@ -220,6 +218,3 @@ export function profileLabel(xp: number, target: number, met: boolean, streak: n
   const goal = met ? `daily goal reached, ${xp} XP today` : `${xp} of ${target} XP today`;
   return streak > 0 ? `Profile: ${goal}, ${streak}-day streak` : `Profile: ${goal}`;
 }
-
-/** "2 days in a row", for the profile page. */
-export const daysInARow = (n: number) => `${plural(n, 'day', 'days')} in a row`;

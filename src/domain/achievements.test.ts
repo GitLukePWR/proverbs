@@ -8,6 +8,7 @@ import {
   achievementToast,
   completedLessons,
   evaluateAchievements,
+  nextAchievement,
   unseenAchievements,
 } from './achievements';
 import type { Journey } from './journeys';
@@ -292,5 +293,46 @@ describe('seen and unseen', () => {
   it('the toast is one calm line', () => {
     expect(achievementToast([{ title: 'First lesson' }])).toBe('Achievement reached: First lesson');
     expect(achievementToast([{ title: 'A' }, { title: 'B' }])).toBe('2 achievements reached');
+  });
+});
+
+describe('nextAchievement', () => {
+  const none: AchievementFacts = {
+    lessonsCompleted: 0,
+    reflections: 0,
+    scenariosCompleted: 0,
+    reviewsCompleted: 0,
+    longestRun: 0,
+    fullWeek: false,
+    journeysCompleted: 0,
+    themesExplored: 0,
+    themesAvailable: 12,
+    mastered: 0,
+  };
+  const next = (facts: Partial<AchievementFacts>, run = facts.longestRun ?? 0, journeyShown = false) =>
+    nextAchievement(evaluateAchievements({ ...none, ...facts }), { run, journeyShown });
+
+  it('starts a new user at the first, then follows the list', () => {
+    expect(next({})?.id).toBe('first-lesson');
+    expect(next({ lessonsCompleted: 1, longestRun: 1 })?.id).toBe('first-reflection');
+  });
+
+  it('prefers a counted one from half way, the nearest its end first', () => {
+    expect(next({ longestRun: 3 })?.id).toBe('first-lesson');
+    expect(next({ longestRun: 4 })).toMatchObject({ id: 'week-in-a-row', progress: { current: 4, target: 7 } });
+    expect(next({ longestRun: 4, mastered: 8 })?.id).toBe('mastered-10');
+  });
+
+  it('does not call a run that has ended close, or count it', () => {
+    expect(next({ longestRun: 6 }, 1)?.id).toBe('first-lesson');
+    const firsts = { lessonsCompleted: 1, reflections: 1, scenariosCompleted: 1, reviewsCompleted: 1 };
+    expect(next({ ...firsts, longestRun: 6 }, 1)).toMatchObject({ id: 'week-in-a-row', progress: null });
+  });
+
+  it('leaves out finishing a journey while one is shown, and is null once all are reached', () => {
+    const facts = { lessonsCompleted: 1, reflections: 1, scenariosCompleted: 1, reviewsCompleted: 1, longestRun: 7, fullWeek: true };
+    expect(next(facts)?.id).toBe('first-journey');
+    expect(next(facts, 7, true)?.id).toBe('every-theme');
+    expect(next({ ...facts, journeysCompleted: 1, themesExplored: 12, mastered: 83 })).toBeNull();
   });
 });

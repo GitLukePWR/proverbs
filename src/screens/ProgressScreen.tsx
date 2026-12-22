@@ -16,7 +16,8 @@ import { STUDIES } from '../content/studies';
 import { TOPICS } from '../content/topics';
 import type { AchievementStatus } from '../domain/achievements';
 import { followThroughSummary, type FollowThroughSummary } from '../domain/followThrough';
-import { DAILY_GOAL_XP, type HabitSummary } from '../domain/habit';
+import { paywallPath } from '../domain/entitlement';
+import { DAILY_GOAL_XP, type HabitSummary, PRACTICE_DAYS_PER_FREEZE } from '../domain/habit';
 import {
   accuracyByWeek,
   historyCalendar,
@@ -215,6 +216,8 @@ function Summary({
         <Tile icon={<Footprints size={16} aria-hidden />} label={writing.tried === 1 ? 'Plan you tried' : 'Plans you tried'} value={writing.tried} />
       </dl>
 
+      <FreezeNote nextIn={streak.nextFreezeIn} max={habit.maxFreezes} />
+
       <div className="card p-card">
         <h3 className="font-serif text-title text-forest">This week</h3>
         <p className="mt-1 text-body-sm text-muted">
@@ -229,6 +232,25 @@ function Summary({
         </div>
       </div>
     </section>
+  );
+}
+
+/** What a streak freeze is and when the next one comes, under the figures that count them. */
+function FreezeNote({ nextIn, max }: { nextIn: number | null; max: number }) {
+  const { canUse } = usePremium();
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 text-body-sm leading-relaxed text-muted lg:col-span-2 lg:row-start-3" data-freeze-note>
+      <p>
+        {nextIn === null
+          ? `A streak freeze covers a missed day for you. You can hold ${max} at a time.`
+          : `Every ${PRACTICE_DAYS_PER_FREEZE} days of practice earn a streak freeze, which covers a missed day for you: ${plural(nextIn, 'day', 'days')} to go.`}
+      </p>
+      {nextIn === null && !canUse('extraFreezes') && (
+        <Link to={paywallPath('extraFreezes')} className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
+          Hold up to 3 with Premium
+        </Link>
+      )}
+    </div>
   );
 }
 
