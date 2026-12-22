@@ -42,12 +42,12 @@ export function ReviewCard({ status, onStart, variant = 'full', emphasis = 'prim
 
   return (
     <section aria-labelledby={headingId} className="card overflow-hidden" data-review-card={status.kind}>
-      <div className="flex items-start gap-4 px-5 py-5 md:px-7 md:py-6">
+      <div className="flex items-start gap-4 p-card">
         <span
           aria-hidden
           className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${actionable ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-sage-deep'}`}
         >
-          {actionable ? <RotateCcw size={19} /> : <CircleCheck size={20} />}
+          {actionable ? <RotateCcw size={20} /> : <CircleCheck size={20} />}
         </span>
         <div className="min-w-0 flex-1">
           <p className="eyebrow">Review</p>
@@ -62,15 +62,15 @@ export function ReviewCard({ status, onStart, variant = 'full', emphasis = 'prim
           )}
         </div>
       </div>
-      <div className="flex flex-col gap-2 border-t border-line bg-cream/40 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-end md:px-7">
+      <div className="flex flex-col gap-2 border-t border-line bg-cream/40 px-card py-3.5 sm:flex-row sm:items-center sm:justify-end">
         {actionable ? (
           <button type="button" className={`${emphasis === 'primary' ? 'btn-primary' : 'btn-quiet'} min-h-12 sm:min-w-44`} onClick={onStart}>
-            <Play size={15} aria-hidden />
+            <Play size={16} aria-hidden />
             {status.kind === 'in-progress' ? 'Continue review' : 'Start review'}
           </button>
         ) : (
           <Link to="/review" className="btn-quiet">
-            Your proverbs <ArrowRight size={15} aria-hidden />
+            Your proverbs <ArrowRight size={16} aria-hidden />
           </Link>
         )}
       </div>

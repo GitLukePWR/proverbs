@@ -37,7 +37,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
       data-tone={feedback.tone}
       className={`animate-sheet-up fixed inset-x-0 bottom-0 z-40 max-h-[60dvh] md:max-h-[min(80dvh,40rem)] overflow-y-auto rounded-t-3xl border-t shadow-[0_-12px_40px_-18px_rgb(0_0_0/0.35)] outline-none ${tone.panel}`}
     >
-      <div className="mx-auto max-w-[44rem] px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-7 md:pt-6">
+      <div className="mx-auto max-w-[44rem] px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-7 md:pt-6">
         <div className="flex items-center gap-2.5">
           <Icon size={24} className={`shrink-0 ${tone.iconClass} ${feedback.tone === 'right' ? 'animate-pop' : ''}`} aria-hidden />
           <h2 id={titleId} className="font-serif text-title-lg leading-tight text-forest">
@@ -47,7 +47,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
 
         {feedback.answer && (
           <div className="mt-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sage-deep">{feedback.answer.label}</p>
+            <p className="text-caption font-semibold uppercase tracking-[0.14em] text-sage-deep">{feedback.answer.label}</p>
             <ul className="mt-1.5 space-y-2">
               {feedback.answer.lines.map((line) => {
                 const [, reference, text] = /^(Proverbs \d+:[\d–-]+): (.*)$/s.exec(line) ?? [];
@@ -55,7 +55,7 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
                   <li key={line} className="text-lead font-medium leading-snug text-ink text-pretty">
                     {reference ? (
                       <>
-                        <span className="block text-xs font-medium text-sage-deep">{reference}</span>
+                        <span className="block text-caption font-medium text-sage-deep">{reference}</span>
                         {text}
                       </>
                     ) : (
@@ -89,7 +89,11 @@ export const FeedbackSheet = forwardRef<HTMLDivElement, Props>(function Feedback
         )}
 
         <div className="mt-5 flex justify-end">
-          <button type="button" className="btn-primary w-full min-h-12 sm:w-auto sm:min-w-40" onClick={onContinue}>
+          <button type="button" className="btn-primary w-full min-h-12 select-none md:w-auto md:min-w-40"
+            // It opens where Check was on a phone, so the second tap of a double tap on Check
+            // must not dismiss the feedback unread (`detail` counts quick clicks in one place).
+            onClick={(event) => event.detail < 2 && onContinue()}
+          >
             {continueLabel} <ArrowRight size={16} aria-hidden />
           </button>
         </div>

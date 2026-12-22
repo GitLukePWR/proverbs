@@ -26,7 +26,7 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
   return (
     <div className="mx-auto mt-7 max-w-md border-t border-line pt-6 text-left">
       <h3 className="eyebrow flex items-center justify-center gap-1.5">
-        <Route size={14} aria-hidden /> {heading}
+        <Route size={16} aria-hidden /> {heading}
       </h3>
       {progress.complete ? (
         <Link
@@ -35,15 +35,15 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
           className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-sage-wash px-5 py-4 transition-colors hover:bg-sage-wash/70"
         >
           <span className="min-w-0">
-            <span className="flex items-center gap-1.5 font-serif text-lg text-forest">
-              <CircleCheck size={17} className="shrink-0 text-sage-deep" aria-hidden /> {journey.title} complete
+            <span className="flex items-center gap-1.5 font-serif text-title-sm text-forest">
+              <CircleCheck size={16} className="shrink-0 text-sage-deep" aria-hidden /> {journey.title} complete
             </span>
-            <span className="mt-0.5 block text-sm leading-relaxed text-forest/85">
+            <span className="mt-0.5 block text-body-sm leading-relaxed text-forest/85">
               {nudge.kind === 'here' ? `${day}’s proverb was step ${nudge.step} of ${total}. ` : ''}
               You’ve reflected on every step. See the whole path.
             </span>
           </span>
-          <ArrowRight size={18} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
+          <ArrowRight size={20} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       ) : nudge.kind === 'suggest' || !next || !nextProverb ? (
         <Link
@@ -52,13 +52,13 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
           className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3.5 transition-colors hover:border-line-strong"
         >
           <div className="min-w-0 flex-1">
-            <span className="block font-serif text-lg leading-snug text-forest">{journey.title}</span>
-            <span className="mt-0.5 block text-sm leading-relaxed text-muted">{journey.summary}</span>
+            <span className="block font-serif text-title-sm leading-snug text-forest">{journey.title}</span>
+            <span className="mt-0.5 block text-body-sm leading-relaxed text-muted">{journey.summary}</span>
             <div className="mt-2">
               <JourneyProgressBar done={progress.doneCount} total={total} compact />
             </div>
           </div>
-          <ArrowRight size={18} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
+          <ArrowRight size={20} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       ) : (
         <Link
@@ -67,21 +67,21 @@ export function JourneyNudgeCard({ nudge, translationId, isToday }: { nudge: Jou
           className="group mt-3 flex min-h-16 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3.5 transition-colors hover:border-line-strong"
         >
           <div className="min-w-0 flex-1">
-            <span className="block text-xs text-muted">
+            <span className="block text-caption text-muted">
               {journey.title}
               {nudge.kind === 'here' && ` · ${day} was step ${nudge.step} of ${total}`}
             </span>
             <span className="mt-0.5 block font-medium text-ink">
               {startingOut ? 'Start at the beginning' : 'Next'}: {next.title}
             </span>
-            <span className="block text-xs text-muted">
+            <span className="block text-caption text-muted">
               Step {nextNumber} · {nextProverb.reference}
             </span>
             <div className="mt-2">
               <JourneyProgressBar done={progress.doneCount} total={total} compact />
             </div>
           </div>
-          <ArrowRight size={18} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
+          <ArrowRight size={20} className="shrink-0 text-forest transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       )}
     </div>

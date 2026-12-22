@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, GraduationCap, Route, SearchX } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, GraduationCap, Route } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
@@ -29,7 +29,7 @@ export function JourneyScreen() {
   if (!journey) {
     return (
       <EmptyState
-        icon={<SearchX size={22} />}
+        art="lost"
         title="Journey not found"
         headingLevel={1}
         action={<Link to="/explore" className="btn-primary">Explore</Link>}
@@ -47,9 +47,9 @@ export function JourneyScreen() {
     <div className="mx-auto max-w-[44rem] animate-rise">
       <BackLink fallback="/explore" />
 
-      <header className="px-1">
+      <header>
         <p className="eyebrow inline-flex items-center gap-1.5">
-          <Route size={14} aria-hidden /> Journey · {topicLabel(journey.topic)}
+          <Route size={16} aria-hidden /> Journey · {topicLabel(journey.topic)}
         </p>
         <h1 className="mt-2 font-serif text-display leading-tight tracking-[-0.015em] text-balance text-forest md:text-display-lg">
           {journey.title}
@@ -57,12 +57,12 @@ export function JourneyScreen() {
         <p className="mt-2 text-lead leading-relaxed text-pretty text-muted">{journey.summary}</p>
       </header>
 
-      <section aria-labelledby="journey-progress" className="card mt-6 p-5 md:p-6">
+      <section aria-labelledby="journey-progress" className="card mt-6 p-card">
         <h2 id="journey-progress" className="eyebrow">
           What you’ll practise
         </h2>
         <p className="prose-body mt-2 text-pretty text-ink/90">{journey.outcome}</p>
-        <p className="mt-2 text-xs text-faint">Journey and step titles are written for Wize — interpretation, not Scripture.</p>
+        <p className="mt-2 text-caption text-faint">Journey and step titles are written for Wize — interpretation, not Scripture.</p>
 
         <div className="mt-5">
           <JourneyProgressBar done={progress.doneCount} total={total} />
@@ -83,11 +83,11 @@ export function JourneyScreen() {
 
       {progress.complete && <JourneyRecap journey={journey} reflections={reflections} complete />}
 
-      <section aria-labelledby="journey-steps" className="mt-8">
-        <h2 id="journey-steps" className="eyebrow mb-3 px-1">
+      <section aria-labelledby="journey-steps" className="mt-section">
+        <h2 id="journey-steps" className="eyebrow mb-3">
           {total} steps
         </h2>
-        <ol className="space-y-2.5">
+        <ol className="space-y-stack">
           {journey.steps.map((step, i) => {
             const proverb = getProverb(step.proverbId, prefs.translationId);
             if (!proverb) return null;
@@ -99,13 +99,13 @@ export function JourneyScreen() {
                   to={journeyStepPath(journey.id, step.proverbId)}
                   state={fromJourneyState(journey.id)}
                   aria-current={isNext ? 'step' : undefined}
-                  className={`group flex min-h-[4.5rem] items-center gap-4 rounded-2xl border bg-paper px-4 py-3 transition-colors hover:border-line-strong md:px-5 ${
+                  className={`group flex min-h-[4.5rem] items-center gap-4 rounded-2xl border bg-paper px-card py-3 transition-colors hover:border-line-strong ${
                     isNext ? 'border-forest/60' : 'border-line'
                   }`}
                 >
                   <span
                     aria-hidden
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums ${
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-body-sm font-semibold tabular-nums ${
                       done ? 'bg-sage-deep text-cream' : isNext ? 'border-2 border-forest text-forest' : 'border border-line-strong text-muted'
                     }`}
                   >
@@ -116,7 +116,7 @@ export function JourneyScreen() {
                       <span className="sr-only">Step {i + 1}: </span>
                       {step.title}
                     </span>
-                    <span className="mt-0.5 block text-xs text-muted">
+                    <span className="mt-0.5 block text-caption text-muted">
                       {proverb.reference}
                       {done && <> · <span className="font-medium text-sage-deep">Reflected</span></>}
                       {isNext && <> · <span className="font-medium text-forest">Up next</span></>}
@@ -128,22 +128,22 @@ export function JourneyScreen() {
             );
           })}
         </ol>
-        <p className="mt-4 px-1 text-xs leading-relaxed text-faint">
+        <p className="mt-4 text-caption leading-relaxed text-faint">
           Take the steps in any order, one a day or all at once. A step is ticked once you write anything about that proverb in your
           journal, including entries you wrote before starting this journey.
         </p>
         <Link
           to={`/learn?unit=${journey.id}`}
-          className="mt-4 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40 md:px-5"
+          className="mt-4 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-card py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40"
         >
           <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
-            <GraduationCap size={17} />
+            <GraduationCap size={16} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block font-medium text-forest">Practise these proverbs in Learn</span>
-            <span className="block text-sm text-muted">A short lesson on each step, with how well you know it</span>
+            <span className="block text-body-sm text-muted">A short lesson on each step, with how well you know it</span>
           </span>
-          <ChevronRight size={18} className="shrink-0 text-faint" aria-hidden />
+          <ChevronRight size={20} className="shrink-0 text-faint" aria-hidden />
         </Link>
       </section>
 

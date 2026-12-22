@@ -62,7 +62,7 @@ function VerseCard({ text, reference }: { text: string; reference: string | null
       <blockquote className="font-serif text-[calc(1.25rem*var(--reading-scale,1))] leading-snug text-forest text-pretty md:text-[calc(1.35rem*var(--reading-scale,1))]">
         {text}
       </blockquote>
-      {reference && <figcaption className="mt-2.5 text-xs font-medium text-sage-deep">{reference}</figcaption>}
+      {reference && <figcaption className="mt-2.5 text-caption font-medium text-sage-deep">{reference}</figcaption>}
     </figure>
   );
 }
@@ -135,16 +135,16 @@ function ChoiceList({ options, selected, onSelect, result, answerId, labelledBy,
               >
                 <span
                   aria-hidden
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-[var(--motion-quick)] ${BADGE_STYLES[state]} ${
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-caption font-semibold tabular-nums transition-colors duration-[var(--motion-quick)] ${BADGE_STYLES[state]} ${
                     state === 'answer' || state === 'selected' ? 'animate-pop' : ''
                   }`}
                 >
-                  {state === 'answer' ? <Check size={14} strokeWidth={2.75} /> : index + 1}
+                  {state === 'answer' ? <Check size={16} strokeWidth={2.75} /> : index + 1}
                 </span>
                 <span className={`min-w-0 ${inline ? '' : 'flex-1'} pt-0.5`}>
                   <span className="block leading-snug text-ink">{render ? render(option) : option.text}</span>
                   {note && (
-                    <span className={`mt-1 block text-xs font-medium ${state === 'answer' ? 'text-sage-deep' : 'text-muted'}`}>
+                    <span className={`mt-1 block text-caption font-medium ${state === 'answer' ? 'text-sage-deep' : 'text-muted'}`}>
                       <span className="sr-only">, </span>
                       {note}
                     </span>
@@ -191,7 +191,7 @@ function MeaningView({ item, answer, onAnswer, result, promptId }: ExerciseViewP
     <div className="space-y-5">
       {reverse ? (
         <figure className="rounded-2xl bg-sage-wash/70 px-5 py-5 md:px-6">
-          <figcaption className="text-xs font-medium text-sage-deep">In a line</figcaption>
+          <figcaption className="text-caption font-medium text-sage-deep">In a line</figcaption>
           <p className="mt-1.5 font-serif text-[calc(1.25rem*var(--reading-scale,1))] italic leading-snug text-forest text-pretty">“{item.stem}”</p>
         </figure>
       ) : (
@@ -208,7 +208,7 @@ function MeaningView({ item, answer, onAnswer, result, promptId }: ExerciseViewP
           reverse
             ? (o) => (
                 <>
-                  <span className="block text-xs font-medium text-sage-deep">{o.reference}</span>
+                  <span className="block text-caption font-medium text-sage-deep">{o.reference}</span>
                   <span className="mt-0.5 block font-serif text-lead leading-snug">
                     <WithBlanks text={o.text} />
                   </span>
@@ -237,7 +237,7 @@ function MisreadingView({ item, answer, onAnswer, result, promptId }: ExerciseVi
     <div className="space-y-5">
       <VerseCard text={item.verse} reference={item.reference} />
       <figure className="rounded-2xl border border-dashed border-line-strong px-5 py-4">
-        <figcaption className="text-xs font-medium text-muted">Someone reads it like this</figcaption>
+        <figcaption className="text-caption font-medium text-muted">Someone reads it like this</figcaption>
         <blockquote className="mt-1.5 text-lead leading-relaxed text-ink text-pretty">“{item.statement}”</blockquote>
       </figure>
       <ChoiceList options={item.options} selected={asChoice(answer)} onSelect={onAnswer} result={result} answerId={item.answerId} labelledBy={promptId} inline />
@@ -269,10 +269,10 @@ function CompleteView({ item, answer, onAnswer, result, promptId }: ExerciseView
           </span>
           {item.after}
         </blockquote>
-        <figcaption className="mt-2.5 text-xs font-medium text-sage-deep">{item.reference}</figcaption>
+        <figcaption className="mt-2.5 text-caption font-medium text-sage-deep">{item.reference}</figcaption>
       </figure>
       <div role="group" aria-labelledby={promptId}>
-        <p className="mb-2.5 px-1 text-xs text-muted">Choose the missing word</p>
+        <p className="mb-2.5 text-caption text-muted">Choose the missing word</p>
         <ul className="flex flex-wrap gap-2.5">
           {item.bank.map((word, index) => {
             const state = optionState(word, chosen, result, item.answer);
@@ -288,9 +288,9 @@ function CompleteView({ item, answer, onAnswer, result, promptId }: ExerciseView
                 >
                   <span
                     aria-hidden
-                    className={`flex h-7 w-7 items-center justify-center rounded-full border font-sans text-xs font-semibold ${BADGE_STYLES[state]}`}
+                    className={`flex h-7 w-7 items-center justify-center rounded-full border font-sans text-caption font-semibold ${BADGE_STYLES[state]}`}
                   >
-                    {state === 'answer' ? <Check size={14} strokeWidth={2.75} /> : index + 1}
+                    {state === 'answer' ? <Check size={16} strokeWidth={2.75} /> : index + 1}
                   </span>
                   <span className="text-ink">{word}</span>
                   {STATE_NOTE[state] && <span className="sr-only">, {STATE_NOTE[state]}</span>}
@@ -359,20 +359,20 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
   const badge = (n: number | null, mark: 'right' | 'missed' | null) => (
     <span
       aria-hidden
-      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums ${
+      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-caption font-semibold tabular-nums ${
         mark === 'right' ? 'border-sage-deep bg-sage-deep text-cream' : n ? 'border-forest bg-forest text-cream animate-pop' : 'border-dashed border-line-strong text-transparent'
       }`}
     >
-      {mark === 'right' ? <Check size={14} strokeWidth={2.75} /> : (n ?? '·')}
+      {mark === 'right' ? <Check size={16} strokeWidth={2.75} /> : (n ?? '·')}
     </span>
   );
 
   return (
     <div className="space-y-4" role="group" aria-labelledby={promptId}>
-      <p className="px-1 text-xs text-muted">Choose a proverb, then the meaning that fits it. Choose a matched one again to change it.</p>
+      <p className="text-caption text-muted">Choose a proverb, then the meaning that fits it. Choose a matched one again to change it.</p>
       <div className="grid gap-5 md:grid-cols-2 md:gap-4">
         <div>
-          <h3 className="eyebrow mb-2 px-1">Proverbs</h3>
+          <h3 className="eyebrow mb-2">Proverbs</h3>
           <ul className="space-y-2">
             {item.pairs.map((p) => {
               const paired = pairs[p.proverbId];
@@ -388,7 +388,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
                   >
                     {badge(paired ? pairNumber(p.proverbId) : null, mark)}
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-medium text-sage-deep">{p.reference}</span>
+                      <span className="block text-caption font-medium text-sage-deep">{p.reference}</span>
                       <span className="mt-0.5 block font-serif text-lead leading-snug text-ink">
                         <WithBlanks text={p.opening} />
                       </span>
@@ -404,7 +404,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
           </ul>
         </div>
         <div>
-          <h3 className="eyebrow mb-2 px-1">Meanings</h3>
+          <h3 className="eyebrow mb-2">Meanings</h3>
           <ul className="space-y-2">
             {item.options.map((o) => {
               const owner = proverbFor(o.id);
@@ -441,11 +441,11 @@ function ApplyView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
   return (
     <div className="space-y-5">
       <div className="rounded-2xl bg-sage-wash/70 px-5 py-5 md:px-6">
-        <p className="text-xs font-medium text-sage-deep">The situation · {item.reference}</p>
+        <p className="text-caption font-medium text-sage-deep">The situation · {item.reference}</p>
         <h3 className="mt-1.5 font-serif text-title leading-tight text-forest">{item.title}</h3>
         <p className="prose-body mt-2.5 text-ink/90 text-pretty">{item.situation}</p>
       </div>
-      <p className="px-1 text-sm text-muted">Pick the response closest to what you’d really do. There’s no single right answer.</p>
+      <p className="text-body-sm text-muted">Pick the response closest to what you’d really do. There’s no single right answer.</p>
       <ChoiceList
         options={item.options}
         selected={asChoice(answer)}

@@ -1,4 +1,3 @@
-import { FileQuestion } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
 import { EmptyState } from '../components/EmptyState';
@@ -15,7 +14,7 @@ export function JournalEntryScreen() {
   if (!entry) {
     return (
       <EmptyState
-        icon={<FileQuestion size={22} />}
+        art="lost"
         title="Entry not found"
         headingLevel={1}
         action={

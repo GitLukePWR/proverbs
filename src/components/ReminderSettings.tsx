@@ -35,7 +35,7 @@ export function Switch({ checked, onChange, labelledBy, describedBy, disabled }:
 
 function Note({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <p id={id} className="flex gap-2.5 rounded-xl bg-sage-wash/60 px-4 py-3 text-sm text-ink">
+    <p id={id} className="flex gap-2.5 rounded-xl bg-sage-wash/60 px-4 py-3 text-body-sm text-ink">
       <Info size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
       <span>{children}</span>
     </p>
@@ -92,7 +92,7 @@ export function ReminderSettings() {
       <p>Wize can nudge you once a day, at a time that suits you. Use either way, or both. Neither one includes anything from your journal.</p>
 
       <label className="block" htmlFor={timeId}>
-        <span className="mb-2 block text-sm font-medium text-ink">Reminder time</span>
+        <span className="mb-2 block text-body-sm font-medium text-ink">Reminder time</span>
         <input
           id={timeId}
           type="time"
@@ -113,10 +113,10 @@ export function ReminderSettings() {
       <div className="space-y-3 border-t border-line pt-4">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 id={labelId} className="flex items-center gap-2 text-sm font-medium text-ink">
+            <h3 id={labelId} className="flex items-center gap-2 text-body-sm font-medium text-ink">
               <BellRing size={16} className="text-sage-deep" aria-hidden /> Daily notification
             </h3>
-            <p id={hintId} className="mt-1 text-xs">
+            <p id={hintId} className="mt-1 text-caption">
               Shown at {time} while Wize is open in a tab, or installed and running. Browsers can’t show it when Wize is closed. It waits while you’re using
               Wize, and stays quiet if you’ve already practised that day.
             </p>
@@ -147,14 +147,14 @@ export function ReminderSettings() {
             </Note>
           )}
         </div>
-        {active && <p className="text-sm text-ink">On: a reminder at {time} each day.</p>}
+        {active && <p className="text-body-sm text-ink">On: a reminder at {time} each day.</p>}
       </div>
 
       <div className="space-y-3 border-t border-line pt-4">
-        <h3 className="flex items-center gap-2 text-sm font-medium text-ink">
+        <h3 className="flex items-center gap-2 text-body-sm font-medium text-ink">
           <CalendarPlus size={16} className="text-sage-deep" aria-hidden /> Calendar reminder
         </h3>
-        <p className="text-xs">
+        <p className="text-caption">
           Downloads a small calendar file with an event at {time} every day. Open it to add it to your calendar app (Apple, Google or Outlook). Your calendar then
           reminds you even when Wize is closed. To change the time later, add a new file and remove the old event.
         </p>

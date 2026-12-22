@@ -74,7 +74,7 @@ export function PracticeCalendar({ weeks }: { weeks: readonly DayCell[][] }) {
           ...weeks.map((week) => <Cell key={week[row]!.day} day={week[row]!} />),
         ])}
       </div>
-      <ul aria-hidden className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted">
+      <ul aria-hidden className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-caption text-muted">
         <li className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-[3px]" style={{ backgroundColor: 'var(--color-chart-strong)' }} /> Practised
         </li>
@@ -119,7 +119,7 @@ export function WeekStrip({ days, current }: { days: readonly DayCell[]; current
               style={d.state === 'practised' ? { backgroundColor: 'var(--color-chart-strong)', color: 'var(--color-paper)' } : undefined}
             >
               {d.state === 'practised' && <Check size={16} strokeWidth={2.5} />}
-              {d.state === 'covered' && <Snowflake size={15} />}
+              {d.state === 'covered' && <Snowflake size={16} />}
             </span>
             <span className="sr-only">
               {dayLabel(d.day)}: {STATE_WORDS[d.state]}

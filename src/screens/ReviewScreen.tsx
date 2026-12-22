@@ -85,7 +85,7 @@ export function ReviewScreen() {
         </p>
       </header>
 
-      <div className="space-y-8 md:space-y-10">
+      <div className="space-y-section">
         <Status review={review} onStart={openReview} />
         <AdvancedReview review={review} />
         <YourProverbs today={review.today} atLimit={review.status.kind === 'limit'} />
@@ -106,7 +106,7 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
       return <ReviewCard status={status} onStart={onStart} />;
     case 'limit':
       return (
-        <Resting icon={<Sunrise size={22} />} title="Reviewed for today" state="limit">
+        <Resting icon={<Sunrise size={24} />} title="Reviewed for today" state="limit">
           <p>{reviewLimitMessage(status.reviewedToday)}</p>
           <p className="mt-3">
             <Link
@@ -115,14 +115,14 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
               className="inline-flex min-h-11 items-center gap-1 font-medium text-forest underline decoration-1 underline-offset-4"
             >
               Unlimited review is part of Premium
-              <ChevronRight size={15} aria-hidden />
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </p>
         </Resting>
       );
     case 'done':
       return (
-        <Resting icon={<CircleCheck size={22} />} title="Reviewed for today" state="done">
+        <Resting icon={<CircleCheck size={24} />} title="Reviewed for today" state="done">
           <p>
             {status.reviewedToday} reviewed today. Nothing else is due. {nextLine}
           </p>
@@ -131,7 +131,7 @@ function Status({ review, onStart }: { review: ReturnType<typeof useReview>; onS
     case 'empty':
       return (
         <Resting
-          icon={<RotateCcw size={22} />}
+          icon={<RotateCcw size={24} />}
           title="Nothing due"
           state="empty"
           action={
@@ -167,7 +167,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
 
   if (!review.unlimited) {
     return (
-      <section aria-labelledby={headingId} data-advanced-review="locked" className="rounded-2xl border border-dashed border-line-strong bg-cream/60 px-5 py-5 md:px-6">
+      <section aria-labelledby={headingId} data-advanced-review="locked" className="rounded-2xl border border-dashed border-line-strong bg-cream/60 p-card">
         <div className="flex items-start gap-3">
           <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
             <Lock size={16} />
@@ -182,10 +182,10 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
             <Link
               to={paywallPath('weakestFirst')}
               data-premium-link="weakestFirst"
-              className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-sm font-medium text-forest underline decoration-1 underline-offset-4"
+              className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-body-sm font-medium text-forest underline decoration-1 underline-offset-4"
             >
               See what Premium includes
-              <ChevronRight size={15} aria-hidden />
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </div>
         </div>
@@ -194,7 +194,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
   }
 
   return (
-    <section aria-labelledby={headingId} data-advanced-review="open" className="card px-5 py-6 md:px-7">
+    <section aria-labelledby={headingId} data-advanced-review="open" className="card p-card">
       <p className="eyebrow">Premium</p>
       <h2 id={headingId} className="mt-1.5 font-serif text-title-lg leading-tight text-forest">
         More practice
@@ -206,12 +206,12 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
         <TrendingDown size={16} aria-hidden /> Weakest first
       </button>
       <fieldset className="mt-5">
-        <legend className="mb-2 text-sm font-medium text-ink">Or drill one topic</legend>
+        <legend className="mb-2 text-body-sm font-medium text-ink">Or drill one topic</legend>
         <div className="flex flex-wrap gap-2">
           {topics.map(({ topic, count }) => (
             <button key={topic} type="button" className="chip gap-1.5" onClick={() => start({ kind: 'topic', topic })}>
               {topicLabel(topic)}
-              <span className="text-xs tabular-nums text-muted">
+              <span className="text-caption tabular-nums text-muted">
                 {count}
                 <span className="sr-only"> learned</span>
               </span>
@@ -226,7 +226,7 @@ function AdvancedReview({ review }: { review: ReturnType<typeof useReview> }) {
 function Resting({ icon, title, state, children, action }: { icon: ReactNode; title: string; state: string; children: ReactNode; action?: ReactNode }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} data-review-state={state} className="card flex flex-col items-center px-6 py-10 text-center md:py-12">
+    <section aria-labelledby={headingId} data-review-state={state} className="card flex flex-col items-center px-card py-10 text-center">
       <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
         {icon}
       </span>
@@ -265,10 +265,10 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
 
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className="eyebrow px-1">
+      <h2 id={headingId} className="eyebrow">
         Your proverbs
       </h2>
-      <p className="mt-1.5 px-1 text-body-sm text-muted">
+      <p className="mt-1.5 text-body-sm text-muted">
         {learned} learned{counts[0] > 0 && `, ${counts[0]} still new`}.
       </p>
 
@@ -286,17 +286,17 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
           <li key={proverb.id}>
             <Link
               to={`/proverb/${proverb.id}`}
-              className="group flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-sage-wash/50 md:px-5"
+              className="group flex min-h-14 items-center gap-3 px-card py-3 transition-colors hover:bg-sage-wash/50"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-serif text-lead text-forest">{proverb.reference}</span>
-                <span className="mt-0.5 block text-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join(' · ')}</span>
+                <span className="mt-0.5 block text-body-sm text-muted">{proverb.topics.slice(0, 3).map(topicLabel).join('\u00a0· ')}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <MasteryIndicator level={masteryLevel(state)} />
                 {isDue(state, today) && (
                   // At today's free limit a due proverb waits for tomorrow.
-                  <span className={`text-xs font-medium ${atLimit ? 'text-muted' : 'text-sage-deep'}`}>{atLimit ? 'Back tomorrow' : 'Due for review'}</span>
+                  <span className={`text-caption font-medium ${atLimit ? 'text-muted' : 'text-sage-deep'}`}>{atLimit ? 'Back tomorrow' : 'Due for review'}</span>
                 )}
               </span>
               <ChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
@@ -304,7 +304,7 @@ function YourProverbs({ today, atLimit }: { today: string; atLimit: boolean }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 px-1 text-xs text-muted">
+      <p className="mt-3 text-caption text-muted">
         Levels: {LEVELS.map((l) => MASTERY_LABELS[l]).join(', ')}. A proverb moves up when you recall it after a gap, and back to {MASTERY_LABELS[1]} if it slips.
       </p>
     </section>

@@ -14,7 +14,7 @@ export function BackLink({ fallback, label = 'Back' }: { fallback: string; label
     <button
       type="button"
       onClick={() => (hasHistory ? navigate(-1) : navigate(fallback))}
-      className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm text-muted transition-colors hover:text-forest"
+      className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-body-sm text-muted transition-colors hover:text-forest"
     >
       <ArrowLeft size={16} aria-hidden /> {label}
     </button>

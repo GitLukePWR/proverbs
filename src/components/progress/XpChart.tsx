@@ -34,7 +34,7 @@ export function XpChart({ series, goal }: { series: readonly DayXp[]; goal: numb
         rows: [...series].reverse().map((d) => [dayLabel(d.day), d.xp]),
       }}
     >
-      <p className="mb-2 h-5 text-sm tabular-nums text-ink" aria-hidden>
+      <p className="mb-2 h-5 text-body-sm tabular-nums text-ink" aria-hidden>
         {shown && (
           <>
             <span className="font-semibold">{shown.xp} XP</span> <span className="text-muted">· {active === null ? 'today' : dayLabel(shown.day)}</span>
@@ -74,7 +74,7 @@ export function XpChart({ series, goal }: { series: readonly DayXp[]; goal: numb
           <span>Today</span>
         </div>
       </div>
-      <p className="mt-3 flex items-center gap-2 text-xs text-muted" aria-hidden>
+      <p className="mt-3 flex items-center gap-2 text-caption text-muted" aria-hidden>
         <span className="inline-block w-5 border-t border-dashed border-line-strong" /> Your daily goal, {goal} XP
       </p>
     </ChartCard>

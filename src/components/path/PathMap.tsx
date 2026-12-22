@@ -1,4 +1,4 @@
-import { Check, ChevronRight, CircleCheck, Lock, Play, Route, Sparkles } from 'lucide-react';
+import { Check, ChevronRight, CircleCheck, Lock, Play, Route } from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { getProverb } from '../../content/library';
@@ -54,7 +54,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
   const unit = (u: UnitState) => <Unit unit={u} current={state.currentUnitId === u.unit.id} nextId={nextId} onStart={onStart} />;
   const folded = state.units.filter((u) => collapsed.has(u.unit.id));
   return (
-    <ol aria-label="Learning path" className="space-y-10 md:space-y-12">
+    <ol aria-label="Learning path" className="space-y-section">
       {state.units
         .filter((u) => !collapsed.has(u.unit.id))
         .map((u) => (
@@ -68,7 +68,7 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
             aria-controls={panelId}
             onClick={onToggleExpanded}
             data-more-units
-            className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-5 py-3.5 text-left transition-colors hover:bg-sage-wash/40"
+            className="flex min-h-14 w-full items-center gap-3.5 rounded-2xl border border-dashed border-line-strong bg-cream/60 px-card py-3.5 text-left transition-colors hover:bg-sage-wash/40"
           >
             <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
               <Lock size={16} />
@@ -77,27 +77,27 @@ export function PathMap({ state, onStart, collapsed = new Set(), expanded = fals
               <span className="block font-medium text-forest">
                 {folded.length} more units with Wize Premium
               </span>
-              <span aria-hidden className="block line-clamp-1 text-sm text-muted">{folded.map((u) => u.unit.title).join(' · ')}</span>
+              <span aria-hidden className="block line-clamp-1 text-body-sm text-muted">{folded.map((u) => u.unit.title).join(' · ')}</span>
             </span>
             <ChevronRight
-              size={18}
+              size={20}
               aria-hidden
               className={`shrink-0 text-faint transition-transform duration-[var(--motion-base)] ease-calm ${expanded ? 'rotate-90' : ''}`}
             />
           </button>
-          <p className="mt-2 px-1 text-sm text-muted">
+          <p className="mt-2 text-body-sm text-muted">
             <Link
               to={paywallPath('allUnits')}
               data-premium-link="allUnits"
               className="inline-flex min-h-11 items-center gap-1 font-medium text-forest underline decoration-1 underline-offset-4"
             >
               See what Premium includes
-              <ChevronRight size={15} aria-hidden />
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </p>
           <div id={panelId} hidden={!expanded}>
             {expanded && (
-              <ol aria-label="More units with Wize Premium" className="mt-6 space-y-10 md:space-y-12">
+              <ol aria-label="More units with Wize Premium" className="mt-section space-y-section">
                 {folded.map((u) => (
                   <li key={u.unit.id}>{unit(u)}</li>
                 ))}
@@ -123,7 +123,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
       data-current={current || undefined}
       className="scroll-mt-24"
     >
-      <div className={`card relative overflow-hidden px-5 py-5 md:px-6 ${open ? '' : 'border-dashed border-line-strong'}`}>
+      <div className={`card relative overflow-hidden p-card ${open ? '' : 'border-dashed border-line-strong'}`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow">
@@ -134,8 +134,8 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             </h2>
           </div>
           {open && unit.complete && (
-            <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-sage-wash px-2.5 py-1 text-xs font-medium text-forest">
-              <CircleCheck size={14} className="text-sage-deep" aria-hidden /> Complete
+            <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full bg-sage-wash px-2.5 py-1 text-caption font-medium text-forest">
+              <CircleCheck size={16} className="text-sage-deep" aria-hidden /> Complete
             </span>
           )}
         </div>
@@ -147,11 +147,11 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             {u.kind === 'journey' && (
               <Link
                 to={`/journey/${u.id}`}
-                className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium text-forest hover:underline"
+                className="-mx-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-body-sm font-medium text-forest hover:underline"
               >
-                <Route size={15} aria-hidden /> Journey and reflections
+                <Route size={16} aria-hidden /> Journey and reflections
                 <span className="sr-only">: {u.title}</span>
-                <ChevronRight size={15} aria-hidden />
+                <ChevronRight size={16} aria-hidden />
               </Link>
             )}
           </div>
@@ -160,9 +160,9 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             {/* A locked unit shows what it holds, quietly, in one card. Today's proverb always opens its unit, so nothing here is playable. */}
             <ol aria-label={`Lessons in ${u.title}`} className="mt-4 divide-y divide-line border-y border-line">
               {unit.nodes.map((n) => (
-                <li key={n.proverbId} data-proverb={n.proverbId} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
+                <li key={n.proverbId} data-proverb={n.proverbId} className="flex items-baseline justify-between gap-3 py-2.5 text-body-sm">
                   <span className="min-w-0 text-forest">{nodeTitle(n)}</span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">
+                  <span className="shrink-0 text-caption tabular-nums text-muted">
                     {nodeReference(n.proverbId).replace(/^Proverbs /, '')}
                     <span className="sr-only"> (locked)</span>
                   </span>
@@ -172,19 +172,19 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
             <Link
               to={paywallPath('allUnits')}
               data-premium-link="allUnits"
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-sage-wash px-4 py-2 text-sm font-medium text-forest transition-colors hover:bg-sage-wash/70"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-sage-wash px-4 py-2 text-body-sm font-medium text-forest transition-colors hover:bg-sage-wash/70"
             >
-              <Lock size={14} className="text-sage-deep" aria-hidden />
+              <Lock size={16} className="text-sage-deep" aria-hidden />
               Included with Wize Premium
               <span className="sr-only">: {u.title}. See Premium</span>
-              <ChevronRight size={15} aria-hidden />
+              <ChevronRight size={16} aria-hidden />
             </Link>
           </>
         )}
       </div>
 
       {open && (
-        <ol aria-label={`Lessons in ${u.title}`} className="relative mt-4 space-y-2.5">
+        <ol aria-label={`Lessons in ${u.title}`} className="relative mt-stack space-y-stack">
           {unit.nodes.map((n, i) => (
             <PathNodeItem key={n.proverbId} node={n} next={n.proverbId === nextId} last={i === unit.nodes.length - 1} onStart={onStart} />
           ))}
@@ -197,7 +197,7 @@ function Unit({ unit, current, nextId, onStart }: { unit: UnitState; current: bo
 function UnitProgress({ done, total }: { done: number; total: number }) {
   return (
     <div className="min-w-[min(10rem,100%)] flex-1 sm:max-w-64">
-      <p className="text-sm text-muted tabular-nums">
+      <p className="text-body-sm text-muted tabular-nums">
         {done === 0 ? `${total} lessons` : `${done} of ${total} practised`}
       </p>
       <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sage-wash">
@@ -231,14 +231,14 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
   return (
     <li className="relative pl-[3.75rem]">
       {/* The line between markers: decoration only. */}
-      {!last && <span aria-hidden className="absolute bottom-[-0.875rem] left-[1.3125rem] top-9 w-0.5 rounded-full bg-line-strong/70" />}
+      {!last && <span aria-hidden className="absolute bottom-[calc(-0.25rem-var(--space-stack))] left-[1.3125rem] top-9 w-0.5 rounded-full bg-line-strong/70" />}
       <button
         type="button"
         aria-label={name}
         data-node={node.proverbId}
         data-next={next || undefined}
         onClick={() => onStart(node.proverbId)}
-        className={`group relative flex min-h-[4.25rem] w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-[border-color,background-color,box-shadow] duration-[var(--motion-quick)] ease-calm ${
+        className={`group relative flex min-h-[4.25rem] w-full items-center gap-3 rounded-2xl border px-card py-3 text-left transition-[border-color,background-color,box-shadow] duration-[var(--motion-quick)] ease-calm ${
           next
             ? 'border-forest/70 bg-paper shadow-[0_6px_20px_-12px_rgb(35_56_44/0.45)]'
             : 'border-line bg-paper hover:border-line-strong hover:bg-sage-wash/40'
@@ -249,11 +249,11 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
           className={`absolute -left-[3.75rem] top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full transition-colors duration-[var(--motion-base)] ${marker}`}
         >
           {next ? (
-            <Play size={17} className="translate-x-px" fill="currentColor" />
+            <Play size={16} className="translate-x-px" fill="currentColor" />
           ) : node.practised ? (
-            <Check size={19} strokeWidth={2.5} />
+            <Check size={20} strokeWidth={2.5} />
           ) : node.inProgress ? (
-            <Play size={15} />
+            <Play size={16} />
           ) : (
             <span className="h-2 w-2 rounded-full bg-line-strong" />
           )}
@@ -263,18 +263,18 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
             <span className="font-serif text-lead leading-snug text-forest">{reference}</span>
             {node.isToday && (
               <span className="inline-flex items-center gap-1 rounded-full bg-sage-wash px-2 py-0.5 text-micro font-semibold tracking-wide text-forest">
-                <Sparkles size={11} aria-hidden /> Today
+                Today
                 <span className="sr-only">’s proverb</span>
               </span>
             )}
           </span>
-          <span className="mt-0.5 block text-sm leading-snug text-muted">{nodeTitle(node)}</span>
+          <span className="mt-0.5 block text-body-sm leading-snug text-muted">{nodeTitle(node)}</span>
           <span className="mt-1.5 block">
             <MasteryIndicator level={node.level} />
           </span>
         </span>
         <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full text-sm font-medium ${
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full text-body-sm font-medium ${
             next ? 'bg-forest px-3.5 py-2 text-cream' : 'px-1 text-muted group-hover:text-forest'
           }`}
         >
@@ -286,7 +286,7 @@ function PathNodeItem({ node, next, last, onStart }: { node: NodeState; next: bo
           ) : (
             <>
               <span className="sr-only">{action}</span>
-              <ChevronRight size={17} aria-hidden className="transition-transform duration-[var(--motion-quick)] group-hover:translate-x-0.5" />
+              <ChevronRight size={16} aria-hidden className="transition-transform duration-[var(--motion-quick)] group-hover:translate-x-0.5" />
             </>
           )}
         </span>

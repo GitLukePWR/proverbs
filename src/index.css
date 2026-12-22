@@ -7,7 +7,7 @@
   /*
    * Type scale (vision.md §6.1). Every size is in rem, so text follows the
    * browser's text-size setting and zoom (tested at a 32px default and at
-   * 200%). Use these, or Tailwind's own xs–4xl, never a one-off size.
+   * 200%). Use only these (src/styleRules.test.ts): never a Tailwind default or a one-off size.
    */
   --text-micro: 0.75rem; /* eyebrows, tab-bar labels, chart labels */
   --text-caption: 0.8125rem; /* compact controls */
@@ -20,6 +20,17 @@
   --text-display-sm: 1.65rem; /* the wordmark, large card titles */
   --text-display: 2.1rem; /* page titles on a phone */
   --text-display-lg: 2.6rem; /* page titles on a wide screen */
+
+  /*
+   * Spacing (UX-006): one card padding, one gap between cards and one gap
+   * between sections, as p-card / px-card, gap-stack / space-y-stack and
+   * mt-section / space-y-section. The values, with their wider step from md
+   * up, are on :root below. A row in a list uses px-card and its own height.
+   * A label above cards has no side padding, so it lines up with their edge.
+   */
+  --spacing-card: var(--space-card);
+  --spacing-stack: var(--space-stack);
+  --spacing-section: var(--space-section);
 
   --color-cream: #f6f2e9;
   --color-paper: #fbf9f4;
@@ -64,6 +75,19 @@
   --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1); /* the default: gentle ease-out */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1); /* arrives quickly, settles softly (sheets, progress) */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leaving the screen */
+}
+
+:root {
+  --space-card: min(1.25rem, 5.5vw); /* 20px; capped so very large text keeps its room on a phone */
+  --space-stack: 0.75rem;
+  --space-section: 2rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --space-card: 1.5rem;
+    --space-stack: 1rem;
+    --space-section: 2.5rem;
+  }
 }
 
 :root {
@@ -150,6 +174,12 @@
     min-height: 100dvh;
     /* With very large text on a narrow screen, a long word breaks rather than running off the edge. */
     overflow-wrap: break-word;
+    /* No single word left alone on a last line, where the browser supports it. Inherited; text-balance still wins. */
+    text-wrap: pretty;
+  }
+  /* Except while writing, so lines never shift under the cursor. */
+  textarea {
+    text-wrap: wrap;
   }
   /*
    * Font smoothing by theme. On a Mac, "antialiased" thins text: right for
@@ -213,7 +243,7 @@
 
 /* Base button, declared as a utility so component classes can @apply it. */
 @utility btn {
-  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-sm font-medium transition-[color,background-color,border-color,scale] duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full px-4 py-2 text-center text-body-sm font-medium transition-[color,background-color,border-color,scale] duration-200 ease-calm disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @layer components {
@@ -255,7 +285,7 @@
     @apply w-full rounded-xl border border-control bg-paper px-4 py-3 text-ink placeholder:text-faint transition-colors focus:border-sage-deep focus:outline-none;
   }
   .chip {
-    @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-sm text-muted transition-[color,background-color,border-color,scale] duration-200 ease-calm hover:border-line-strong hover:text-forest;
+    @apply inline-flex min-h-11 items-center rounded-full border border-line px-3.5 py-1.5 text-body-sm text-muted transition-[color,background-color,border-color,scale] duration-200 ease-calm hover:border-line-strong hover:text-forest;
   }
   .chip[aria-pressed='true'] {
     @apply border-forest bg-forest text-cream;

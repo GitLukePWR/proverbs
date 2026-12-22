@@ -59,14 +59,14 @@ export function FullPage({
   return (
     <div className="animate-page-in">
       <div className="sticky top-0 z-30 border-b border-line/70 bg-cream pt-[env(safe-area-inset-top)]" data-full-page-bar>
-        <div className={`mx-auto flex min-h-16 items-center justify-between gap-3 px-3 md:px-6 ${column}`}>
+        <div className={`mx-auto flex min-h-16 flex-wrap items-center justify-between gap-x-3 px-3 md:px-6 ${column}`}>
           <button
             type="button"
             onClick={back}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-2 pr-3.5 text-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-2 pr-3.5 text-body-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
             data-full-page-back
           >
-            <ArrowLeft size={19} strokeWidth={1.9} aria-hidden /> {backLabel}
+            <ArrowLeft size={20} strokeWidth={1.9} aria-hidden /> {backLabel}
           </button>
           {action}
         </div>

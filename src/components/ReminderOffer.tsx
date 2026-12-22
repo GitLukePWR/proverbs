@@ -66,23 +66,23 @@ export function ReminderOffer() {
   };
 
   return (
-    <section aria-labelledby="reminder-offer" className="mt-6 rounded-2xl border border-line bg-cream/60 px-5 py-5 text-left">
-      <h3 id="reminder-offer" className="flex items-center gap-2 font-serif text-lg text-forest">
-        <BellRing size={18} className="text-sage-deep" aria-hidden /> A gentle reminder tomorrow?
+    <section aria-labelledby="reminder-offer" className="mt-6 rounded-2xl border border-line bg-cream/60 p-card text-left">
+      <h3 id="reminder-offer" className="flex items-center gap-2 font-serif text-title-sm text-forest">
+        <BellRing size={20} className="text-sage-deep" aria-hidden /> A gentle reminder tomorrow?
       </h3>
       <div ref={status} tabIndex={-1} className="rounded-md">
         {outcome === null && (
-          <p className="mt-1.5 text-sm text-muted">
+          <p className="mt-1.5 text-body-sm text-muted">
             {canNotify
               ? `Wize can remind you each day at ${time} while it’s open or installed. Or add a daily reminder to your calendar, which works even when Wize is closed.`
               : `Add a daily reminder at ${time} to your calendar. It works even when Wize is closed.`}
           </p>
         )}
-        {outcome === 'on' && <p className="mt-1.5 text-sm text-ink">Done. Wize will remind you at {time} while it’s open or installed.</p>}
-        {outcome === 'calendar' && <p className="mt-1.5 text-sm text-ink">Calendar file downloaded. Open it to add the reminder to your calendar.</p>}
-        {outcome === 'dismissed' && <p className="mt-1.5 text-sm text-ink">No problem. You can set up a reminder any time in Settings.</p>}
+        {outcome === 'on' && <p className="mt-1.5 text-body-sm text-ink">Done. Wize will remind you at {time} while it’s open or installed.</p>}
+        {outcome === 'calendar' && <p className="mt-1.5 text-body-sm text-ink">Calendar file downloaded. Open it to add the reminder to your calendar.</p>}
+        {outcome === 'dismissed' && <p className="mt-1.5 text-body-sm text-ink">No problem. You can set up a reminder any time in Settings.</p>}
         {(outcome === 'denied' || outcome === 'unsupported') && (
-          <p className="mt-1.5 text-sm text-ink">No notifications, and that’s fine. A calendar reminder works instead, even when Wize is closed.</p>
+          <p className="mt-1.5 text-body-sm text-ink">No notifications, and that’s fine. A calendar reminder works instead, even when Wize is closed.</p>
         )}
       </div>
 
@@ -110,7 +110,7 @@ export function ReminderOffer() {
           )}
         </div>
       ) : (
-        <Link to="/settings#reminders" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-forest underline-offset-2 hover:underline">
+        <Link to="/settings#reminders" className="mt-2 inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline-offset-2 hover:underline">
           {outcome === 'dismissed' ? 'Reminders in Settings' : 'Change the time in Settings'}
         </Link>
       )}

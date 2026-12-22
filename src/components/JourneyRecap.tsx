@@ -34,30 +34,30 @@ export function JourneyRecap({
     <details
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className={`group ${complete ? 'mt-6' : 'mt-8'} rounded-2xl bg-sage-wash px-5 md:px-6`}
+      className={`group ${complete ? 'mt-stack' : 'mt-section'} rounded-2xl bg-sage-wash px-card`}
     >
-      <summary className="-mx-5 flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl px-5 md:-mx-6 md:px-6 [&::-webkit-details-marker]:hidden">
-        <PenLine size={15} className="shrink-0 text-sage-deep" aria-hidden />
+      <summary className="-mx-card flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl px-card [&::-webkit-details-marker]:hidden">
+        <PenLine size={16} className="shrink-0 text-sage-deep" aria-hidden />
         <h2 className="min-w-0 flex-1">
           <span className="eyebrow">{complete ? 'What you took from it' : 'In your own words'}</span>
           {!complete && (
             <>
               <span className="sr-only">, </span>
-              <span className="ml-2 inline-block text-xs whitespace-nowrap text-muted">
+              <span className="ml-2 inline-block text-caption whitespace-nowrap text-muted">
                 <span aria-hidden>· </span>
                 {count}
               </span>
             </>
           )}
         </h2>
-        <span className="text-xs text-muted" aria-hidden>
+        <span className="text-caption text-muted" aria-hidden>
           {open ? 'Hide' : 'Show'}
         </span>
         <ChevronDown size={16} className="shrink-0 text-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
       </summary>
 
       <div className="pb-3">
-        <p className="text-sm leading-relaxed text-pretty text-muted">
+        <p className="text-body-sm leading-relaxed text-pretty text-muted">
           {complete
             ? 'One line from what you wrote at each step, together in one place.'
             : 'One line from what you’ve written at the steps you’ve reflected on.'}
@@ -70,13 +70,13 @@ export function JourneyRecap({
             return (
               <li key={step?.proverbId ?? i} className="pt-4 pb-1">
                 <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                  <span className="text-sm font-medium text-forest">
+                  <span className="text-body-sm font-medium text-forest">
                     <span className="tabular-nums">Step {i + 1}</span>
                     <span aria-hidden> · </span>
                     <span className="sr-only">: </span>
                     {step?.title}
                   </span>
-                  <span className="text-xs text-muted">
+                  <span className="text-caption text-muted">
                     <time dateTime={r.day}>{formatShortDate(r.day)}</time> · {partLabel}
                     {r.entryCount > 1 && <> · latest of {r.entryCount} entries</>}
                   </span>
@@ -86,7 +86,7 @@ export function JourneyRecap({
                 </blockquote>
                 <Link
                   to={`/journal/${encodeURIComponent(r.entryId)}`}
-                  className="-mx-1 mt-0.5 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-sm font-medium text-forest hover:underline"
+                  className="-mx-1 mt-0.5 inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-body-sm font-medium text-forest hover:underline"
                 >
                   Open entry<span className="sr-only"> for step {i + 1}</span>
                   <ChevronRight size={16} aria-hidden />

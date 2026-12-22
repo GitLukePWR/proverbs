@@ -1,6 +1,7 @@
 import { Award, BarChart3, BookOpen, Footprints, Milestone, PenLine, Snowflake, Sprout, Star } from 'lucide-react';
 import { useId, useMemo, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { EmptyArt } from '../components/EmptyArt';
 import { FullPage } from '../components/FullPage';
 import { SegmentedTabs } from '../components/SegmentedTabs';
 import { AccuracyChart } from '../components/progress/AccuracyChart';
@@ -82,8 +83,8 @@ export function ProgressScreen({ premium: premiumOverride }: { premium?: boolean
           value={tab}
           onChange={choose}
           items={[
-            { id: 'overview', label: 'Overview', icon: <BarChart3 size={15} aria-hidden /> },
-            { id: 'achievements', label: 'Achievements', icon: <Award size={15} aria-hidden />, badge: reached },
+            { id: 'overview', label: 'Overview', icon: <BarChart3 size={16} aria-hidden /> },
+            { id: 'achievements', label: 'Achievements', icon: <Award size={16} aria-hidden />, badge: reached },
           ]}
         />
       </div>
@@ -111,7 +112,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
   const reached = statuses.filter((a) => a.earned);
 
   return (
-    <div className="space-y-8 md:space-y-10">
+    <div className="space-y-section">
       {isNew ? (
         <FirstSteps />
       ) : (
@@ -121,7 +122,7 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
       <AchievementsTeaser reached={reached.length} total={statuses.length} latest={reached[reached.length - 1]} onOpen={onAchievements} />
 
       <section aria-labelledby="detailed-stats" className="space-y-4">
-        <h2 id="detailed-stats" className="font-serif text-2xl text-forest">
+        <h2 id="detailed-stats" className="font-serif text-title-lg text-forest">
           Over time
         </h2>
         {access.detailedStats ? (
@@ -137,11 +138,9 @@ function Overview({ statuses, premium, onAchievements }: { statuses: readonly Ac
 /** A brand-new user: warm, and one clear first step. */
 function FirstSteps() {
   return (
-    <section aria-labelledby="first-steps" className="card flex flex-col items-center px-6 py-10 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-wash text-forest">
-        <Sprout size={22} aria-hidden />
-      </span>
-      <h2 id="first-steps" className="mt-4 font-serif text-2xl text-forest">
+    <section aria-labelledby="first-steps" className="card flex flex-col items-center px-card py-10 text-center">
+      <EmptyArt art="sprout" />
+      <h2 id="first-steps" className="mt-4 font-serif text-title-lg text-forest">
         Your progress starts here
       </h2>
       <p className="mt-2 max-w-sm text-ui leading-relaxed text-muted">
@@ -172,22 +171,22 @@ function Summary({
   const daysThisWeek = week.filter((d) => d.state === 'practised').length;
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section aria-labelledby={headingId} className="grid grid-cols-1 gap-stack lg:grid-cols-2">
       <h2 id={headingId} className="sr-only">
         Summary
       </h2>
-      <div className="card px-5 py-5 md:px-6">
+      <div className="card p-card">
         <div className="flex items-start gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
             <Milestone size={20} aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-muted">Level {level.level}</p>
+            <p className="text-body-sm text-muted">Level {level.level}</p>
             <p className="font-serif text-display-sm leading-tight text-forest">{level.name}</p>
           </div>
           <p className="text-right">
             <span className="block font-serif text-display-sm leading-tight tabular-nums text-forest">{habit.totalXp}</span>
-            <span className="block text-sm text-muted">XP in all</span>
+            <span className="block text-body-sm text-muted">XP in all</span>
           </p>
         </div>
         <div
@@ -201,24 +200,24 @@ function Summary({
         >
           <span className="block h-full rounded-full bg-sage-deep transition-[width] duration-500 ease-calm" style={{ width: `${Math.round(level.fraction * 100)}%` }} />
         </div>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2 text-body-sm text-muted">
           {level.toNext} XP to {level.nextName === level.name ? `level ${level.level + 1}` : level.nextName}
         </p>
       </div>
 
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3 lg:col-span-2 lg:row-start-2">
-        <Tile icon={<Sprout size={17} aria-hidden />} label={streak.streak === 1 ? 'Day in a row' : 'Days in a row'} value={streak.streak} />
-        <Tile icon={<Snowflake size={17} aria-hidden />} label="Streak freezes held" value={streak.freezesHeld} of={habit.maxFreezes} />
-        <Tile icon={<BookOpen size={17} aria-hidden />} label="Proverbs practised" value={practised} of={STUDY_COUNT} />
-        <Tile icon={<Star size={17} aria-hidden />} label="Proverbs mastered" value={mastered} />
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-stack lg:col-span-2 lg:row-start-2">
+        <Tile icon={<Sprout size={16} aria-hidden />} label={streak.streak === 1 ? 'Day in a row' : 'Days in a row'} value={streak.streak} />
+        <Tile icon={<Snowflake size={16} aria-hidden />} label="Streak freezes held" value={streak.freezesHeld} of={habit.maxFreezes} />
+        <Tile icon={<BookOpen size={16} aria-hidden />} label="Proverbs practised" value={practised} of={STUDY_COUNT} />
+        <Tile icon={<Star size={16} aria-hidden />} label="Proverbs mastered" value={mastered} />
         {/* Reflection is half the practice: it counts here as lessons do. */}
-        <Tile icon={<PenLine size={17} aria-hidden />} label={writing.reflections === 1 ? 'Reflection written' : 'Reflections written'} value={writing.reflections} />
-        <Tile icon={<Footprints size={17} aria-hidden />} label={writing.tried === 1 ? 'Plan you tried' : 'Plans you tried'} value={writing.tried} />
+        <Tile icon={<PenLine size={16} aria-hidden />} label={writing.reflections === 1 ? 'Reflection written' : 'Reflections written'} value={writing.reflections} />
+        <Tile icon={<Footprints size={16} aria-hidden />} label={writing.tried === 1 ? 'Plan you tried' : 'Plans you tried'} value={writing.tried} />
       </dl>
 
-      <div className="card px-5 py-5 md:px-6">
-        <h3 className="font-serif text-xl text-forest">This week</h3>
-        <p className="mt-1 text-sm text-muted">
+      <div className="card p-card">
+        <h3 className="font-serif text-title text-forest">This week</h3>
+        <p className="mt-1 text-body-sm text-muted">
           {daysThisWeek === 0
             ? streak.practisedToday
               ? 'Today counts already.'
@@ -235,12 +234,12 @@ function Summary({
 
 function Tile({ icon, label, value, of }: { icon: ReactNode; label: string; value: number; of?: number }) {
   return (
-    <div className="card flex flex-col-reverse px-4 py-4">
+    <div className="card flex flex-col-reverse p-card">
       <dt className="mt-1 text-caption leading-snug text-muted">{label}</dt>
       <dd className="flex items-center gap-2 font-serif text-display-sm leading-none tabular-nums text-forest">
         <span className="text-sage-deep">{icon}</span>
         {value}
-        {of !== undefined && <span className="font-sans text-sm text-muted">of {of}</span>}
+        {of !== undefined && <span className="font-sans text-body-sm text-muted">of {of}</span>}
       </dd>
     </div>
   );
@@ -248,7 +247,7 @@ function Tile({ icon, label, value, of }: { icon: ReactNode; label: string; valu
 
 function AchievementsTeaser({ reached, total, latest, onOpen }: { reached: number; total: number; latest?: AchievementStatus; onOpen: () => void }) {
   return (
-    <section aria-labelledby="achievements-teaser" className="card flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center md:px-6">
+    <section aria-labelledby="achievements-teaser" className="card flex flex-col gap-4 p-card sm:flex-row sm:items-center">
       <span
         aria-hidden
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
@@ -257,13 +256,13 @@ function AchievementsTeaser({ reached, total, latest, onOpen }: { reached: numbe
         <Award size={20} className={reached ? '' : 'text-sage-deep'} />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 id="achievements-teaser" className="font-serif text-xl text-forest">
+        <h2 id="achievements-teaser" className="font-serif text-title text-forest">
           Achievements
         </h2>
-        <p className="text-sm text-muted">
+        <p className="text-body-sm text-muted">
           {reached === 0
             ? `${total} milestones of real practice to reach, at your own pace.`
-            : `${reached} of ${total} reached${latest ? `, most recently “${latest.title}”` : ''}.`}
+            : `${reached} of ${total} reached${latest ? `, most recently “${latest.title.replaceAll(' ', '\u00a0')}”` : ''}.`}
         </p>
       </div>
       <button type="button" className="btn-quiet shrink-0" onClick={onOpen}>
@@ -296,7 +295,7 @@ function DetailedStats({
   const calendar = useMemo(() => historyCalendar(daily, covered, today, 12), [daily, covered, today]);
   const themes = useMemo(() => reflectionThemes(journal, topicsOfProverb, TOPIC_IDS), [journal]);
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:[&>:first-child]:col-span-2">
+    <div className="grid grid-cols-1 items-start gap-stack lg:grid-cols-2 lg:[&>:first-child]:col-span-2">
       <XpChart series={series} goal={goal} />
       <PracticeCalendar weeks={calendar} />
       <TopicMasteryChart rows={topics} />
@@ -310,7 +309,7 @@ function Achievements({ statuses }: { statuses: readonly AchievementStatus[] }) 
   const reached = statuses.filter((a) => a.earned).length;
   return (
     <section aria-labelledby="achievements-heading">
-      <h2 id="achievements-heading" className="font-serif text-2xl text-forest">
+      <h2 id="achievements-heading" className="font-serif text-title-lg text-forest">
         Achievements
       </h2>
       <p className="mt-1 max-w-prose text-body-sm leading-relaxed text-muted">

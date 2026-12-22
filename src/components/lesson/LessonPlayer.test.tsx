@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -66,6 +66,18 @@ async function answer(user: ReturnType<typeof userEvent.setup>, item: ExerciseIt
 }
 
 describe('LessonPlayer', () => {
+  it('keeps the feedback when Continue gets the second tap of a double tap on Check', async () => {
+    const { user } = setup();
+    await answer(user, lesson.items[0]!, true);
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+    const next = within(sheet()).getByRole('button', { name: /Continue/ });
+    fireEvent.click(next, { detail: 2 });
+    expect(sheet()).toBeInTheDocument();
+    fireEvent.click(next, { detail: 1 });
+    expect(progressbar()).toHaveAttribute('aria-valuenow', '1');
+    expect(document.querySelector('[data-tone]')).toBeNull();
+  });
+
   it('opens on the first exercise with its question focused and Check waiting for an answer', () => {
     setup();
     expect(progressbar()).toHaveAttribute('aria-valuenow', '0');

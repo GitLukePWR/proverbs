@@ -19,11 +19,11 @@ export function ProverbCard({ proverb, label, headingLevel = 'h2', meta }: Props
   const showVerseNumbers = proverb.verses.length > 1;
 
   return (
-    <article id={`proverb-${proverb.id}`} className="card relative scroll-mt-24 overflow-hidden px-6 pb-6 pt-6 md:px-9 md:pb-8 md:pt-8" aria-labelledby={`ref-${proverb.id}`}>
+    <article id={`proverb-${proverb.id}`} className="card relative scroll-mt-24 overflow-hidden p-card" aria-labelledby={`ref-${proverb.id}`}>
       <div className="relative flex flex-wrap items-start justify-between gap-x-3">
         <div className="min-w-0">
           {label && <p className="eyebrow mb-2">{label}</p>}
-          <Heading id={`ref-${proverb.id}`} className="font-serif text-xl font-medium tracking-[-0.01em] text-forest md:text-2xl">
+          <Heading id={`ref-${proverb.id}`} className="font-serif text-title font-medium tracking-[-0.01em] text-forest md:text-title-lg">
             {proverb.reference}
           </Heading>
           {meta && <div className="mt-2">{meta}</div>}
@@ -46,7 +46,7 @@ export function ProverbCard({ proverb, label, headingLevel = 'h2', meta }: Props
             </span>
           ))}
         </p>
-        <footer className="mt-5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
+        <footer className="mt-5 flex flex-wrap items-center gap-x-2 text-caption text-muted">
           <span className="font-medium text-forest">{translation.name}</span>
           <span aria-hidden>·</span>
           <span>{translation.licence}</span>

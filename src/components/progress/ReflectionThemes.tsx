@@ -34,10 +34,10 @@ export function ReflectionThemes({ themes }: { themes: readonly ThemeCount[] }) 
         <ul aria-hidden className="space-y-2.5">
           {themes.map((t) => (
             <li key={t.topic} className="grid grid-cols-[minmax(0,7.5rem)_1fr] items-center gap-3 sm:grid-cols-[9rem_1fr]">
-              <span className="text-sm leading-snug text-ink [overflow-wrap:anywhere]">{topicLabel(t.topic)}</span>
+              <span className="text-body-sm leading-snug text-ink [overflow-wrap:anywhere]">{topicLabel(t.topic)}</span>
               <span className="flex items-center gap-2">
                 <span className="chart-mark h-2.5 rounded-r-[4px]" style={{ width: `${(t.entries / most) * 85}%`, backgroundColor: 'var(--color-chart-strong)' }} />
-                <span className="text-xs tabular-nums text-muted">{t.entries}</span>
+                <span className="text-caption tabular-nums text-muted">{t.entries}</span>
               </span>
             </li>
           ))}

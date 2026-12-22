@@ -110,11 +110,11 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
               <p className="mt-1.5 text-ui leading-relaxed text-muted">
                 About {lessonMinutes(lesson)} minutes. Each answer comes with a short explanation.
               </p>
-              <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-forest" aria-label="What the lesson covers">
+              <ol className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-body-sm text-forest" aria-label="What the lesson covers">
                 {phases.map((phase, i) => (
                   <li key={phase} className="flex items-center gap-2">
                     <span className="rounded-full bg-sage-wash px-3 py-1 font-medium">{PHASE_LABELS[phase]}</span>
-                    {i < phases.length - 1 && <ArrowRight size={14} className="text-faint" aria-hidden />}
+                    {i < phases.length - 1 && <ArrowRight size={16} className="text-faint" aria-hidden />}
                   </li>
                 ))}
               </ol>
@@ -128,7 +128,7 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-line sm:max-w-48">
                 <div className="h-full origin-left rounded-full bg-sage-deep" style={{ transform: `scaleX(${progress.answered / progress.total})` }} />
               </div>
-              <span className="text-xs font-medium tabular-nums text-muted">
+              <span className="text-caption font-medium tabular-nums text-muted">
                 {progress.answered} of {progress.total}
               </span>
             </div>
@@ -141,7 +141,7 @@ export function DailyLesson({ lesson, reference, open, onOpen, onClose, onFinish
             </button>
           ) : (
             <button type="button" className="btn-primary min-h-12 sm:min-w-44" onClick={onOpen}>
-              <Play size={15} aria-hidden />
+              <Play size={16} aria-hidden />
               {progress.started ? (
                 <>
                   Continue the lesson

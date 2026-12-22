@@ -21,7 +21,7 @@ export function WelcomeInvite({ onDismiss }: { onDismiss: () => void }) {
       <h2 id={titleId} className="mt-1 pr-8 font-serif text-title-sm leading-snug text-forest text-balance md:text-title">
         One proverb a day, put into practice
       </h2>
-      <p className="mt-1.5 flex gap-2 text-sm leading-relaxed text-muted">
+      <p className="mt-1.5 flex gap-2 text-body-sm leading-relaxed text-muted">
         {services.storageIsPersistent ? (
           <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
         ) : (
@@ -38,7 +38,7 @@ export function WelcomeInvite({ onDismiss }: { onDismiss: () => void }) {
         <Link to="/welcome" className="btn-primary">
           Make it yours <ArrowRight size={16} aria-hidden />
         </Link>
-        <span className="text-xs text-muted">About a minute</span>
+        <span className="text-caption text-muted">About a minute</span>
       </div>
     </section>
   );

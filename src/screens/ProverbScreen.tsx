@@ -16,7 +16,6 @@ import { isDue } from '../domain/learning';
 import { masteryOf } from '../domain/review';
 import { useReview } from '../hooks/useReview';
 import { useToday } from '../hooks/useToday';
-import { SearchX } from 'lucide-react';
 import { JourneyStepNav, JourneyStepBar } from '../components/JourneyStep';
 import { getJourney } from '../content/journeys';
 import { stepPosition } from '../domain/journeys';
@@ -68,7 +67,7 @@ export function ProverbScreen() {
 
   if (!proverb) {
     return (
-      <EmptyState icon={<SearchX size={22} />} title="Proverb not found" headingLevel={1} action={<Link to="/explore" className="btn-primary">Explore Proverbs</Link>}>
+      <EmptyState art="lost" title="Proverb not found" headingLevel={1} action={<Link to="/explore" className="btn-primary">Explore Proverbs</Link>}>
         This study may have been moved. Try browsing or searching instead.
       </EmptyState>
     );
@@ -114,9 +113,9 @@ export function ProverbScreen() {
           {mastery &&
             isDue(mastery, today) &&
             (reviewAtLimit ? (
-              <span className="text-sm font-medium text-muted">Back tomorrow</span>
+              <span className="text-body-sm font-medium text-muted">Back tomorrow</span>
             ) : (
-              <Link to="/review" className="inline-flex min-h-11 items-center text-sm font-medium text-sage-deep underline-offset-2 hover:underline">
+              <Link to="/review" className="inline-flex min-h-11 items-center text-body-sm font-medium text-sage-deep underline-offset-2 hover:underline">
                 Due for review
               </Link>
             ))}

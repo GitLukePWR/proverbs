@@ -59,7 +59,7 @@ export function SegmentedTabs<T extends string>({ label, items, value, onChange,
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={(e) => onKeyDown(e, index)}
-            className={`flex min-h-11 min-w-fit flex-[1_1_0] items-center justify-center gap-1.5 rounded-full px-2 py-1 text-center leading-tight text-caption transition-colors duration-200 sm:text-sm ${
+            className={`flex min-h-11 min-w-fit flex-[1_1_0] items-center justify-center gap-1.5 rounded-full px-2 py-1 text-center leading-tight text-caption transition-colors duration-200 sm:text-body-sm ${
               selected ? 'bg-forest font-semibold text-cream shadow-sm' : 'font-medium text-muted hover:bg-sage-wash hover:text-forest'
             }`}
           >

@@ -6,6 +6,7 @@ import { STUDY_COUNT } from '../content/library';
 import { listTranslations } from '../content/translations';
 import { FullPage } from '../components/FullPage';
 import { PageHeader } from '../components/PageHeader';
+import { Select } from '../components/Select';
 import { NOT_STORED_MESSAGE, StorageWarning } from '../components/StorageWarning';
 import { useToast } from '../components/Toast';
 import type { ReadingSize, ThemePreference, TranslationId } from '../domain/types';
@@ -24,8 +25,8 @@ import { playSound, soundSupported } from '../platform/sound';
 
 function Section({ title, icon, children, id }: { title: string; icon: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="card scroll-mt-24 px-5 py-5 md:px-7 md:py-6">
-      <h2 className="flex items-center gap-2 font-serif text-xl text-forest">
+    <section id={id} className="card scroll-mt-24 p-card">
+      <h2 className="flex items-center gap-2 font-serif text-title text-forest">
         <span className="text-sage-deep">{icon}</span>
         {title}
       </h2>
@@ -92,10 +93,10 @@ export function SettingsScreen() {
         and reads first (a quick change, often made on day one), then the
         daily practice, reminders and level, then plan, data and the rest.
       */}
-      <div className="space-y-5">
-        <Section title="Appearance & reading" icon={<BookOpen size={18} aria-hidden />} id="appearance">
+      <div className="space-y-stack">
+        <Section title="Appearance & reading" icon={<BookOpen size={20} aria-hidden />} id="appearance">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">Appearance</legend>
+            <legend className="mb-2 text-body-sm font-medium text-ink">Appearance</legend>
             <div className="flex flex-wrap gap-2">
               {(
                 [
@@ -105,14 +106,14 @@ export function SettingsScreen() {
                 ] as [ThemePreference, string, typeof Sun][]
               ).map(([value, label, Icon]) => (
                 <button key={value} type="button" className="chip gap-1.5" aria-pressed={prefs.theme === value} onClick={() => updatePrefs({ theme: value })}>
-                  <Icon size={15} aria-hidden /> {label}
+                  <Icon size={16} aria-hidden /> {label}
                 </button>
               ))}
             </div>
-            <span className="mt-2 block text-xs">Automatic matches your device’s light or dark setting.</span>
+            <span className="mt-2 block text-caption">Automatic matches your device’s light or dark setting.</span>
           </fieldset>
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">Text size</legend>
+            <legend className="mb-2 text-body-sm font-medium text-ink">Text size</legend>
             <div className="flex flex-wrap gap-2">
               {(['standard', 'large'] as ReadingSize[]).map((size) => (
                 <button key={size} type="button" className="chip" aria-pressed={prefs.readingSize === size} onClick={() => updatePrefs({ readingSize: size })}>
@@ -122,7 +123,7 @@ export function SettingsScreen() {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-ink">Lesson sounds</legend>
+            <legend className="mb-2 text-body-sm font-medium text-ink">Lesson sounds</legend>
             <div className="flex flex-wrap gap-2">
               {(
                 [
@@ -141,20 +142,19 @@ export function SettingsScreen() {
                     if (value && !prefs.sounds) playSound('correct');
                   }}
                 >
-                  <Icon size={15} aria-hidden /> {label}
+                  <Icon size={16} aria-hidden /> {label}
                 </button>
               ))}
             </div>
-            <span className="mt-2 block text-xs">
+            <span className="mt-2 block text-caption">
               {soundSupported()
                 ? 'Soft tones when you check an answer and when you finish a lesson. Off unless you turn them on.'
                 : 'This browser can’t play Wize’s sounds, so lessons stay silent.'}
             </span>
           </fieldset>
           <label className="block">
-            <span className="mb-2 block text-sm font-medium text-ink">Bible translation</span>
-            <select
-              className="field py-2.5"
+            <span className="mb-2 block text-body-sm font-medium text-ink">Bible translation</span>
+            <Select
               value={prefs.translationId}
               onChange={(e) => updatePrefs({ translationId: e.target.value as TranslationId })}
               disabled={translations.length < 2}
@@ -164,37 +164,37 @@ export function SettingsScreen() {
                   {t.name} ({t.abbreviation})
                 </option>
               ))}
-            </select>
-            <span className="mt-2 block text-xs">
+            </Select>
+            <span className="mt-2 block text-caption">
               Wize uses the World English Bible, a faithful modern translation in the public domain. More translations may be added where licensing allows.
             </span>
           </label>
         </Section>
 
-        <Section title="Your daily practice" icon={<Compass size={18} aria-hidden />}>
+        <Section title="Your daily practice" icon={<Compass size={20} aria-hidden />}>
           <FocusTopicPicker value={prefs.focusTopics} onChange={(focusTopics) => updatePrefs({ focusTopics })} legend="Focus areas" />
-          <p className="text-xs">
+          <p className="text-caption">
             Two days in three, your proverb comes from these areas; the third keeps the whole book in view. Changes apply straight away,
             including to today’s proverb, unless you’ve already reflected on it.
           </p>
           <DailyTimePicker value={prefs.dailyTime} onChange={(dailyTime) => updatePrefs({ dailyTime })} legend="Daily time" />
           <DailyGoalPicker id="daily-goal" value={prefs.dailyGoal} onChange={(dailyGoal) => updatePrefs({ dailyGoal })} legend="Daily goal" />
-          <p className="text-xs">
+          <p className="text-caption">
             The ring around your profile, at the top of the page, fills as you practise. Any practice keeps your streak going, goal or not. Every {PRACTICE_DAYS_PER_FREEZE} days of
             practice earn a streak freeze, which covers a missed day for you automatically.
           </p>
-          <p className="text-sm">
+          <p className="text-body-sm">
             <Link to="/progress" className="inline-flex min-h-11 items-center font-medium text-forest underline decoration-1 underline-offset-4">
               See your progress and achievements
             </Link>
           </p>
         </Section>
 
-        <Section title="Reminders" icon={<Bell size={18} aria-hidden />} id="reminders">
+        <Section title="Reminders" icon={<Bell size={20} aria-hidden />} id="reminders">
           <ReminderSettings />
         </Section>
 
-        <Section title="Your level" icon={<Gauge size={18} aria-hidden />} id="level">
+        <Section title="Your level" icon={<Gauge size={20} aria-hidden />} id="level">
           <p>
             Lessons are on <strong className="font-semibold text-ink">{DIFFICULTY_LABELS[level].label}</strong> now.{' '}
             {prefs.startingDifficulty !== null
@@ -210,7 +210,7 @@ export function SettingsScreen() {
             onChange={(d) => updatePrefs({ startingDifficulty: d, startingDifficultySetAt: new Date().toISOString(), levelCheckpoint: null })}
             options={DIFFICULTIES.map((d) => ({ value: d, ...DIFFICULTY_LABELS[d] }))}
           />
-          <p className="text-xs">
+          <p className="text-caption">
             A run of strong answers moves lessons up a level; a run of tricky ones eases them back. Choosing a level starts again from there. A lesson
             you’ve already started keeps its level.
           </p>
@@ -219,7 +219,7 @@ export function SettingsScreen() {
           </Link>
         </Section>
 
-        <Section title="Premium" icon={<Gem size={18} aria-hidden />} id="premium">
+        <Section title="Premium" icon={<Gem size={20} aria-hidden />} id="premium">
           <PremiumSettings />
         </Section>
 
@@ -227,11 +227,11 @@ export function SettingsScreen() {
 
 
 
-        <Section title="Your data" icon={<HardDrive size={18} aria-hidden />}>
+        <Section title="Your data" icon={<HardDrive size={20} aria-hidden />}>
           <DataSettings />
         </Section>
 
-        <Section title="Wisdom in Action" icon={<Signpost size={18} aria-hidden />}>
+        <Section title="Wisdom in Action" icon={<Signpost size={20} aria-hidden />}>
           <p>
             You’ve explored <strong className="font-semibold text-ink">{explored}</strong> {explored === 1 ? 'scenario' : 'scenarios'}. Your choices are{' '}
             {services.storageIsPersistent ? 'saved on this device alongside your journal, but separately from it' : 'kept separately from your journal while this tab is open'},
@@ -254,16 +254,16 @@ export function SettingsScreen() {
           ) : (
             <button
               type="button"
-              className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
+              className="inline-flex min-h-11 items-center gap-2 text-body-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
               onClick={() => setConfirmReset(true)}
               disabled={explored === 0}
             >
-              <Trash2 size={15} aria-hidden /> Clear Wisdom in Action progress
+              <Trash2 size={16} aria-hidden /> Clear Wisdom in Action progress
             </button>
           )}
         </Section>
 
-        <Section title="Privacy" icon={<ShieldCheck size={18} aria-hidden />}>
+        <Section title="Privacy" icon={<ShieldCheck size={20} aria-hidden />}>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>Your reflections never leave this device. Wize has no server, no account and no analytics.</li>
             <li>Sharing a proverb only ever shares the Scripture (and, if you choose, the explanation) — never your journal.</li>
@@ -271,7 +271,7 @@ export function SettingsScreen() {
           </ul>
         </Section>
 
-        <Section title="About Wize" icon={<Info size={18} aria-hidden />}>
+        <Section title="About Wize" icon={<Info size={20} aria-hidden />}>
           <p>
             Wize currently includes {STUDY_COUNT} guided studies, chosen from across the Book of Proverbs, alongside the full text of all 31 chapters. More studies
             will be added over time.

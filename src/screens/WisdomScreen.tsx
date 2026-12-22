@@ -1,4 +1,4 @@
-import { ChevronRight, SearchX } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
 import { EmptyState } from '../components/EmptyState';
@@ -21,7 +21,7 @@ export function WisdomScreen() {
 
   if (!scenario || !proverb) {
     return (
-      <EmptyState icon={<SearchX size={22} />} title="Scenario not found" headingLevel={1} action={<Link to="/explore?tab=wisdom" className="btn-primary">All scenarios</Link>}>
+      <EmptyState art="lost" title="Scenario not found" headingLevel={1} action={<Link to="/explore?tab=wisdom" className="btn-primary">All scenarios</Link>}>
         It may have been renamed. Browse the full list instead.
       </EmptyState>
     );
@@ -52,10 +52,10 @@ export function WisdomScreen() {
           className="mt-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-3 transition-colors hover:border-line-strong"
         >
           <span>
-            <span className="block text-xs text-muted">Next scenario</span>
+            <span className="block text-caption text-muted">Next scenario</span>
             <span className="font-medium text-ink">{next.title}</span>
           </span>
-          <ChevronRight size={18} className="text-faint" aria-hidden />
+          <ChevronRight size={20} className="text-faint" aria-hidden />
         </Link>
       )}
     </div>

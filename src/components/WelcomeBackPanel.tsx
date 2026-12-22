@@ -47,18 +47,18 @@ export function WelcomeBackPanel({
 }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="card animate-rise relative mt-6 px-5 py-5 md:mt-8 md:px-7 md:py-6">
+    <section aria-labelledby={titleId} className="card animate-rise relative mt-6 p-card md:mt-8">
       <button type="button" onClick={onClose} className="icon-btn absolute right-2 top-2 md:right-3 md:top-3" aria-label="Close welcome back">
         <X size={20} aria-hidden />
       </button>
       <p className="eyebrow pr-12">Welcome back</p>
-      <h2 id={titleId} className="mt-1 pr-10 font-serif text-title-lg leading-snug text-forest md:text-2xl">
+      <h2 id={titleId} className="mt-1 pr-10 font-serif text-title-lg leading-snug text-forest">
         {info.streakKept ? 'Your streak carried on' : 'Good to see you again'}
       </h2>
 
       {info.streakKept ? (
         <p className="mt-2 flex gap-2.5 text-body-sm leading-relaxed text-muted">
-          <Snowflake size={18} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+          <Snowflake size={20} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           <span>
             {info.coveredDays.length === 1 ? 'A streak freeze' : 'Streak freezes'} covered {coveredPhrase(info.coveredDays, today)}, so your {info.streak}-day streak carries on.
           </span>
@@ -69,26 +69,26 @@ export function WelcomeBackPanel({
         </p>
       )}
 
-      <h3 className="mt-5 text-sm font-semibold text-ink">A short catch-up</h3>
+      <h3 className="mt-5 text-body-sm font-semibold text-ink">A short catch-up</h3>
       <ol className="mt-2 divide-y divide-line rounded-xl border border-line">
         <li className="flex items-start gap-3 px-4 py-3">
           <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
-            <BookOpen size={15} aria-hidden />
+            <BookOpen size={16} aria-hidden />
           </span>
-          <p className="min-w-0 text-sm leading-relaxed">
-            <span className="block font-semibold text-ink">Today’s proverb · {todayProverb.reference}</span>
+          <p className="min-w-0 text-body-sm leading-relaxed">
+            <span className="block font-semibold text-ink">Today’s proverb · <span className="whitespace-nowrap">{todayProverb.reference}</span></span>
             <span className="block text-muted">{todayProverb.gist}</span>
           </p>
         </li>
         {reviews.map((p) => (
           <li key={p.id} className="flex items-start gap-3 px-4 py-3">
             <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
-              <RotateCcw size={15} aria-hidden />
+              <RotateCcw size={16} aria-hidden />
             </span>
-            <p className="min-w-0 flex-1 text-sm leading-relaxed">
+            <p className="min-w-0 flex-1 text-body-sm leading-relaxed">
               <span className="block font-semibold text-ink">
                 {p.reference}
-                <span className="ml-2 text-xs font-medium text-sage-deep">Due for review</span>
+                <span className="ml-2 text-caption font-medium text-sage-deep">Due for review</span>
               </span>
               <span className="block text-muted">{p.gist}</span>
             </p>
@@ -102,7 +102,7 @@ export function WelcomeBackPanel({
         </button>
         {review && reviews.length > 0 && (
           <button type="button" onClick={review.onStart} className="btn-quiet min-h-11">
-            <Play size={15} aria-hidden /> {review.label}
+            <Play size={16} aria-hidden /> {review.label}
           </button>
         )}
       </div>

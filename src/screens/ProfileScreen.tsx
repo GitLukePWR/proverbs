@@ -39,9 +39,9 @@ export function ProfileScreen() {
         <Link
           id={PROFILE_SETTINGS_ID}
           to="/settings"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full pl-3.5 pr-2.5 text-body-sm font-medium text-forest transition-colors duration-200 ease-calm hover:bg-sage-wash"
         >
-          Settings <Settings size={19} strokeWidth={1.9} aria-hidden />
+          Settings <Settings size={20} strokeWidth={1.9} aria-hidden />
         </Link>
       }
     >
@@ -63,8 +63,8 @@ export function ProfileScreen() {
         </p>
       )}
 
-      <div className="mt-7 space-y-4 md:mt-8 md:space-y-5">
-        <section aria-labelledby="profile-today" className="card px-5 py-5 md:px-6">
+      <div className="mt-7 space-y-stack md:mt-8">
+        <section aria-labelledby="profile-today" className="card p-card">
           <h2 id="profile-today" className="eyebrow">
             Today
           </h2>
@@ -97,8 +97,8 @@ export function ProfileScreen() {
           </div>
         </section>
 
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-5">
-          <Tile icon={<Sprout size={18} aria-hidden />} title={streak.streak > 0 ? daysInARow(streak.streak) : 'Your streak starts with any practice'} testId="streak">
+        <div className="grid gap-stack sm:grid-cols-2">
+          <Tile icon={<Sprout size={20} aria-hidden />} title={streak.streak > 0 ? daysInARow(streak.streak) : 'Your streak starts with any practice'} testId="streak">
             {streak.streak > 0
               ? streak.practisedToday
                 ? 'Today counts already.'
@@ -106,7 +106,7 @@ export function ProfileScreen() {
               : 'A reflection, an exercise or a scenario counts.'}
           </Tile>
           <Tile
-            icon={<Snowflake size={18} aria-hidden />}
+            icon={<Snowflake size={20} aria-hidden />}
             title={streak.freezesHeld > 0 ? `${plural(streak.freezesHeld, 'streak freeze', 'streak freezes')} ready` : 'No streak freeze yet'}
             testId="freezes"
           >
@@ -121,10 +121,10 @@ export function ProfileScreen() {
           </Tile>
         </div>
 
-        <section aria-labelledby="profile-level" className="card px-5 py-5 md:px-6">
+        <section aria-labelledby="profile-level" className="card p-card">
           <div className="flex items-start gap-3">
             <IconBadge>
-              <Milestone size={18} aria-hidden />
+              <Milestone size={20} aria-hidden />
             </IconBadge>
             <div className="min-w-0 flex-1">
               <h2 id="profile-level" className="font-semibold text-ink">
@@ -138,7 +138,7 @@ export function ProfileScreen() {
               </p>
             </div>
           </div>
-          <p className="mt-4 border-t border-line pt-4 text-sm leading-relaxed text-muted">
+          <p className="mt-4 border-t border-line pt-4 text-body-sm leading-relaxed text-muted">
             XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed)
             and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
           </p>
@@ -147,7 +147,7 @@ export function ProfileScreen() {
         <Link
           id={PROFILE_CHARACTER_ID}
           to="/profile/character"
-          className="card group flex items-center gap-4 px-5 py-4 transition-colors duration-200 ease-calm hover:bg-sage-wash/60 md:px-6"
+          className="card group flex items-center gap-4 px-card py-4 transition-colors duration-200 ease-calm hover:bg-sage-wash/60"
           data-profile-character
         >
           <Character look={character.look} size={64} className="shrink-0" />
@@ -155,7 +155,7 @@ export function ProfileScreen() {
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-semibold text-ink">Your character</span>
               {character.fresh.length > 0 && (
-                <span className="rounded-full bg-clay px-2 py-0.5 text-micro font-semibold text-cream" data-profile-new-outfits>
+                <span className="rounded-full bg-sage-deep px-2 py-0.5 text-micro font-semibold text-cream" data-profile-new-outfits>
                   {character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`}
                 </span>
               )}
@@ -165,14 +165,14 @@ export function ProfileScreen() {
               {upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP, at level ${upcoming.level}` : 'Every outfit unlocked'}
             </span>
           </span>
-          <ChevronRight size={18} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
+          <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
         </Link>
 
         <nav aria-label="More" className="card divide-y divide-line overflow-hidden">
-          <Row to="/progress" icon={<BarChart3 size={18} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
+          <Row to="/progress" icon={<BarChart3 size={20} aria-hidden />} title="Your progress" detail="Your week, achievements and how you’re growing" />
           <Row
             to={premium ? '/settings#premium' : '/premium'}
-            icon={<Gem size={18} aria-hidden />}
+            icon={<Gem size={20} aria-hidden />}
             title={premium ? 'Wize Premium' : 'Free plan'}
             detail={
               premium
@@ -183,8 +183,8 @@ export function ProfileScreen() {
           />
         </nav>
 
-        <p className="flex gap-3 px-1 pt-2 text-sm leading-relaxed text-muted">
-          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+        <p className="flex gap-3 pt-2 text-body-sm leading-relaxed text-muted">
+          <ShieldCheck size={20} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
           Everything here is worked out on this device. Wize has no account, no server and no analytics, and your reflections never leave it.
         </p>
       </div>
@@ -199,7 +199,7 @@ function IconBadge({ children }: { children: ReactNode }) {
 function Tile({ icon, title, children, testId }: { icon: ReactNode; title: string; children: ReactNode; testId: string }) {
   const headingId = useId();
   return (
-    <section className="card flex gap-3 px-5 py-5 md:px-6" data-profile-tile={testId} aria-labelledby={headingId}>
+    <section className="card flex gap-3 p-card" data-profile-tile={testId} aria-labelledby={headingId}>
       <IconBadge>{icon}</IconBadge>
       <div className="min-w-0 flex-1">
         <h2 id={headingId} className="font-semibold leading-snug text-ink">{title}</h2>
@@ -211,13 +211,13 @@ function Tile({ icon, title, children, testId }: { icon: ReactNode; title: strin
 
 function Row({ to, icon, title, detail, testId }: { to: string; icon: ReactNode; title: string; detail: string; testId?: string }) {
   return (
-    <Link to={to} className="group flex min-h-16 items-center gap-3 px-5 py-3.5 transition-colors duration-200 ease-calm hover:bg-sage-wash/60 md:px-6" data-profile-row={testId}>
+    <Link to={to} className="group flex min-h-16 items-center gap-3 px-card py-3.5 transition-colors duration-200 ease-calm hover:bg-sage-wash/60" data-profile-row={testId}>
       <IconBadge>{icon}</IconBadge>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-ink">{title}</span>
         <span className="block text-body-sm text-muted">{detail}</span>
       </span>
-      <ChevronRight size={18} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
+      <ChevronRight size={20} className="shrink-0 text-faint transition-transform duration-200 ease-calm group-hover:translate-x-0.5" aria-hidden />
     </Link>
   );
 }

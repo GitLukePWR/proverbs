@@ -56,7 +56,7 @@ export function ShareMenu({ proverb }: { proverb: Proverb }) {
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
       >
-        <Share size={19} strokeWidth={1.75} aria-hidden />
+        <Share size={20} strokeWidth={1.75} aria-hidden />
       </button>
       {open && (
         <div
@@ -76,15 +76,15 @@ export function ShareMenu({ proverb }: { proverb: Proverb }) {
           }}
           className="animate-rise absolute right-0 top-11 z-20 w-60 overflow-hidden rounded-2xl border border-line bg-paper p-1.5 shadow-[0_16px_40px_-20px_rgba(29,39,33,0.35)]"
         >
-          <button ref={firstItemRef} role="menuitem" type="button" onClick={() => share(false)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-ink hover:bg-sage-wash focus-visible:bg-sage-wash">
+          <button ref={firstItemRef} role="menuitem" type="button" onClick={() => share(false)} className="w-full rounded-xl px-3 py-2.5 text-left text-body-sm text-ink hover:bg-sage-wash focus-visible:bg-sage-wash">
             Share verse
-            <span className="block text-xs text-muted">Reference and Scripture text</span>
+            <span className="block text-caption text-muted">Reference and Scripture text</span>
           </button>
-          <button role="menuitem" type="button" onClick={() => share(true)} className="w-full rounded-xl px-3 py-2.5 text-left text-sm text-ink hover:bg-sage-wash focus-visible:bg-sage-wash">
+          <button role="menuitem" type="button" onClick={() => share(true)} className="w-full rounded-xl px-3 py-2.5 text-left text-body-sm text-ink hover:bg-sage-wash focus-visible:bg-sage-wash">
             Share with meaning
-            <span className="block text-xs text-muted">Adds the “In Today’s Words” summary</span>
+            <span className="block text-caption text-muted">Adds the “In Today’s Words” summary</span>
           </button>
-          <p className="px-3 pb-1.5 pt-1 text-micro leading-snug text-faint">Your journal is never included.</p>
+          <p className="px-3 pb-1.5 pt-1 text-caption leading-snug text-muted">Your journal is never included.</p>
         </div>
       )}
     </div>

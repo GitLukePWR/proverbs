@@ -39,16 +39,16 @@ function Outline() {
 export function LockedStats() {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="card px-5 py-6 md:px-7">
+    <section aria-labelledby={headingId} className="card p-card">
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-forest">
-          <Lock size={17} aria-hidden />
+          <Lock size={16} aria-hidden />
         </span>
         <div className="min-w-0">
-          <h3 id={headingId} className="font-serif text-xl leading-snug text-forest">
+          <h3 id={headingId} className="font-serif text-title leading-snug text-forest">
             Detailed stats
           </h3>
-          <p className="mt-0.5 text-sm font-medium text-sage-deep">Included with Wize Premium</p>
+          <p className="mt-0.5 text-body-sm font-medium text-sage-deep">Included with Wize Premium</p>
         </div>
       </div>
       <p className="mt-4 text-body-sm leading-relaxed text-muted">See how your practice grows over time:</p>
@@ -64,10 +64,10 @@ export function LockedStats() {
         <Outline />
       </div>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm leading-relaxed text-muted">Your summary and every achievement stay free, always.</p>
+        <p className="text-body-sm leading-relaxed text-muted">Your summary and every achievement stay free, always.</p>
         <Link to={paywallPath('detailedStats')} data-premium-link="detailedStats" className="btn-quiet shrink-0 gap-1">
           See Premium
-          <ChevronRight size={15} aria-hidden />
+          <ChevronRight size={16} aria-hidden />
         </Link>
       </div>
     </section>

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { entryDay, filterEntries, groupByMonth } from '../../domain/journal';
 import type { JournalEntry } from '../../domain/types';
 import { EntryCard } from '../EntryCard';
+import { Select } from '../Select';
 import { SearchField } from '../SearchField';
 
 function monthLabel(month: string) {
@@ -73,53 +74,53 @@ export function JournalBrowser({ filters, selectedId, split = false }: { filters
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
           <label className="block">
             <span className="sr-only">Filter by month</span>
-            <select value={month} onChange={(e) => setFilter('month', e.target.value)} className="field min-h-11 py-2.5 text-sm">
+            <Select value={month} onChange={(e) => setFilter('month', e.target.value)}>
               <option value="">All dates</option>
               {months.map((m) => (
                 <option key={m} value={m}>
                   {monthLabel(m)}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <label className="block">
             <span className="sr-only">Filter by proverb</span>
-            <select value={proverbId} onChange={(e) => setFilter('proverb', e.target.value)} className="field min-h-11 py-2.5 text-sm">
+            <Select value={proverbId} onChange={(e) => setFilter('proverb', e.target.value)}>
               <option value="">All proverbs</option>
               {references.map(([id, ref]) => (
                 <option key={id} value={id}>
                   {ref}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </div>
         {filtering && (
-          <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 text-body-sm text-muted">
             <span aria-live="polite">
               {results.length} {results.length === 1 ? 'match' : 'matches'}
             </span>
             <button type="button" className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-forest hover:underline" onClick={clear}>
-              <X size={14} aria-hidden /> Clear filters
+              <X size={16} aria-hidden /> Clear filters
             </button>
           </div>
         )}
       </div>
 
       {results.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line-strong px-6 py-10 text-center text-muted">No reflections match those filters.</p>
+        <p className="rounded-2xl border border-dashed border-line-strong px-card py-10 text-center text-muted">No reflections match those filters.</p>
       ) : (
         // By month, newest first: over weeks of entries, the headings say where in time you are.
-        <div className="space-y-7">
+        <div className="space-y-section">
           {groupByMonth(results).map((group) => (
             <section key={group.month} aria-labelledby={`journal-month-${group.month}`}>
-              <h3 id={`journal-month-${group.month}`} className="eyebrow mb-2.5 flex items-baseline justify-between gap-3 px-1" data-journal-month={group.month}>
+              <h3 id={`journal-month-${group.month}`} className="eyebrow mb-3 flex items-baseline justify-between gap-3" data-journal-month={group.month}>
                 {monthLabel(group.month)}
                 <span className="text-micro font-medium normal-case tracking-normal text-muted">
                   {group.entries.length} {group.entries.length === 1 ? 'entry' : 'entries'}
                 </span>
               </h3>
-              <ul className="space-y-3">
+              <ul className="space-y-stack">
                 {group.entries.map((e) => (
                   <li key={e.id}>
                     <EntryCard entry={e} compact={split} current={e.id === selectedId} search={search} replace={split} />

@@ -248,7 +248,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
       <UnitIndex state={state} onGo={(unitId) => ask({ unitId, smooth: true, focus: true })} />
 
       <div>
-        <header className="mb-6 px-1 md:mb-8">
+        <header className="mb-6 md:mb-8">
           <h1 className="font-serif text-display leading-tight tracking-[-0.015em] text-forest md:text-display-lg">Learn</h1>
           <p className="mt-1 max-w-prose text-ui leading-relaxed text-muted text-pretty">
             Every proverb in Wize, theme by theme. Each lesson takes about three minutes, and what you practise comes back in Review.
@@ -258,7 +258,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
 
         <UpNext state={state} premium={premium} locked={locked} allowance={allowance} onStart={onStart} />
 
-        <div className="mt-10">
+        <div className="mt-section">
           <PathMap state={state} onStart={onStart} collapsed={collapsed} expanded={expanded} onToggleExpanded={() => setExpanded((e) => !e)} />
         </div>
       </div>
@@ -269,7 +269,7 @@ function PathOverview({ state, premium, allowance, onStart, returnTo, onReturned
 function OverallProgress({ practised, total }: { practised: number; total: number }) {
   return (
     <div className="mt-4 max-w-sm">
-      <p className="text-sm text-muted tabular-nums">
+      <p className="text-body-sm text-muted tabular-nums">
         <span className="font-medium text-forest">{practised}</span> of {total} proverbs practised
       </p>
       <div aria-hidden className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sage-wash">
@@ -307,9 +307,9 @@ function UpNext({
 
   if (!next) {
     return (
-      <section aria-labelledby={headingId} className="card px-5 py-6 md:px-7">
+      <section aria-labelledby={headingId} className="card p-card">
         <p className="eyebrow inline-flex items-center gap-1.5">
-          <Sparkles size={13} aria-hidden /> Up next
+          <Sparkles size={16} aria-hidden /> Up next
         </p>
         <h2 id={headingId} className="mt-2 font-serif text-title-lg leading-tight text-forest">
           {premium || locked === 0 ? 'Every lesson practised' : 'Every open lesson practised'}
@@ -331,9 +331,9 @@ function UpNext({
   const line = allowanceLine(allowance);
   return (
     <section aria-labelledby={headingId} className="card overflow-hidden" data-up-next={node.proverbId} data-at-limit={atLimit || undefined}>
-      <div className="px-5 pb-5 pt-6 md:px-7">
+      <div className="p-card">
         <p className="eyebrow inline-flex items-center gap-1.5">
-          <Sparkles size={13} aria-hidden /> {node.inProgress ? 'Pick up where you left off' : 'Up next'}
+          <Sparkles size={16} aria-hidden /> {node.inProgress ? 'Pick up where you left off' : 'Up next'}
         </p>
         <h2 id={headingId} className="mt-2 font-serif text-title-lg leading-tight text-forest text-balance">
           {nodeTitle(node)}
@@ -342,7 +342,7 @@ function UpNext({
           {nodeReference(node.proverbId)} · Unit {unit.number}, {unit.unit.title}
         </p>
       </div>
-      <div className="flex flex-col gap-3 border-t border-line bg-cream/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-7">
+      <div className="flex flex-col gap-3 border-t border-line bg-cream/40 px-card py-4 sm:flex-row sm:items-center sm:justify-between">
         {atLimit ? (
           <div className="flex flex-col gap-1">
             <p className="text-body-sm leading-relaxed text-muted text-pretty">{PATH_LIMIT_MESSAGE}</p>
@@ -352,10 +352,10 @@ function UpNext({
           <>
             <span className="flex flex-col gap-1">
               <MasteryIndicator level={node.level} />
-              {line && !node.inProgress && <span className="text-xs text-muted">{line}</span>}
+              {line && !node.inProgress && <span className="text-caption text-muted">{line}</span>}
             </span>
             <button type="button" data-up-next-start className="btn-primary min-h-12 sm:min-w-44" onClick={() => onStart(node.proverbId, true)}>
-              <Play size={15} aria-hidden />
+              <Play size={16} aria-hidden />
               {node.inProgress ? 'Continue the lesson' : 'Start the lesson'}
               <span className="sr-only"> on {nodeReference(node.proverbId)}</span>
             </button>
@@ -372,10 +372,10 @@ function PremiumLink({ from, children, className = '' }: { from: Parameters<type
     <Link
       to={paywallPath(from)}
       data-premium-link={from}
-      className={`-ml-1 inline-flex min-h-11 items-center gap-1 self-start rounded-full px-1 text-sm font-medium text-forest underline decoration-1 underline-offset-4 ${className}`}
+      className={`-ml-1 inline-flex min-h-11 items-center gap-1 self-start rounded-full px-1 text-body-sm font-medium text-forest underline decoration-1 underline-offset-4 ${className}`}
     >
       {children}
-      <ChevronRight size={15} aria-hidden />
+      <ChevronRight size={16} aria-hidden />
     </Link>
   );
 }
@@ -395,20 +395,20 @@ function UnitIndex({ state, onGo }: { state: PathState; onGo: (unitId: string) =
                   type="button"
                   onClick={() => onGo(u.unit.id)}
                   aria-current={current ? 'step' : undefined}
-                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-sm transition-colors ${
+                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-body-sm transition-colors ${
                     current ? 'bg-sage-wash text-forest' : 'text-muted hover:bg-sage-wash/50 hover:text-forest'
                   }`}
                 >
-                  <span className="w-5 shrink-0 text-xs tabular-nums text-faint">{u.number}</span>
+                  <span className="w-5 shrink-0 text-caption tabular-nums text-faint">{u.number}</span>
                   <span className="min-w-0 flex-1 font-medium leading-snug">{u.unit.title}</span>
                   {u.open ? (
-                    <span className="shrink-0 text-xs tabular-nums">
+                    <span className="shrink-0 text-caption tabular-nums">
                       {u.practised}/{u.total}
                       <span className="sr-only"> practised</span>
                     </span>
                   ) : (
                     <>
-                      <Lock size={13} className="shrink-0 text-faint" aria-hidden />
+                      <Lock size={16} className="shrink-0 text-faint" aria-hidden />
                       <span className="sr-only">, included with Wize Premium</span>
                     </>
                   )}

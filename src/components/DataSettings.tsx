@@ -164,18 +164,18 @@ export function DataSettings() {
         </button>
         <input ref={fileInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden onChange={onFileChosen} />
       </div>
-      <p className="text-xs">
+      <p className="text-caption">
         A backup holds your journal, learning progress, saved proverbs, Wisdom in Action progress and settings. Download one regularly, and use it to move Wize to a new browser or
         device. Markdown is easy to read or print, but can’t be restored.
       </p>
 
       {restore.step === 'reading' && (
-        <p role="status" className="text-sm text-ink">
+        <p role="status" className="text-body-sm text-ink">
           Reading backup…
         </p>
       )}
       {restore.step === 'error' && (
-        <div role="alert" className="space-y-3 rounded-xl border border-clay/30 bg-clay/5 px-4 py-3 text-sm text-ink">
+        <div role="alert" className="space-y-3 rounded-xl border border-clay/30 bg-clay/5 px-4 py-3 text-body-sm text-ink">
           <p>{restore.message}</p>
           <button type="button" className="btn-quiet" onClick={() => setRestore({ step: 'idle' })}>
             OK
@@ -201,7 +201,7 @@ export function DataSettings() {
               Permanently delete all {written.length} journal entries from this device? Consider downloading a backup first. This can’t be undone.
             </p>
             {(hasLearning || hasXp) && (
-              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3 text-body-sm text-ink">
                 <input
                   type="checkbox"
                   className="mt-0.5 h-5 w-5 shrink-0 accent-clay"
@@ -210,7 +210,7 @@ export function DataSettings() {
                 />
                 <span>
                   Also clear my learning progress, XP and streak
-                  <span className="block text-xs text-muted">
+                  <span className="block text-caption text-muted">
                     Leave this unticked to keep what you’ve learned, when each proverb comes back for review, and your XP and streak.
                   </span>
                 </span>
@@ -228,11 +228,11 @@ export function DataSettings() {
         ) : (
           <button
             type="button"
-            className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
+            className="inline-flex min-h-11 items-center gap-2 text-body-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
             onClick={() => setConfirmDelete(true)}
             disabled={entries.length === 0}
           >
-            <Trash2 size={15} aria-hidden /> Delete all journal entries
+            <Trash2 size={16} aria-hidden /> Delete all journal entries
           </button>
         )}
       </div>
@@ -322,11 +322,11 @@ function LearningRecordSettings() {
       ) : (
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
+          className="inline-flex min-h-11 items-center gap-2 text-body-sm text-clay hover:underline disabled:opacity-50 disabled:no-underline"
           onClick={() => setConfirming(true)}
           disabled={empty || newer}
         >
-          <RotateCcw size={15} aria-hidden /> Clear learning progress
+          <RotateCcw size={16} aria-hidden /> Clear learning progress
         </button>
       )}
     </div>
@@ -362,7 +362,7 @@ function RestorePreview({
   ].filter((line): line is string => !!line);
 
   return (
-    <div role="alertdialog" aria-labelledby={titleId} className="space-y-3 rounded-xl border border-line-strong bg-cream px-4 py-4 text-sm text-ink">
+    <div role="alertdialog" aria-labelledby={titleId} className="space-y-3 rounded-xl border border-line-strong bg-cream px-4 py-4 text-body-sm text-ink">
       <p id={titleId} className="font-medium">
         {empty ? 'Everything in this backup is already on this device.' : 'Restore this backup?'}
       </p>
@@ -420,14 +420,14 @@ function StorageProtection() {
   };
 
   return state === 'persisted' ? (
-    <p className="flex gap-2 text-sm">
-      <ShieldCheck size={17} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
+    <p className="flex gap-2 text-body-sm">
+      <ShieldCheck size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
       <span>This browser has agreed not to clear Wize’s data automatically. It’s still erased if you clear your browser data yourself.</span>
     </p>
   ) : (
-    <div className="space-y-2 text-sm">
+    <div className="space-y-2 text-body-sm">
       <p className="flex gap-2">
-        <ShieldAlert size={17} className="mt-0.5 shrink-0 text-clay" aria-hidden />
+        <ShieldAlert size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden />
         <span>This browser may clear Wize’s data if your device runs low on space or you don’t visit for a while.</span>
       </p>
       <button type="button" className="btn-quiet" onClick={ask}>

@@ -204,7 +204,7 @@ export function AppShell() {
                       end={end}
                       onClick={onTabClick(to)}
                       className={({ isActive }) =>
-                        `rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                        `inline-flex min-h-11 items-center rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
                           isActive || (to === '/' && isTodayPath(pathname))
                             ? 'bg-sage-wash text-forest'
                             : 'text-muted hover:text-forest'
@@ -229,7 +229,7 @@ export function AppShell() {
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
-      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
+      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-[calc(3rem+var(--action-bar-height,0px))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
         {slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}
       </main>
 
@@ -266,7 +266,7 @@ export function AppShell() {
                       <span
                         className={`flex h-7 w-full max-w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-sage-wash' : ''}`}
                       >
-                        <Icon size={19} strokeWidth={active ? 2 : 1.6} aria-hidden />
+                        <Icon size={20} strokeWidth={active ? 2 : 1.6} aria-hidden />
                       </span>
                       {label}
                     </>

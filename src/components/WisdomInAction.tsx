@@ -103,14 +103,14 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
   if (folded && progress) {
     const chosen = options.find((o) => o.id === progress.selectedOptionId);
     return (
-      <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-5 py-4 md:px-7">
+      <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-card py-4">
         <div className="flex items-center gap-2">
           <Signpost size={16} className="text-sage-deep" aria-hidden />
           <Title id={`${baseId}-title`} className="eyebrow">
             Wisdom in Action
           </Title>
-          <span className="ml-auto inline-flex items-center gap-1 text-xs text-sage-deep">
-            <CircleCheck size={14} aria-hidden /> Explored
+          <span className="ml-auto inline-flex items-center gap-1 text-caption text-sage-deep">
+            <CircleCheck size={16} aria-hidden /> Explored
           </span>
         </div>
         <p className="mt-2 font-serif text-title-sm leading-snug text-forest">{scenario.title}</p>
@@ -123,7 +123,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
             // The button goes with the fold: keep focus on the scenario that opened.
             requestAnimationFrame(() => document.getElementById(`wisdom-${scenario.id}`)?.focus({ preventScroll: true }));
           }}
-          className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-sm font-medium text-forest hover:underline"
+          className="-ml-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1 text-body-sm font-medium text-forest hover:underline"
         >
           <ChevronDown size={16} aria-hidden /> Open the scenario again
         </button>
@@ -133,21 +133,21 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
 
   return (
     <section id={`wisdom-${scenario.id}`} tabIndex={-1} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 overflow-hidden outline-none">
-      <header className="px-5 pt-6 md:px-8 md:pt-7">
+      <header className="px-card pt-card">
         <div className="flex items-center gap-2">
           <Signpost size={16} className="text-sage-deep" aria-hidden />
           <Title id={`${baseId}-title`} className="eyebrow">
             Wisdom in Action
           </Title>
           {progress && (
-            <span className="ml-auto inline-flex items-center gap-1 text-xs text-sage-deep">
-              <CircleCheck size={14} aria-hidden /> Explored
+            <span className="ml-auto inline-flex items-center gap-1 text-caption text-sage-deep">
+              <CircleCheck size={16} aria-hidden /> Explored
             </span>
           )}
         </div>
         <p className="mt-2 text-ui leading-relaxed text-muted">{intro}</p>
         {context === 'today-other' && (
-          <p className="mt-3 flex gap-2 rounded-xl border border-line bg-cream/60 px-3.5 py-2.5 text-sm text-muted">
+          <p className="mt-3 flex gap-2 rounded-xl border border-line bg-cream/60 px-3.5 py-2.5 text-body-sm text-muted">
             <Compass size={16} className="mt-0.5 shrink-0 text-sage-deep" aria-hidden />
             <span>
               {isToday ? 'Today’s' : 'This day’s'} proverb doesn’t have a scenario yet, so this one draws on{' '}
@@ -158,21 +158,21 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
       </header>
 
       {/* Stage 1: the situation */}
-      <div className="mx-3 mt-5 rounded-2xl bg-sage-wash/70 px-5 py-6 md:mx-5 md:px-7">
+      <div className="mx-3 mt-5 rounded-2xl bg-sage-wash/70 p-card md:mx-4">
         <p className="text-micro font-semibold uppercase tracking-[0.16em] text-sage-deep">
           The situation <span aria-hidden>·</span> <span className="normal-case tracking-normal">{proverb.reference}</span>
         </p>
         <Sub className="mt-2 font-serif text-title-lg leading-tight text-forest md:text-display-sm">{scenario.title}</Sub>
         <p className="prose-body mt-3 text-ink/90 text-pretty">{scenario.situation}</p>
-        <p className="mt-4 font-serif text-lg italic text-forest" id={`${baseId}-question`}>
+        <p className="mt-4 font-serif text-title-sm italic text-forest" id={`${baseId}-question`}>
           {scenario.question}
         </p>
       </div>
 
       {/* Stage 2: make a decision */}
-      <div className="px-3 pt-4 md:px-5">
+      <div className="px-3 pt-4 md:px-4">
         {!selectedOption && (
-          <p className="px-2 pb-3 text-sm text-muted" id={`${baseId}-hint`}>
+          <p className="px-2 pb-3 text-body-sm text-muted" id={`${baseId}-hint`}>
             Pick the response closest to what you’d really do. You’ll then see how it — and the alternatives — might play out.
           </p>
         )}
@@ -199,13 +199,13 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                         isSelected ? 'border-forest bg-forest text-cream' : 'border-line-strong text-forest group-hover:border-forest'
                       }`}
                     >
-                      {isSelected ? <Check size={15} strokeWidth={2.5} /> : optionLetter(index)}
+                      {isSelected ? <Check size={16} strokeWidth={2.5} /> : optionLetter(index)}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="sr-only">Option {optionLetter(index)}: </span>
                       <span className="block font-medium leading-snug text-ink">{option.label}</span>
                       <span className="mt-1 block text-body-sm leading-relaxed text-muted">{option.detail}</span>
-                      {isSelected && <span className="mt-2 inline-block text-xs font-medium text-sage-deep">Your choice</span>}
+                      {isSelected && <span className="mt-2 inline-block text-caption font-medium text-sage-deep">Your choice</span>}
                     </span>
                   </button>
                 </li>
@@ -213,26 +213,26 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
             })}
           </ul>
         </div>
-        {!selectedOption && <p className="px-2 pb-6 pt-3 text-xs text-faint">You can change your answer at any time.</p>}
+        {!selectedOption && <p className="px-2 pb-6 pt-3 text-caption text-faint">You can change your answer at any time.</p>}
       </div>
 
       {/* Stages 3–5 are revealed only after a choice is made. */}
       <div ref={revealRef} aria-live="polite" className="scroll-mt-24">
         {selectedOption && progress && (
-          <div key={selectedOption.id} className="animate-rise space-y-7 px-5 pb-7 pt-6 md:px-8">
+          <div key={selectedOption.id} className="animate-rise space-y-7 px-card pb-card pt-6">
             {/* Stage 3: consequences */}
             <section aria-labelledby={`${baseId}-outcome`}>
               <Sub id={`${baseId}-outcome`} className="eyebrow">
                 How this might play out
               </Sub>
-              <p className="mt-1 text-sm font-medium text-forest">
+              <p className="mt-1 text-body-sm font-medium text-forest">
                 {optionLetter(selectedIndex)}. {selectedOption.label}
               </p>
               <p className="prose-body mt-3 border-l-2 border-sage pl-4 text-ink/90 text-pretty">{selectedOption.feedback}</p>
             </section>
 
             <div className="space-y-2">
-              <Sub className="text-sm font-medium text-ink">Compare the other responses</Sub>
+              <Sub className="text-body-sm font-medium text-ink">Compare the other responses</Sub>
               {options.map((option, index) =>
                 option.id === selectedOption.id ? null : (
                   <details
@@ -254,10 +254,10 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                   </details>
                 ),
               )}
-              <p className="text-xs text-faint">Changed your mind? Choose a different response above — your journal won’t be affected.</p>
+              <p className="text-caption text-faint">Changed your mind? Choose a different response above — your journal won’t be affected.</p>
             </div>
 
-            <section aria-labelledby={`${baseId}-wiser`} className="rounded-2xl bg-panel px-5 py-5 text-panel-ink md:px-6">
+            <section aria-labelledby={`${baseId}-wiser`} className="rounded-2xl bg-panel p-card text-panel-ink">
               <Sub id={`${baseId}-wiser`} className="text-micro font-semibold uppercase tracking-[0.16em] text-panel-accent">
                 A wiser way through
               </Sub>
@@ -269,7 +269,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
               <Sub id={`${baseId}-scripture`} className="eyebrow">
                 In Scripture
               </Sub>
-              <figure className="mt-3 rounded-2xl border border-line bg-paper px-5 py-5">
+              <figure className="mt-3 rounded-2xl border border-line bg-paper p-card">
                 <blockquote className="font-serif text-title-sm leading-relaxed text-ink">
                   {proverb.verses.map((v, i) => (
                     <span key={v.number}>
@@ -281,12 +281,12 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
                     </span>
                   ))}
                 </blockquote>
-                <figcaption className="mt-3 text-xs text-muted">
+                <figcaption className="mt-3 text-caption text-muted">
                   <span className="font-medium text-forest">{proverb.reference}</span> · {translation.name}
                 </figcaption>
               </figure>
               <p className="mt-4 text-ui leading-relaxed text-ink/85">{scenario.connection}</p>
-              <p className="mt-2 text-xs text-faint">Scenario and commentary written for Wize. The Scripture above is the biblical text.</p>
+              <p className="mt-2 text-caption text-faint">Scenario and commentary written for Wize. The Scripture above is the biblical text.</p>
             </section>
 
             {/* Stage 5: optional reflection */}
@@ -300,10 +300,10 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
             {/* Completion */}
             <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="flex items-center gap-2 font-serif text-xl text-forest">
+                <p className="flex items-center gap-2 font-serif text-title text-forest">
                   <CircleCheck size={20} className="text-sage-deep" aria-hidden /> Wisdom explored
                 </p>
-                <p className="mt-0.5 text-xs text-muted">
+                <p className="mt-0.5 text-caption text-muted">
                   First explored {formatShortDate(progress.completedOn)}
                   {progress.journalPrompted && ' · taken to your journal'}
                 </p>
@@ -311,7 +311,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-quiet" onClick={onRevisitProverb}>
                   <BookOpen size={16} aria-hidden /> Revisit the proverb
-                  {(context === 'today-other' || context === 'library') && <ArrowUpRight size={14} aria-hidden />}
+                  {(context === 'today-other' || context === 'library') && <ArrowUpRight size={16} aria-hidden />}
                 </button>
                 <button type="button" className="btn-primary" onClick={reflect}>
                   <PenLine size={16} aria-hidden /> Reflect in your journal

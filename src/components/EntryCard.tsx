@@ -29,14 +29,14 @@ export function EntryCard({
       replace={replace}
       preventScrollReset={replace}
       aria-current={current ? 'page' : undefined}
-      className={`card group flex items-start gap-4 px-5 py-4 transition-colors hover:border-line-strong md:px-6 ${
+      className={`card group flex items-start gap-4 px-card py-4 transition-colors hover:border-line-strong ${
         current ? 'border-forest/60 bg-sage-wash/60 shadow-[inset_3px_0_0_var(--color-forest)]' : ''
       }`}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span className="font-serif text-lg text-forest">{entry.proverbReference}</span>
-          <span className="text-xs text-muted">
+          <span className="font-serif text-title-sm text-forest">{entry.proverbReference}</span>
+          <span className="text-caption text-muted">
             <time dateTime={entryDay(entry)}>{formatShortDate(entryDay(entry))}</time>
             {entry.dailyDate ? ' · Daily' : ' · From Explore'}
           </span>
@@ -44,12 +44,12 @@ export function EntryCard({
         <p className="mt-1.5 line-clamp-2 text-body-sm leading-relaxed text-ink/80">{preview || 'No text yet'}</p>
         {/* Only a plan that was tried is marked: the list notes follow-through, it doesn't keep score. */}
         {entry.followThrough && entry.followThrough.outcome !== 'not-yet' && (
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-wash px-2.5 py-0.5 text-xs font-medium text-sage-deep" data-entry-tried>
-            <Footprints size={12} aria-hidden /> {FOLLOW_THROUGH_STATUS[entry.followThrough.outcome]}
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sage-wash px-2.5 py-0.5 text-caption font-medium text-sage-deep" data-entry-tried>
+            <Footprints size={16} aria-hidden /> {FOLLOW_THROUGH_STATUS[entry.followThrough.outcome]}
           </p>
         )}
       </div>
-      <ChevronRight size={18} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
+      <ChevronRight size={20} className="mt-1.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>
   );
 }

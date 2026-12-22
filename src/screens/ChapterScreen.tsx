@@ -2,6 +2,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
+import { Select } from '../components/Select';
 import { studiesInChapter } from '../content/library';
 import { CHAPTER_COUNT, getChapterVerses, getTranslation } from '../content/translations';
 import { containsVerse, formatReference } from '../domain/reference';
@@ -43,26 +44,26 @@ export function ChapterScreen() {
         </div>
         <nav aria-label="Chapters" className="flex flex-wrap items-center gap-1">
           <button type="button" onClick={() => goTo(chapter - 1)} disabled={chapter <= 1} className="icon-btn border border-line disabled:opacity-35" aria-label={`Previous chapter, Proverbs ${chapter - 1}`}>
-            <ChevronLeft size={18} aria-hidden />
+            <ChevronLeft size={20} aria-hidden />
           </button>
           <label>
             <span className="sr-only">Go to chapter</span>
-            <select value={chapter} onChange={(e) => goTo(Number(e.target.value))} className="field min-h-11 w-auto rounded-full py-2 pl-4 pr-8 text-sm">
+            <Select pill value={chapter} onChange={(e) => goTo(Number(e.target.value))}>
               {Array.from({ length: CHAPTER_COUNT }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   Chapter {n}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <button type="button" onClick={() => goTo(chapter + 1)} disabled={chapter >= CHAPTER_COUNT} className="icon-btn border border-line disabled:opacity-35" aria-label={`Next chapter, Proverbs ${chapter + 1}`}>
-            <ChevronRight size={18} aria-hidden />
+            <ChevronRight size={20} aria-hidden />
           </button>
         </nav>
       </header>
 
       {studies.length > 0 && (
-        <p className="mb-6 rounded-xl bg-sage-wash/70 px-4 py-3 text-sm text-forest">
+        <p className="mb-6 rounded-xl bg-sage-wash/70 px-4 py-3 text-body-sm text-forest">
           Highlighted verses have a guided study — tap one to open it.
         </p>
       )}
@@ -88,8 +89,8 @@ export function ChapterScreen() {
                 >
                   {content}
                   {study.verseStart === v.number && (
-                    <span className="mt-1.5 flex items-center gap-1 font-sans text-xs font-medium text-forest">
-                      Open study: {formatReference(study)} <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    <span className="mt-1.5 flex items-center gap-1 font-sans text-caption font-medium text-forest">
+                      Open study: {formatReference(study)} <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
                     </span>
                   )}
                 </Link>
@@ -116,7 +117,7 @@ export function ChapterScreen() {
         )}
       </nav>
 
-      <p className="mt-8 text-xs text-faint">{translation.attribution}</p>
+      <p className="mt-8 text-caption text-faint">{translation.attribution}</p>
     </div>
   );
 }
