@@ -100,7 +100,9 @@ describe('Profile', () => {
 
   const write = (act_: string, back: number, extra: Partial<JournalEntry> = {}) => {
     const on = addDays(today(), -back);
-    const e = { ...createEntry({ proverb, dailyDate: on, writtenOn: on, now: new Date(), answers: { reflect: 'Kept calm.', act: act_ } }), ...extra };
+    const now = new Date();
+    now.setDate(now.getDate() - back);
+    const e = { ...createEntry({ proverb, dailyDate: on, writtenOn: on, now, answers: { reflect: 'Kept calm.', act: act_ } }), ...extra };
     act(() => services.journal.save(e));
     return e;
   };
@@ -129,6 +131,13 @@ describe('Profile', () => {
     write('Lower my voice', back, outcome ? { followThrough: { outcome, on: today() } } : {});
     setup();
     expect(document.querySelector('[data-plan-status]')).toHaveTextContent(new RegExp(`^${words.replace('?', '\\?')}$`));
+  });
+
+  it('does not ask how a plan went when its reflection was edited today', () => {
+    write('New plan', 9, { updatedAt: new Date().toISOString() });
+    setup();
+    expect(document.querySelector('[data-plan-status]')).toHaveTextContent('Edited today');
+    expect(document.querySelector('[data-profile-plan] time')).toBeNull();
   });
 
   it('leaves out what is not there: no plan, nothing saved, or nothing at all', () => {

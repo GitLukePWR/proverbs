@@ -88,6 +88,12 @@ describe('latestPlan', () => {
     expect(latestPlan([later, caughtUp], today)?.text).toBe('later');
   });
 
+  it('says when an older reflection was edited today, as its plan may be new', () => {
+    const edited = entry('2026-11-01', 'New plan', { at: '2026-11-12T12:00:00Z' });
+    expect(latestPlan([edited], today)).toMatchObject({ day: '2026-11-01', editedToday: true });
+    expect(latestPlan([entry('2026-11-01', 'Same day', { at: '2026-11-01T12:00:00Z' })], today)).not.toHaveProperty('editedToday');
+  });
+
   it('is null with no plan, and ignores days still to come', () => {
     expect(latestPlan([], today)).toBeNull();
     expect(latestPlan([entry('2026-11-13', 'tomorrow')], today)).toBeNull();

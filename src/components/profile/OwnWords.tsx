@@ -32,7 +32,7 @@ export function OwnWords({ plan, reflections, saved, today }: { plan: Intention 
                 <Footprints size={16} className="shrink-0 text-sage-deep" aria-hidden />
                 <span>
                   Your latest plan
-                  {plan.day !== today && (
+                  {plan.day !== today && !plan.editedToday && (
                     <>
                       , <time dateTime={plan.day}>{formatShortDate(plan.day)}</time>
                     </>
@@ -58,9 +58,9 @@ export function OwnWords({ plan, reflections, saved, today }: { plan: Intention 
   );
 }
 
-/** A plan from an earlier day with no answer yet. */
+/** A plan from an earlier day with no answer yet. One edited today may have only just been written. */
 function asksHowItWent(plan: Intention, today: DateKey): boolean {
-  return !plan.followThrough && plan.day !== today;
+  return !plan.followThrough && plan.day !== today && !plan.editedToday;
 }
 
 /** What the user has said about the plan. Never a guess: unanswered, it asks (the entry takes the answer). */
@@ -76,7 +76,7 @@ function PlanStatus({ plan, today }: { plan: Intention; today: DateKey }) {
   }
   return (
     <span className={`mt-3 block text-body-sm ${asksHowItWent(plan, today) ? 'font-medium text-forest' : 'text-muted'}`} data-plan-status>
-      {asksHowItWent(plan, today) ? 'How did it go?' : outcome ? 'Not tried yet' : 'Written today'}
+      {asksHowItWent(plan, today) ? 'How did it go?' : outcome ? 'Not tried yet' : plan.editedToday ? 'Edited today' : 'Written today'}
     </span>
   );
 }
