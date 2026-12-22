@@ -167,6 +167,76 @@ test('Change daily goal on Profile lands on the goal in Settings, and Back retur
   await expect(page).toHaveURL(/#\/profile$/);
 });
 
+for (const [size, viewport] of Object.entries(VIEWPORTS)) {
+  test(`Profile shows the latest plan, opens it and comes back, and never puts its words in the address, on ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const errors = watchForErrors(page);
+    await page.goto('#/profile');
+    await settle(page);
+    const plan = page.locator('[data-profile-plan]');
+    await expect(plan).toContainText('Pause before answering.');
+    await expect(plan).toContainText('How did it go?');
+    await expect(page.locator('[data-profile-since] time')).toHaveCount(1);
+    for (const href of await page.locator('main a').evaluateAll((links) => links.map((a) => a.getAttribute('href') ?? ''))) expect(href).not.toMatch(/pause/i);
+
+    await plan.click();
+    await expect(page).toHaveURL(/#\/journal\/je_e2e-1$/);
+    await page.getByRole('button', { name: 'I tried it' }).click();
+    // A phone's entry has its own Back, which says where it goes.
+    if (size === 'phone') {
+      await expect(page.getByRole('button', { name: 'Journal', exact: true })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Back', exact: true }).click();
+    } else await page.goBack();
+    await expect(page).toHaveURL(/#\/profile$/);
+    await expect(plan).toContainText('You tried it');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('every control on Profile is at least 44px tall, for a new user and a returning one', async ({ page, browser }) => {
+  const small = (p: Page) =>
+    p.locator('main :is(a, button, summary)').evaluateAll((els) => els.map((el) => ({ text: el.textContent, box: el.getBoundingClientRect() })).filter(({ box }) => box.height < 44 || box.width < 44).map(({ text }) => text));
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/profile');
+  await settle(page);
+  expect(await small(page)).toEqual([]);
+
+  const fresh = await browser.newPage({ viewport: VIEWPORTS.phone });
+  await fresh.goto(page.url());
+  await settle(fresh);
+  await expect(fresh.locator('[data-profile-words]')).toHaveCount(0);
+  await expect(fresh.locator('[data-profile-row="achievement"]')).toContainText('First lesson');
+  expect(await small(fresh)).toEqual([]);
+  await fresh.close();
+});
+
+test('How XP works opens by keyboard, and nothing above it moves', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/profile');
+  await settle(page);
+  const summary = page.getByText('How XP works');
+  await summary.scrollIntoViewIfNeeded();
+  await page.locator('[data-profile-xp] summary').focus();
+  await untilStill(page);
+  const before = (await summary.boundingBox())!.y;
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/XP comes only from practice/)).toBeVisible();
+  await untilStill(page);
+  expect((await summary.boundingBox())!.y).toBe(before);
+});
+
+test('Change focus areas on Profile lands on them in Settings', async ({ page }) => {
+  await page.setViewportSize(VIEWPORTS.phone);
+  await page.goto('#/profile');
+  await settle(page);
+  await page.getByRole('link', { name: 'Choose focus areas' }).click();
+  await expect(page.getByRole('group', { name: 'Focus areas' })).toBeFocused();
+  await page.getByRole('button', { name: /^Speech/ }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('[data-profile-focus] li')).toHaveText(['Speech']);
+  await expect(page.getByRole('link', { name: 'Change focus areas' })).toBeVisible();
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   for (const path of ['#/profile', '#/settings']) {
     test(`${path} passes axe in ${scheme}`, async ({ page }) => {

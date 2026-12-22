@@ -62,13 +62,13 @@ export function ProfileScreen() {
         since={reflectingSince(entries, habit.today)}
         today={habit.today}
         focusTopics={focusTopics}
-      />
-
-      {isNew && (
-        <p className="mt-3 max-w-prose text-ui leading-relaxed text-muted" data-profile-new>
-          Your practice shows here as you go: a reflection, an exercise or a scenario all count. It stays on this device.
-        </p>
-      )}
+      >
+        {isNew && (
+          <p className="mt-5 max-w-prose text-ui leading-relaxed text-muted" data-profile-new>
+            Your practice shows here as you go: a reflection, an exercise or a scenario all count. It stays on this device.
+          </p>
+        )}
+      </ProfileHeader>
 
       <div className="mt-6 space-y-section md:mt-8">
         <OwnWords plan={latestPlan(entries, habit.today)} reflections={followThroughSummary(entries).reflections} saved={saved} today={habit.today} />
@@ -87,7 +87,7 @@ export function ProfileScreen() {
             icon={<Shirt size={20} aria-hidden />}
             title="Your character"
             badge={character.fresh.length > 0 && (character.fresh.length === 1 ? '1 new outfit' : `${character.fresh.length} new outfits`)}
-            detail={`${outfitById(character.look.outfit).name}. ${upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)} XP` : 'Every outfit unlocked'}`}
+            detail={`${outfitById(character.look.outfit).name}. ${upcoming ? `Next outfit in ${xpToUnlock(upcoming, habit.totalXp)}\u00a0XP` : 'Every outfit unlocked'}`}
             testId="character"
           />
           <ProfileRow

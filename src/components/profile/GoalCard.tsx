@@ -1,4 +1,4 @@
-import { ChevronDown, Target } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router';
 import { DAILY_GOAL_LABELS, type GoalProgress, XP } from '../../domain/habit';
 import type { DailyGoal } from '../../domain/types';
@@ -29,21 +29,20 @@ export function GoalCard({ goal, dailyGoal }: { goal: GoalProgress; dailyGoal: D
           <p className="text-body-sm text-muted">{goal.met ? 'Daily goal reached. Well done.' : `${goal.remaining} XP to your daily goal.`}</p>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
-        <p className="flex items-center gap-2 text-body-sm text-muted">
-          <Target size={16} className="shrink-0 text-sage-deep" aria-hidden />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-1.5">
+        <p className="text-body-sm text-muted">
           Your goal: {DAILY_GOAL_LABELS[dailyGoal].label}, {goal.target} XP a day
         </p>
-        <Link to="/settings#daily-goal" className="btn-quiet">
-          Change daily goal
+        <Link to="/settings#daily-goal" aria-label="Change daily goal" className="inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline decoration-1 underline-offset-4">
+          Change
         </Link>
       </div>
-      <details className="group mt-4 border-t border-line pt-1" data-profile-xp>
+      <details className="group -mb-3 mt-1.5 border-t border-line pt-1" data-profile-xp>
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-body-sm font-medium text-forest [&::-webkit-details-marker]:hidden">
           <ChevronDown size={16} aria-hidden className="transition-transform duration-200 ease-calm group-open:rotate-180" />
           How XP works
         </summary>
-        <p className="pb-1 pt-1 text-body-sm leading-relaxed text-muted">
+        <p className="pb-3 pt-1 text-body-sm leading-relaxed text-muted">
           XP comes only from practice: {XP.reflectionAnswer} for each reflection question you answer, {XP.exercise} for each exercise ({XP.exerciseMissed} if missed)
           and {XP.scenario} for a Wisdom in Action scenario. Never from speed.
         </p>

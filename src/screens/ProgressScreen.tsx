@@ -239,7 +239,7 @@ function Summary({
 function FreezeNote({ nextIn, max }: { nextIn: number | null; max: number }) {
   const { canUse } = usePremium();
   return (
-    <div className="text-body-sm leading-relaxed text-muted lg:col-span-2 lg:row-start-3" data-freeze-note>
+    <div className="flex flex-wrap items-center gap-x-4 text-body-sm leading-relaxed text-muted lg:col-span-2 lg:row-start-3" data-freeze-note>
       <p>
         {nextIn === null
           ? `A streak freeze covers a missed day for you. You can hold ${max} at a time.`

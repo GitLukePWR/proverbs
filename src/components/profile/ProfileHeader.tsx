@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { topicLabel } from '../../content/topics';
 import { formatShortDate } from '../../domain/dates';
@@ -17,12 +18,15 @@ export function ProfileHeader({
   since,
   today,
   focusTopics,
+  children,
 }: {
   look: CharacterLook;
   title: string;
   since: DateKey | null;
   today: DateKey;
   focusTopics: readonly TopicId[];
+  /** A line for someone just starting. */
+  children?: ReactNode;
 }) {
   return (
     <header>
@@ -38,10 +42,12 @@ export function ProfileHeader({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 md:mt-5" data-profile-focus>
+      {children}
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-4" data-profile-focus>
         {focusTopics.length > 0 && (
           <>
-            <h2 className="sr-only">Focus areas</h2>
+            <h2 className="basis-full text-body-sm text-muted">Focus areas</h2>
             <ul className="flex flex-wrap gap-2 py-2">
               {focusTopics.map((id) => (
                 <li key={id} className="rounded-full bg-sage-wash px-3 py-1 text-body-sm text-forest">
@@ -51,8 +57,12 @@ export function ProfileHeader({
             </ul>
           </>
         )}
-        <Link to="/settings#focus-areas" className="inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline decoration-1 underline-offset-4">
-          {focusTopics.length > 0 ? 'Change focus areas' : 'Choose focus areas'}
+        <Link
+          to="/settings#focus-areas"
+          aria-label={focusTopics.length > 0 ? 'Change focus areas' : undefined}
+          className="inline-flex min-h-11 items-center text-body-sm font-medium text-forest underline decoration-1 underline-offset-4"
+        >
+          {focusTopics.length > 0 ? 'Change' : 'Choose focus areas'}
         </Link>
       </div>
     </header>

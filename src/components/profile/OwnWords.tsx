@@ -48,7 +48,7 @@ export function OwnWords({ plan, reflections, saved, today }: { plan: Intention 
             <Count to="/journal" icon={<PenLine size={16} aria-hidden />} value={reflections} label={reflections === 1 ? 'reflection' : 'reflections'} name="reflections" />
           )}
           {saved > 0 && (
-            <Count to="/explore?tab=saved" icon={<Bookmark size={16} aria-hidden />} value={saved} label={saved === 1 ? 'saved proverb' : 'saved proverbs'} name="saved" />
+            <Count to="/explore?tab=saved" icon={<Bookmark size={16} aria-hidden />} value={saved} label="saved" more={saved === 1 ? 'proverb' : 'proverbs'} name="saved" />
           )}
         </div>
       </div>
@@ -74,12 +74,13 @@ function PlanStatus({ plan, today }: { plan: Intention; today: DateKey }) {
   );
 }
 
-function Count({ to, icon, value, label, name }: { to: string; icon: ReactNode; value: number; label: string; name: string }) {
+function Count({ to, icon, value, label, more, name }: { to: string; icon: ReactNode; value: number; label: string; /** The rest of the label, where there is no room to show it. */ more?: string; name: string }) {
   return (
     <Link to={to} className="flex min-h-14 items-center gap-2 bg-paper px-card py-3 text-body-sm text-muted transition-colors duration-200 ease-calm hover:bg-sage-wash" data-profile-count={name}>
       <span className="shrink-0 text-sage-deep">{icon}</span>
       <span>
-        <span className="font-semibold tabular-nums text-ink">{value}</span> {label}
+        <span className="font-semibold tabular-nums text-ink">{value}</span> {label}{more && ' '}
+        {more && <span className="sr-only">{more}</span>}
       </span>
     </Link>
   );
