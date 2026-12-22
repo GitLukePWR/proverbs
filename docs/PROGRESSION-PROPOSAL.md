@@ -84,34 +84,36 @@ A heavy user runs out of names and rewards in six weeks. An average user does in
 ## 2. XP curve
 
 - **Levels 1 to 5:** unchanged.
-- **Levels 5 to 25:** level 5 to 6 takes 220 XP. Each level after that takes 80 more than the one before.
-- **Level 25 onward:** 1,800 XP each, so levels stop getting longer.
-- **Level 40:** the last with a new reward. Levels carry on after it at 1,800 XP, so nobody hits a wall.
+- **Levels 5 to 25:** level 5 to 6 takes 220 XP. Each level after that takes 90 more than the one before.
+- **Level 25 onward:** 2,000 XP each, so levels stop getting longer.
+- **Level 40:** the last with a new reward. Levels carry on after it at 2,000 XP, so nobody hits a wall.
+- **Every level after 5 takes more XP than it does today.** I checked each one.
 
 | Level | Old XP | New XP | This level took, old | This level takes, new |
 |---|---|---|---|---|
 | 2 | 30 | 30 | 30 | 30 |
 | 5 | 280 | 280 | 120 | 120 |
 | 6 | 450 | 500 | 170 | 220 |
-| 8 | 980 | 1,180 | 300 | 380 |
-| 10 | 1,830 | 2,180 | 470 | 540 |
-| 12 | 3,100 | 3,500 | 700 | 700 |
-| 15 | 5,500 | 6,080 | 800 | 940 |
-| 20 | 9,500 | 11,980 | 800 | 1,340 |
-| 25 | 13,500 | 19,880 | 800 | 1,740 |
-| 30 | 17,500 | 28,880 | 800 | 1,800 |
-| 40 | 25,500 | 46,880 | 800 | 1,800 |
+| 8 | 980 | 1,210 | 300 | 400 |
+| 10 | 1,830 | 2,280 | 470 | 580 |
+| 12 | 3,100 | 3,710 | 700 | 760 |
+| 15 | 5,500 | 6,530 | 800 | 1,030 |
+| 20 | 9,500 | 13,030 | 800 | 1,480 |
+| 25 | 13,500 | 21,780 | 800 | 1,930 |
+| 30 | 17,500 | 31,780 | 800 | 2,000 |
+| 40 | 25,500 | 51,780 | 800 | 2,000 |
 
 Days to reach a level, old → new:
 
 | Level | Light | Average | Heavy |
 |---|---|---|---|
 | 5 | 38 → 38 | 13 → 13 | 4 → 4 |
-| 10 | 258 → 307 | 76 → 90 | 25 → 30 |
-| 15 | 815 → 906 | 221 → 244 | 77 → 85 |
-| 20 | 3.9 → 5.0 years | 381 → 482 | 135 → 171 |
-| 25 | 5.7 → 8.4 years | 1.5 → 2.2 years | 193 → 287 |
-| 40 | 10.8 → 19.9 years | 2.8 → 5.2 years | 1.0 → 1.9 years |
+| 10 | 258 → 321 | 76 → 94 | 25 → 31 |
+| 12 | 444 → 538 | 127 → 150 | 43 → 51 |
+| 15 | 815 → 976 | 221 → 262 | 77 → 92 |
+| 20 | 3.9 → 5.5 years | 381 → 526 | 135 → 187 |
+| 25 | 5.7 → 9.2 years | 1.5 → 2.4 years | 193 → 314 |
+| 40 | 10.8 → 22 years | 2.8 → 5.8 years | 1.0 → 2.1 years |
 
 Light users will not see the top levels. That is why many rewards come from achievements as well.
 
@@ -153,7 +155,7 @@ Single ones: *First lesson* (bronze), *First reflection* (bronze), *Coming back 
 | The long way round | Open every response in 5 scenarios |
 | Second time lucky | Master a proverb you once got wrong |
 
-Difficulty for the average person in section 1: Mastered bronze about 10 weeks, Showing up silver about 10 weeks, Meeting the proverbs gold about 13 months, Showing up gold about 9 months. The three longest are 100 days running, 26 full weeks and 83 mastered.
+Difficulty for the average person in section 1: Mastered bronze about 10 weeks, Showing up silver about 10 weeks, Meeting the proverbs gold about 13 months, Showing up gold about 9 months. The hardest are 100 days running and 26 full weeks, which need practice every day.
 
 ---
 
@@ -181,7 +183,7 @@ Eight more come only from achievements:
 | Hall of scrolls background | Mastered, gold (83) |
 | Sunrise robe | Days running, gold (100) |
 
-**Gaps.** From level 25 an average user levels up about every 10 weeks, with achievements in between. A light user can wait three months or more between levels from level 12. Their steady rewards are the day-count achievements.
+**Gaps.** From level 25 an average user levels up about every 11 weeks, with achievements in between. A light user can wait four months or more between levels from level 12. Their steady rewards are the day-count achievements.
 
 You wear one outfit, one accessory and one background at a time, with "none" always available. Rarity is written in words, never shown by colour alone.
 
@@ -193,7 +195,7 @@ Nobody loses a level, XP, an achievement or an item.
 
 1. **XP** is not changed or recalculated.
 2. **Level.** Raising the curve alone would push people down. So on first opening, Wize works out their level and how far through it they are on the old curve. It then stores a one-off **head start** that puts them at the same point on the new curve.
-   - Example: 3,100 XP is level 12 today, and the new curve needs 3,500. They get a head start of 400 and stay at level 12, 0% through.
+   - Example: 3,100 XP is level 12 today, and the new curve needs 3,710. They get a head start of 610 and stay at level 12, 0% through.
    - Their next level then takes the new amount. They are not stuck waiting for the curve to catch up.
    - The head start is stored next to XP, never added to it, so the XP total shown stays true.
 3. **Achievements.** All 11 keep their ids, rules and dates. New ones already met are granted on first opening, quietly, with one message instead of a burst.
