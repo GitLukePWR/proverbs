@@ -5,7 +5,7 @@
  * bookmarks still land in the right place. No React, no browser APIs.
  */
 
-export const SETTINGS_PAGES = ['appearance', 'practice', 'reminders', 'level', 'premium', 'data', 'privacy', 'about'] as const;
+export const SETTINGS_PAGES = ['name', 'appearance', 'practice', 'reminders', 'level', 'premium', 'data', 'privacy', 'about'] as const;
 export type SettingsPage = (typeof SETTINGS_PAGES)[number];
 
 export const isSettingsPage = (value: unknown): value is SettingsPage => (SETTINGS_PAGES as readonly unknown[]).includes(value);

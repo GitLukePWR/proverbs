@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { services } from '../../app/services';
 import { placementLesson } from '../../content/lessons';
+import { toDateKey } from '../../domain/dates';
 import type { ExerciseItem } from '../../domain/exercises';
 import { LevelCheckScreen, WelcomeScreen } from '../../screens/WelcomeScreen';
 import { SettingsPageScreen, SettingsScreen } from '../../screens/SettingsScreen';
@@ -269,5 +270,37 @@ describe('Settings › Your level', () => {
     expect(prefs().startingDifficulty).toBe(2);
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/level'));
     expect(await screen.findByText('Lessons now start on Standard')).toBeInTheDocument();
+  });
+});
+
+describe('the optional name', () => {
+  const field = () => screen.getByRole('textbox', { name: 'What should we call you?' });
+
+  it('is saved tidied, kept while moving between steps, and arrives with today’s date', async () => {
+    const { user, router } = renderAt('/welcome');
+    await user.type(field(), '  Mary   Ann ');
+    await user.click(next());
+    await user.click(screen.getByRole('button', { name: /Back/ }));
+    expect(field()).toHaveValue('Mary Ann');
+    await user.click(screen.getByRole('button', { name: /^Close and start/ }));
+    expect(prefs().name).toBe('Mary Ann');
+    expect(router.state.location.state).toEqual({ fromWelcome: toDateKey(new Date()) });
+  });
+
+  it('can be left out', async () => {
+    const { user } = renderAt('/welcome');
+    await user.click(screen.getByRole('button', { name: /^Close and start/ }));
+    expect(prefs().name).toBeNull();
+  });
+
+  it('is changed and cleared in Settings, where the menu shows it', async () => {
+    services.preferences.update({ name: 'Ruth' });
+    const { user, router } = renderAt('/settings');
+    expect(await screen.findByRole('link', { name: /Your name.*Ruth/ })).toHaveAttribute('href', '/settings/name');
+    await act(() => router.navigate('/settings/name'));
+    await user.clear(await screen.findByRole('textbox', { name: 'What should we call you?' }));
+    expect(prefs().name).toBeNull();
+    await user.type(field(), 'Naomi');
+    expect(prefs().name).toBe('Naomi');
   });
 });

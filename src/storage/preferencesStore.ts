@@ -4,13 +4,14 @@ import { TOPICS } from '../content/topics';
 import { isDifficulty, isFamiliarity, isLearningGoal, sanitizeLevelCheckpoint } from '../domain/difficulty';
 import { defaultGoalFor, isDailyGoal } from '../domain/habit';
 import { DEFAULT_DAILY_TIME, isDailyTime, sanitizeFocusTopics } from '../domain/personalise';
+import { sanitizeName } from '../domain/name';
 import { DEFAULT_REMINDERS, sanitizeReminders } from '../domain/reminders';
 import type { Preferences } from '../domain/types';
 import { NAMESPACE, type DocumentSpec, isObject } from './document';
 import type { KeyValueStore } from './kv';
 import { createRepository, type Repository } from './repository';
 
-export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null, outfit: DEFAULT_LOOK.outfit, skinTone: DEFAULT_LOOK.skinTone, hairStyle: DEFAULT_LOOK.hairStyle, hairColour: DEFAULT_LOOK.hairColour, outfitsSeenLevel: 1 };
+export const DEFAULT_PREFERENCES: Preferences = { translationId: DEFAULT_TRANSLATION_ID, readingSize: 'standard', theme: 'system', welcomeDismissed: false, name: null, focusTopics: [], dailyTime: DEFAULT_DAILY_TIME, sounds: false, dailyGoal: defaultGoalFor(DEFAULT_DAILY_TIME), reminders: DEFAULT_REMINDERS, reminderOfferClosed: false, goal: null, familiarity: null, startingDifficulty: null, startingDifficultySetAt: null, levelCheckpoint: null, outfit: DEFAULT_LOOK.outfit, skinTone: DEFAULT_LOOK.skinTone, hairStyle: DEFAULT_LOOK.hairStyle, hairColour: DEFAULT_LOOK.hairColour, outfitsSeenLevel: 1 };
 
 const TOPIC_IDS = TOPICS.map((t) => t.id);
 
@@ -29,6 +30,8 @@ export const preferencesSpec: DocumentSpec<Preferences> = {
       theme: d.theme === 'light' || d.theme === 'dark' ? d.theme : 'system',
       // Also added later. Only an explicit `true` counts as dismissed.
       welcomeDismissed: d.welcomeDismissed === true,
+      // The optional name, also added without a version bump.
+      name: sanitizeName(d.name),
       // Personalisation (R5), also added without a version bump.
       focusTopics: sanitizeFocusTopics(d.focusTopics, TOPIC_IDS),
       dailyTime,

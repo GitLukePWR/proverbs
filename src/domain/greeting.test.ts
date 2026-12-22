@@ -12,6 +12,8 @@ const facts = (over: Partial<GreetingFacts> = {}): GreetingFacts => ({
   topic: 'friendship',
   reflections: 0,
   plannedYesterday: false,
+  arrived: false,
+  name: null,
   ...over,
 });
 const missed = (daysAway: number): WelcomeBack => ({ daysAway, coveredDays: [], streakKept: false, streak: 0 });
@@ -114,5 +116,34 @@ describe('greetingFor', () => {
     ].map(greetingFor);
     expect(every.map(isReturnGreeting)).toEqual([false, false, false, false, false, false, true, true, true, true]);
     for (const g of every) expect(words(g)).not.toMatch(/!|lost|lose|miss|broke|away/i);
+  });
+});
+
+describe('a name', () => {
+  const name = 'Ruth';
+  it('joins a hello', () => {
+    expect(say({ name })).toBe('Good morning, Ruth. Here’s today’s proverb.');
+    expect(say({ name, plannedYesterday: true })).toBe('Good morning, Ruth. Yesterday you planned one thing to try.');
+    expect(say({ name, away: missed(1) })).toBe('Good to see you, Ruth. Today’s proverb is about friendship.');
+    expect(say({ name, away: missed(5), reflections: 3 })).toBe('Welcome back, Ruth. Your 3 reflections are right where you left them.');
+    expect(say({ name, away: missed(30) })).toBe('Welcome back, Ruth. Start small: one proverb, two minutes.');
+  });
+
+  it('stays out of lines about progress', () => {
+    expect(say({ name, finished: true })).toBe('That’s today done.');
+    expect(say({ name, lesson: { answered: 2, total: 5 } })).toBe('You’re 2 of 5 through today’s lesson.');
+    expect(say({ name, away: covered(['2026-12-21'], 9) })).toBe('A streak freeze covered yesterday. You’re on 9 days.');
+  });
+});
+
+describe('arriving from onboarding', () => {
+  it('says so, with or without a name, at any time of day', () => {
+    expect(say({ arrived: true })).toBe('You’re all set. Here’s today’s proverb.');
+    expect(say({ arrived: true, name: 'Ruth', dayPart: 'evening' })).toBe('You’re all set, Ruth. Here’s today’s proverb.');
+  });
+
+  it('gives way to what has been done since', () => {
+    expect(say({ arrived: true, finished: true })).toBe('That’s today done.');
+    expect(say({ arrived: true, lesson: { answered: 1, total: 5 } })).toBe('You’re 1 of 5 through today’s lesson.');
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STUDIES } from './studies';
-import { STUDY_IDS, getDailyProverbId, getProverb, listProverbs } from './library';
+import { STUDY_IDS, chosenForTopic, getDailyProverbId, getProverb, listProverbs } from './library';
 import { getDailyScenario, getScenario } from './scenarioLibrary';
 import { addDays } from '../domain/dates';
 import { referenceId } from '../domain/reference';
@@ -100,5 +100,30 @@ describe('daily selection with focus areas', () => {
       if (matchesProverb) expect(scenario.proverbId).toBe(id);
     }
     expect(getDailyProverbId('2026-03-01')).toBe(getDailyProverbId('2026-03-01', []));
+  });
+});
+
+describe('chosenForTopic', () => {
+  const days = Array.from({ length: 60 }, (_, i) => addDays('2027-01-01', i));
+
+  it('names a chosen area the study covers, and only on the days the areas chose it', () => {
+    const focus = ['speech', 'money'] as const;
+    const named = days.filter((d) => {
+      const id = getDailyProverbId(d, focus);
+      const topic = chosenForTopic(d, id, focus);
+      if (topic) expect(focus).toContain(topic);
+      if (topic) expect(getProverb(id)?.topics).toContain(topic);
+      return topic !== null;
+    });
+    // Two days in three draw from the areas; the third is the whole library, even when it happens to match.
+    expect(named).toHaveLength(40);
+  });
+
+  it('says nothing without focus areas, or for a proverb kept from before they changed', () => {
+    for (const d of days) {
+      expect(chosenForTopic(d, getDailyProverbId(d), [])).toBeNull();
+      const kept = getDailyProverbId(d);
+      if (kept !== getDailyProverbId(d, ['money'])) expect(chosenForTopic(d, kept, ['money'])).toBeNull();
+    }
   });
 });

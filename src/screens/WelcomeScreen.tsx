@@ -6,6 +6,7 @@ import { Onboarding, type OnboardingChoices } from '../components/onboarding/Onb
 import { PlacementCheck } from '../components/onboarding/PlacementCheck';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
+import { toDateKey } from '../domain/dates';
 import { DIFFICULTY_LABELS } from '../domain/difficulty';
 import type { Difficulty } from '../domain/exercises';
 import { useAdaptiveLevel } from '../hooks/useDifficulty';
@@ -40,12 +41,12 @@ export function WelcomeScreen() {
     } catch {
       toast('Couldn’t save your choices — browser storage is unavailable. You can set them in Settings.');
     }
-    navigate('/', { replace: true, state: { fromWelcome: true } });
+    navigate('/', { replace: true, state: { fromWelcome: toDateKey(new Date()) } });
   };
 
   return (
     <Onboarding
-      initial={{ goal: prefs.goal, familiarity: prefs.familiarity, focusTopics: prefs.focusTopics, dailyTime: prefs.dailyTime, dailyGoal: prefs.dailyGoal }}
+      initial={{ name: prefs.name, goal: prefs.goal, familiarity: prefs.familiarity, focusTopics: prefs.focusTopics, dailyTime: prefs.dailyTime, dailyGoal: prefs.dailyGoal }}
       onFinish={finish}
     />
   );

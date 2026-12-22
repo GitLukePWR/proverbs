@@ -319,6 +319,8 @@ export function planRestore(current: CurrentData, backup: ParsedBackup, today: D
           hairColour: current.preferences.hairColour,
         }
       : {}),
+    // A file with no name in it never takes this device's away.
+    name: backup.preferences.name ?? current.preferences.name,
     // Like the welcome: outfits looked at on either side stay looked at.
     outfitsSeenLevel: Math.max(backup.preferences.outfitsSeenLevel, current.preferences.outfitsSeenLevel),
   };

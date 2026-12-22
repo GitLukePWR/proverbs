@@ -184,6 +184,8 @@ export interface Preferences {
   theme: ThemePreference;
   /** The first-run welcome on Today has been closed. Device UI state, not a reading setting. */
   welcomeDismissed: boolean;
+  /** What to call the user, or null when they have not said. Optional and kept on this device (see domain/name.ts). */
+  name: string | null;
   /** Up to three topics the daily proverb leans toward. Empty means the whole library, evenly. */
   focusTopics: TopicId[];
   /** How long a typical day should take. Shapes the session; never hides content. */

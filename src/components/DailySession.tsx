@@ -38,6 +38,8 @@ interface Props {
   isToday: boolean;
   editorKey: string;
   label: string;
+  /** Shown under the proverb's reference: why it was chosen. */
+  cardMeta?: ReactNode;
   intro: ReactNode;
   /** Wisdom in Action for the day, if there is one. */
   activity?: ReactNode;
@@ -103,7 +105,7 @@ const QUICK_REFLECT_HINT = 'A single line is enough. More questions are there if
  * One step at a time, with a clear finish. The full page stays one tap away.
  */
 export function DailySession(props: Props) {
-  const { proverb, entry, date, isToday, editorKey, label, intro, activity, practise, lessonOpen = false, lessonHeading = 'Lesson', prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp, fromFullView = false } = props;
+  const { proverb, entry, date, isToday, editorKey, label, cardMeta, intro, activity, practise, lessonOpen = false, lessonHeading = 'Lesson', prefill, step, stepPinned, progress, dailyTime, onStepChange, onPinStep, onShowFull, intention, onFollowUp, fromFullView = false } = props;
   // Decided once per visit: a check-in already answered or followed up stays
   // away (its entry in the journal keeps the answer, and can change it), and
   // one answered now stays put (showing it's done) so the journal never jumps
@@ -186,7 +188,7 @@ export function DailySession(props: Props) {
 
         {step === 'read' && (
           <>
-            {!sideBySide && <ProverbCard proverb={proverb} label={label} />}
+            {!sideBySide && <ProverbCard proverb={proverb} label={label} meta={cardMeta} />}
             <MeaningSection proverb={proverb} openBackground={dailyTime === 'deep'} />
           </>
         )}
@@ -276,7 +278,7 @@ export function DailySession(props: Props) {
       </div>
       {sideBySide && (
         <aside aria-label={label} className="sticky top-24 col-start-1 row-start-1 lg:mt-1">
-          <ProverbCard proverb={proverb} label={label} />
+          <ProverbCard proverb={proverb} label={label} meta={cardMeta} />
         </aside>
       )}
     </div>

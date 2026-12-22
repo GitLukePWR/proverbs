@@ -334,6 +334,13 @@ Test every premium candidate against these questions:
 
 There is **no roadmap**. Each run decides what to build next using its own judgement against §1.1, §6.1 and §15 (owner direction, 2026-12-05). This section is a record of past work. It is not a plan, and its order implies no priority. It exists so runs don't repeat work and can see known limitations.
 
+**UX polish programme** (PRs #47 onward, 2026-12-21 to 2026-12-22; one note per group in `notes/`, `2026-12-2*-ux-*.md`)
+- Saving never claims more than the browser did. Shared type, icon, spacing and action-bar styles; screens move the way you went, and tabs answer at once.
+- Today greets by the moment, with one short card after missed days. The day's one celebration is at Done; the lesson finish has no accuracy score.
+- Profile leads with the person and their own words. Past journal entries open for reading, and a delete can be undone.
+- Studies show 20 at a time; Progress opens with one sentence; Settings is a menu of short pages. An optional, device-only name, and the reason a proverb was chosen.
+- Known limitations: checked in Chromium only. A real iPhone, Safari, an on-screen keyboard and a screen reader are untested.
+
 **Modern meaning audit** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-11; details in `docs/CONTENT-AUDIT.md` §8). All 108 "In Today's Words" meanings reviewed against one rule: interpret, don't restate. 60 rewritten or edited (editor pass, then adversarial QA), 48 kept. Meaning words 7,460 → 7,384. A new test fails meanings that open by paraphrasing their verse; tic ratchets tightened. Standard §2 gains the two tests and the angle list.
 
 **Proverbs content overhaul: depth over breadth** (branch `claude/ultracode-ui-ux-audit-xmninu`, 2026-12-10; details in `docs/CONTENT-AUDIT.md`, rules in `docs/CONTENT-STANDARD.md`).
