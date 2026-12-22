@@ -46,7 +46,7 @@ test('yesterday’s plan: one tap says how it went, it stays with that entry, an
   // Progress counts reflection, not only lessons.
   await page.goto('#/progress');
   await settle(page);
-  await expect(page.getByText('Reflection written').locator('..')).toContainText('1');
+  await expect(page.getByText('Reflection written', { exact: true }).locator('..')).toContainText('1');
   await expect(page.getByText('Plan you tried').locator('..')).toContainText('1');
   expect(errors).toEqual([]);
 });

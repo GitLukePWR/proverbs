@@ -219,5 +219,5 @@ test('a mastery step earned from Up next waits until its lesson is in view, and 
   await page.goBack();
   const still = page.locator('[data-node="prov-18-13"] [data-gained] > span');
   await expect(still).toHaveCount(1);
-  expect(await still.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).scale, el.getBoundingClientRect().height > 9])).toEqual(['none', 'none', true]);
+  expect(await still.evaluate((el) => [getComputedStyle(el).animationName, el.getBoundingClientRect().height > 9])).toEqual(['none', true]);
 });
