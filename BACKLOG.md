@@ -14,12 +14,12 @@ Every item from the UX polish review of 21 December 2026, in build order. The ow
 | PR | Work | Size | Items | Status |
 | --- | --- | --- | --- | --- |
 | 0 | Honest saving | S | UX-001 | done (#47) |
-| 1 | Shared styles | M | UX-002 to UX-010 | in progress |
-| 2 | Shared motion | M | UX-011 to UX-015 | in progress |
+| 1 | Shared styles | M | UX-002 to UX-010 | done (#48) |
+| 2 | Shared motion | M | UX-011 to UX-015 | done (#49) |
 | 3 | Greeting and welcome-back | M | UX-016 to UX-018 | in progress |
 | 4 | Lesson finish and Done | M | UX-019 to UX-022 | in progress |
 | 5 | Profile | M | UX-023 to UX-027 | in progress |
-| 6 | Journal | M | UX-028 to UX-033 | in progress |
+| 6 | Journal | M | UX-028 to UX-033 | done (#50) |
 | 7 | Explore, Learn, Review and Progress | M | UX-034 to UX-043 | in progress |
 | 8 | Settings and Premium | M | UX-044 to UX-046 | in progress |
 | 9 | Onboarding | S | UX-047 to UX-049 | todo |
