@@ -10,8 +10,8 @@ test.use({ serviceWorkers: 'block' });
 type Recorder = { __arrivals: string[] };
 
 /** Record each screen's arrival, as the motion it was given. */
-async function start(page: Page, path = '/') {
-  await seedStorage(page, storedJournal([1, 2]));
+async function start(page: Page, path = '/', wroteDaysAgo = [1, 2]) {
+  await seedStorage(page, storedJournal(wroteDaysAgo));
   await page.addInitScript(() => {
     const w = window as unknown as Recorder;
     w.__arrivals = [];
@@ -306,7 +306,7 @@ test.describe('finishing the day', () => {
   });
 
   test('a day finished on one page is celebrated once on coming back to the guided session, achievement in the card', async ({ page }) => {
-    await start(page, '/?view=full');
+    await start(page, '/?view=full', []);
     await page.getByRole('textbox', { name: /^Reflect/ }).fill('Answer gently.');
     await page.getByRole('button', { name: 'Guided session' }).click();
     await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
