@@ -13,6 +13,8 @@ interface ToastOptions {
   icon?: 'check' | 'update' | 'award';
   /** How long a brief toast stays, when its action is worth more time (Undo after a delete). */
   duration?: number;
+  /** Move focus to the action, when it came by keyboard and would be many Tabs away. */
+  focusAction?: boolean;
 }
 
 interface ToastState extends ToastOptions {
@@ -44,8 +46,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // What follows a brief toast: the next queued one, or nothing.
   const advance = useRef<() => void>(() => {});
 
+  // Pointing at a toast and focusing its action each hold it, so it never
+  // goes as someone reaches for it. It goes only once neither does.
+  const held = useRef({ pointer: false, focus: false });
+
   const present = useCallback((next: ToastState) => {
     window.clearTimeout(timer.current);
+    held.current = { pointer: false, focus: false };
     showing.current = next;
     setBrief(next);
     timer.current = window.setTimeout(() => advance.current(), stayFor(next));
@@ -87,17 +94,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.clearTimeout(timer.current);
     advance.current();
   };
-  // Pointing at a toast or focusing its action holds it, so it never goes as someone reaches for it.
-  const hold = () => window.clearTimeout(timer.current);
-  const release = () => {
+  const hold = (by: 'pointer' | 'focus') => {
+    held.current[by] = true;
     window.clearTimeout(timer.current);
+  };
+  const release = (by: 'pointer' | 'focus') => {
+    held.current[by] = false;
+    window.clearTimeout(timer.current);
+    if (held.current.pointer || held.current.focus) return;
     if (showing.current) timer.current = window.setTimeout(() => advance.current(), stayFor(showing.current));
   };
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const focusId = brief?.focusAction ? brief.id : undefined;
+  useEffect(() => {
+    if (focusId !== undefined) actionRef.current?.focus({ preventScroll: true });
+  }, [focusId]);
   const Icon = toast?.icon === 'update' ? RefreshCw : toast?.icon === 'award' ? Award : Check;
 
   return (
     <ToastContext.Provider value={show}>
-      {children}
+      {/* Before the page, so Tab from an action goes on to the page, not out of it. */}
       <div
         aria-live="polite"
         role="status"
@@ -106,16 +122,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toast && (
           <div
             key={toast.id}
-            onPointerEnter={hold}
-            onPointerLeave={release}
-            onFocus={hold}
-            onBlur={release}
+            onPointerEnter={() => hold('pointer')}
+            onPointerLeave={() => release('pointer')}
+            onFocus={() => hold('focus')}
+            onBlur={() => release('focus')}
             className="animate-rise pointer-events-auto flex min-h-11 max-w-full items-center gap-2 rounded-full bg-forest pl-4 pr-1 text-body-sm text-cream shadow-[0_8px_24px_-12px_rgba(0,0,0,0.5)]"
           >
             <Icon size={16} aria-hidden className="shrink-0 text-cream/70" />
             <span className={`py-2.5 ${toast.action || toast.persistent ? '' : 'pr-3'}`}>{toast.message}</span>
             {toast.action && (
               <button
+                ref={actionRef}
                 type="button"
                 onClick={() => {
                   toast.action?.onClick();
@@ -140,6 +157,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
+      {children}
     </ToastContext.Provider>
   );
 }
