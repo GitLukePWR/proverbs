@@ -1,15 +1,15 @@
 # UX run state
 
 - **Run:** inactive
-- **Heartbeat (UTC):** 2026-12-22T10:03Z
-- **Feature:** all ten groups built, reviewed and open as PRs
-- **Branch:** one stack, each based on the one before: #47 > #48 > #49 > #50 > #51 > #52 > #53 > #54 > #55 > #56
+- **Heartbeat (UTC):** 2026-12-22T10:20Z
+- **Feature:** all ten groups merged into main at the owner's request (076c11e)
+- **Branch:** none open. Start new work from main
 - **Done:** every item in BACKLOG.md (UX-001 to UX-049)
-- **Next step:** the owner reviews and merges in the order below. CI is green on all ten PRs
+- **Next step:** scout for new ideas, as every backlog item is built and merged
 
 ## For review
 
-PRs in merge order:
+Nothing is waiting for review. Merged, in this order:
 
 1. [#47](https://github.com/GitLukePWR/proverbs/pull/47) Honest saving (UX-001), into main. Reviewed. CI green on 0073901, after fixing a lost tap on Next that CI caught.
 2. [#48](https://github.com/GitLukePWR/proverbs/pull/48) Shared styles, based on #47.
@@ -21,10 +21,6 @@ PRs in merge order:
 8. [#54](https://github.com/GitLukePWR/proverbs/pull/54) Explore, Learn and Progress: shorter lists, clearer next steps, based on #53.
 9. [#55](https://github.com/GitLukePWR/proverbs/pull/55) Settings as a menu of short pages, based on #54.
 10. [#56](https://github.com/GitLukePWR/proverbs/pull/56) Onboarding: an optional name, a short arrival, and why this proverb, based on #55.
-
-### How to merge
-
-Merge in this order, with "Create a merge commit". Delete each branch after its merge, so GitHub points the next PR at `main`. Each merge to `main` deploys.
 
 ### Reviews of #51 to #56
 
