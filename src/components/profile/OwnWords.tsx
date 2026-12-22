@@ -12,6 +12,7 @@ import type { DateKey } from '../../domain/types';
  */
 export function OwnWords({ plan, reflections, saved, today }: { plan: Intention | null; reflections: number; saved: number; today: DateKey }) {
   if (reflections === 0 && saved === 0) return null;
+  const asks = !!plan && asksHowItWent(plan, today);
   return (
     <section aria-labelledby="profile-words" data-profile-words>
       <h2 id="profile-words" className="eyebrow mb-3">
@@ -21,7 +22,8 @@ export function OwnWords({ plan, reflections, saved, today }: { plan: Intention 
         {plan && (
           <Link
             to={`/journal/${encodeURIComponent(plan.entryId)}`}
-            state={{ backLabel: 'Back' }}
+            // The row asks "How did it go?", so the entry opens at the place to answer.
+            state={asks ? { backLabel: 'Back', toPlan: true } : { backLabel: 'Back' }}
             className="group flex items-start gap-3 border-b border-line p-card transition-colors duration-200 ease-calm hover:bg-sage-wash/60"
             data-profile-plan
           >
@@ -56,6 +58,11 @@ export function OwnWords({ plan, reflections, saved, today }: { plan: Intention 
   );
 }
 
+/** A plan from an earlier day with no answer yet. */
+function asksHowItWent(plan: Intention, today: DateKey): boolean {
+  return !plan.followThrough && plan.day !== today;
+}
+
 /** What the user has said about the plan. Never a guess: unanswered, it asks (the entry takes the answer). */
 function PlanStatus({ plan, today }: { plan: Intention; today: DateKey }) {
   const outcome = plan.followThrough?.outcome;
@@ -68,8 +75,8 @@ function PlanStatus({ plan, today }: { plan: Intention; today: DateKey }) {
     );
   }
   return (
-    <span className={`mt-3 block text-body-sm ${outcome || plan.day === today ? 'text-muted' : 'font-medium text-forest'}`} data-plan-status>
-      {outcome ? 'Not tried yet' : plan.day === today ? 'Written today' : 'How did it go?'}
+    <span className={`mt-3 block text-body-sm ${asksHowItWent(plan, today) ? 'font-medium text-forest' : 'text-muted'}`} data-plan-status>
+      {asksHowItWent(plan, today) ? 'How did it go?' : outcome ? 'Not tried yet' : 'Written today'}
     </span>
   );
 }

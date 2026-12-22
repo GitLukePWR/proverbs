@@ -181,6 +181,14 @@ for (const [size, viewport] of Object.entries(VIEWPORTS)) {
 
     await plan.click();
     await expect(page).toHaveURL(/#\/journal\/je_e2e-1$/);
+    // The row asked a question: the entry opens where it is answered, whole and
+    // clear of the tab bar, with the plan's words still on screen above it.
+    const question = page.locator('[data-entry-plan]');
+    await expect(question).toBeFocused();
+    const bar = page.locator('nav.tab-bar');
+    const floor = (await bar.isVisible()) ? (await bar.boundingBox())!.y : viewport.height;
+    await expect.poll(async () => { const box = (await question.boundingBox())!; return box.y >= 64 && box.y + box.height <= floor; }).toBe(true);
+    await expect(page.locator('#main .own-words', { hasText: 'Pause before answering.' }).last()).toBeInViewport();
     await page.getByRole('button', { name: 'I tried it' }).click();
     // A phone's entry has its own Back, which says where it goes.
     if (size === 'phone') {

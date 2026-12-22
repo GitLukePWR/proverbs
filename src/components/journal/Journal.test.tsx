@@ -394,6 +394,50 @@ describe('finding an entry', () => {
     expect(screen.getAllByRole('link', { name: /Your plan:\s*Pause first/ })).toHaveLength(2);
   });
 
+  describe('opened from Profile’s “How did it go?”', () => {
+    const plan = () => screen.getByRole('region', { name: 'Your plan' });
+    const arrive = async (from: ReturnType<typeof open>, state: object | null = { toPlan: true }) => act(() => from.router.navigate('/journal/je_a', { state }));
+
+    it.each([false, true])('brings the question into view and focuses it (wide: %s)', async (wide) => {
+      services.journal.save(entry('je_a'));
+      layout(wide);
+      const view = open('/other');
+      await arrive(view);
+      expect(plan()).toHaveFocus();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ block: 'nearest' }));
+      expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toBe(plan());
+
+      // Answering stays put, and coming back to the entry keeps its place.
+      await view.user.click(within(plan()).getByRole('button', { name: 'Partly' }));
+      await act(() => view.router.navigate('/other'));
+      await act(() => view.router.navigate(-1));
+      expect(plan()).toBeInTheDocument();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    });
+
+    it('coming back to a plan still unanswered keeps the place it was left at', async () => {
+      services.journal.save(entry('je_a'));
+      const view = open('/other');
+      await arrive(view);
+      await act(() => view.router.navigate('/other'));
+      await act(() => view.router.navigate(-1));
+      expect(plan()).not.toHaveFocus();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledOnce();
+    });
+
+    it('opens at the top from anywhere else, and once the plan is answered', async () => {
+      services.journal.save(entry('je_a'));
+      const view = open('/other');
+      await arrive(view, null);
+      expect(plan()).not.toHaveFocus();
+      act(() => services.journal.save(entry('je_a', { followThrough: { outcome: 'tried', on: '2026-12-02' } })));
+      await act(() => view.router.navigate('/other'));
+      await arrive(view);
+      expect(plan()).not.toHaveFocus();
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    });
+  });
+
   it('keeps a filter that was shown when an entry is opened', async () => {
     fill(3);
     layout(true);

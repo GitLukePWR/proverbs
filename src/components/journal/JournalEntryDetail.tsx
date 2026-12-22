@@ -1,6 +1,6 @@
 import { ArrowUpRight, Footprints, Trash2 } from 'lucide-react';
 import { useEffect, useEffectEvent, useLayoutEffect, useState, type MouseEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { services } from '../../app/services';
 import { getProverb } from '../../content/library';
 import { getTranslation } from '../../content/translations';
@@ -17,7 +17,10 @@ import { useToday } from '../../hooks/useToday';
 import { FollowThroughChoice, useAnswerFollowThrough } from '../IntentionCheckIn';
 import { useToast } from '../Toast';
 import { entryCardId } from '../EntryCard';
-import { focusMainHeading } from '../../platform/scroll';
+import { focusMainHeading, scrollToElement } from '../../platform/scroll';
+
+/** The entry's "Your plan" section, where a plan says how it went. */
+const PLAN_ID = 'entry-plan-section';
 
 /**
  * One journal entry: the proverb as it was, its meaning, the reflection
@@ -27,7 +30,8 @@ import { focusMainHeading } from '../../platform/scroll';
  */
 export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry: JournalEntry; titleLevel?: 1 | 2; onEditing?: (now: boolean) => void }) {
   const navigate = useNavigate();
-  const { search } = useLocation();
+  const { search, state } = useLocation();
+  const arrivedBy = useNavigationType();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
   // Null until Edit is first used, so opening an entry never moves focus.
@@ -64,6 +68,18 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
       };
   const day = entryDay(entry);
   const today = useToday();
+  // A plan from an earlier day can say how it went, here as on Today.
+  const planAnswerable = !!entry.answers.act.trim() && compareDateKeys(day, today) < 0;
+
+  // Opened from Profile's "How did it go?": the question is on screen, with the
+  // user's words above it. Only on arriving: Back, Forward and a reload keep
+  // their place, and an editor carried on by turning a tablet keeps its caret.
+  const showPlan = useEffectEvent(() => {
+    const asked = (state as { toPlan?: boolean } | null)?.toPlan === true;
+    if (asked && arrivedBy !== 'POP' && editing === null && planAnswerable && !entry.followThrough) scrollToElement(PLAN_ID, { focus: true, block: 'nearest' });
+  });
+  useEffect(() => showPlan(), []);
+
   const Title = titleLevel === 1 ? 'h1' : 'h2';
 
   const remove = (event: MouseEvent) => {
@@ -135,8 +151,7 @@ export function JournalEntryDetail({ entry, titleLevel = 1, onEditing }: { entry
           )}
         </div>
 
-        {/* A plan from an earlier day can say how it went, here as on Today. */}
-        {entry.answers.act.trim() && compareDateKeys(day, today) < 0 && <PlanOutcome entry={entry} />}
+        {planAnswerable && <PlanOutcome entry={entry} />}
 
         {live && <MeaningSection proverb={live} />}
 
@@ -194,7 +209,7 @@ function focusRestored(id: string) {
 function PlanOutcome({ entry }: { entry: JournalEntry }) {
   const answer = useAnswerFollowThrough();
   return (
-    <section aria-labelledby="entry-plan" className="card p-card" data-entry-plan>
+    <section id={PLAN_ID} tabIndex={-1} aria-labelledby="entry-plan" className="card scroll-mb-28 scroll-mt-24 p-card outline-none" data-entry-plan>
       <h2 id="entry-plan" className="eyebrow flex items-center gap-1.5">
         <Footprints size={16} aria-hidden /> Your plan
       </h2>
