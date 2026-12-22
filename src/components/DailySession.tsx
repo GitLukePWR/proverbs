@@ -170,9 +170,9 @@ export function DailySession(props: Props) {
         tabIndex={-1}
         role="region"
         aria-label={stepName}
-        className={`mt-5 space-y-6 outline-none md:mt-6 md:space-y-8 ${stepMotion}`}
+        className={`mt-5 space-y-section outline-none md:mt-6 ${stepMotion}`}
       >
-        {step !== 'done' && <p className="px-1 text-body-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
+        {step !== 'done' && <p className="mb-4 text-body-sm text-muted">{step === 'reflect' && dailyTime === 'quick' ? QUICK_REFLECT_HINT : STEP_HINTS[step]}</p>}
 
         {step === 'read' && (
           <>
@@ -240,7 +240,7 @@ export function DailySession(props: Props) {
         )}
       </div>
 
-      <p className="mt-8 text-center">
+      <p className="mt-section text-center">
         <button type="button" className="inline-flex min-h-11 items-center gap-2 px-2 text-body-sm text-muted hover:text-forest hover:underline" onClick={onShowFull}>
           <ScrollText size={16} aria-hidden /> Show {isToday ? 'today' : 'this day'} as one page
         </button>
@@ -302,7 +302,7 @@ function StepIndicator({ step, progress, onStepChange }: { step: SessionStep; pr
 
   return (
     <nav aria-label="Session steps">
-      <ol className="flex flex-wrap gap-2">
+      <ol className="-mx-1 flex flex-wrap gap-x-0 gap-y-2">
         {SESSION_PROGRESS_STEPS.map((s) => {
           const isCurrent = s === step;
           const done = finished(s);
@@ -340,7 +340,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
   const practisedThisWeek = week.filter((d) => d.state === 'practised').length;
 
   return (
-    <section aria-labelledby="session-done" className="card px-6 py-7 text-center md:px-10 md:py-9">
+    <section aria-labelledby="session-done" className="card p-card text-center">
       <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${complete ? 'bg-sage-wash text-sage-deep' : 'bg-cream text-muted'}`}>
         {complete ? <CircleCheck size={30} aria-hidden /> : <PenLine size={24} aria-hidden />}
       </span>
@@ -435,7 +435,7 @@ function DonePanel({ proverb, entry, date, isToday, progress, week, dailyTime, o
  */
 function PlanNote({ plan }: { plan: string }) {
   return (
-    <figure className="mx-auto mt-6 max-w-sm rounded-2xl bg-sage-wash px-5 py-4 text-left" data-done-plan>
+    <figure className="mx-auto mt-6 max-w-sm rounded-2xl bg-sage-wash px-card py-4 text-left" data-done-plan>
       <figcaption className="eyebrow flex items-center gap-1.5">
         <Footprints size={16} aria-hidden /> Your one thing to try
       </figcaption>

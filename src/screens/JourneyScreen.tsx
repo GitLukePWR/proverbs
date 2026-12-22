@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, GraduationCap, Route, SearchX } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, GraduationCap, Route } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { BackLink } from '../components/BackLink';
@@ -29,7 +29,7 @@ export function JourneyScreen() {
   if (!journey) {
     return (
       <EmptyState
-        icon={<SearchX size={24} />}
+        art="lost"
         title="Journey not found"
         headingLevel={1}
         action={<Link to="/explore" className="btn-primary">Explore</Link>}
@@ -47,7 +47,7 @@ export function JourneyScreen() {
     <div className="mx-auto max-w-[44rem]">
       <BackLink fallback="/explore" />
 
-      <header className="px-1">
+      <header>
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Route size={16} aria-hidden /> Journey · {topicLabel(journey.topic)}
         </p>
@@ -57,7 +57,7 @@ export function JourneyScreen() {
         <p className="mt-2 text-lead leading-relaxed text-pretty text-muted">{journey.summary}</p>
       </header>
 
-      <section aria-labelledby="journey-progress" className="card mt-6 p-5 md:p-6">
+      <section aria-labelledby="journey-progress" className="card mt-6 p-card">
         <h2 id="journey-progress" className="eyebrow">
           What you’ll practise
         </h2>
@@ -83,11 +83,11 @@ export function JourneyScreen() {
 
       {progress.complete && <JourneyRecap journey={journey} reflections={reflections} complete />}
 
-      <section aria-labelledby="journey-steps" className="mt-8">
-        <h2 id="journey-steps" className="eyebrow mb-3 px-1">
+      <section aria-labelledby="journey-steps" className="mt-section">
+        <h2 id="journey-steps" className="eyebrow mb-3">
           {total} steps
         </h2>
-        <ol className="space-y-2.5">
+        <ol className="space-y-stack">
           {journey.steps.map((step, i) => {
             const proverb = getProverb(step.proverbId, prefs.translationId);
             if (!proverb) return null;
@@ -99,7 +99,7 @@ export function JourneyScreen() {
                   to={journeyStepPath(journey.id, step.proverbId)}
                   state={fromJourneyState(journey.id)}
                   aria-current={isNext ? 'step' : undefined}
-                  className={`group flex min-h-[4.5rem] items-center gap-4 rounded-2xl border bg-paper px-4 py-3 transition-colors hover:border-line-strong md:px-5 ${
+                  className={`group flex min-h-[4.5rem] items-center gap-4 rounded-2xl border bg-paper px-card py-3 transition-colors hover:border-line-strong ${
                     isNext ? 'border-forest/60' : 'border-line'
                   }`}
                 >
@@ -128,13 +128,13 @@ export function JourneyScreen() {
             );
           })}
         </ol>
-        <p className="mt-4 px-1 text-caption leading-relaxed text-faint">
+        <p className="mt-4 text-caption leading-relaxed text-faint">
           Take the steps in any order, one a day or all at once. A step is ticked once you write anything about that proverb in your
           journal, including entries you wrote before starting this journey.
         </p>
         <Link
           to={`/learn?unit=${journey.id}`}
-          className="mt-4 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-4 py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40 md:px-5"
+          className="mt-4 flex min-h-14 items-center gap-3.5 rounded-2xl border border-line bg-paper px-card py-3 transition-colors hover:border-line-strong hover:bg-sage-wash/40"
         >
           <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-wash text-sage-deep">
             <GraduationCap size={16} />

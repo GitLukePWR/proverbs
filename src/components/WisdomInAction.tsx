@@ -103,7 +103,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
   if (folded && progress) {
     const chosen = options.find((o) => o.id === progress.selectedOptionId);
     return (
-      <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-5 py-4 md:px-7">
+      <section id={`wisdom-${scenario.id}`} aria-labelledby={`${baseId}-title`} className="card scroll-mt-24 px-card py-4">
         <div className="flex items-center gap-2">
           <Signpost size={16} className="text-sage-deep" aria-hidden />
           <Title id={`${baseId}-title`} className="eyebrow">
@@ -133,7 +133,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
 
   return (
     <section id={`wisdom-${scenario.id}`} tabIndex={-1} aria-labelledby={`${baseId}-title`} {...focusHold} className="card scroll-mt-24 overflow-hidden outline-none">
-      <header className="px-5 pt-6 md:px-8 md:pt-7">
+      <header className="px-card pt-card">
         <div className="flex items-center gap-2">
           <Signpost size={16} className="text-sage-deep" aria-hidden />
           <Title id={`${baseId}-title`} className="eyebrow">
@@ -158,7 +158,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
       </header>
 
       {/* Stage 1: the situation */}
-      <div className="mx-3 mt-5 rounded-2xl bg-sage-wash/70 px-5 py-6 md:mx-5 md:px-7">
+      <div className="mx-3 mt-5 rounded-2xl bg-sage-wash/70 p-card md:mx-4">
         <p className="text-micro font-semibold uppercase tracking-[0.16em] text-sage-deep">
           The situation <span aria-hidden>·</span> <span className="normal-case tracking-normal">{proverb.reference}</span>
         </p>
@@ -170,7 +170,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
       </div>
 
       {/* Stage 2: make a decision */}
-      <div className="px-3 pt-4 md:px-5">
+      <div className="px-3 pt-4 md:px-4">
         {!selectedOption && (
           <p className="px-2 pb-3 text-body-sm text-muted" id={`${baseId}-hint`}>
             Pick the response closest to what you’d really do. You’ll then see how it — and the alternatives — might play out.
@@ -219,7 +219,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
       {/* Stages 3–5 are revealed only after a choice is made. */}
       <div ref={revealRef} aria-live="polite" className="scroll-mt-24">
         {selectedOption && progress && (
-          <div key={selectedOption.id} className="animate-rise space-y-7 px-5 pb-7 pt-6 md:px-8">
+          <div key={selectedOption.id} className="animate-rise space-y-7 px-card pb-card pt-6">
             {/* Stage 3: consequences */}
             <section aria-labelledby={`${baseId}-outcome`}>
               <Sub id={`${baseId}-outcome`} className="eyebrow">
@@ -257,7 +257,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
               <p className="text-caption text-faint">Changed your mind? Choose a different response above — your journal won’t be affected.</p>
             </div>
 
-            <section aria-labelledby={`${baseId}-wiser`} className="rounded-2xl bg-panel px-5 py-5 text-panel-ink md:px-6">
+            <section aria-labelledby={`${baseId}-wiser`} className="rounded-2xl bg-panel p-card text-panel-ink">
               <Sub id={`${baseId}-wiser`} className="text-micro font-semibold uppercase tracking-[0.16em] text-panel-accent">
                 A wiser way through
               </Sub>
@@ -269,7 +269,7 @@ export function WisdomInAction({ scenario, proverb, context, isToday = true, onR
               <Sub id={`${baseId}-scripture`} className="eyebrow">
                 In Scripture
               </Sub>
-              <figure className="mt-3 rounded-2xl border border-line bg-paper px-5 py-5">
+              <figure className="mt-3 rounded-2xl border border-line bg-paper p-card">
                 <blockquote className="font-serif text-title-sm leading-relaxed text-ink">
                   {proverb.verses.map((v, i) => (
                     <span key={v.number}>

@@ -49,7 +49,7 @@ export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, 
     >
       <div className="min-w-0">
         {intro}
-        <div className="space-y-6 md:space-y-8">
+        <div className="space-y-section">
           <ProverbCard proverb={proverb} label={label} headingLevel={cardHeading} meta={cardMeta} />
           <MeaningSection proverb={proverb} />
           <PracticeSection proverb={proverb} />
@@ -60,10 +60,10 @@ export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, 
 
           {history.length > 0 && (
             <section aria-labelledby={`history-${proverb.id}`}>
-              <h2 id={`history-${proverb.id}`} className="eyebrow mb-3 px-1">
+              <h2 id={`history-${proverb.id}`} className="eyebrow mb-3">
                 Your earlier reflections on {proverb.reference}
               </h2>
-              <ul className="space-y-3">
+              <ul className="space-y-stack">
                 {history.map((e) => (
                   <li key={e.id}>
                     <EntryCard entry={e} compact />
@@ -74,7 +74,7 @@ export function ProverbStudyView({ proverb, entry, dailyDate, editorKey, label, 
           )}
         </div>
       </div>
-      {aside && <div className="mt-10 min-w-0 lg:sticky lg:top-24 lg:mt-0">{aside}</div>}
+      {aside && <div className="mt-section min-w-0 lg:sticky lg:top-24 lg:mt-0">{aside}</div>}
     </div>
   );
 }

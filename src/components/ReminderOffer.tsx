@@ -66,7 +66,7 @@ export function ReminderOffer() {
   };
 
   return (
-    <section aria-labelledby="reminder-offer" className="mt-6 rounded-2xl border border-line bg-cream/60 px-5 py-5 text-left">
+    <section aria-labelledby="reminder-offer" className="mt-6 rounded-2xl border border-line bg-cream/60 p-card text-left">
       <h3 id="reminder-offer" className="flex items-center gap-2 font-serif text-title-sm text-forest">
         <BellRing size={20} className="text-sage-deep" aria-hidden /> A gentle reminder tomorrow?
       </h3>

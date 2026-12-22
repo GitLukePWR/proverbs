@@ -117,13 +117,13 @@ export function PremiumSettings() {
               <button type="button" className="btn-quiet" onClick={() => setConfirmEnd(false)} autoFocus>
                 Keep Premium
               </button>
-              <button type="button" className="btn-danger" onClick={endDemo}>
+              <button type="button" className="btn-primary" onClick={endDemo}>
                 End Premium
               </button>
             </div>
           </div>
         ) : (
-          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-body-sm text-clay hover:underline" onClick={() => setConfirmEnd(true)}>
+          <button type="button" className="inline-flex min-h-11 items-center gap-2 text-body-sm text-forest hover:underline" onClick={() => setConfirmEnd(true)}>
             End demo Premium on this device
           </button>
         )

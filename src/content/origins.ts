@@ -1,4 +1,5 @@
 import { findOrigin, formatOriginRange, type OriginSection } from '../domain/origins';
+import { curlyContent } from '../domain/typography';
 import { DEFAULT_TRANSLATION_ID, getChapterVerses } from './translations';
 
 /**
@@ -127,9 +128,12 @@ export const ORIGINS: readonly OriginSection[] = [
   },
 ];
 
+/** The sections with curly quotes and apostrophes, as they are shown. */
+const SHOWN_ORIGINS = ORIGINS.map(curlyContent);
+
 /** The section of the book that contains Proverbs `chapter:verse`, if it exists. */
 export function originFor(chapter: number, verse: number): OriginSection | undefined {
-  return findOrigin(ORIGINS, chapter, verse);
+  return findOrigin(SHOWN_ORIGINS, chapter, verse);
 }
 
 const lastVerseOf = (chapter: number) => getChapterVerses(DEFAULT_TRANSLATION_ID, chapter).length;

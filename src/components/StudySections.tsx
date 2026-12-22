@@ -6,7 +6,7 @@ import type { Proverb } from '../domain/types';
 /** `openBackground` starts the Background expanded (Deep days). */
 export function MeaningSection({ proverb, openBackground = false }: { proverb: Proverb; openBackground?: boolean }) {
   return (
-    <section aria-labelledby={`meaning-${proverb.id}`} className="px-1">
+    <section aria-labelledby={`meaning-${proverb.id}`}>
       <div className="flex items-center gap-2">
         <Lightbulb size={16} className="text-sage-deep" aria-hidden />
         <h2 id={`meaning-${proverb.id}`} className="eyebrow">
@@ -42,7 +42,7 @@ export function MeaningSection({ proverb, openBackground = false }: { proverb: P
 
 export function PracticeSection({ proverb }: { proverb: Proverb }) {
   return (
-    <section aria-labelledby={`practice-${proverb.id}`} className="rounded-2xl bg-panel px-6 py-6 text-panel-ink md:px-8">
+    <section aria-labelledby={`practice-${proverb.id}`} className="rounded-2xl bg-panel p-card text-panel-ink">
       <div className="flex items-center gap-2">
         <Footprints size={16} className="text-panel-accent" aria-hidden />
         <h2 id={`practice-${proverb.id}`} className="text-micro font-semibold uppercase tracking-[0.16em] text-panel-accent">
@@ -56,7 +56,7 @@ export function PracticeSection({ proverb }: { proverb: Proverb }) {
 
 export function TopicLinks({ proverb }: { proverb: Proverb }) {
   return (
-    <ul className="flex flex-wrap gap-2 px-1" aria-label="Topics">
+    <ul className="flex flex-wrap gap-2" aria-label="Topics">
       {proverb.topics.map((t) => (
         <li key={t}>
           <Link to={`/explore?topic=${t}`} className="chip text-caption">

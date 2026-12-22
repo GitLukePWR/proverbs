@@ -34,9 +34,9 @@ export function JourneyRecap({
     <details
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className={`group ${complete ? 'mt-6' : 'mt-8'} rounded-2xl bg-sage-wash px-5 md:px-6`}
+      className={`group ${complete ? 'mt-stack' : 'mt-section'} rounded-2xl bg-sage-wash px-card`}
     >
-      <summary className="-mx-5 flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl px-5 md:-mx-6 md:px-6 [&::-webkit-details-marker]:hidden">
+      <summary className="-mx-card flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl px-card [&::-webkit-details-marker]:hidden">
         <PenLine size={16} className="shrink-0 text-sage-deep" aria-hidden />
         <h2 className="min-w-0 flex-1">
           <span className="eyebrow">{complete ? 'What you took from it' : 'In your own words'}</span>

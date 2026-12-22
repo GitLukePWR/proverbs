@@ -14,6 +14,7 @@ import {
   type LessonSummary,
 } from '../../domain/lessonRun';
 import type { SoundName } from '../../platform/sound';
+import { ActionBar } from '../ActionBar';
 import { ExerciseView } from './Exercises';
 import { FeedbackSheet } from './FeedbackSheet';
 import { LessonComplete } from './LessonComplete';
@@ -253,25 +254,21 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
         </div>
 
         <ExerciseView item={item} answer={answer} onAnswer={setAnswer} result={result} promptId={promptId} />
-
-        {!result && (
-          // Pinned to the bottom of the screen while the exercise is taller than it, so Check
-          // is always under the thumb (on a phone, a long question or a matching exercise
-          // otherwise put it below the fold). The page colour reaches the screen's edges
-          // behind it (a spread shadow, clipped top and bottom), and it clears the home bar.
-          <div
-            className="sticky bottom-0 z-20 flex flex-col-reverse items-stretch gap-3 border-t border-line bg-cream pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 [clip-path:inset(0_-100vmax_0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-cream)] sm:flex-row sm:items-center sm:justify-between md:pt-5"
-            data-lesson-actions
-          >
-            <p className="hidden text-caption text-faint sm:block" aria-hidden>
-              {item.type === 'match' ? 'Press Enter on a card to choose it' : 'Number keys choose · Enter checks'}
-            </p>
-            <button type="button" className="btn-primary min-h-12 w-full sm:w-auto sm:min-w-40" disabled={!ready} onClick={check}>
-              {checkLabel(item)}
-            </button>
-          </div>
-        )}
       </div>
+
+      {!result && (
+        // On a wider screen it sticks to the bottom only while the exercise is taller than the
+        // window. The page colour reaches the screen's edges behind it (a spread shadow,
+        // clipped top and bottom).
+        <ActionBar inlineClassName="sticky bottom-0 z-20 mt-5 flex flex-col-reverse items-stretch gap-3 border-t border-line bg-cream pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 [clip-path:inset(0_-100vmax_0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-cream)] sm:flex-row sm:items-center sm:justify-between md:pt-5">
+          <p className="hidden text-caption text-faint md:block" aria-hidden>
+            {item.type === 'match' ? 'Press Enter on a card to choose it' : 'Number keys choose · Enter checks'}
+          </p>
+          <button type="button" className="btn-primary min-h-12 w-full md:ml-auto md:w-auto md:min-w-40" disabled={!ready} onClick={check}>
+            {checkLabel(item)}
+          </button>
+        </ActionBar>
+      )}
 
       <p className="sr-only" aria-live="polite">
         {announcement}

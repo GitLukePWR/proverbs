@@ -36,7 +36,7 @@ export function ChartCard({
 }) {
   const headingId = useId();
   return (
-    <section id={id} aria-labelledby={headingId} className="card scroll-mt-24 px-5 py-5 md:px-6 md:py-6">
+    <section id={id} aria-labelledby={headingId} className="card scroll-mt-24 p-card">
       <h3 id={headingId} className="font-serif text-title leading-snug text-forest">
         {title}
       </h3>

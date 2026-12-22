@@ -28,7 +28,7 @@ interface Props {
 export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onAnswer, onHide }: Props) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className="card relative px-5 pb-4 pt-5 md:px-6" data-check-in>
+    <section aria-labelledby={headingId} className="card relative px-card pb-4 pt-card" data-check-in>
       <div className="flex items-center gap-2 pr-10">
         <History size={16} className="text-sage-deep" aria-hidden />
         <h2 id={headingId} className="eyebrow">
@@ -45,7 +45,7 @@ export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onAnsw
 
       <FollowThroughChoice outcome={intention.followThrough?.outcome ?? null} onAnswer={onAnswer} className="mt-4" />
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-4">
+      <div className="mt-1 flex flex-wrap items-center gap-x-3">
         {/* Focus moves to the notes field, which announces the new line itself. */}
         {added ? (
           <span className="inline-flex min-h-11 items-center gap-2 text-body-sm font-medium text-sage-deep">
@@ -56,7 +56,7 @@ export function IntentionCheckIn({ intention, dayName, added, onFollowUp, onAnsw
             <PenLine size={16} aria-hidden /> Add a line about it
           </button>
         )}
-        <Link to={`/journal/${intention.entryId}`} className="inline-flex min-h-11 items-center gap-1.5 text-body-sm text-muted hover:text-forest hover:underline">
+        <Link to={`/journal/${intention.entryId}`} className="inline-flex min-h-11 items-center gap-1 text-body-sm text-muted hover:text-forest hover:underline">
           Open that entry <ArrowUpRight size={16} aria-hidden />
         </Link>
       </div>

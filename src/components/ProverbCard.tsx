@@ -19,7 +19,7 @@ export function ProverbCard({ proverb, label, headingLevel = 'h2', meta }: Props
   const showVerseNumbers = proverb.verses.length > 1;
 
   return (
-    <article id={`proverb-${proverb.id}`} className="card relative scroll-mt-24 overflow-hidden px-6 pb-6 pt-6 md:px-9 md:pb-8 md:pt-8" aria-labelledby={`ref-${proverb.id}`}>
+    <article id={`proverb-${proverb.id}`} className="card relative scroll-mt-24 overflow-hidden p-card" aria-labelledby={`ref-${proverb.id}`}>
       <div className="relative flex flex-wrap items-start justify-between gap-x-3">
         <div className="min-w-0">
           {label && <p className="eyebrow mb-2">{label}</p>}

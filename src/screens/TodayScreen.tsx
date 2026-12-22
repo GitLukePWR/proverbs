@@ -537,7 +537,7 @@ function Shortcut({ target, icon, label, done, doneLabel, hideCheck = false }: {
       type="button"
       onClick={() => scrollToElement(target)}
       aria-label={done ? `${label}, ${doneLabel}` : `Jump to ${label}`}
-      className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-line bg-paper px-3.5 text-body-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:px-4"
+      className="flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-3 text-body-sm font-medium text-forest transition-colors hover:border-line-strong hover:bg-sage-wash/60 sm:gap-2 sm:px-4"
     >
       {icon}
       <span className="min-w-0 leading-tight">{label}</span>

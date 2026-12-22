@@ -1,8 +1,12 @@
 import { selectDailyScenario, type DailyScenario } from '../domain/scenarios';
+import { curlyContent } from '../domain/typography';
 import type { DateKey, Scenario, TopicId } from '../domain/types';
 import { getDailyProverbId } from './library';
-import { SCENARIOS } from './scenarios';
+import { SCENARIOS as SOURCE } from './scenarios';
 import { TOPICS } from './topics';
+
+/** Every scenario, with curly quotes and apostrophes, as screens and lessons show it. */
+const SCENARIOS: readonly Scenario[] = SOURCE.map(curlyContent);
 
 const byId = new Map(SCENARIOS.map((s) => [s.id, s]));
 

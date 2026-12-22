@@ -15,7 +15,7 @@ export function LookingBack({ lookBack, onDismiss }: { lookBack: LookBack; onDis
   const partLabel = part === 'notes' ? 'Notes' : PROMPT_LABELS[part];
 
   return (
-    <section aria-labelledby="looking-back-heading" className="mb-6 rounded-2xl bg-sage-wash px-5 pt-5 pb-2 md:px-6">
+    <section aria-labelledby="looking-back-heading" className="mb-6 rounded-2xl bg-sage-wash px-card pt-card pb-2">
       <h2 id="looking-back-heading" className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <History size={16} className="text-sage-deep" aria-hidden />
         <span className="eyebrow">Looking back</span>

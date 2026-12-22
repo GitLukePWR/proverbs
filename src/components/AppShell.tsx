@@ -221,7 +221,7 @@ export function AppShell() {
                       to={to}
                       end={end}
                       onClick={onTabClick(to)}
-                      className={`rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
+                      className={`inline-flex min-h-11 items-center rounded-full px-4 py-2 text-body-sm font-medium transition-colors ${
                         lit === to ? 'bg-sage-wash text-forest' : 'text-muted hover:text-forest'
                       }`}
                     >
@@ -243,7 +243,7 @@ export function AppShell() {
       {/* New screens open at the top; Back/Forward restores where you were. */}
       <ScrollRestoration />
 
-      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-12 pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
+      <main id="main" aria-busy={navigating || undefined} className={`mx-auto max-w-6xl px-5 md:px-8 md:pb-20 ${focused ? 'pb-[calc(3rem+var(--action-bar-height,0px))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-10' : 'pb-32 pt-6 md:pt-10'}`}>
         <div {...screen}>{slowTarget !== null ? <ScreenSkeleton variant={skeletonFor(slowTarget)} /> : <Outlet />}</div>
       </main>
 

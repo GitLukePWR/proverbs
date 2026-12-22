@@ -109,7 +109,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
   const [opened] = useState({ started: !!draft.createdAt, edited: draft.savedAt !== draft.createdAt });
 
   return (
-    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card @container scroll-mt-24 px-5 py-6 md:px-8 md:py-8">
+    <section ref={sectionRef} id={anchorId} aria-labelledby={`${baseId}-title`} {...focusHold} className="card @container scroll-mt-24 p-card">
       <header className="flex flex-col gap-x-4 gap-y-2 @xl:flex-row @xl:items-start @xl:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export function ReflectionJournal({ proverb, entry, dailyDate, prompts = proverb
               {title}
             </h2>
           </div>
-          <p className="mt-2 font-serif text-title text-forest md:text-title">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
+          <p className="mt-2 font-serif text-title text-forest">{showAll ? 'Sit with it for a few minutes.' : 'Start with one question.'}</p>
         </div>
         <SaveIndicator status={draft.status} savedAt={draft.savedAt} />
       </header>
