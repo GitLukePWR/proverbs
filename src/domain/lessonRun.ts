@@ -1,5 +1,5 @@
 import type { Attempt } from './learning';
-import { DIFFICULTIES, lessonIdFor, ORIGIN_KNOWN_PREFIX, type Difficulty, type ExerciseAnswer, type ExerciseItem, type GradeResult, type Lesson, type LessonPhase, type LessonRequest } from './exercises';
+import { DEEPER_PREFIX, DIFFICULTIES, lessonIdFor, ORIGIN_KNOWN_PREFIX, sceneAnswer, SCENE_YES, WITH_ORIGIN, type Difficulty, type ExerciseAnswer, type ExerciseItem, type GradeResult, type Lesson, type LessonPhase, type LessonRequest } from './exercises';
 import { compareDateKeys, isValidDateKey } from './dates';
 import type { DateKey } from './types';
 
@@ -18,7 +18,11 @@ import type { DateKey } from './types';
 export const DAILY_LESSON_DIFFICULTY: Difficulty = 2;
 
 /** The seed of a day's lesson. With the proverb and the difficulty it makes the lesson id. */
-export const dailyLessonSeed = (date: DateKey) => `daily:${date}`;
+export const dailyLessonSeed = (date: DateKey) => `${DEEPER_PREFIX}daily:${date}`;
+/** The same lesson with the question about where in the book the proverb sits. */
+export const dailyLessonSeedWithOrigin = (date: DateKey) => `${DEEPER_PREFIX}${WITH_ORIGIN}daily:${date}`;
+/** The seeds a day's lesson had before lessons asked why: without the origin question, and with it. */
+export const firstDailyLessonSeeds = (date: DateKey) => [`${ORIGIN_KNOWN_PREFIX}daily:${date}`, `daily:${date}`] as const;
 
 /**
  * The request for a day's lesson, seeded by the date (the engine adds the
@@ -37,9 +41,9 @@ export function dailyLessonRequest(date: DateKey, proverbId: string, difficulty:
  * The seed for a day's lesson. The question about where the proverb sits in
  * the book is the same for every proverb in that part of it, so once the
  * learner has answered it correctly on an earlier day, the day's lesson
- * leaves it out (`ORIGIN_KNOWN_PREFIX`). Only earlier days count, so the
+ * leaves it out. Only earlier days count, so the
  * lesson never changes during its own day, and a lesson already started
- * keeps the seed it started with. Answers drop out of the record after some
+ * keeps the seed it started with, whichever kind of lesson that was. Answers drop out of the record after some
  * weeks, so the question returns now and then as a refresher.
  */
 export function dailyLessonSeedFor({
@@ -54,19 +58,17 @@ export function dailyLessonSeedFor({
   /** The part of the book a proverb belongs to (its origin section id). */
   sectionOf: (proverbId: string) => string | undefined;
 }): string {
-  const plain = dailyLessonSeed(date);
-  const known = `${ORIGIN_KNOWN_PREFIX}${plain}`;
-  const idsFor = (seed: string) => new Set(DIFFICULTIES.map((d) => lessonIdFor(proverbId, d, seed)));
-  const knownIds = idsFor(known);
-  const plainIds = idsFor(plain);
-  if (attempts.some((a) => a.lessonId !== undefined && knownIds.has(a.lessonId))) return known;
-  if (attempts.some((a) => a.lessonId !== undefined && plainIds.has(a.lessonId))) return plain;
+  const known = dailyLessonSeed(date);
+  const asked = dailyLessonSeedWithOrigin(date);
+  const answeredIds = new Set(attempts.map((a) => a.lessonId));
+  const started = [known, asked, ...firstDailyLessonSeeds(date)].find((seed) => DIFFICULTIES.some((d) => answeredIds.has(lessonIdFor(proverbId, d, seed))));
+  if (started !== undefined) return started;
   const section = sectionOf(proverbId);
-  if (section === undefined) return plain;
+  if (section === undefined) return known;
   const answered = attempts.some(
     (a) => a.kind === 'origin' && a.correct === true && compareDateKeys(a.dateKey, date) < 0 && sectionOf(a.proverbId) === section,
   );
-  return answered ? known : plain;
+  return answered ? known : asked;
 }
 
 /**
@@ -153,9 +155,12 @@ export function completeMessage(summary: LessonSummary): string {
   return 'Some of this is still new, which is what practice is for. It will come back for another look.';
 }
 
+/** Items that take longer than most to read and weigh, in seconds. */
+const ITEM_SECONDS: Partial<Record<ExerciseItem['type'], number>> = { apply: 60, scenes: 50, match: 40, why: 35, weigh: 35, yours: 30 };
+
 /** A rough time for the lesson intro: about 25 seconds an item, a minute for a scenario. */
 export function lessonMinutes(lesson: Lesson): number {
-  const seconds = lesson.items.reduce((sum, item) => sum + (item.type === 'apply' ? 60 : item.type === 'match' ? 40 : 25), 0);
+  const seconds = lesson.items.reduce((sum, item) => sum + (ITEM_SECONDS[item.type] ?? 25), 0);
   return Math.max(1, Math.round(seconds / 60));
 }
 
@@ -174,10 +179,11 @@ export function lessonPhases(lesson: Lesson): LessonPhase[] {
 /* Answers on screen                                                   */
 /* ------------------------------------------------------------------ */
 
-/** Whether the learner has given enough to check: one choice, or every proverb matched. */
+/** Whether the learner has given enough to check: one choice, every proverb matched, or every scene judged. */
 export function isAnswerReady(item: ExerciseItem, answer: ExerciseAnswer | null): answer is ExerciseAnswer {
   if (answer === null) return false;
   if (item.type === 'match') return typeof answer !== 'string' && item.pairs.every((p) => typeof answer[p.proverbId] === 'string');
+  if (item.type === 'scenes') return typeof answer !== 'string' && item.scenes.every((s) => typeof answer[s.id] === 'string');
   return typeof answer === 'string' && answer !== '';
 }
 
@@ -205,6 +211,7 @@ export function numberKeyOptions(item: ExerciseItem): number {
     case 'complete':
       return item.bank.length;
     case 'match':
+    case 'scenes':
       return 0;
     default:
       return item.options.length;
@@ -217,7 +224,7 @@ export function answerForNumberKey(item: ExerciseItem, key: string): string | nu
   const index = Number(key) - 1;
   if (index >= numberKeyOptions(item)) return null;
   if (item.type === 'complete') return item.bank[index] ?? null;
-  if (item.type === 'match') return null;
+  if (item.type === 'match' || item.type === 'scenes') return null;
   return item.options[index]?.id ?? null;
 }
 
@@ -244,7 +251,7 @@ export interface Feedback {
  * The feedback sheet's words for a graded answer. Misses read as "Not quite"
  * with the answer and why; nothing is ever called wrong. Scenario choices are
  * judgement calls: they get what the choice tends to lead to and a wiser way
- * through, never a verdict.
+ * through, never a verdict. A question about the learner gets a reply.
  */
 export function feedbackFor(item: ExerciseItem, result: GradeResult): Feedback {
   if (item.type === 'apply') {
@@ -255,6 +262,17 @@ export function feedbackFor(item: ExerciseItem, result: GradeResult): Feedback {
       body: [result.explanation],
       aside: { label: 'A wiser way through', text: item.wiserPath },
       announcement: `How this might play out. ${result.explanation}`,
+    };
+  }
+
+  if (item.type === 'yours') {
+    return {
+      tone: 'reflect',
+      title: 'Something to try',
+      answer: null,
+      body: [result.explanation],
+      aside: null,
+      announcement: `Something to try. ${result.explanation}`,
     };
   }
 
@@ -296,6 +314,30 @@ export function feedbackFor(item: ExerciseItem, result: GradeResult): Feedback {
         body = [];
       }
       break;
+    case 'why':
+      if (!right && result.correctAnswer) answer = { label: 'Why it holds', lines: [result.correctAnswer] };
+      break;
+    case 'weigh':
+      if (!right && result.correctAnswer) answer = { label: 'A wiser reply', lines: [result.correctAnswer] };
+      break;
+    case 'moment':
+      if (!right) {
+        answer = { label: 'The proverb for this moment', lines: body };
+        body = [];
+      }
+      break;
+    case 'scenes':
+      // Each scene shows its own verdict and note beside it, so the sheet only sums up.
+      title = right ? 'All three' : 'Not quite';
+      body = [right ? 'Each one has a note on why.' : 'Look back at each scene: there’s a note on why it fits or doesn’t.'];
+      return {
+        tone: right ? 'right' : 'not-quite',
+        title,
+        answer: null,
+        body,
+        aside: null,
+        announcement: sentences([title, ...item.scenes.flatMap((s) => [s.text, sceneAnswer(s) === SCENE_YES ? 'It fits' : 'It doesn’t', s.note])]),
+      };
   }
 
   const spoken = sentences([title, ...(answer ? [`${answer.label}: ${sentences(answer.lines)}`] : []), ...body]);
@@ -312,4 +354,4 @@ function sentences(parts: readonly string[]): string {
 }
 
 /** The primary button's label before an answer is checked. */
-export const checkLabel = (item: ExerciseItem) => (item.type === 'apply' ? 'See how it plays out' : 'Check');
+export const checkLabel = (item: ExerciseItem) => (item.type === 'apply' ? 'See how it plays out' : item.type === 'yours' ? 'See a next step' : 'Check');

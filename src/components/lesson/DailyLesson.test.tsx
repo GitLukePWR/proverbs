@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import { xpForLesson } from '../../domain/habit';
 import { dailyLessonRequest, lessonAttemptId } from '../../domain/lessonRun';
 import type { ScenarioOptionId, ScenarioProgress } from '../../domain/types';
 import * as sound from '../../platform/sound';
+import { answerOnScreen } from '../../test/answers';
 import { ToastProvider } from '../Toast';
 import { DailyLesson } from './DailyLesson';
 
@@ -38,23 +39,6 @@ beforeEach(() => {
   services.preferences.update({ sounds: false });
 });
 
-/** Choose the first option (or a full set of pairs) and check it. */
-async function answerFirst(user: ReturnType<typeof userEvent.setup>) {
-  const type = document.querySelector('[data-item-type]')?.getAttribute('data-item-type');
-  if (type === 'match') {
-    const group = screen.getByRole('group', { name: /Match/ });
-    const lists = within(group).getAllByRole('list');
-    const proverbs = within(lists[0]!).getAllByRole('button');
-    for (const [i, p] of proverbs.entries()) {
-      await user.click(p);
-      await user.click(within(lists[1]!).getAllByRole('button')[i]!);
-    }
-    await user.click(screen.getByRole('button', { name: 'Check' }));
-  } else {
-    await user.keyboard('1{Enter}');
-  }
-}
-
 describe('DailyLesson', () => {
   it('invites you in, with what it covers and how long it takes', () => {
     render(<Harness />);
@@ -68,9 +52,9 @@ describe('DailyLesson', () => {
     const user = userEvent.setup();
     const { unmount } = render(<Harness />);
     await user.click(screen.getByRole('button', { name: 'Start the lesson' }));
-    await answerFirst(user);
+    await answerOnScreen(user);
     await user.keyboard('{Enter}');
-    await answerFirst(user);
+    await answerOnScreen(user);
 
     const attempts = services.learning.repository.getSnapshot().attempts;
     expect(attempts.map((a) => a.id)).toEqual(lesson.items.slice(0, 2).map((i) => lessonAttemptId(lesson.id, i.id)));
@@ -94,7 +78,7 @@ describe('DailyLesson', () => {
     render(<Harness onFinish={onFinish} />);
     await user.click(screen.getByRole('button', { name: 'Start the lesson' }));
     for (let i = 0; i < lesson.items.length; i++) {
-      await answerFirst(user);
+      await answerOnScreen(user);
       await user.keyboard('{Enter}');
     }
     expect(screen.getByRole('heading', { name: 'Lesson complete' })).toBeInTheDocument();
@@ -137,7 +121,7 @@ describe('DailyLesson', () => {
     render(<Harness />);
     await user.click(screen.getByRole('button', { name: 'Start the lesson' }));
     for (let i = 0; i < lesson.items.length; i++) {
-      await answerFirst(user);
+      await answerOnScreen(user);
       await user.keyboard('{Enter}');
     }
     const saved = services.scenarioProgress.repository.getSnapshot()[apply.scenarioId];
@@ -151,7 +135,7 @@ describe('DailyLesson', () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(screen.getByRole('button', { name: 'Start the lesson' }));
-    await answerFirst(user);
+    await answerOnScreen(user);
     expect(play).toHaveBeenCalledWith(expect.stringMatching(/^(correct|notQuite)$/));
     play.mockRestore();
   });
@@ -163,7 +147,7 @@ describe('DailyLesson', () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(screen.getByRole('button', { name: 'Start the lesson' }));
-    await answerFirst(user);
+    await answerOnScreen(user);
     expect(await screen.findByText(/Couldn’t save this answer/)).toBeInTheDocument();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('heading', { level: 2, name: lesson.items[1]!.prompt })).toBeInTheDocument();

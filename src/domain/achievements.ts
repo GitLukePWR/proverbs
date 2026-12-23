@@ -4,7 +4,7 @@ import { journeyProgress, reflectedProverbIds, type Journey } from './journeys';
 import { type Attempt, masteryLevel, type MasteryState } from './learning';
 import { fullWeeks, longestAway, longestRun, proverbCounts } from './progress';
 import { ACHIEVEMENTS, type AchievementDefinition, type AchievementFacts, type AchievementId } from './progression';
-import { isReviewId, reviewSessionId, sessionAnswered, type ReviewSession } from './review';
+import { isReviewId, isReviewSessionId, sessionAnswered, type ReviewSession } from './review';
 import type { DateKey, JournalEntry, ScenarioProgress, TopicId } from './types';
 
 /**
@@ -96,7 +96,7 @@ export function completedReviews(attempts: readonly Attempt[], current: ReviewSe
     const ordered = [...list].sort((a, b) => (a.answeredAt < b.answeredAt ? -1 : a.answeredAt > b.answeredAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const proverbs: string[] = [];
     for (const a of ordered) if (!proverbs.includes(a.proverbId)) proverbs.push(a.proverbId);
-    if (reviewSessionId(date, proverbs) === id) done++;
+    if (isReviewSessionId(id, date, proverbs)) done++;
   }
   return done;
 }

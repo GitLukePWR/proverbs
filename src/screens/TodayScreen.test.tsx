@@ -85,7 +85,7 @@ describe('Today: the lesson’s difficulty', () => {
   it('follows the starting level before the lesson is started', () => {
     services.preferences.update({ startingDifficulty: 1 });
     renderAt(`/?step=practise&lesson=${today}`);
-    // Gentle: three options for the meaning question.
+    // Gentle: three reasons for the question that asks why.
     expect(optionCount()).toBe(3);
     cleanup();
     services.preferences.update({ startingDifficulty: 3 });
@@ -100,7 +100,7 @@ describe('Today: the lesson’s difficulty', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     const recorded = services.learning.repository.getSnapshot().attempts;
     expect(recorded).toHaveLength(1);
-    expect(recorded[0]?.lessonId).toMatch(/^lesson:[^:]+:1:daily:2026-12-08$/);
+    expect(recorded[0]?.lessonId).toMatch(/^lesson:[^:]+:1:deeper:(origin:)?daily:2026-12-08$/);
 
     // The level moves up (Settings, or another tab): the lesson stays as it started.
     act(() => services.preferences.update({ startingDifficulty: 3 }));

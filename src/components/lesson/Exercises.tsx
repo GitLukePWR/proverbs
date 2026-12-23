@@ -10,9 +10,14 @@ import type {
   MatchItem,
   MeaningItem,
   MisreadingItem,
+  MomentItem,
   OriginItem,
+  ScenesItem,
+  WeighItem,
+  WhyItem,
+  YoursItem,
 } from '../../domain/exercises';
-import { BLANK } from '../../domain/exercises';
+import { BLANK, SCENE_NO, SCENE_YES, sceneAnswer } from '../../domain/exercises';
 import { pairMatch, unpairMatch } from '../../domain/lessonRun';
 
 /**
@@ -48,6 +53,16 @@ export function ExerciseView(props: ExerciseViewProps) {
       return <MatchView {...props} item={item} />;
     case 'apply':
       return <ApplyView {...props} item={item} />;
+    case 'why':
+      return <WhyView {...props} item={item} />;
+    case 'weigh':
+      return <WeighView {...props} item={item} />;
+    case 'scenes':
+      return <ScenesView {...props} item={item} />;
+    case 'moment':
+      return <MomentView {...props} item={item} />;
+    case 'yours':
+      return <YoursView {...props} item={item} />;
   }
 }
 
@@ -55,11 +70,17 @@ export function ExerciseView(props: ExerciseViewProps) {
 /* Shared pieces                                                       */
 /* ------------------------------------------------------------------ */
 
-/** The verse, set as Scripture, with its reference. */
-function VerseCard({ text, reference }: { text: string; reference: string | null }) {
+/** The verse, set as Scripture, with its reference. `quiet` where it is a reminder and the question is elsewhere. */
+function VerseCard({ text, reference, quiet = false }: { text: string; reference: string | null; quiet?: boolean }) {
   return (
-    <figure className="rounded-2xl bg-sage-wash/70 px-5 py-5 md:px-6">
-      <blockquote className="font-serif text-[calc(1.25rem*var(--reading-scale,1))] leading-snug text-forest text-pretty md:text-[calc(1.35rem*var(--reading-scale,1))]">
+    <figure className={`rounded-2xl bg-sage-wash/70 px-5 md:px-6 ${quiet ? 'py-4' : 'py-5'}`}>
+      <blockquote
+        className={`font-serif leading-snug text-forest text-pretty ${
+          quiet
+            ? 'text-[calc(1.0625rem*var(--reading-scale,1))]'
+            : 'text-[calc(1.25rem*var(--reading-scale,1))] md:text-[calc(1.35rem*var(--reading-scale,1))]'
+        }`}
+      >
         {text}
       </blockquote>
       {reference && <figcaption className="mt-2.5 text-caption font-medium text-sage-deep">{reference}</figcaption>}
@@ -315,6 +336,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
   const [pending, setPending] = useState<Pending>(null);
   const [said, setSaid] = useState('');
   const statusId = useId();
+  const what = item.to === 'moment' ? { one: 'moment', many: 'Moments' } : { one: 'meaning', many: 'Meanings' };
   const pairNumber = (proverbId: string) => item.pairs.findIndex((p) => p.proverbId === proverbId) + 1;
   const proverbFor = (optionId: string) => Object.keys(pairs).find((p) => pairs[p] === optionId);
   const gistOf = (optionId: string) => item.options.find((o) => o.id === optionId)?.text ?? '';
@@ -331,7 +353,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
     if (pending?.side === 'meaning') return join(proverbId, pending.id);
     if (pairs[proverbId]) onAnswer(unpairMatch(pairs, proverbId));
     setPending(pending?.side === 'proverb' && pending.id === proverbId ? null : { side: 'proverb', id: proverbId });
-    setSaid(`${refOf(proverbId)} chosen. Now choose its meaning.`);
+    setSaid(`${refOf(proverbId)} chosen. Now choose its ${what.one}.`);
   };
 
   const tapMeaning = (optionId: string) => {
@@ -340,7 +362,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
     const owner = proverbFor(optionId);
     if (owner) onAnswer(unpairMatch(pairs, owner));
     setPending(pending?.side === 'meaning' && pending.id === optionId ? null : { side: 'meaning', id: optionId });
-    setSaid('Meaning chosen. Now choose its proverb.');
+    setSaid(`${what.one === 'moment' ? 'Moment' : 'Meaning'} chosen. Now choose its proverb.`);
   };
 
   const isRight = (proverbId: string) => pairs[proverbId] === proverbId;
@@ -369,7 +391,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
 
   return (
     <div className="space-y-4" role="group" aria-labelledby={promptId}>
-      <p className="text-caption text-muted">Choose a proverb, then the meaning that fits it. Choose a matched one again to change it.</p>
+      <p className="text-caption text-muted">Choose a proverb, then the {what.one} that fits it. Choose a matched one again to change it.</p>
       <div className="grid gap-5 md:grid-cols-2 md:gap-4">
         <div>
           <h3 className="eyebrow mb-2">Proverbs</h3>
@@ -404,7 +426,7 @@ function MatchView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
           </ul>
         </div>
         <div>
-          <h3 className="eyebrow mb-2">Meanings</h3>
+          <h3 className="eyebrow mb-2">{what.many}</h3>
           <ul className="space-y-2">
             {item.options.map((o) => {
               const owner = proverbFor(o.id);
@@ -463,6 +485,119 @@ function ApplyView({ item, answer, onAnswer, result, promptId }: ExerciseViewPro
           );
         }}
       />
+    </div>
+  );
+}
+
+function WhyView({ item, answer, onAnswer, result, promptId }: ExerciseViewProps<WhyItem>) {
+  return (
+    <div className="space-y-5">
+      <VerseCard text={item.verse} reference={item.reference} />
+      <ChoiceList options={item.options} selected={asChoice(answer)} onSelect={onAnswer} result={result} answerId={item.answerId} labelledBy={promptId} />
+    </div>
+  );
+}
+
+function WeighView({ item, answer, onAnswer, result, promptId }: ExerciseViewProps<WeighItem>) {
+  return (
+    <div className="space-y-5">
+      <VerseCard text={item.verse} reference={item.reference} quiet />
+      <figure className="rounded-2xl border border-dashed border-line-strong px-5 py-4">
+        <figcaption className="text-caption font-medium text-muted">Someone says</figcaption>
+        <blockquote className="mt-1.5 text-lead leading-relaxed text-ink text-pretty">‘{item.says}’</blockquote>
+      </figure>
+      <ChoiceList options={item.options} selected={asChoice(answer)} onSelect={onAnswer} result={result} answerId={item.answerId} labelledBy={promptId} />
+    </div>
+  );
+}
+
+const VERDICTS = [
+  { id: SCENE_YES, label: 'Yes' },
+  { id: SCENE_NO, label: 'No' },
+] as const;
+
+/** Three everyday scenes, each with its own yes or no. Once checked, each one says why. */
+function ScenesView({ item, answer, onAnswer, result, promptId }: ExerciseViewProps<ScenesItem>) {
+  const verdicts = typeof answer === 'object' && answer !== null ? answer : {};
+  const baseId = useId();
+  return (
+    <div className="space-y-5" role="group" aria-labelledby={promptId}>
+      <VerseCard text={item.verse} reference={item.reference} quiet />
+      <ul className="space-y-3">
+        {item.scenes.map((scene) => {
+          const textId = `${baseId}-${scene.id}`;
+          const chosen = verdicts[scene.id];
+          const right = sceneAnswer(scene);
+          const landed = chosen === right;
+          return (
+            <li
+              key={scene.id}
+              data-scene={scene.id}
+              className={`rounded-2xl border px-4 py-4 transition-colors duration-[var(--motion-quick)] md:px-5 ${result && landed ? 'border-sage-deep bg-sage-wash/70' : result ? 'border-line-strong bg-paper' : 'border-line bg-paper'}`}
+            >
+              <p id={textId} className="leading-snug text-ink text-pretty">
+                {scene.text}
+              </p>
+              {result ? (
+                <div className="mt-2.5">
+                  <p className={`flex items-center gap-1.5 text-caption font-medium ${landed ? 'text-sage-deep' : 'text-muted'}`}>
+                    {landed && <Check size={16} strokeWidth={2.75} className="shrink-0" aria-hidden />}
+                    {scene.fits ? 'Yes, it is' : 'No, not this one'}
+                    {!landed && ` · you said ${chosen === SCENE_YES ? 'yes' : 'no'}`}
+                  </p>
+                  <p className="mt-1 text-body-sm leading-relaxed text-ink/85 text-pretty">{scene.note}</p>
+                </div>
+              ) : (
+                <div role="group" aria-labelledby={textId} className="mt-3 grid grid-cols-2 gap-2.5">
+                  {VERDICTS.map(({ id, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={chosen === id}
+                      onClick={() => onAnswer({ ...verdicts, [scene.id]: id })}
+                      className={`min-h-11 rounded-xl border px-4 py-2 font-medium text-ink transition-[background-color,border-color,box-shadow,transform] duration-[var(--motion-quick)] ease-calm ${chosen === id ? OPTION_STYLES.selected : OPTION_STYLES.idle}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function MomentView({ item, answer, onAnswer, result, promptId }: ExerciseViewProps<MomentItem>) {
+  return (
+    <div className="space-y-5">
+      <p className="rounded-2xl border border-dashed border-line-strong px-5 py-4 text-lead leading-relaxed text-ink text-pretty">{item.moment}</p>
+      <ChoiceList
+        options={item.options}
+        selected={asChoice(answer)}
+        onSelect={onAnswer}
+        result={result}
+        answerId={item.answerId}
+        labelledBy={promptId}
+        render={(o) => (
+          <>
+            <span className="block text-caption font-medium text-sage-deep">{o.reference}</span>
+            <span className="mt-0.5 block font-serif text-lead leading-snug">{o.text}</span>
+          </>
+        )}
+      />
+    </div>
+  );
+}
+
+function YoursView({ item, answer, onAnswer, result, promptId }: ExerciseViewProps<YoursItem>) {
+  return (
+    <div className="space-y-5">
+      <VerseCard text={item.verse} reference={item.reference} quiet />
+      <p className="text-body-sm text-muted">This one is about you, so there’s no right answer. Wize doesn’t keep which one you choose.</p>
+      <ChoiceList options={item.options} selected={asChoice(answer)} onSelect={onAnswer} result={result} answerId={null} labelledBy={promptId} />
     </div>
   );
 }

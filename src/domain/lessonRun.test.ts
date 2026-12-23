@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildLesson, lessonSizeFromId, originSectionOf } from '../content/lessons';
+import { buildLesson, buildReview, lessonSizeFromId, originSectionOf } from '../content/lessons';
 import { STUDIES } from '../content/studies';
+import { rightAnswer as answerRight, wrongAnswer as answerWrong } from '../test/answers';
 import { attemptFor, grade, type ExerciseItem, type Lesson } from './exercises';
 import type { Attempt } from './learning';
 import {
@@ -23,38 +24,12 @@ import {
 } from './lessonRun';
 
 const DATE = '2026-12-07';
-const lesson = buildLesson(dailyLessonRequest(DATE, 'prov-15-1'));
+/** The seed lessons had before they asked why. They must keep working for anyone part-way through one. */
+const FIRST_SEED = `daily:${DATE}`;
+const lesson = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 2, FIRST_SEED));
+/** Today's kind of lesson: why it holds, what to say back, everyday scenes. */
+const deeper = buildLesson(dailyLessonRequest(DATE, 'prov-15-1'));
 const itemOf = <T extends ExerciseItem['type']>(type: T, l: Lesson = lesson) => l.items.find((i) => i.type === type) as Extract<ExerciseItem, { type: T }>;
-
-/** The right answer for any graded item. */
-function rightAnswer(item: ExerciseItem) {
-  switch (item.type) {
-    case 'complete':
-      return item.answer;
-    case 'match':
-      return Object.fromEntries(item.pairs.map((p) => [p.proverbId, p.proverbId]));
-    default:
-      return item.options[0]!.id;
-  }
-}
-function answerRight(item: ExerciseItem) {
-  if (item.type === 'meaning' || item.type === 'origin' || item.type === 'misreading') return item.answerId;
-  return rightAnswer(item);
-}
-function answerWrong(item: ExerciseItem) {
-  switch (item.type) {
-    case 'complete':
-      return item.bank.find((w) => w !== item.answer)!;
-    case 'match': {
-      const ids = item.pairs.map((p) => p.proverbId);
-      return Object.fromEntries(ids.map((id, i) => [id, ids[(i + 1) % ids.length]!]));
-    }
-    case 'apply':
-      return item.options[0]!.id;
-    default:
-      return item.options.find((o) => o.id !== item.answerId)!.id;
-  }
-}
 
 function attemptsFor(l: Lesson, items: readonly ExerciseItem[], right = true): Attempt[] {
   return items.map((item) =>
@@ -69,9 +44,9 @@ function attemptsFor(l: Lesson, items: readonly ExerciseItem[], right = true): A
 
 describe('the daily lesson request', () => {
   it('is the same for the same day and proverb, and differs by day', () => {
-    expect(buildLesson(dailyLessonRequest(DATE, 'prov-15-1'))).toEqual(lesson);
-    expect(buildLesson(dailyLessonRequest('2026-12-08', 'prov-15-1')).id).not.toBe(lesson.id);
-    expect(dailyLessonRequest(DATE, 'prov-15-1')).toEqual({ proverbId: 'prov-15-1', seed: 'daily:2026-12-07', difficulty: 2 });
+    expect(buildLesson(dailyLessonRequest(DATE, 'prov-15-1'))).toEqual(deeper);
+    expect(buildLesson(dailyLessonRequest('2026-12-08', 'prov-15-1')).id).not.toBe(deeper.id);
+    expect(dailyLessonRequest(DATE, 'prov-15-1')).toEqual({ proverbId: 'prov-15-1', seed: 'deeper:daily:2026-12-07', difficulty: 2 });
   });
 
   it('never brings in review items, so answering cannot change the lesson mid-way', () => {
@@ -96,21 +71,28 @@ describe('the day’s lesson leaves out an origin question already answered', ()
   it('asks it until it has been answered correctly for that part of the book on an earlier day', () => {
     expect(originSectionOf('prov-15-1')).toBe(originSectionOf('prov-16-8'));
     expect(originSectionOf('prov-1-7')).not.toBe(originSectionOf('prov-15-1'));
-    expect(seedFor([])).toBe('daily:2026-12-07');
-    expect(seedFor([origin('prov-16-8', '2026-12-01', false)])).toBe('daily:2026-12-07');
-    expect(seedFor([origin('prov-1-7', '2026-12-01')])).toBe('daily:2026-12-07');
+    expect(seedFor([])).toBe('deeper:origin:daily:2026-12-07');
+    expect(seedFor([origin('prov-16-8', '2026-12-01', false)])).toBe('deeper:origin:daily:2026-12-07');
+    expect(seedFor([origin('prov-1-7', '2026-12-01')])).toBe('deeper:origin:daily:2026-12-07');
     // Answered today: today's lesson never changes under the learner.
-    expect(seedFor([origin('prov-16-8', DATE)])).toBe('daily:2026-12-07');
-    expect(seedFor([origin('prov-16-8', '2026-12-01')])).toBe('origin-known:daily:2026-12-07');
+    expect(seedFor([origin('prov-16-8', DATE)])).toBe('deeper:origin:daily:2026-12-07');
+    expect(seedFor([origin('prov-16-8', '2026-12-01')])).toBe('deeper:daily:2026-12-07');
   });
 
   it('keeps the seed a lesson was started with', () => {
-    const plainId = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 3)).id;
-    expect(seedFor([origin('prov-16-8', '2026-12-01'), { ...origin('prov-15-1', DATE, true, plainId), kind: 'meaning' }])).toBe('daily:2026-12-07');
+    // Every seed a day's lesson has ever had, at any level: whichever was started is the one that carries on.
+    for (const seed of ['daily:2026-12-07', 'origin-known:daily:2026-12-07', 'deeper:origin:daily:2026-12-07', 'deeper:daily:2026-12-07']) {
+      for (const difficulty of [1, 2, 3] as const) {
+        const id = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', difficulty, seed)).id;
+        const started: Attempt = { ...origin('prov-15-1', DATE, true, id), kind: 'meaning' };
+        expect(seedFor([started]), id).toBe(seed);
+        expect(seedFor([origin('prov-16-8', '2026-12-01'), started]), id).toBe(seed);
+      }
+    }
   });
 
   it('builds the lesson without the origin item, still a full lesson, and its size can be read back from its id', () => {
-    const plain = buildLesson(dailyLessonRequest(DATE, 'prov-15-1'));
+    const plain = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 2, FIRST_SEED));
     const known = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 2, 'origin-known:daily:2026-12-07'));
     expect(plain.items.some((i) => i.type === 'origin')).toBe(true);
     expect(known.items.some((i) => i.type === 'origin')).toBe(false);
@@ -119,6 +101,14 @@ describe('the day’s lesson leaves out an origin question already answered', ()
     // Still recognised as that day's lesson, and its size is right for "finished".
     expect(known.id.endsWith(':daily:2026-12-07')).toBe(true);
     expect(lessonSizeFromId(known.id)).toBe(known.items.length);
+
+    const asks = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 2, 'deeper:origin:daily:2026-12-07'));
+    expect(asks.items.some((i) => i.type === 'origin')).toBe(true);
+    expect(deeper.items.some((i) => i.type === 'origin')).toBe(false);
+    for (const l of [asks, deeper]) {
+      expect(l.id.endsWith(':daily:2026-12-07')).toBe(true);
+      expect(lessonSizeFromId(l.id)).toBe(l.items.length);
+    }
   });
 });
 
@@ -193,7 +183,18 @@ describe('lesson intro helpers', () => {
     expect(lessonMinutes(lesson)).toBeLessThanOrEqual(6);
   });
 
+  it('keeps every lesson that asks why to a few minutes, at every level', () => {
+    for (const s of STUDIES) {
+      for (const difficulty of [1, 2, 3] as const) {
+        const minutes = lessonMinutes(buildLesson(dailyLessonRequest(DATE, s.id, difficulty, `deeper:origin:daily:${DATE}`)));
+        expect(minutes, s.id).toBeGreaterThanOrEqual(3);
+        expect(minutes, s.id).toBeLessThanOrEqual(5);
+      }
+    }
+  });
+
   it('lists phases in lesson order', () => {
+    expect(lessonPhases(deeper)).toEqual(['understand', 'recall', 'apply']);
     const phases = lessonPhases(lesson);
     expect(phases[0]).toBe('understand');
     expect(new Set(phases).size).toBe(phases.length);
@@ -238,7 +239,7 @@ describe('answers on screen', () => {
 
 describe('feedback', () => {
   // A study with a scenario and a misreading, so every type appears across these lessons.
-  const lessons = STUDIES.slice(0, 20).map((s) => buildLesson(dailyLessonRequest(DATE, s.id)));
+  const lessons = STUDIES.slice(0, 20).map((s) => buildLesson(dailyLessonRequest(DATE, s.id, 2, FIRST_SEED)));
   const items = lessons.flatMap((l) => l.items);
 
   it('says "That’s it" for right answers and gives the explanation', () => {
@@ -297,12 +298,65 @@ describe('feedback', () => {
   });
 
   it('covers the "which proverb says this?" variant', () => {
-    const hard = buildLesson({ ...dailyLessonRequest(DATE, 'prov-15-1'), difficulty: 3 });
+    const hard = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 3, FIRST_SEED));
     const reverse = hard.items.find((i) => i.type === 'meaning' && i.direction === 'gist-to-verse');
     expect(reverse).toBeDefined();
     if (reverse?.type !== 'meaning') return;
     const miss = feedbackFor(reverse, grade(reverse, answerWrong(reverse)));
     expect(miss.answer?.label).toBe('The proverb that says it');
     expect(miss.answer?.lines[0]).toContain('Proverbs 15:1');
+  });
+});
+
+describe('a lesson that asks why, on screen', () => {
+  // Stretching lessons hold every kind of item; the origin question joins them too.
+  const items = STUDIES.flatMap((s) => buildLesson(dailyLessonRequest(DATE, s.id, 3, `deeper:origin:daily:${DATE}`)).items);
+  const of = <T extends ExerciseItem['type']>(type: T) => items.filter((i): i is Extract<ExerciseItem, { type: T }> => i.type === type);
+
+  it('scenes are ready once each has a yes or no, and take no number keys', () => {
+    const scenes = of('scenes')[0]!;
+    expect(isAnswerReady(scenes, null)).toBe(false);
+    expect(isAnswerReady(scenes, { a: 'yes' })).toBe(false);
+    expect(isAnswerReady(scenes, { a: 'yes', b: 'no', c: 'yes' })).toBe(true);
+    expect(isAnswerReady(scenes, 'yes')).toBe(false);
+    expect(numberKeyOptions(scenes)).toBe(0);
+    expect(answerForNumberKey(scenes, '1')).toBeNull();
+  });
+
+  it('gives a miss the answer and the reason, and a right answer the reason', () => {
+    const labels = { why: 'Why it holds', weigh: 'A wiser reply', moment: 'The proverb for this moment' } as const;
+    const moments = STUDIES.slice(0, 9).flatMap((s) => buildReview({ id: 'r', seed: s.id, difficulty: 2, deeper: true, proverbs: STUDIES.map((x) => ({ proverbId: x.id, box: 3 })) }).items);
+    for (const item of [...items, ...moments]) {
+      if (item.type !== 'why' && item.type !== 'weigh' && item.type !== 'moment') continue;
+      const miss = feedbackFor(item, grade(item, answerWrong(item)));
+      expect(miss).toMatchObject({ tone: 'not-quite', title: 'Not quite' });
+      expect(miss.answer?.label).toBe(labels[item.type]);
+      const right = item.options.find((o) => o.id === item.answerId)!;
+      if (item.type !== 'moment') expect(miss.answer?.lines).toEqual([right.text]);
+      const hit = feedbackFor(item, grade(item, answerRight(item)));
+      expect(hit).toMatchObject({ tone: 'right', title: 'That’s it', answer: null });
+      expect(hit.body.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('sums up the scenes without a score', () => {
+    const scenes = of('scenes')[0]!;
+    expect(feedbackFor(scenes, grade(scenes, answerRight(scenes)))).toMatchObject({ tone: 'right', title: 'All three' });
+    const miss = feedbackFor(scenes, grade(scenes, answerWrong(scenes)));
+    expect(miss).toMatchObject({ tone: 'not-quite', title: 'Not quite' });
+    expect(miss.announcement).not.toMatch(/\bwrong\b|\d/i);
+  });
+
+  it('answers a question about the learner with something to try, never a verdict', () => {
+    const yours = of('yours');
+    expect(yours.length).toBeGreaterThan(50);
+    for (const item of yours) {
+      expect(checkLabel(item)).toBe('See a next step');
+      for (const option of item.options) {
+        const f = feedbackFor(item, grade(item, option.id));
+        expect(f).toMatchObject({ tone: 'reflect', title: 'Something to try', answer: null, aside: null });
+        expect(f.body).toEqual([option.reply]);
+      }
+    }
   });
 });

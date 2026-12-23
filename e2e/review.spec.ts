@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { VIEWPORTS, finishLesson, horizontalOverflow, seriousViolations, settle, watchForErrors } from './helpers';
+import { VIEWPORTS, answerItem, finishLesson, horizontalOverflow, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
  * Review and mastery, end to end: a review started from Today and finished
@@ -69,8 +69,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.locator('[data-item-type] h2')).toBeFocused();
 
       // Answer one, then reload: the review resumes on the second item.
-      await page.keyboard.press('1');
-      await page.keyboard.press('Enter');
+      await answerItem(page);
       await expect(page.locator('[data-tone]')).toBeFocused();
       await page.reload();
       await settle(page);

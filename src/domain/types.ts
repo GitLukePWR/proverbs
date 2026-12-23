@@ -117,6 +117,61 @@ export interface ProverbStudy extends ScriptureReference {
   misreading?: string;
 }
 
+/** "Why does it hold?": one reason that fits the proverb and three that don't. */
+export interface WhyQuestion {
+  /** The question, about this proverb in particular. */
+  ask: string;
+  /** The reason that holds. */
+  right: string;
+  /** The closest wrong answer: left out of gentle lessons. */
+  near: string;
+  wrong: readonly [string, string];
+  /** Shown after the answer. Adds an example or a picture; never repeats `right`. */
+  because: string;
+}
+
+/** Something a person might say about the proverb, and three replies. One is wise. */
+export interface WeighQuestion {
+  /** An objection, an excuse or a misuse, in everyday speech. */
+  says: string;
+  best: string;
+  /** Replies that go wrong, usually in opposite directions. */
+  others: readonly [string, string];
+  because: string;
+}
+
+/** An everyday scene: is it what the proverb is talking about? */
+export interface Scene {
+  text: string;
+  /** True for a scene of either half of the proverb, kept or broken. */
+  fits: boolean;
+  /** Shown after the answer: why it is, or why it only looks like it. */
+  note: string;
+}
+
+/** A question about the learner, for studies with no Wisdom in Action scenario. Never right or wrong. */
+export interface YoursQuestion {
+  ask: string;
+  options: readonly { text: string; reply: string }[];
+}
+
+/**
+ * The practice questions written for one study (`content/questions/`). They
+ * ask why a proverb holds, where it applies and where it doesn't, so a
+ * lesson makes someone think rather than find the same line again. Original
+ * Wize writing: text in double quotes must come from the study's own verses.
+ */
+export interface StudyQuestions {
+  why: WhyQuestion;
+  weigh: WeighQuestion;
+  /** One or two of the three fit. */
+  scenes: readonly [Scene, Scene, Scene];
+  /** A moment this proverb speaks to better than the others do, without its wording. */
+  moment: string;
+  /** Present exactly when the study has no scenario. */
+  yours?: YoursQuestion;
+}
+
 export interface Verse {
   number: number;
   text: string;

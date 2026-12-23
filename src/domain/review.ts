@@ -185,7 +185,7 @@ export interface ReviewItemSpec {
 
 /** A review session, fixed when it starts. */
 export interface ReviewSession {
-  /** `review:<date>:<hash of the proverbs>`. Also the lesson id its answers are recorded with. */
+  /** `review:<date>:deeper:<hash of the proverbs>`. Also the lesson id its answers are recorded with. */
   id: string;
   /** The day it was started for; answers count towards the day they are given. */
   date: DateKey;
@@ -206,11 +206,21 @@ function hashText(text: string): string {
 }
 
 /**
+ * Marks a session whose items ask why, where and what about (`ReviewRequest.deeper`).
+ * Sessions stored before it have none and keep the items they started with.
+ */
+const DEEPER = 'deeper:';
+
+/**
  * The id of a session: the day and a hash of its proverbs. The same set on
  * the same day gets the same id, so if the stored session is ever lost, the
  * answers already recorded are still found and the review resumes.
  */
-export const reviewSessionId = (date: DateKey, proverbIds: readonly string[]) => `${PREFIX}${date}:${hashText(proverbIds.join(','))}`;
+export const reviewSessionId = (date: DateKey, proverbIds: readonly string[]) => `${PREFIX}${date}:${DEEPER}${hashText(proverbIds.join(','))}`;
+
+/** Whether an id is the one for these proverbs on this day, in either form. */
+export const isReviewSessionId = (id: string, date: DateKey, proverbIds: readonly string[]) =>
+  id === reviewSessionId(date, proverbIds) || id === `${PREFIX}${date}:${hashText(proverbIds.join(','))}`;
 
 /** A new session over the chosen states, in their order. */
 export function createReviewSession(
@@ -231,7 +241,7 @@ export function createReviewSession(
 
 /** What the exercise engine needs to build the session's items (seeded by its id). */
 export function reviewRequest(session: ReviewSession): ReviewRequest {
-  return { id: session.id, proverbs: session.proverbs, seed: session.id, difficulty: session.difficulty ?? REVIEW_DIFFICULTY };
+  return { id: session.id, proverbs: session.proverbs, seed: session.id, difficulty: session.difficulty ?? REVIEW_DIFFICULTY, deeper: session.id.startsWith(`${PREFIX}${session.date}:${DEEPER}`) };
 }
 
 /** Proverbs of a session answered so far (one item each), from the record. */

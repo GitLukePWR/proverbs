@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildLesson, buildReview } from '../content/lessons';
 import { STUDY_IDS } from '../content/library';
 import { toDateKey } from '../domain/dates';
-import { attemptInput, grade, type ExerciseAnswer, type ExerciseItem, type Lesson } from '../domain/exercises';
+import { attemptInput, grade, type Lesson } from '../domain/exercises';
 import { derivedDailyXp, emptyHabitRecord, habitSummary, xpForAttempts, xpForLesson } from '../domain/habit';
 import { EXERCISE_XP_PER_DAY, XP } from '../domain/progression';
 import { dailyLessonRequest, lessonAttemptId } from '../domain/lessonRun';
 import { createReviewSession, reviewAttemptId, reviewRequest } from '../domain/review';
+import { rightAnswer, wrongAnswer } from '../test/answers';
 import { createMemoryStore } from './kv';
 import { createLearningStore } from './learningStore';
 
@@ -18,34 +19,6 @@ import { createLearningStore } from './learningStore';
 
 const NOW = new Date(2026, 11, 7, 9, 0, 0);
 const TODAY = toDateKey(NOW);
-
-/** A right answer for any item (the first option for a scenario). */
-const rightAnswer = (item: ExerciseItem): ExerciseAnswer => {
-  switch (item.type) {
-    case 'match':
-      return Object.fromEntries(item.pairs.map((p) => [p.proverbId, p.proverbId]));
-    case 'complete':
-      return item.answer;
-    case 'apply':
-      return item.options[0]!.id;
-    default:
-      return item.answerId;
-  }
-};
-
-/** A wrong answer where there is one (scenarios are never wrong). */
-const wrongAnswer = (item: ExerciseItem): ExerciseAnswer => {
-  switch (item.type) {
-    case 'match':
-      return {};
-    case 'complete':
-      return item.bank.find((w) => w !== item.answer) ?? '';
-    case 'apply':
-      return item.options[0]!.id;
-    default:
-      return item.options.find((o) => o.id !== item.answerId)!.id;
-  }
-};
 
 function play(store: ReturnType<typeof createLearningStore>, lesson: Lesson, idFor: (lessonId: string, itemId: string) => string, answer = rightAnswer) {
   for (const item of lesson.items) {
@@ -90,13 +63,13 @@ describe('lesson and review answers earn XP toward the goal ring', () => {
     play(store, lesson, lessonAttemptId); // a second pass records nothing new
     const { attempts } = store.repository.getSnapshot();
     expect(attempts).toHaveLength(lesson.items.length);
-    const scenarios = lesson.items.filter((i) => i.type === 'apply').length;
+    const scenarios = lesson.items.filter((i) => i.type === 'apply' || i.type === 'yours').length;
     expect(xpForLesson(lesson.id, attempts)).toBe((lesson.items.length - scenarios) * XP.exerciseMissed + scenarios * XP.exercise);
   });
 
   it('the daily exercise cap leaves room for the longest lesson plus a full free review', () => {
     // Every daily lesson in the library, at the cap's worst case: all right, 2 XP each.
-    const longest = Math.max(...STUDY_IDS.map((id) => buildLesson(dailyLessonRequest(TODAY, id)).items.length));
+    const longest = Math.max(...STUDY_IDS.flatMap((id) => ([1, 2, 3] as const).flatMap((d) => [`daily:${TODAY}`, `deeper:origin:daily:${TODAY}`].map((seed) => buildLesson(dailyLessonRequest(TODAY, id, d, seed)).items.length))));
     expect(longest).toBeLessThanOrEqual(8);
     expect((longest + 5) * XP.exercise).toBeLessThanOrEqual(EXERCISE_XP_PER_DAY);
 

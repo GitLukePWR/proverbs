@@ -4,6 +4,7 @@ import {
   attemptFor,
   blankWord,
   buildLessonFrom,
+  buildReviewFrom,
   type ExerciseItem,
   type ExerciseLibrary,
   grade,
@@ -13,7 +14,8 @@ import {
 } from './exercises';
 import { EXERCISE_KINDS } from './learning';
 import type { OriginSection } from './origins';
-import type { Proverb, Scenario, TopicId } from './types';
+import { rightAnswer, wrongAnswer } from '../test/answers';
+import type { Proverb, Scenario, StudyQuestions, TopicId } from './types';
 
 /* A tiny library: enough studies for every level, two of them confusable. */
 
@@ -73,12 +75,38 @@ const scenario: Scenario = {
   followUp: 'Follow up?',
 };
 
+const questions = (id: string): StudyQuestions => ({
+  why: { ask: `Why does ${id} hold?`, right: `${id} right`, near: `${id} near`, wrong: [`${id} wrong 1`, `${id} wrong 2`], because: `Because of ${id}.` },
+  weigh: { says: `${id} said`, best: `${id} best`, others: [`${id} other 1`, `${id} other 2`], because: `Weighed ${id}.` },
+  scenes: [
+    { text: `${id} scene 1`, fits: true, note: 'Yes, because.' },
+    { text: `${id} scene 2`, fits: false, note: 'No, because.' },
+    { text: `${id} scene 3`, fits: true, note: 'Yes, again.' },
+  ],
+  moment: `${id} moment`,
+  ...(id === 'p-1'
+    ? {}
+    : {
+        yours: {
+          ask: `And you, ${id}?`,
+          options: [
+            { text: 'Often', reply: 'Try this.' },
+            { text: 'Sometimes', reply: 'Try that.' },
+            { text: 'Rarely', reply: 'Try the other.' },
+          ],
+        },
+      }),
+});
+
 const library: ExerciseLibrary = {
   studies,
   // p-1 and p-2 say nearly the same thing.
   confusableWith: (id) => (id === 'p-1' ? ['p-2'] : id === 'p-2' ? ['p-1'] : []),
   originFor: (chapter) => (chapter === 10 ? section : undefined),
   scenariosFor: (id) => (id === scenario.proverbId ? [scenario] : []),
+  questionsFor: (id) => (studies.some((s) => s.id === id) ? questions(id) : undefined),
+  // p-1's moment could also be answered by p-3.
+  momentClashesWith: (id) => (id === 'p-1' ? ['p-2', 'p-3'] : id === 'p-2' || id === 'p-3' ? ['p-1'] : []),
 };
 
 const build = (proverbId: string, difficulty: 1 | 2 | 3, seed: number | string = 1, more = {}) =>
@@ -209,7 +237,7 @@ describe('grade', () => {
 describe('recording', () => {
   it('maps every item type to a learning-record kind', () => {
     for (const kind of Object.values(ATTEMPT_KIND)) expect(EXERCISE_KINDS).toContain(kind);
-    expect(Object.keys(ATTEMPT_KIND).sort()).toEqual(['apply', 'complete', 'match', 'meaning', 'misreading', 'origin']);
+    expect(Object.keys(ATTEMPT_KIND).sort()).toEqual(['apply', 'complete', 'match', 'meaning', 'misreading', 'moment', 'origin', 'scenes', 'weigh', 'why', 'yours']);
   });
 
   it('builds the attempt for a graded item', () => {
@@ -229,5 +257,86 @@ describe('recording', () => {
     const attempt = attemptFor(apply, grade(apply, 'a'), { ...meta, lessonId: undefined });
     expect(attempt).toMatchObject({ kind: 'apply', correct: null });
     expect('lessonId' in attempt).toBe(false);
+  });
+});
+
+describe('a lesson that asks why', () => {
+  const types = (l: { items: ExerciseItem[] }) => l.items.map((i) => i.type);
+  const seeds = Array.from({ length: 40 }, (_, i) => `deeper:${i}`);
+
+  it('asks why, weighs, remembers, judges scenes and ends with the scenario or the learner', () => {
+    for (const seed of seeds) {
+      for (const difficulty of [1, 2, 3] as const) {
+        const withScenario = types(build('p-1', difficulty, seed));
+        expect(withScenario.slice(0, 2)).toEqual(['why', 'weigh']);
+        expect(withScenario.slice(-2)).toEqual(['scenes', 'apply']);
+        const recall = withScenario.slice(2, -2);
+        if (difficulty === 3) expect([...recall].sort()).toEqual(['complete', 'match']);
+        else expect(['complete', 'match']).toContain(recall.join());
+        expect(types(build('p-5', difficulty, seed)).slice(-2)).toEqual(['scenes', 'yours']);
+      }
+    }
+  });
+
+  it('asks where the proverb sits only when the seed says so', () => {
+    expect(types(build('p-1', 2, 'deeper:origin:x'))).toContain('origin');
+    expect(types(build('p-1', 2, 'deeper:x'))).not.toContain('origin');
+  });
+
+  it('varies how it asks the learner to remember', () => {
+    expect(new Set(seeds.map((seed) => types(build('p-1', 2, seed))[2]))).toEqual(new Set(['complete', 'match']));
+  });
+
+  it('leaves out the nearest wrong reason at the gentle level only', () => {
+    for (const [difficulty, count] of [[1, 3], [2, 4], [3, 4]] as const) {
+      const why = find(build('p-1', difficulty, 'deeper:x').items, 'why');
+      expect(why.options).toHaveLength(count);
+      expect(why.options.some((o) => o.text === 'p-1 near')).toBe(difficulty !== 1);
+      expect(why.options.find((o) => o.id === why.answerId)!.text).toBe('p-1 right');
+    }
+  });
+
+  it('never sets two proverbs that could answer the same moment side by side', () => {
+    for (const seed of seeds) {
+      const match = find(build('p-1', 3, seed).items, 'match');
+      const ids = match.pairs.map((p) => p.proverbId);
+      expect(ids).toHaveLength(3);
+      expect(ids).not.toContain('p-2');
+      expect(ids).not.toContain('p-3');
+      const [item] = buildReviewFrom(library, { id: 'r', seed, difficulty: 2, deeper: true, proverbs: [{ proverbId: 'p-1', box: 4 }] }).items;
+      if (item?.type === 'moment') expect(item.options.map((o) => o.id)).not.toContain('p-3');
+    }
+  });
+
+  it('hides the missing word in the match when the lesson also asks for it', () => {
+    for (const seed of seeds) {
+      const own = find(build('p-1', 3, seed).items, 'match').pairs.find((p) => p.proverbId === 'p-1')!;
+      expect(own.opening).toContain('___');
+      expect(own.opening).not.toMatch(/river/i);
+    }
+  });
+
+  it('leaves out review items, which only the first kind of lesson mixes in', () => {
+    expect(build('p-1', 1, 'deeper:x', { reviewProverbIds: ['p-5', 'p-6'] })).toEqual(build('p-1', 1, 'deeper:x'));
+  });
+
+  it('needs questions for the proverb', () => {
+    expect(() => buildLessonFrom({ ...library, questionsFor: () => undefined }, { proverbId: 'p-1', seed: 'deeper:x', difficulty: 2 })).toThrow(/No practice questions/);
+  });
+
+  it('grades each new kind of answer, and refuses one it never offered', () => {
+    for (const item of [...build('p-1', 3, 'deeper:origin:x').items, ...build('p-5', 3, 'deeper:x').items]) {
+      const call = item.type === 'apply' || item.type === 'yours';
+      expect(grade(item, rightAnswer(item)).correct, item.id).toBe(call ? null : true);
+      expect(grade(item, wrongAnswer(item)).correct, item.id).toBe(call ? null : false);
+      expect(() => grade(item, item.type === 'match' || item.type === 'scenes' ? 'a' : 'nowhere')).toThrow();
+    }
+    const scenes = find(build('p-1', 2, 'deeper:x').items, 'scenes');
+    const right = rightAnswer(scenes) as Record<string, string>;
+    // All three, or it isn't right: a miss on one brings the proverb back for review.
+    const oneMissed = { ...right, a: right['a'] === 'yes' ? 'no' : 'yes' };
+    expect(grade(scenes, oneMissed).correct).toBe(false);
+    expect(() => grade(scenes, { ...right, a: 'maybe' })).toThrow();
+    expect(() => grade(scenes, { ...right, z: 'yes' })).toThrow();
   });
 });
