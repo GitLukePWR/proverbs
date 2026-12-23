@@ -369,7 +369,7 @@ export const QUESTIONS_10_TO_14: Readonly<Record<string, StudyQuestions>> = {
       says: 'The Bible says “rod”, so smacking children is only being faithful.',
       best: 'No. This verse must never be used to justify hurting a child.',
       others: ['As long as it’s done out of love, it’s what the verse asks for.', 'Then it’s better never to correct a child about anything.'],
-      because: 'What carries over is the careful, steady guidance, and the fear of a child left without any. If a child is being hurt, call child protection or the emergency services.',
+      because: 'The rod belonged to the discipline of its time. What carries over is careful, steady guidance. If a child is being hurt, call child protection or the emergency services.',
     },
     scenes: [
       { text: 'She is tired, but she sits down and explains again why he has to put it right.', fits: true, note: 'The harder road, taken early and calmly.' },

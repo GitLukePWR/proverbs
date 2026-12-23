@@ -97,8 +97,8 @@ export const QUESTIONS_25_TO_31: Readonly<Record<string, StudyQuestions>> = {
     weigh: {
       says: 'I’ve relapsed again. I’m the dog in that verse.',
       best: 'You’re not. Someone who keeps getting up isn’t who this describes.',
-      others: ['The verse is harsh, but perhaps you needed to hear it.', 'Then perhaps it’s time to stop fighting it, and accept that this is just who you are.'],
-      because: 'Proverbs honours the person who falls seven times and rises. Setbacks are part of how people change, and asking for help is the opposite of going back.',
+      others: ['Try harder next time. It all comes down to willpower.', 'Then there’s no point in telling anyone. It would only worry them.'],
+      because: 'This picture is of someone who learns nothing and doesn’t mind. You mind. Setbacks are often part of how people change, and asking for help is the opposite of going back.',
     },
     scenes: [
       { text: 'The debt is finally cleared, and the same card is out again by Friday.', fits: true, note: 'The same road, with no pause to ask what happened last time.' },
@@ -476,7 +476,7 @@ export const QUESTIONS_25_TO_31: Readonly<Record<string, StudyQuestions>> = {
   'prov-29-25': {
     why: {
       ask: 'A snare doesn’t chase anyone. How does the fear of people catch us?',
-      right: 'We walk into it ourselves, one small yes at a time.',
+      right: 'Slowly, through one small yes after another to keep people pleased.',
       near: 'Other people set it on purpose, to get what they want.',
       wrong: ['It frightens us so much that we aren’t able to move.', 'It only catches those who were weak to begin with.'],
       because: 'Each yes is reasonable enough. Then one day you notice that you’re about to say something you don’t think, to somebody you don’t like, so that they won’t frown.',
@@ -484,11 +484,11 @@ export const QUESTIONS_25_TO_31: Readonly<Record<string, StudyQuestions>> = {
     weigh: {
       says: 'I’m scared of what he’ll do if I leave. I should just trust God and stay.',
       best: 'That fear is a warning worth heeding. Trusting God can mean getting out safely.',
-      others: ['If you really trusted God, you’d stop being afraid of him, and he would start to change.', 'Stay, and learn to stand up to him. Fear is the real snare.'],
-      because: 'This snare is living for approval. Being afraid of someone dangerous is a different thing. A domestic abuse service can help you plan a safe way out.',
+      others: ['Wait a little longer and keep praying. Things may settle down by themselves.', 'This verse is about fear, so the fear must be the thing to fix.'],
+      because: 'This snare is living for approval. Fear of someone dangerous is different, and it isn’t your fault. A domestic abuse service can help you plan a safe way out. In immediate danger, call the emergency services.',
     },
     scenes: [
-      { text: '‘No problem!’ she says, for the fourth weekend running, and cries in the car.', fits: true, note: 'Nobody forced her. The snare was their possible disappointment.' },
+      { text: '‘No problem!’ she says, for the fourth weekend running, and cries in the car.', fits: true, note: 'No one threatened her. What held her was the thought of letting them down.' },
       { text: '‘I can’t this time,’ he says kindly, and lets the silence be awkward.', fits: true, note: 'He could afford the frown.' },
       { text: 'She asks a colleague how the email might come across.', fits: false, note: 'Caring how you land isn’t the trap. It’s a trap when their verdict rules you.' },
     ],

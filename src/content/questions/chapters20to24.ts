@@ -13,8 +13,8 @@ export const QUESTIONS_20_TO_24: Readonly<Record<string, StudyQuestions>> = {
     weigh: {
       says: 'I’m worried about my drinking, and I’m too ashamed to tell anyone.',
       best: 'Telling someone is the wise step. This isn’t a reason for shame.',
-      others: ['You should be. The verse says you’re not a wise person.', 'If you can still get to work in the morning, you haven’t really got a problem.'],
-      because: 'The verse warns about being led astray. Someone who has noticed and wants help is already turning round, and a doctor or a trusted friend is a good first call.',
+      others: ['Best to keep it to yourself until you’ve got it under control.', 'If you can still get to work in the morning, it can’t be a problem yet.'],
+      because: 'Someone who has noticed is already turning round. A doctor or a trusted friend is a good first call. If you drink heavily every day, get medical advice before you stop: stopping suddenly can be dangerous.',
     },
     scenes: [
       { text: 'He is funny until the third pint. After that he goes for people.', fits: true, note: 'The mocker takes over. The key words are “led astray”.' },
