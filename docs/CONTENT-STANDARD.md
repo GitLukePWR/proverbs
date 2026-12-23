@@ -154,3 +154,21 @@ Clear, grounded, modern, honest and warm, in UK spelling. It reads like a though
   - the vision correction in the context of 29:18;
   - the explicit faith content of 3:5–6, 1:7, 20:22, 3:11–12, 19:17, 30:5, 3:9–10 and 18:10.
 - **A revision must not make a field longer** unless the problem was that it was too thin.
+
+## 11. Practice questions (`content/questions/`)
+
+Practice is where the proverb gets thought about, not repeated. If someone could answer by finding the option that sounds most like the verse, the question isn't finished.
+
+| Part | What it asks | How to write it |
+| --- | --- | --- |
+| `why` | Why it holds: the mechanism, the odd word, the order, the picture | One `right` reason; one `near` miss that a careful reader might fall for; two `wrong`. `because` adds something the answer didn't say. |
+| `weigh` | What you would say back to a person | `says` is something a real person says: a misuse, a doubt, or shame. `best` is kind and accurate. One of the `others` over-applies the proverb and the other throws it out. |
+| `scenes` | Whether an everyday scene is what the proverb is about | Three scenes, one or two of which fit. The ones that don't must *look* as if they do. Each `note` says why in a line. |
+| `moment` | Which proverb a moment calls for | A situation, never using the verse's own words. Add studies that could fairly answer it to `momentClashes.ts`. |
+| `yours` | Where the learner is with it | Only for studies with no scenario. Three honest answers, none of them the good one. Each `reply` is a small thing to try. |
+
+- **Never repeat the verse or the gist** as an answer. The lesson has just shown both.
+- **The answer can't be guessed from its shape.** Keep options close in length, and don't let the right one be the longest as a habit. Make wrong answers things people really say, not jokes.
+- **Never blame the person who is hurting.** Where a proverb is used against people (poverty, illness, debt, relapse, abuse, anxiety, a child who has walked away), `weigh` is the place to say so. Point to real help: a doctor, debt advice, a domestic abuse service, the police.
+- **“Double quotes” hold this study's own verse, word for word.** Speech and everything else takes ‘single quotes’.
+- **Everything in §8 and §9 applies.** So does the protected safety text in §10.

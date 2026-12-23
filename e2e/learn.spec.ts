@@ -62,7 +62,7 @@ for (const scheme of ['light', 'dark'] as const) {
       // Path attempts never use a daily or review lesson id.
       const ids = await page.evaluate(() => (JSON.parse(localStorage.getItem('wize.learning') ?? 'null').data.attempts as { lessonId: string }[]).map((a) => a.lessonId));
       expect(ids.length).toBeGreaterThanOrEqual(5);
-      for (const id of ids) expect(id).toBe('lesson:prov-18-21:2:path:prov-18-21:1');
+      for (const id of ids) expect(id).toBe('lesson:prov-18-21:2:deeper:path:prov-18-21:1');
 
       await page.getByRole('button', { name: /Back to the path/ }).click();
       await expect(page).toHaveURL(/#\/learn$/);

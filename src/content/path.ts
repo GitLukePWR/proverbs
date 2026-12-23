@@ -3,7 +3,7 @@ import type { Lesson } from '../domain/exercises';
 import { lessonProgress } from '../domain/lessonRun';
 import { startedDifficulty } from '../domain/difficulty';
 import type { Difficulty } from '../domain/exercises';
-import { buildPath, latestPathRounds, pathLessonRequest, pathLessonSeed, PATH_LESSON_DIFFICULTY, type PathUnit, type ThemeUnit } from '../domain/path';
+import { buildPath, latestPathRounds, pathLessonRequest, pathLessonSeedFor, PATH_LESSON_DIFFICULTY, type PathUnit, type ThemeUnit } from '../domain/path';
 import { JOURNEYS } from './journeys';
 import { buildLesson } from './lessons';
 import { STUDIES } from './studies';
@@ -156,18 +156,19 @@ export const THEME_UNITS: ThemeUnit[] = [
 export const LEARNING_PATH: readonly PathUnit[] = buildPath({ journeys: JOURNEYS, themes: THEME_UNITS, studies: STUDIES, topics: TOPICS });
 
 /** A path lesson: built from the stable request, so the same round (at the same difficulty) is always the same lesson. */
-export function pathLesson(proverbId: string, round: number, difficulty: Difficulty = PATH_LESSON_DIFFICULTY): Lesson {
-  return buildLesson(pathLessonRequest(proverbId, round, difficulty));
+export function pathLesson(proverbId: string, round: number, difficulty: Difficulty = PATH_LESSON_DIFFICULTY, seed?: string): Lesson {
+  return buildLesson(pathLessonRequest(proverbId, round, difficulty, seed));
 }
 
 /** Whether a round has any recorded answer (at whatever difficulty it was started). */
 export function pathRoundStarted(attempts: readonly Attempt[], proverbId: string, round: number): boolean {
-  return startedDifficulty(attempts, proverbId, pathLessonSeed(proverbId, round)) !== null;
+  return startedDifficulty(attempts, proverbId, pathLessonSeedFor(attempts, proverbId, round)) !== null;
 }
 
 /** A round's lesson at the difficulty it was started at (standard if it hasn't been). */
 function startedPathLesson(attempts: readonly Attempt[], proverbId: string, round: number): Lesson {
-  return pathLesson(proverbId, round, startedDifficulty(attempts, proverbId, pathLessonSeed(proverbId, round)) ?? PATH_LESSON_DIFFICULTY);
+  const seed = pathLessonSeedFor(attempts, proverbId, round);
+  return pathLesson(proverbId, round, startedDifficulty(attempts, proverbId, seed) ?? PATH_LESSON_DIFFICULTY, seed);
 }
 
 /**

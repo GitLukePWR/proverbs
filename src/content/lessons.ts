@@ -3,6 +3,8 @@ import { buildLessonFrom, buildReviewFrom, type ExerciseLibrary, type Lesson, ty
 import { confusableWith } from './confusableGists';
 import { listProverbs } from './library';
 import { originFor } from './origins';
+import { questionsFor } from './questions';
+import { momentClashesWith } from './questions/momentClashes';
 import { scenariosForProverb } from './scenarioLibrary';
 
 /**
@@ -20,6 +22,8 @@ export function lessonLibrary(): ExerciseLibrary {
     confusableWith,
     originFor,
     scenariosFor: scenariosForProverb,
+    questionsFor,
+    momentClashesWith,
   };
   return library;
 }

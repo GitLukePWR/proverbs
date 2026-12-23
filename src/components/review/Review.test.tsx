@@ -8,6 +8,7 @@ import { addDays, toDateKey } from '../../domain/dates';
 import { emptyLearningRecord, type MasteryBox, type MasteryState } from '../../domain/learning';
 import { isReviewId, type ReviewStatus } from '../../domain/review';
 import { ReviewScreen } from '../../screens/ReviewScreen';
+import { answerOnScreen } from '../../test/answers';
 import { MasteryIndicator } from '../MasteryIndicator';
 import { ToastProvider } from '../Toast';
 import { ReviewCard } from './ReviewCard';
@@ -51,7 +52,7 @@ function renderReview(path = '/review') {
 
 /** Answer the item on screen with its first option, then continue. */
 async function answerOne(user: ReturnType<typeof userEvent.setup>) {
-  await user.keyboard('1{Enter}');
+  await answerOnScreen(user);
   await user.keyboard('{Enter}');
 }
 

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,11 +6,13 @@ import { buildLesson } from '../../content/lessons';
 import { attemptFor, grade, type ExerciseItem, type Lesson } from '../../domain/exercises';
 import type { Attempt } from '../../domain/learning';
 import { dailyLessonRequest, lessonAttemptId } from '../../domain/lessonRun';
+import { rightAnswer, wrongAnswer } from '../../test/answers';
 import { LessonPlayer } from './LessonPlayer';
 
 const DATE = '2026-12-07';
-// prov-15-1 has a scenario and a misreading, so its lesson has every type.
-const lesson = buildLesson(dailyLessonRequest(DATE, 'prov-15-1'));
+// prov-15-1 has a scenario and a misreading, so its first kind of lesson has every type that kind holds.
+const FIRST_SEED = `daily:${DATE}`;
+const lesson = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 2, FIRST_SEED));
 
 function setup(options: { lesson?: Lesson; attempts?: Attempt[] } = {}) {
   const onRecord = vi.fn();
@@ -34,12 +36,20 @@ function setup(options: { lesson?: Lesson; attempts?: Attempt[] } = {}) {
 }
 
 const progressbar = () => screen.getByRole('progressbar', { name: 'Lesson progress' });
-const sheet = () => screen.getByRole('region', { name: /That’s it|Not quite|How this might play out|Right:/ });
+const sheet = () => screen.getByRole('region', { name: /That’s it|Not quite|How this might play out|Right:|All three|Something to try/ });
 const currentType = () => document.querySelector('[data-item-type]')?.getAttribute('data-item-type');
 /** Answer the item on screen, rightly or not, by clicking. */
 async function answer(user: ReturnType<typeof userEvent.setup>, item: ExerciseItem, right: boolean) {
   const group = screen.getByRole('group', { name: item.prompt });
   switch (item.type) {
+    case 'scenes': {
+      const wanted = (right ? rightAnswer(item) : wrongAnswer(item)) as Record<string, string>;
+      for (const scene of item.scenes) {
+        const buttons = within(within(group).getByRole('group', { name: scene.text }));
+        await user.click(buttons.getByRole('button', { name: wanted[scene.id] === 'yes' ? 'Yes' : 'No' }));
+      }
+      break;
+    }
     case 'match': {
       const ids = item.pairs.map((p) => p.proverbId);
       for (const [i, p] of item.pairs.entries()) {
@@ -56,6 +66,7 @@ async function answer(user: ReturnType<typeof userEvent.setup>, item: ExerciseIt
       break;
     }
     case 'apply':
+    case 'yours':
       await user.click(within(group).getAllByRole('button')[0]!);
       break;
     default: {
@@ -152,8 +163,7 @@ describe('LessonPlayer', () => {
 
   it('resumes after the answered items', () => {
     const answered = lesson.items.slice(0, 2).map((item) => {
-      const right = item.type === 'match' ? Object.fromEntries(item.pairs.map((p) => [p.proverbId, p.proverbId])) : item.type === 'complete' ? item.answer : item.type === 'apply' ? item.options[0]!.id : item.answerId;
-      return attemptFor(item, grade(item, right), { id: lessonAttemptId(lesson.id, item.id), answeredAt: `${DATE}T09:00:00.000Z`, dateKey: DATE, lessonId: lesson.id });
+      return attemptFor(item, grade(item, rightAnswer(item)), { id: lessonAttemptId(lesson.id, item.id), answeredAt: `${DATE}T09:00:00.000Z`, dateKey: DATE, lessonId: lesson.id });
     });
     setup({ attempts: answered });
     expect(progressbar()).toHaveAttribute('aria-valuenow', '2');
@@ -186,7 +196,7 @@ describe('LessonPlayer', () => {
   });
 
   it('shows the "which proverb says this?" variant with references', async () => {
-    const hard = buildLesson({ ...dailyLessonRequest(DATE, 'prov-15-1'), difficulty: 3 });
+    const hard = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 3, FIRST_SEED));
     const index = hard.items.findIndex((i) => i.type === 'meaning' && i.direction === 'gist-to-verse');
     const item = hard.items[index]!;
     if (item.type !== 'meaning') throw new Error('expected meaning');
@@ -264,3 +274,87 @@ describe('LessonPlayer', () => {
   });
 });
 
+describe('LessonPlayer: a lesson that asks why', () => {
+  // prov-1-7 has no scenario, so it ends with a question about the learner; prov-15-1 ends with its scenario.
+  const why = buildLesson(dailyLessonRequest(DATE, 'prov-15-1', 3));
+  const own = buildLesson(dailyLessonRequest(DATE, 'prov-1-7', 3));
+  const at = (l: Lesson, type: ExerciseItem['type']) => {
+    const index = l.items.findIndex((i) => i.type === type);
+    const attempts = l.items.slice(0, index).map((i) =>
+      attemptFor(i, grade(i, rightAnswer(i)), { id: lessonAttemptId(l.id, i.id), answeredAt: `${DATE}T09:00:00.000Z`, dateKey: DATE, lessonId: l.id }),
+    );
+    return { lesson: l, attempts, item: l.items[index]! };
+  };
+
+  it('runs every exercise type to a calm finish', async () => {
+    for (const l of [why, own]) {
+      const { user, onRecord } = setup({ lesson: l });
+      for (const [i, item] of l.items.entries()) {
+        expect(currentType()).toBe(item.type);
+        await answer(user, item, i % 2 === 0);
+        await user.click(screen.getByRole('button', { name: /^(Check|See how it plays out|See a next step)$/ }));
+        const last = i === l.items.length - 1;
+        await user.click(within(sheet()).getByRole('button', { name: last ? 'Finish the lesson' : 'Continue' }));
+      }
+      expect(onRecord).toHaveBeenCalledTimes(l.items.length);
+      expect(screen.getByRole('heading', { name: 'Lesson complete' })).toHaveFocus();
+      cleanup();
+    }
+  });
+
+  it('scenes: each has its own yes or no, and all three are needed before Check', async () => {
+    const { item, ...rest } = at(why, 'scenes');
+    if (item.type !== 'scenes') throw new Error('expected scenes');
+    const { user, onRecord } = setup(rest);
+    const check = () => screen.getByRole('button', { name: 'Check' });
+    const verdict = (i: number, name: 'Yes' | 'No') => within(screen.getByRole('group', { name: item.scenes[i]!.text })).getByRole('button', { name });
+    await user.click(verdict(0, 'Yes'));
+    await user.click(verdict(1, 'Yes'));
+    expect(check()).toBeDisabled();
+    await user.click(verdict(2, 'No'));
+    expect(check()).toBeEnabled();
+    // Changing your mind on one leaves the others.
+    await user.click(verdict(0, 'No'));
+    expect(verdict(0, 'No')).toHaveAttribute('aria-pressed', 'true');
+    expect(verdict(0, 'Yes')).toHaveAttribute('aria-pressed', 'false');
+    expect(verdict(1, 'Yes')).toHaveAttribute('aria-pressed', 'true');
+    await user.click(check());
+    // Every scene then says why, whichever way it was judged.
+    for (const scene of item.scenes) expect(screen.getByText(scene.note)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull();
+    expect(onRecord).toHaveBeenCalledWith(item, { a: 'no', b: 'yes', c: 'no' }, expect.anything());
+  });
+
+  it('weigh: shows what someone says, then the wisest reply after a miss', async () => {
+    const { item, ...rest } = at(why, 'weigh');
+    if (item.type !== 'weigh') throw new Error('expected weigh');
+    const { user } = setup(rest);
+    expect(screen.getByText('Someone says')).toBeInTheDocument();
+    expect(screen.getByText(`‘${item.says}’`)).toBeInTheDocument();
+    await answer(user, item, false);
+    await user.keyboard('{Enter}');
+    expect(sheet()).toHaveAccessibleName('Not quite');
+    expect(within(sheet()).getByText('A wiser reply')).toBeInTheDocument();
+  });
+
+  it('match: pairs proverbs with moments, and says so', async () => {
+    const { item, ...rest } = at(why, 'match');
+    if (item.type !== 'match') throw new Error('expected match');
+    const { user } = setup(rest);
+    expect(screen.getByRole('heading', { level: 3, name: 'Moments' })).toBeInTheDocument();
+    expect(screen.queryByText(/meaning/i)).toBeNull();
+    await user.click(screen.getByRole('button', { name: new RegExp(`^${item.pairs[0]!.reference}`) }));
+    expect(screen.getByText(/Now choose its moment\./)).toBeInTheDocument();
+  });
+
+  it('a question about the learner has no right answer, and gives something to try', async () => {
+    const { item, ...rest } = at(own, 'yours');
+    if (item.type !== 'yours') throw new Error('expected yours');
+    const { user } = setup(rest);
+    expect(screen.getByText(/there’s no right answer/)).toBeInTheDocument();
+    await user.keyboard('2{Enter}');
+    expect(sheet()).toHaveAccessibleName('Something to try');
+    expect(within(sheet()).getByText(item.options[1]!.reply)).toBeInTheDocument();
+    expect(screen.queryByText(/Not quite|That’s it/)).toBeNull();
+  });
+});

@@ -1,7 +1,7 @@
 import type { Attempt, ExerciseKind } from './learning';
 import type { OriginSection } from './origins';
 import { displayOptions } from './scenarios';
-import type { DateKey, Proverb, Scenario, TopicId } from './types';
+import type { DateKey, Proverb, Scenario, Scene, StudyQuestions, TopicId } from './types';
 
 /**
  * The exercise engine: builds a short lesson for one proverb and grades the
@@ -10,7 +10,10 @@ import type { DateKey, Proverb, Scenario, TopicId } from './types';
  * The content it draws on is passed in (see `content/lessons.ts`), so this
  * module never imports the library itself.
  *
- * A lesson moves through three phases, in this order:
+ * A lesson moves through three phases, in this order: **understand** why the
+ * proverb holds, **remember** it, **apply** it. `deeperItems` says what each
+ * holds. Lessons started before those questions were written keep the items
+ * they began with (see `DEEPER_PREFIX`):
  * 1. **Understand**: what the proverb means (`meaning`), then, in a seeded
  *    order, where it comes from (`origin`) and what it does not say
  *    (`misreading`).
@@ -36,10 +39,17 @@ export interface ExerciseLibrary {
   originFor(chapter: number, verse: number): OriginSection | undefined;
   /** Wisdom in Action scenarios linked to a study. */
   scenariosFor(proverbId: string): readonly Scenario[];
+  /** The practice questions written for a study (`content/questions/`). */
+  questionsFor(proverbId: string): StudyQuestions | undefined;
+  /** IDs of studies that could fairly answer this one's moment, so are never offered beside it. */
+  momentClashesWith(id: string): readonly string[];
 }
 
 /**
  * How demanding a lesson is (chosen by `chooseDifficulty` in `domain/difficulty.ts`).
+ * In lessons that ask why: gentle offers three reasons and leaves out the
+ * nearest wrong one, and match partners share no topic; stretching has both
+ * recall items. In the first kind of lesson:
  *
  * | | 1 (gentle) | 2 (standard) | 3 (stretching) |
  * | --- | --- | --- | --- |
@@ -75,6 +85,17 @@ export interface LessonRequest {
  */
 export const ORIGIN_KNOWN_PREFIX = 'origin-known:';
 
+/**
+ * A seed that starts with this builds the lesson that asks why (the module
+ * comment). Every lesson started since those questions were written has it.
+ * Seeds without it rebuild the first kind of lesson, which must never change:
+ * answers are recorded against the lesson id, so a finished lesson stays
+ * finished and one part-way through carries on where it was.
+ */
+export const DEEPER_PREFIX = 'deeper:';
+/** After `DEEPER_PREFIX`: include the question about where in the book the proverb sits. */
+export const WITH_ORIGIN = 'origin:';
+
 /** The fewest and most items a lesson holds. */
 export const MIN_LESSON_ITEMS = 5;
 export const MAX_LESSON_ITEMS = 8;
@@ -85,7 +106,7 @@ export const MAX_REVIEW_ITEMS = 2;
 /* Items                                                               */
 /* ------------------------------------------------------------------ */
 
-export type ExerciseType = 'meaning' | 'match' | 'complete' | 'origin' | 'misreading' | 'apply';
+export type ExerciseType = 'meaning' | 'match' | 'complete' | 'origin' | 'misreading' | 'apply' | 'why' | 'weigh' | 'scenes' | 'moment' | 'yours';
 export type LessonPhase = 'understand' | 'recall' | 'apply';
 
 /** One option in a multiple-choice item. */
@@ -136,12 +157,14 @@ export interface MatchPair {
    * turns away…".
    */
   opening: string;
+  /** What it is matched to: the study's gist, or the moment it speaks to. */
   gist: string;
 }
 
-/** Match each proverb (left) to its gist (right). The answer maps proverb id → option id. */
+/** Match each proverb (left) to its gist or its moment (right). The answer maps proverb id → option id. */
 export interface MatchItem extends ItemBase {
   type: 'match';
+  to: 'meaning' | 'moment';
   /** Proverbs in display order. */
   pairs: MatchPair[];
   /** Gists in their own display order. Option ids are the study ids they belong to. */
@@ -211,7 +234,61 @@ export interface ApplyItem extends ItemBase {
   connection: string;
 }
 
-export type ExerciseItem = MeaningItem | MatchItem | CompleteItem | OriginItem | MisreadingItem | ApplyItem;
+/** Why the proverb holds: pick the reason that fits it. */
+export interface WhyItem extends ItemBase {
+  type: 'why';
+  reference: string;
+  verse: string;
+  options: ChoiceOption[];
+  answerId: string;
+  explanation: string;
+}
+
+/** Someone says something about the proverb: pick the wisest reply. */
+export interface WeighItem extends ItemBase {
+  type: 'weigh';
+  reference: string;
+  verse: string;
+  says: string;
+  options: ChoiceOption[];
+  answerId: string;
+  explanation: string;
+}
+
+export interface SceneChoice extends Scene {
+  id: string;
+}
+
+/** Everyday scenes, each judged on its own. The answer maps scene id → `SCENE_YES` or `SCENE_NO`. */
+export interface ScenesItem extends ItemBase {
+  type: 'scenes';
+  reference: string;
+  verse: string;
+  scenes: SceneChoice[];
+}
+
+/** A moment from everyday life: pick the proverb that speaks to it. */
+export interface MomentItem extends ItemBase {
+  type: 'moment';
+  moment: string;
+  /** Verse text, with its reference. Option ids are study ids. */
+  options: ChoiceOption[];
+  answerId: string;
+  explanation: string;
+}
+
+/** A question about the learner. Never right or wrong; each option has its own reply. */
+export interface YoursItem extends ItemBase {
+  type: 'yours';
+  reference: string;
+  verse: string;
+  options: (ChoiceOption & { reply: string })[];
+}
+
+export type ExerciseItem = MeaningItem | MatchItem | CompleteItem | OriginItem | MisreadingItem | ApplyItem | WhyItem | WeighItem | ScenesItem | MomentItem | YoursItem;
+
+/** Judgement calls: practised, never right or wrong. */
+export const isJudgementCall = (item: ExerciseItem): item is ApplyItem | YoursItem => item.type === 'apply' || item.type === 'yours';
 
 export interface Lesson {
   /** Stable for the same request, e.g. `lesson:prov-15-1:2:42`. */
@@ -223,6 +300,10 @@ export interface Lesson {
 
 export const MISREADING_YES = 'yes';
 export const MISREADING_NO = 'no';
+export const SCENE_YES = 'yes';
+export const SCENE_NO = 'no';
+/** The right answer for a scene. */
+export const sceneAnswer = (scene: Pick<Scene, 'fits'>) => (scene.fits ? SCENE_YES : SCENE_NO);
 
 export const PROMPTS = {
   meaning: 'Which line best captures this proverb?',
@@ -230,6 +311,10 @@ export const PROMPTS = {
   match: 'Match each proverb to its meaning.',
   complete: 'Complete the proverb.',
   misreading: 'Does the proverb say this?',
+  weigh: 'What would you say back?',
+  scenes: 'Is this what the proverb is talking about?',
+  moment: 'Which proverb speaks to this moment?',
+  matchMoments: 'Match each proverb to its moment.',
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -289,10 +374,11 @@ function pickCompanions(
   target: Proverb,
   difficulty: Difficulty,
   random: Random,
-  options: { mutuallyDistinct: boolean; prefer?: ReadonlySet<string> },
+  options: { mutuallyDistinct: boolean; prefer?: ReadonlySet<string>; tooClose?: (id: string) => readonly string[] },
 ): Proverb[] {
   const quota = TOPIC_QUOTA[difficulty];
-  const blocked = new Set([target.id, ...library.confusableWith(target.id)]);
+  const tooClose = options.tooClose ?? ((id: string) => library.confusableWith(id));
+  const blocked = new Set([target.id, ...tooClose(target.id)]);
   const shuffled = shuffle(
     library.studies.filter((s) => !blocked.has(s.id)),
     random,
@@ -306,7 +392,7 @@ function pickCompanions(
 
   const picked: Proverb[] = [];
   const fits = (s: Proverb) =>
-    !picked.includes(s) && (!options.mutuallyDistinct || picked.every((p) => !library.confusableWith(p.id).includes(s.id)));
+    !picked.includes(s) && (!options.mutuallyDistinct || picked.every((p) => !tooClose(p.id).includes(s.id)));
   const take = (pool: readonly Proverb[], count: number) => {
     for (const s of pool) {
       if (count <= 0) return;
@@ -433,6 +519,7 @@ function matchItem(target: Proverb, ctx: BuildContext, learned: ReadonlySet<stri
   return {
     id: `match:${target.id}`,
     type: 'match',
+    to: 'meaning',
     proverbId: target.id,
     phase: 'recall',
     review: ctx.review,
@@ -534,6 +621,141 @@ function applyItem(target: Proverb, ctx: BuildContext): ApplyItem | null {
 }
 
 /* ------------------------------------------------------------------ */
+/* Items that ask why, where and what about                            */
+/* ------------------------------------------------------------------ */
+
+function questionsOf(library: ExerciseLibrary, proverbId: string): StudyQuestions {
+  const questions = library.questionsFor(proverbId);
+  if (!questions) throw new Error(`No practice questions for ${proverbId}`);
+  return questions;
+}
+
+const CHOICE_IDS = ['a', 'b', 'c', 'd'] as const;
+
+/** Shuffled options with ids in display order (a, b, c…), and the id of the right one (always passed first). */
+function shuffledChoices(texts: readonly string[], random: Random): { options: ChoiceOption[]; answerId: string } {
+  const order = shuffle(
+    texts.map((_, i) => i),
+    random,
+  );
+  return {
+    options: order.map((i, position) => ({ id: CHOICE_IDS[position] as string, text: texts[i] as string })),
+    answerId: CHOICE_IDS[order.indexOf(0)] as string,
+  };
+}
+
+function whyItem(target: Proverb, ctx: BuildContext): WhyItem {
+  const { why } = questionsOf(ctx.library, target.id);
+  const texts = [why.right, ...why.wrong, ...(ctx.difficulty === 1 ? [] : [why.near])];
+  return {
+    id: `why:${target.id}`,
+    type: 'why',
+    proverbId: target.id,
+    phase: 'understand',
+    review: ctx.review,
+    prompt: why.ask,
+    reference: target.reference,
+    verse: target.text,
+    ...shuffledChoices(texts, ctx.random),
+    explanation: why.because,
+  };
+}
+
+function weighItem(target: Proverb, ctx: BuildContext): WeighItem {
+  const { weigh } = questionsOf(ctx.library, target.id);
+  return {
+    id: `weigh:${target.id}`,
+    type: 'weigh',
+    proverbId: target.id,
+    phase: 'understand',
+    review: ctx.review,
+    prompt: PROMPTS.weigh,
+    reference: target.reference,
+    verse: target.text,
+    says: weigh.says,
+    ...shuffledChoices([weigh.best, ...weigh.others], ctx.random),
+    explanation: weigh.because,
+  };
+}
+
+function scenesItem(target: Proverb, ctx: BuildContext): ScenesItem {
+  const { scenes } = questionsOf(ctx.library, target.id);
+  return {
+    id: `scenes:${target.id}`,
+    type: 'scenes',
+    proverbId: target.id,
+    phase: 'apply',
+    review: ctx.review,
+    prompt: PROMPTS.scenes,
+    reference: target.reference,
+    verse: target.text,
+    scenes: shuffle(scenes, ctx.random).map((scene, i) => ({ ...scene, id: CHOICE_IDS[i] as string })),
+  };
+}
+
+/** How much of a verse an option or a card shows: enough to know it by, without filling a phone's screen. */
+const VERSE_WORDS = 18;
+
+function momentItem(target: Proverb, ctx: BuildContext): MomentItem {
+  // Two others, one of them on a shared topic except at the gentle level: enough to weigh, short enough to read.
+  const tooClose = (id: string) => ctx.library.momentClashesWith(id);
+  const companions = pickCompanions(ctx.library, target, ctx.difficulty, ctx.random, { mutuallyDistinct: false, tooClose });
+  const options = shuffle([target, ...companions.slice(0, 1), ...companions.slice(-1)], ctx.random);
+  return {
+    id: `moment:${target.id}`,
+    type: 'moment',
+    proverbId: target.id,
+    phase: 'recall',
+    review: ctx.review,
+    prompt: PROMPTS.moment,
+    moment: questionsOf(ctx.library, target.id).moment,
+    options: options.map((s) => ({ id: s.id, text: openingWords(s.text, VERSE_WORDS), reference: s.reference })),
+    answerId: target.id,
+    explanation: `${target.reference}: ${target.text}`,
+  };
+}
+
+function matchMomentsItem(target: Proverb, ctx: BuildContext, learned: ReadonlySet<string>, mask: boolean): MatchItem {
+  // Three pairs at every level: whole verses take longer to read than a few opening words.
+  const tooClose = (id: string) => ctx.library.momentClashesWith(id);
+  const partners = pickCompanions(ctx.library, target, ctx.difficulty, ctx.random, { mutuallyDistinct: true, prefer: learned, tooClose }).slice(0, 2);
+  const all = [target, ...partners];
+  const momentOf = (s: Proverb) => questionsOf(ctx.library, s.id).moment;
+  return {
+    id: `match-moments:${target.id}`,
+    type: 'match',
+    to: 'moment',
+    proverbId: target.id,
+    phase: 'recall',
+    review: ctx.review,
+    prompt: PROMPTS.matchMoments,
+    pairs: shuffle(all, ctx.random).map((s) => ({
+      proverbId: s.id,
+      reference: s.reference,
+      opening: mask && s === target ? maskedOpening(s, VERSE_WORDS) : openingWords(s.text, VERSE_WORDS),
+      gist: momentOf(s),
+    })),
+    options: shuffle(all, ctx.random).map((s) => ({ id: s.id, text: momentOf(s) })),
+  };
+}
+
+function yoursItem(target: Proverb, ctx: BuildContext): YoursItem | null {
+  const yours = questionsOf(ctx.library, target.id).yours;
+  if (!yours) return null;
+  return {
+    id: `yours:${target.id}`,
+    type: 'yours',
+    proverbId: target.id,
+    phase: 'apply',
+    review: ctx.review,
+    prompt: yours.ask,
+    reference: target.reference,
+    verse: target.text,
+    options: yours.options.map((o, i) => ({ id: CHOICE_IDS[i] as string, text: o.text, reply: o.reply })),
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Lesson builder                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -560,6 +782,9 @@ export function buildLessonFrom(library: ExerciseLibrary, request: LessonRequest
   const random = seededRandom(hashText(`${String(seed)}|${proverbId}|${difficulty}`));
   const own: BuildContext = { library, difficulty, random, review: false };
   const learned = new Set(request.learnedProverbIds ?? []);
+  if (String(seed).startsWith(DEEPER_PREFIX)) {
+    return { id: lessonIdFor(proverbId, difficulty, seed), proverbId, difficulty, items: deeperItems(target, own, learned, String(seed)) };
+  }
 
   const understand: ExerciseItem[] = [meaningItem(target, own)];
   // Whether the learner already answered this part of the book's origin question (see ORIGIN_KNOWN_PREFIX).
@@ -584,6 +809,32 @@ export function buildLessonFrom(library: ExerciseLibrary, request: LessonRequest
   return { id: lessonIdFor(proverbId, difficulty, seed), proverbId, difficulty, items };
 }
 
+/**
+ * The lesson that asks why. Each item does a different job, so no two ask the
+ * learner for the same thing:
+ *
+ * 1. **Understand**: why the proverb holds, then (seeded order) what to say to
+ *    someone who misuses or doubts it and, when asked for, where in the book it sits.
+ * 2. **Remember**: one item, seeded: match proverbs to the moments they speak
+ *    to, or fill in the missing word. Stretching lessons have both.
+ * 3. **Apply**: judge three everyday scenes, then the study's scenario or, where
+ *    it has none, a question about the learner's own life.
+ */
+function deeperItems(target: Proverb, ctx: BuildContext, learned: ReadonlySet<string>, seed: string): ExerciseItem[] {
+  const { random } = ctx;
+  const why = whyItem(target, ctx);
+  const withOrigin = seed.startsWith(`${DEEPER_PREFIX}${WITH_ORIGIN}`);
+  const later = shuffle<ExerciseItem>([weighItem(target, ctx), ...(withOrigin ? [originItem(target, ctx)] : [])], random);
+  const both = ctx.difficulty === 3;
+  const fillIn = both || random() < 0.5;
+  const recall: ExerciseItem[] = [
+    ...(fillIn ? [completeItem(target, ctx)] : []),
+    ...(both || !fillIn ? [matchMomentsItem(target, ctx, learned, fillIn)] : []),
+  ];
+  const last = applyItem(target, ctx) ?? yoursItem(target, ctx);
+  return [why, ...later, ...shuffle(recall, random), scenesItem(target, ctx), ...(last ? [last] : [])];
+}
+
 /** A lesson's id: `lesson:<proverb>:<difficulty>:<seed>`. Its answers are recorded against it. */
 export const lessonIdFor = (proverbId: string, difficulty: Difficulty, seed: number | string) => `lesson:${proverbId}:${difficulty}:${String(seed)}`;
 
@@ -599,6 +850,15 @@ export const lessonIdFor = (proverbId: string, difficulty: Difficulty, seed: num
  * | 2–3 | that, or fill the missing word |
  * | 4–6 | fill the missing word, or which proverb says this? |
  *
+ * With `deeper`, set for every session started since the questions that ask
+ * why were written, the harder boxes ask for more than the wording:
+ *
+ * | Box | Item types |
+ * | --- | --- |
+ * | 0–1 | why it holds, or judge three everyday scenes |
+ * | 2–3 | fill the missing word, or which proverb speaks to this moment? |
+ * | 4–6 | which proverb speaks to this moment?, or what would you say back? |
+ *
  * One item a proverb means a right answer moves it up one box and a miss
  * sends it back to box 1, exactly as the scheduler intends. Unknown and
  * repeated proverbs are left out, so a review built after content changes
@@ -611,6 +871,15 @@ export interface ReviewRequest {
   proverbs: readonly { proverbId: string; box: number }[];
   seed: number | string;
   difficulty: Difficulty;
+  /** Ask why, where and what about, not only what the proverb says. */
+  deeper?: boolean;
+}
+
+function deeperReviewItem(study: Proverb, box: number, ctx: BuildContext): ExerciseItem {
+  const second = ctx.random() < 0.5;
+  if (box <= 1) return second ? scenesItem(study, ctx) : whyItem(study, ctx);
+  if (box <= 3) return second ? momentItem(study, ctx) : completeItem(study, ctx);
+  return second ? weighItem(study, ctx) : momentItem(study, ctx);
 }
 
 export function buildReviewFrom(library: ExerciseLibrary, request: ReviewRequest): Lesson {
@@ -625,6 +894,10 @@ export function buildReviewFrom(library: ExerciseLibrary, request: ReviewRequest
     const study = byId.get(proverbId);
     if (!study || seen.has(proverbId)) continue;
     seen.add(proverbId);
+    if (request.deeper) {
+      items.push({ ...deeperReviewItem(study, box, ctx), phase: 'recall' });
+      continue;
+    }
     const harder = random() < 0.5;
     const item =
       box <= 1
@@ -645,13 +918,13 @@ export function buildReviewFrom(library: ExerciseLibrary, request: ReviewRequest
 /* Grading                                                             */
 /* ------------------------------------------------------------------ */
 
-/** An option id, a bank word (for `complete`), or proverb id → option id (for `match`). */
+/** An option id, a bank word (`complete`), proverb id → option id (`match`), or scene id → yes or no (`scenes`). */
 export type ExerciseAnswer = string | Readonly<Record<string, string>>;
 
 export interface GradeResult {
-  /** Right or wrong; `null` for judgement calls (`apply`), which are never either. */
+  /** Right or wrong; `null` for judgement calls (`apply`, `yours`), which are never either. */
   correct: boolean | null;
-  /** The right answer in words, or null where there is none (`apply`). */
+  /** The right answer in words, or null where there is none. */
   correctAnswer: string | null;
   /** Always present: why the answer is what it is, or what the choice leads to. */
   explanation: string;
@@ -674,7 +947,10 @@ export function grade(item: ExerciseItem, answer: ExerciseAnswer): GradeResult {
   switch (item.type) {
     case 'meaning':
     case 'origin':
-    case 'misreading': {
+    case 'misreading':
+    case 'why':
+    case 'weigh':
+    case 'moment': {
       const chosen = expectChoice(answer, item.options);
       const right = optionText(item.options, item.answerId);
       const text = right.reference ? `${right.reference}: ${right.text}` : right.text;
@@ -701,6 +977,23 @@ export function grade(item: ExerciseItem, answer: ExerciseAnswer): GradeResult {
         explanation: (missed.length === 0 ? [target] : missed).map(line).join('\n'),
       };
     }
+    case 'scenes': {
+      if (typeof answer === 'string') throw new Error('Expected scene → yes or no');
+      for (const [id, verdict] of Object.entries(answer)) {
+        if (!item.scenes.some((s) => s.id === id)) throw new Error(`Unknown scene ${id}`);
+        if (verdict !== SCENE_YES && verdict !== SCENE_NO) throw new Error(`Unknown verdict ${verdict}`);
+      }
+      const missed = item.scenes.filter((s) => answer[s.id] !== sceneAnswer(s));
+      return {
+        correct: missed.length === 0,
+        correctAnswer: item.scenes.map((s) => `${s.text} ${s.fits ? 'Yes' : 'No'}.`).join('\n'),
+        explanation: item.scenes.map((s) => s.note).join('\n'),
+      };
+    }
+    case 'yours': {
+      const chosen = item.options.find((o) => o.id === expectChoice(answer, item.options)) as YoursItem['options'][number];
+      return { correct: null, correctAnswer: null, explanation: chosen.reply };
+    }
     case 'apply': {
       if (typeof answer !== 'string') throw new Error('Expected an option id');
       const chosen = item.options.find((o) => o.id === answer);
@@ -714,7 +1007,12 @@ export function grade(item: ExerciseItem, answer: ExerciseAnswer): GradeResult {
 /* Recording                                                           */
 /* ------------------------------------------------------------------ */
 
-/** The learning-record kind each item type is stored under (S2's `Attempt.kind`). */
+/**
+ * The learning-record kind each item type is stored under (S2's `Attempt.kind`).
+ * The newer types share the kind closest to what they practise. The saved
+ * format is unchanged, so an older copy of Wize still open in another tab,
+ * or a backup restored into one, keeps these answers.
+ */
 export const ATTEMPT_KIND: Readonly<Record<ExerciseType, ExerciseKind>> = {
   meaning: 'meaning',
   match: 'match',
@@ -722,6 +1020,11 @@ export const ATTEMPT_KIND: Readonly<Record<ExerciseType, ExerciseKind>> = {
   origin: 'origin',
   misreading: 'misreading',
   apply: 'apply',
+  why: 'meaning',
+  weigh: 'misreading',
+  scenes: 'match',
+  moment: 'recall',
+  yours: 'apply',
 };
 
 /**
@@ -736,7 +1039,7 @@ export function attemptInput(
   return {
     proverbId: item.proverbId,
     kind: ATTEMPT_KIND[item.type],
-    correct: item.type === 'apply' ? null : result.correct,
+    correct: isJudgementCall(item) ? null : result.correct,
     ...(lessonId === undefined ? {} : { lessonId }),
   };
 }
@@ -751,7 +1054,7 @@ export function attemptFor(
     id: meta.id,
     proverbId: item.proverbId,
     kind: ATTEMPT_KIND[item.type],
-    correct: item.type === 'apply' ? null : result.correct,
+    correct: isJudgementCall(item) ? null : result.correct,
     answeredAt: meta.answeredAt,
     dateKey: meta.dateKey,
     ...(meta.lessonId === undefined ? {} : { lessonId: meta.lessonId }),

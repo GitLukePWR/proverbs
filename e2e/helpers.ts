@@ -118,10 +118,34 @@ export async function seriousViolations(page: Page): Promise<string[]> {
     .map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
 
+/** Answer the exercise on screen with its first options, and check it. */
+export async function answerItem(page: Page, type?: string) {
+  const item = page.locator('[data-item-type]');
+  const kind = type ?? (await item.getAttribute('data-item-type'));
+  if (kind === 'match') {
+    const lists = item.getByRole('list');
+    const proverbs = lists.nth(0).getByRole('button');
+    const count = await proverbs.count();
+    for (let i = 0; i < count; i++) {
+      await proverbs.nth(i).click();
+      await lists.nth(1).getByRole('button').nth(i).click();
+    }
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+  } else if (kind === 'scenes') {
+    const yes = item.getByRole('button', { name: 'Yes', exact: true });
+    const count = await yes.count();
+    for (let i = 0; i < count; i++) await yes.nth(i).click();
+    await page.getByRole('button', { name: 'Check', exact: true }).click();
+  } else {
+    await page.keyboard.press('1');
+    await page.keyboard.press('Enter');
+  }
+}
+
 /**
  * Answer the lesson on screen to the end, by keyboard where it can be:
- * a number key picks, Enter checks and Enter continues. A match is paired
- * by clicking. `onStep` runs on each exercise and each feedback sheet.
+ * a number key picks, Enter checks and Enter continues. A match is paired,
+ * and scenes are judged, by clicking. `onStep` runs on each exercise and each feedback sheet.
  * Returns how many exercises were answered. A review passes its own
  * finish heading.
  */
@@ -138,19 +162,7 @@ export async function finishLesson(
     if (await done.isVisible()) return answered;
     const type = (await item.getAttribute('data-item-type')) ?? '';
     await onStep?.('item', type);
-    if (type === 'match') {
-      const lists = item.getByRole('list');
-      const proverbs = lists.nth(0).getByRole('button');
-      const count = await proverbs.count();
-      for (let i = 0; i < count; i++) {
-        await proverbs.nth(i).click();
-        await lists.nth(1).getByRole('button').nth(i).click();
-      }
-      await page.getByRole('button', { name: 'Check' }).click();
-    } else {
-      await page.keyboard.press('1');
-      await page.keyboard.press('Enter');
-    }
+    await answerItem(page, type);
     const sheet = page.locator('[data-tone]');
     await expect(sheet).toBeFocused();
     await onStep?.('feedback', type);

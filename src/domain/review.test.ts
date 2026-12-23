@@ -5,6 +5,7 @@ import { addDays } from './dates';
 import { grade, MAX_LESSON_ITEMS } from './exercises';
 import { applyResult, type Attempt, type MasteryBox, type MasteryState } from './learning';
 import { lessonAttemptId } from './lessonRun';
+import { rightAnswer } from '../test/answers';
 import {
   createReviewSession,
   DRILL_SIZE,
@@ -12,6 +13,7 @@ import {
   drillTopics,
   FREE_DAILY_REVIEWS,
   isReviewId,
+  isReviewSessionId,
   masteryCounts,
   masteryOf,
   MAX_REVIEW_SESSION,
@@ -131,6 +133,17 @@ describe('sessions', () => {
     expect(isReviewId(undefined)).toBe(false);
   });
 
+  it('knows a session’s id in both forms it has had, and no other day’s or set’s', () => {
+    const id = reviewSessionId(TODAY, ['a', 'b']);
+    expect(id).toContain(':deeper:');
+    const first = id.replace('deeper:', '');
+    for (const form of [id, first]) {
+      expect(isReviewSessionId(form, TODAY, ['a', 'b'])).toBe(true);
+      expect(isReviewSessionId(form, TODAY, ['b', 'a'])).toBe(false);
+      expect(isReviewSessionId(form, '2026-12-08', ['a', 'b'])).toBe(false);
+    }
+  });
+
   it('fixes the proverbs and their boxes when it starts, without repeats', () => {
     const session = createReviewSession(TODAY, [state('a', 2, TODAY), state('b', 4, TODAY), state('a', 3, TODAY)], AT);
     expect(session).toEqual({ id: reviewSessionId(TODAY, ['a', 'b']), date: TODAY, startedAt: AT, proverbs: [{ proverbId: 'a', box: 2 }, { proverbId: 'b', box: 4 }], difficulty: 2 });
@@ -184,6 +197,18 @@ describe('building a review', () => {
   });
 
   it('chooses item types that suit each box', () => {
+    const allowed = (box: number) => (box <= 1 ? ['why', 'scenes'] : box <= 3 ? ['complete', 'moment'] : ['moment', 'weigh']);
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 20; seed++) {
+      buildReview(reviewRequest({ ...session, id: `review:${TODAY}:deeper:${seed}` })).items.forEach((item, i) => {
+        expect(allowed(boxes[i]!), item.id).toContain(item.type);
+        seen.add(item.type);
+      });
+    }
+    expect([...seen].sort()).toEqual(['complete', 'moment', 'scenes', 'weigh', 'why']);
+  });
+
+  it('rebuilds a review started before questions asked why with the items it began with', () => {
     for (let seed = 0; seed < 20; seed++) {
       const s = { ...session, id: `review:${TODAY}:${seed}` };
       const lesson = buildReview(reviewRequest(s));
@@ -202,8 +227,7 @@ describe('building a review', () => {
     expect(lesson.items.length).toBe(10);
     expect(lesson.items.length).toBeGreaterThan(MAX_LESSON_ITEMS);
     for (const item of lesson.items) {
-      const answer = item.type === 'complete' ? item.answer : item.type === 'meaning' ? item.answerId : '';
-      expect(grade(item, answer).correct).toBe(true);
+      expect(grade(item, rightAnswer(item)).correct).toBe(true);
     }
   });
 

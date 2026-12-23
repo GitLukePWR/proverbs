@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { VIEWPORTS, finishLesson, horizontalOverflow, seriousViolations, settle, watchForErrors } from './helpers';
+import { VIEWPORTS, answerItem, finishLesson, horizontalOverflow, seriousViolations, settle, watchForErrors } from './helpers';
 
 /*
  * Today's lesson, end to end: start it from Today › Practise, check the
@@ -104,6 +104,31 @@ test('Back closes the lesson and returns to its card, keeping the answers', asyn
   await expect(page.getByRole('button', { name: /Continue the lesson/ })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/journal/);
+  expect(errors).toEqual([]);
+});
+
+test('a lesson started before questions asked why carries on with the items it began with', async ({ page }) => {
+  const errors = watchForErrors(page);
+  await page.goto('#/?step=practise&lesson=open');
+  await expect(page.locator('[data-item-type="why"]')).toBeVisible();
+  await answerItem(page);
+  await expect(page.locator('[data-tone]')).toBeFocused();
+  // The same answer, as it was saved by the version before: the first kind of lesson opened with "meaning".
+  await page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem('wize.learning')!);
+    for (const a of stored.data.attempts) {
+      a.lessonId = a.lessonId.replace(/deeper:(origin:)?/, '');
+      a.id = `${a.lessonId}#meaning:${a.proverbId}`;
+    }
+    localStorage.setItem('wize.learning', JSON.stringify(stored));
+  });
+  await page.reload();
+  await settle(page);
+  await expect(page.getByRole('progressbar', { name: 'Lesson progress' })).toHaveAttribute('aria-valuenow', '1');
+  const types = new Set<string>();
+  await finishLesson(page, async (_stage, type) => void types.add(type));
+  for (const later of ['why', 'weigh', 'scenes', 'yours']) expect([...types]).not.toContain(later);
+  expect([...types]).toEqual(expect.arrayContaining(['complete', 'match', 'origin']));
   expect(errors).toEqual([]);
 });
 

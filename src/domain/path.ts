@@ -1,4 +1,5 @@
-import type { Difficulty, LessonRequest } from './exercises';
+import { startedDifficulty } from './difficulty';
+import { DEEPER_PREFIX, type Difficulty, type LessonRequest } from './exercises';
 import type { Journey } from './journeys';
 import type { Attempt, MasteryLevel, MasteryState } from './learning';
 import { masteryLevel } from './learning';
@@ -140,7 +141,17 @@ export function canOpen(path: readonly PathUnit[], target: AccessTarget, { premi
 export const PATH_LESSON_DIFFICULTY: Difficulty = 2;
 
 /** The seed of a proverb's path lesson in a round. With the difficulty it makes the lesson id. */
-export const pathLessonSeed = (proverbId: string, round: number) => `path:${proverbId}:${round}`;
+export const pathLessonSeed = (proverbId: string, round: number) => `${DEEPER_PREFIX}path:${proverbId}:${round}`;
+
+/** The seed rounds had before lessons asked why. */
+export const firstPathLessonSeed = (proverbId: string, round: number) => `path:${proverbId}:${round}`;
+
+/** The seed of a round: the one it was started with, or today's for a round not started yet. */
+export function pathLessonSeedFor(attempts: readonly Pick<Attempt, 'lessonId'>[], proverbId: string, round: number): string {
+  const seed = pathLessonSeed(proverbId, round);
+  const first = firstPathLessonSeed(proverbId, round);
+  return startedDifficulty(attempts, proverbId, seed) === null && startedDifficulty(attempts, proverbId, first) !== null ? first : seed;
+}
 
 /** The most rounds a URL may name; far beyond anything real, it only keeps URLs sane. */
 export const MAX_PATH_ROUND = 999;
@@ -154,8 +165,13 @@ export const MAX_PATH_ROUND = 999;
  * The difficulty adapts until the round has an answer, then stays as it
  * started (`useLessonDifficulty`, `startedDifficulty`).
  */
-export function pathLessonRequest(proverbId: string, round: number, difficulty: Difficulty = PATH_LESSON_DIFFICULTY): LessonRequest {
-  return { proverbId, seed: pathLessonSeed(proverbId, round), difficulty };
+export function pathLessonRequest(
+  proverbId: string,
+  round: number,
+  difficulty: Difficulty = PATH_LESSON_DIFFICULTY,
+  seed: string = pathLessonSeed(proverbId, round),
+): LessonRequest {
+  return { proverbId, seed, difficulty };
 }
 
 const ROUND_PATTERN = /:path:(.+):(\d+)$/;

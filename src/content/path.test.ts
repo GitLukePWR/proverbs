@@ -3,12 +3,13 @@ import type { Attempt } from '../domain/learning';
 import { attemptFor, grade } from '../domain/exercises';
 import { dailyLessonRequest, lessonAttemptId } from '../domain/lessonRun';
 import { isReviewId } from '../domain/review';
-import { isPathLessonId } from '../domain/path';
+import { isPathLessonId, pathLessonSeedFor } from '../domain/path';
 import { JOURNEYS } from './journeys';
 import { getProverb, LIBRARY_EDITIONS, STUDY_IDS } from './library';
 import { buildLesson } from './lessons';
 import { LEARNING_PATH, pathLesson, pathLessonsInProgress, pathRoundStarted, pathRoundToOpen, THEME_UNITS } from './path';
 import { TOPICS } from './topics';
+import { wrongAnswer } from '../test/answers';
 
 /** The date a study joins the daily rotation: the first edition large enough to include it. */
 function joinsRotationOn(studyId: string): string | undefined {
@@ -150,9 +151,7 @@ describe('path lessons', () => {
     const lesson = pathLesson(proverbId, 1);
     const answer = (items: typeof lesson.items, at: number): Attempt[] =>
       items.map((item, i) => {
-        const options = 'options' in item ? item.options : [];
-        const choice = item.type === 'complete' ? item.bank[0]! : item.type === 'match' ? {} : options[0]!.id;
-        return attemptFor(item, grade(item, choice), {
+        return attemptFor(item, grade(item, wrongAnswer(item)), {
           id: lessonAttemptId(lesson.id, item.id),
           answeredAt: new Date(Date.UTC(2026, 11, 8, 9, at + i)).toISOString(),
           dateKey: '2026-12-08',
@@ -175,12 +174,10 @@ describe('path lessons', () => {
   it('judges a round by the difficulty it was started at (S10)', () => {
     for (const difficulty of [1, 3] as const) {
       const lesson = pathLesson(proverbId, 1, difficulty);
-      expect(lesson.id).toBe(`lesson:${proverbId}:${difficulty}:path:${proverbId}:1`);
+      expect(lesson.id).toBe(`lesson:${proverbId}:${difficulty}:deeper:path:${proverbId}:1`);
       const answer = (items: typeof lesson.items): Attempt[] =>
         items.map((item, i) => {
-          const options = 'options' in item ? item.options : [];
-          const choice = item.type === 'complete' ? item.bank[0]! : item.type === 'match' ? {} : options[0]!.id;
-          return attemptFor(item, grade(item, choice), {
+          return attemptFor(item, grade(item, wrongAnswer(item)), {
             id: lessonAttemptId(lesson.id, item.id),
             answeredAt: new Date(Date.UTC(2026, 11, 8, 9, i)).toISOString(),
             dateKey: '2026-12-08',
@@ -196,5 +193,29 @@ describe('path lessons', () => {
       expect(pathLessonsInProgress(all).size).toBe(0);
     }
     expect(pathRoundStarted([], proverbId, 1)).toBe(false);
+  });
+
+  it('carry on a round started before lessons asked why, exactly as it was, then move to the new kind', () => {
+    const seed = `path:${proverbId}:1`;
+    const first = buildLesson({ proverbId, seed, difficulty: 2 });
+    expect(first.items[0]!.type).toBe('meaning');
+    const answered = (items: typeof first.items): Attempt[] =>
+      items.map((item, i) =>
+        attemptFor(item, grade(item, wrongAnswer(item)), {
+          id: lessonAttemptId(first.id, item.id),
+          answeredAt: new Date(Date.UTC(2026, 11, 8, 9, i)).toISOString(),
+          dateKey: '2026-12-08',
+          lessonId: first.id,
+        }),
+      );
+    const half = answered(first.items.slice(0, 2));
+    expect(pathRoundToOpen(half, proverbId)).toBe(1);
+    expect(pathLessonsInProgress(half).has(proverbId)).toBe(true);
+    expect(pathLessonSeedFor(half, proverbId, 1)).toBe(seed);
+    expect(pathLesson(proverbId, 1, 2, pathLessonSeedFor(half, proverbId, 1))).toEqual(first);
+
+    const all = answered(first.items);
+    expect(pathRoundToOpen(all, proverbId)).toBe(2);
+    expect(pathLesson(proverbId, 2, 2, pathLessonSeedFor(all, proverbId, 2)).items[0]!.type).toBe('why');
   });
 });

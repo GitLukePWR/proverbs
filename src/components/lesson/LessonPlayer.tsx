@@ -137,7 +137,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
     const graded = grade(item, answer);
     const shown = feedbackFor(item, graded);
     setResult(graded);
-    setLocal((prev) => new Map(prev).set(item.id, item.type === 'apply' ? null : graded.correct));
+    setLocal((prev) => new Map(prev).set(item.id, graded.correct));
     setAnnouncement(shown.announcement);
     onSound?.(shown.tone === 'right' ? 'correct' : shown.tone === 'not-quite' ? 'notQuite' : 'reflect');
     onRecord(item, answer, graded);
@@ -262,7 +262,7 @@ export function LessonPlayer({ lesson, attempts, onRecord, onClose, onFinish, fi
         // clipped top and bottom).
         <ActionBar inlineClassName="sticky bottom-0 z-20 mt-5 flex flex-col-reverse items-stretch gap-3 border-t border-line bg-cream pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 [clip-path:inset(0_-100vmax_0_-100vmax)] shadow-[0_0_0_100vmax_var(--color-cream)] sm:flex-row sm:items-center sm:justify-between md:pt-5">
           <p className="hidden text-caption text-faint md:block" aria-hidden>
-            {item.type === 'match' ? 'Press Enter on a card to choose it' : 'Number keys choose · Enter checks'}
+            {item.type === 'match' ? 'Press Enter on a card to choose it' : item.type === 'scenes' ? 'Tab to each scene · Enter chooses' : 'Number keys choose · Enter checks'}
           </p>
           <button type="button" className="btn-primary min-h-12 w-full md:ml-auto md:w-auto md:min-w-40" disabled={!ready} onClick={check}>
             {checkLabel(item)}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { seedStorage, settle, storedJournal, watchForErrors } from './helpers';
+import { answerItem, seedStorage, settle, storedJournal, watchForErrors } from './helpers';
 
 /** An iPhone's visible area in Safari, with its toolbars: shorter than the 812px of the screen. */
 const PHONE_SAFARI = { width: 390, height: 664 };
@@ -23,17 +23,16 @@ test('in a lesson, the action button stays under the thumb on a phone, whatever 
     const item = page.locator('[data-item-type]');
     if (!(await item.waitFor({ timeout: 3000 }).then(() => true, () => false))) break;
     const type = (await item.getAttribute('data-item-type'))!;
-    if (seen.has(type) && type !== 'match') break;
+    if (seen.has(type)) break;
     seen.add(type);
     await expect(page.locator('[data-action-bar="pinned"]')).toBeVisible();
     await inView(page, '[data-action-bar="pinned"] button');
-    if (type === 'match') break;
-    await page.keyboard.press('1');
-    await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: /^(Continue|Next)/ }).last().click();
+    await answerItem(page, type);
+    await page.getByRole('button', { name: /^(Continue|Next|Finish)/ }).last().click();
     await expect(item).not.toHaveAttribute('data-item-type', type, { timeout: 3000 }).catch(() => {});
   }
-  expect(seen.size).toBeGreaterThan(1);
+  // The whole lesson: every exercise is a different kind.
+  expect(seen.size).toBeGreaterThanOrEqual(5);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE_SAFARI.width);
   expect(errors).toEqual([]);
 });

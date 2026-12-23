@@ -20,7 +20,10 @@ import { confusableWith } from './confusableGists';
 import { buildLesson } from './lessons';
 import { getProverb, listProverbs } from './library';
 import { originFor } from './origins';
+import { questionsFor } from './questions';
+import { momentClashesWith } from './questions/momentClashes';
 import { scenariosForProverb } from './scenarioLibrary';
+import { rightAnswer } from '../test/answers';
 
 const proverbs = listProverbs();
 const byId = new Map(proverbs.map((p) => [p.id, p]));
@@ -29,20 +32,6 @@ const sharesTopic = (a: string, b: string) => byId.get(a)!.topics.some((t) => by
 
 const itemsOf = <T extends ExerciseItem['type']>(lesson: Lesson, type: T) =>
   lesson.items.filter((i): i is Extract<ExerciseItem, { type: T }> => i.type === type);
-
-/** Every way the item could be answered correctly (or, for apply, every option). */
-function rightAnswer(item: ExerciseItem) {
-  switch (item.type) {
-    case 'match':
-      return Object.fromEntries(item.pairs.map((p) => [p.proverbId, p.proverbId]));
-    case 'complete':
-      return item.answer;
-    case 'apply':
-      return item.options[0]!.id;
-    default:
-      return item.answerId;
-  }
-}
 
 /** Checks every rule a lesson item must satisfy. */
 function checkItem(item: ExerciseItem, lesson: Lesson) {
@@ -404,6 +393,74 @@ describe('no item gives away a missing word', () => {
             }
           }
         });
+      }
+    }
+  });
+});
+
+describe('the lesson that asks why, for every study at every level', () => {
+  const DEEPER_SEEDS = ['deeper:daily:2026-12-23', 'deeper:origin:daily:2026-12-24', 'deeper:path:x:1', 'deeper:path:x:2', 'deeper:path:x:3'];
+  const cases = proverbs.flatMap((p) => DIFFICULTIES.map((d) => [p.id, d] as const));
+
+  it.each(cases)('%s at difficulty %i', (id, difficulty) => {
+    const target = byId.get(id)!;
+    const written = questionsFor(id)!;
+    for (const seed of DEEPER_SEEDS) {
+      const lesson = buildLesson({ proverbId: id, seed, difficulty });
+      const types = lesson.items.map((i) => i.type);
+      expect(types.length).toBeGreaterThanOrEqual(MIN_LESSON_ITEMS);
+      expect(types.length).toBeLessThanOrEqual(MAX_LESSON_ITEMS);
+      // No two items ask the same kind of question, and none asks what the verse means in other words.
+      expect(new Set(types).size).toBe(types.length);
+      expect(types).not.toContain('meaning');
+      expect(types).not.toContain('misreading');
+      // At most one item works on the wording alone.
+      expect(types.filter((t) => t === 'complete').length).toBeLessThanOrEqual(1);
+      expect(types[0]).toBe('why');
+      expect(types.at(-1)).toBe(scenariosForProverb(id).length > 0 ? 'apply' : 'yours');
+      expect(types.includes('origin')).toBe(seed.startsWith('deeper:origin:'));
+
+      const rank = { understand: 0, recall: 1, apply: 2 } as const;
+      const phases = lesson.items.map((i) => rank[i.phase]);
+      expect(phases).toEqual([...phases].sort());
+
+      for (const item of lesson.items) {
+        expect(grade(item, rightAnswer(item)).correct).toBe(item.type === 'apply' || item.type === 'yours' ? null : true);
+        if (item.type === 'why') expect(item.options.find((o) => o.id === item.answerId)!.text).toBe(written.why.right);
+        if (item.type === 'weigh') expect(item.options.find((o) => o.id === item.answerId)!.text).toBe(written.weigh.best);
+        if (item.type === 'scenes') expect(item.scenes.map((s) => s.text).sort()).toEqual(written.scenes.map((s) => s.text).sort());
+        if (item.type === 'match') {
+          const ids = item.pairs.map((p) => p.proverbId);
+          expect(ids).toHaveLength(3);
+          for (const a of ids) for (const b of ids) if (a !== b) expect(momentClashesWith(a), `${a} and ${b}`).not.toContain(b);
+          // Where the lesson also asks for the missing word, the match never shows it.
+          if (types.includes('complete')) expect(item.pairs.find((p) => p.proverbId === id)!.opening.toLowerCase()).not.toMatch(new RegExp(`\\b${target.keyword.word.toLowerCase()}\\b`));
+        }
+      }
+    }
+  });
+
+  it('puts the right answer in every place, so its place gives nothing away', () => {
+    const places = { why: new Map<string, number>(), weigh: new Map<string, number>() };
+    for (const p of proverbs) {
+      for (const item of buildLesson({ proverbId: p.id, seed: 'deeper:daily:2026-12-23', difficulty: 2 }).items) {
+        if (item.type === 'why' || item.type === 'weigh') places[item.type].set(item.answerId, (places[item.type].get(item.answerId) ?? 0) + 1);
+      }
+    }
+    expect([...places.why.keys()].sort()).toEqual(['a', 'b', 'c', 'd']);
+    expect([...places.weigh.keys()].sort()).toEqual(['a', 'b', 'c']);
+    for (const n of places.why.values()) expect(n / proverbs.length).toBeLessThan(0.4);
+    for (const n of places.weigh.values()) expect(n / proverbs.length).toBeLessThan(0.5);
+  });
+});
+
+describe('moments', () => {
+  it('name only studies in the library, and clash both ways', () => {
+    for (const p of proverbs) {
+      for (const other of momentClashesWith(p.id)) {
+        expect(byId.has(other), `${p.id} → ${other}`).toBe(true);
+        expect(other).not.toBe(p.id);
+        expect(momentClashesWith(other)).toContain(p.id);
       }
     }
   });

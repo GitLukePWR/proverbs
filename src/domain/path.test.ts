@@ -137,14 +137,16 @@ describe('canOpen (free and premium)', () => {
 describe('path lessons', () => {
   it('seeds by path, proverb and round, never like a daily lesson or review', () => {
     const r = pathLessonRequest('prov-15-1', 2);
-    expect(r).toEqual({ proverbId: 'prov-15-1', seed: 'path:prov-15-1:2', difficulty: 2 });
+    expect(r).toEqual({ proverbId: 'prov-15-1', seed: 'deeper:path:prov-15-1:2', difficulty: 2 });
     expect(pathLessonRequest('prov-15-1', 2)).toEqual(r);
-    expect(String(r.seed)).not.toMatch(/^(daily|review):/);
+    expect(String(r.seed)).not.toMatch(/(daily|review):/);
   });
 
   it('reads the proverb and round back from a lesson id', () => {
     expect(parsePathLessonId('lesson:prov-15-1:2:path:prov-15-1:3')).toEqual({ proverbId: 'prov-15-1', round: 3 });
+    expect(parsePathLessonId('lesson:prov-15-1:2:deeper:path:prov-15-1:3')).toEqual({ proverbId: 'prov-15-1', round: 3 });
     expect(parsePathLessonId('lesson:prov-15-1:2:daily:2026-12-08')).toBeNull();
+    expect(parsePathLessonId('lesson:prov-15-1:2:deeper:daily:2026-12-08')).toBeNull();
     expect(parsePathLessonId('review:2026-12-08:abc')).toBeNull();
     expect(parsePathLessonId(undefined)).toBeNull();
     expect(isPathLessonId('lesson:prov-1-7:2:path:prov-1-7:1')).toBe(true);

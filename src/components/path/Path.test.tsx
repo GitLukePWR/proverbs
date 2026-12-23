@@ -10,6 +10,7 @@ import { lessonAttemptId } from '../../domain/lessonRun';
 import { canOpen, PATH_LIMIT_MESSAGE, unitOf } from '../../domain/path';
 import { XP_FULL_MESSAGE } from '../lesson/LessonReward';
 import { LearnScreen, LOCKED_LESSON_MESSAGE } from '../../screens/LearnScreen';
+import { answerOnScreen } from '../../test/answers';
 import { ToastProvider } from '../Toast';
 
 const NOW = new Date(2026, 11, 8, 9, 0, 0);
@@ -39,21 +40,9 @@ function renderLearn(path = '/learn', premium = false) {
 
 const unitSection = (title: string) => screen.getByRole('region', { name: title });
 
-/** Choose the first option (or a full set of pairs), check it and continue. */
+/** Answer the exercise on screen and continue. */
 async function answerOne(user: ReturnType<typeof userEvent.setup>) {
-  const type = document.querySelector('[data-item-type]')?.getAttribute('data-item-type');
-  if (type === 'match') {
-    const group = screen.getByRole('group', { name: /Match/ });
-    const lists = within(group).getAllByRole('list');
-    const proverbs = within(lists[0]!).getAllByRole('button');
-    for (const [i, p] of proverbs.entries()) {
-      await user.click(p);
-      await user.click(within(lists[1]!).getAllByRole('button')[i]!);
-    }
-    await user.click(screen.getByRole('button', { name: 'Check' }));
-  } else {
-    await user.keyboard('1{Enter}');
-  }
+  await answerOnScreen(user);
   await user.keyboard('{Enter}');
 }
 
