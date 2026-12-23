@@ -101,6 +101,47 @@ describe('daily selection with focus areas', () => {
     }
     expect(getDailyProverbId('2026-03-01')).toBe(getDailyProverbId('2026-03-01', []));
   });
+
+  it('rests a proverb for three weeks before it comes back, for every choice of areas', () => {
+    const topics = TOPICS.map((t) => t.id);
+    const choices = topics.flatMap((a, i) => [
+      [a],
+      ...topics.slice(i + 1).flatMap((b, j) => [[a, b], ...topics.slice(i + j + 2).map((c) => [a, b, c])]),
+    ]);
+    expect(choices).toHaveLength(12 + 66 + 220);
+
+    const tooSoon: string[] = [];
+    for (const focus of choices) {
+      const lastShown = new Map<string, number>();
+      // The three weeks before the rule began count too: nobody meets a proverb from those days again straight after.
+      for (let i = -21; i < 200; i++) {
+        const day = addDays('2027-01-01', i);
+        const id = getDailyProverbId(day, focus);
+        const gap = i - (lastShown.get(id) ?? -Infinity);
+        if (i >= 0 && gap <= 21) tooSoon.push(`${focus.join('+')}: ${id} on ${day}, ${gap} days after the last time`);
+        lastShown.set(id, i);
+      }
+    }
+    expect(tooSoon).toEqual([]);
+  });
+
+  it('changes no day before the longer rest began', () => {
+    // As the app picked them before the rule was added. If these change, so do days people have already seen.
+    const days = Array.from({ length: 12 }, (_, i) => addDays('2026-12-20', i));
+    // Even the kind of repeat the longer rest is there to stop: 17:28, four days apart.
+    expect(days.map((d) => getDailyProverbId(d, ['wisdom']))).toEqual([
+      'prov-22-6', 'prov-22-3', 'prov-20-5', 'prov-17-28', 'prov-9-8', 'prov-19-2',
+      'prov-24-27', 'prov-17-28', 'prov-14-29', 'prov-21-3', 'prov-4-23', 'prov-24-3-4',
+    ]);
+    expect(days.map((d) => getDailyProverbId(d, ['faith']))).toEqual([
+      'prov-22-6', 'prov-15-16-17', 'prov-3-9-10', 'prov-17-28', 'prov-5-21', 'prov-30-8-9',
+      'prov-24-27', 'prov-20-22', 'prov-3-5-6', 'prov-21-3', 'prov-31-30', 'prov-16-3',
+    ]);
+    expect(days.map((d) => getDailyProverbId(d, ['decisions', 'work', 'money']))).toEqual([
+      'prov-22-6', 'prov-16-9', 'prov-26-4-5', 'prov-17-28', 'prov-22-7', 'prov-28-6',
+      'prov-24-27', 'prov-12-11', 'prov-22-3', 'prov-21-3', 'prov-4-25-27', 'prov-23-10-11',
+    ]);
+  });
 });
 
 describe('chosenForTopic', () => {
